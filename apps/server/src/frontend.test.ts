@@ -102,6 +102,12 @@ describe('registerFrontend', () => {
     expect((await app.inject({ method: 'GET', url: '/assets/app.js' })).headers['content-security-policy']).toBeUndefined();
   });
 
+  it('answers a bundle file missing from this build with a 404, never the app document', async () => {
+    const res = await (await build()).inject({ method: 'GET', url: '/assets/index-OldBuild1.js' });
+    expect(res.statusCode).toBe(404);
+    expect(res.body).not.toContain(APP_MARKER);
+  });
+
   it('answers an unknown /api/ route with a JSON 404, not a document', async () => {
     const res = await (await build()).inject({ method: 'GET', url: '/api/nothing' });
     expect(res.statusCode).toBe(404);

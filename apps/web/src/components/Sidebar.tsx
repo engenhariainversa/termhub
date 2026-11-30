@@ -16,6 +16,7 @@ import { loadCollapsedGroups, loadCollapsedProjects, saveCollapsedGroups, saveCo
 import type { Project, ProjectGroup, Tab } from '../lib/types';
 import { GroupHeader } from './GroupHeader';
 import { AiLoginWarnings } from './AiLoginWarnings';
+import { AppUpdateNotice } from './AppUpdateNotice';
 import { MainNav } from './MainNav';
 import { ProfileButton } from './ProfileButton';
 import { ProjectForm } from './ProjectForm';
@@ -424,6 +425,7 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
         {sections.map(renderSection)}
       </nav>
 
+      <AppUpdateNotice className="border-t border-line px-3 py-2" />
       <AiLoginWarnings className="border-t border-line px-2 py-2" />
       <MainNav variant="list" />
       <ProfileButton variant="row" />

@@ -63,7 +63,10 @@ export async function registerFrontend(
         return reply.code(503).type('text/html').send(renderCityDocument(cityTemplate, cityMetaFor(undefined, {}, deps.publicCityUrl)));
       }
     }
-    if (!hasApp) return sendError(request, reply, 404, 'Não encontrado');
+    // A hashed bundle file that is not in this build (a tab open since before a deploy asking for a chunk
+    // of the old one) gets a real 404: the app's document in its place reaches the browser as a 200
+    // "script" that fails to parse, which hides the stale tab instead of letting it reload.
+    if (!hasApp || request.url.startsWith('/assets/')) return sendError(request, reply, 404, 'Não encontrado');
     return reply.sendFile('index.html');
   });
   return true;
