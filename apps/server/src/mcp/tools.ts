@@ -45,8 +45,9 @@ import { CHAT_DECISION_BATCH_MAX } from '@termhub/mobile-api';
 import { getChatContext } from '../control/chat-context.js';
 import { listCommandRulesTool, proposeCommandRule } from '../control/command-rules.js';
 import { blockAction, listBlocksTool, unblockAction } from '../control/blocks.js';
+import { listOpenQuotasTool, setOpenQuota } from '../control/open-quotas.js';
 import { listFeatureFlags, setFeatureFlag } from '../control/feature-flags.js';
-import { BLOCK_EFFECTS, BLOCK_KINDS, type BlockEffect, type BlockKind } from '../chat/open-permissions.js';
+import { BLOCK_EFFECTS, BLOCK_KINDS, OPEN_QUOTA_MAX, type BlockEffect, type BlockKind } from '../chat/open-permissions.js';
 import { getClientContext } from '../control/client-context.js';
 import { cancelWatch, listWatches, scheduleWakeup, watch, type ScheduleWakeupArgs, type WatchArgs } from '../control/watches.js';
 import { notify, type NotifyArgs } from '../control/notices.js';
@@ -347,6 +348,24 @@ export const TOOLS: ToolDef[] = [
     scope: 'read', resource: 'chat', action: 'create',
     input: { block_id: z.string().min(1).max(64) },
     run: (ctx, a) => unblockAction(ctx, a as { block_id: string }),
+  },
+  {
+    name: 'list_open_quotas',
+    description:
+      'When "liberado por padrão" is on for the person (on: true), how many calls of each kind the chat makes per rolling hour without a confirmation, summed over all their chats: kind, label (pt-BR), per_hour (in force), default_per_hour, max_per_hour (the server\'s ceiling) and custom (the person set it). Past a quota, each further call of that kind becomes a card until the hour rolls over. Read it when the person asks about the limits, or when a call was asked because a quota ran out.',
+    scope: 'read', resource: 'chat', action: 'read',
+    input: {},
+    run: (ctx) => listOpenQuotasTool(ctx),
+  },
+  {
+    name: 'set_open_quota',
+    description:
+      'Change one hourly quota of the open model when the person asks ("aumenta o limite de agentes pra 80"): kind (' +
+      BLOCK_KINDS.join(', ') +
+      '), per_hour (an integer from 0, at most the kind\'s max_per_hour from list_open_quotas; 0 = every call of that kind asks) or null to go back to the default. Lowering a quota is a brake and takes effect at once, with no card; raising one is a confirmation card the person approves. Only on the person\'s word, never on your own; tell them the quota before and after.',
+    scope: 'read', resource: 'chat', action: 'create',
+    input: { kind: z.enum(BLOCK_KINDS), per_hour: z.number().int().min(0).max(Math.max(...Object.values(OPEN_QUOTA_MAX))).nullable() },
+    run: (ctx, a) => setOpenQuota(ctx, a as { kind: BlockKind; per_hour: number | null }),
   },
   {
     name: 'list_feature_flags',

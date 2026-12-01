@@ -47,6 +47,7 @@ import { blockViews, effectiveBlocks } from '../chat/blocks.js';
 import { BLOCK_EFFECTS, BLOCK_KINDS, OPEN_CORE_TEXT } from '../chat/open-permissions.js';
 import { parseCommand } from '../chat/command-rules.js';
 import { BLOCKS_MAX } from '../db/repositories/chat-blocks.js';
+import { openQuotaProblem, openQuotasFor } from '../control/open-quotas.js';
 import { requireFeature } from '../features/flags.js';
 import { indexActions as indexActionsWrite } from '../memory/index-items.js';
 import { conflict, HttpError, notFound } from '../lib/errors.js';
@@ -95,6 +96,9 @@ const blockBody = z.object({
   effect: z.enum(BLOCK_EFFECTS).optional(),
 });
 const defaultAllowedBody = z.object({ allowed: z.boolean() }).strict();
+/** TER-1215: one hourly quota of the open model; null goes back to the default. The ceiling is per kind. */
+const openQuotaKindParam = z.object({ kind: z.enum(BLOCK_KINDS) });
+const openQuotaBody = z.object({ per_hour: z.number().int().min(0).nullable() }).strict();
 
 /** The defaults as "Permissões do chat" shows them: server-worded labels, in `DEFAULT_ALLOW_KINDS` order. */
 async function chatDefaultsOf(repos: Repositories, userId: string) {
@@ -472,6 +476,19 @@ export async function chatRoutes(app: FastifyInstance, repos: Repositories, deps
     const lifted = await repos.chatBlocks.revoke(id, request.scope.user.id);
     if (!lifted) throw notFound('Bloqueio não encontrado');
     return { block: { id: lifted.id, revoked_at: lifted.revoked_at } };
+  });
+
+  /** "Cotas por hora" (TER-1215): each kind's hourly quota of the open model, its default and the ceiling. */
+  app.get('/open-quotas', openOnly, async (request) => ({ quotas: await openQuotasFor(repos, request.scope.user.id) }));
+
+  /** Sets one kind's quota (or resets it with null): the person themself, on the screen, so no card either way. */
+  app.put('/open-quotas/:kind', { ...openOnly, config: { action: 'create' } }, async (request) => {
+    const { kind } = openQuotaKindParam.parse(request.params);
+    const { per_hour: perHour } = openQuotaBody.parse(request.body);
+    const problem = openQuotaProblem(kind, perHour);
+    if (problem) throw new HttpError(400, problem, 'QUOTA_INVALID');
+    await repos.chatOpenQuotas.set(request.scope.user.id, kind, perHour);
+    return { quotas: await openQuotasFor(repos, request.scope.user.id) };
   });
 
   /** "Comandos liberados" (TER-1081): the command rules of run_command in force, and the revoked or expired ones. */

@@ -118,6 +118,7 @@ model User {
   conciergeNotices        ConciergeNotice[]
   fileGrants             ChatFileGrant[]
   chatDefaultRestrictions ChatDefaultRestriction[]
+  chatOpenQuotas          ChatOpenQuota[]
   /// Self-service deletion (TER-720): when the person asked; the account is deactivated from then on.
   deletionRequestedAt     DateTime?                @map("deletion_requested_at")
   /// When the deletion job removes the account for good (30 days after the request). Null = not pending.
@@ -1543,6 +1544,20 @@ model ChatDefaultRestriction {
 
   @@id([userId, kind])
   @@map("chat_default_restrictions")
+}
+
+/// TER-1215 (flag `chat_open_permissions`): the person's own hourly quota of one kind of the open model, in
+/// place of the default (`OPEN_BUDGETS`, chat/open-permissions.ts). No row = the default. `kind` is one of
+/// `BLOCK_KINDS`; `perHour` stays within 0 and the server's ceiling (`OPEN_QUOTA_MAX`).
+model ChatOpenQuota {
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  perHour   Int      @map("per_hour")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@id([userId, kind])
+  @@map("chat_open_quotas")
 }
 
 /// TER-1164 (flag `chat_open_permissions`): something the chat must not do on its own — the person's

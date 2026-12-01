@@ -50,7 +50,7 @@ const BLOCKS_MAX_CHARS = 600;
  */
 export const openPermissionsLine = (blocks: string[]): string => {
   const list = blocks.length ? fit(blocks, '; ', BLOCKS_MAX_CHARS) : 'nenhum';
-  return `\nPermissões: liberado por padrão — você age sem pedir confirmação, dentro das cotas por hora. Sempre pedem confirmação: ${OPEN_CORE_TEXT}. Bloqueios do usuário (pedir antes = card; nunca = recusado): ${list}. Quando o usuário disser o que você não pode fazer, registre com block_action; para tirar um bloqueio, unblock_action (vira card) ou Configurações › Permissões do chat.`;
+  return `\nPermissões: liberado por padrão — você age sem pedir confirmação, dentro das cotas por hora da pessoa (list_open_quotas; ela muda uma cota pedindo a você, com set_open_quota: baixar roda na hora, subir vira card; ou em Configurações › Permissões do chat). Sempre pedem confirmação: ${OPEN_CORE_TEXT}. Bloqueios do usuário (pedir antes = card; nunca = recusado): ${list}. Quando o usuário disser o que você não pode fazer, registre com block_action; para tirar um bloqueio, unblock_action (vira card) ou Configurações › Permissões do chat.`;
 };
 
 /** The most the command rules line takes of the prompt; past it, the rules that do not fit are dropped

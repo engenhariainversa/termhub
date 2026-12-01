@@ -23,6 +23,7 @@ vi.mock('../lib/api', () => {
       setChatDefault: (kind: string, allowed: boolean) => setDefaultMock(kind, allowed),
       projects: { list: async () => ({ projects: [{ id: 'p1', name: 'piki', status: 'active' }, { id: 'p2', name: 'old', status: 'archived' }] }) },
       chatMemory: async () => { throw new Error('not in this test'); },
+      listChatOpenQuotas: async () => ({ quotas: [] }),
     },
   };
 });

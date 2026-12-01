@@ -334,6 +334,13 @@ export type ChatFileGrant = Prisma.ChatFileGrantModel
  */
 export type ChatDefaultRestriction = Prisma.ChatDefaultRestrictionModel
 /**
+ * Model ChatOpenQuota
+ * TER-1215 (flag `chat_open_permissions`): the person's own hourly quota of one kind of the open model, in
+ * place of the default (`OPEN_BUDGETS`, chat/open-permissions.ts). No row = the default. `kind` is one of
+ * `BLOCK_KINDS`; `perHour` stays within 0 and the server's ceiling (`OPEN_QUOTA_MAX`).
+ */
+export type ChatOpenQuota = Prisma.ChatOpenQuotaModel
+/**
  * Model ChatBlock
  * TER-1164 (flag `chat_open_permissions`): something the chat must not do on its own — the person's
  * "não pode". With the flag on the chat acts without a card unless a block (or the fixed core) says so.

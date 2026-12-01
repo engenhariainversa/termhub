@@ -95,5 +95,5 @@ it('50 cards scroll inside the card, with the buttons outside the list, and appr
 
 it('says once why the cards were asked when the open mode ran out of its hourly limit (TER-1192)', () => {
   render(<ChatActionGroup actions={[action('a1', { error_code: 'OPEN_BUDGET' }), action('a2', { error_code: 'OPEN_BUDGET' })]} deciding={false} onDecide={vi.fn()} onShowSeparately={vi.fn()} />);
-  expect(screen.getAllByText('Pediu confirmação porque o limite por hora do modo liberado acabou.')).toHaveLength(1);
+  expect(screen.getAllByText('Pediu confirmação porque a cota por hora do modo liberado para este tipo de ação acabou. Mude as cotas em Configurações › Permissões do chat ou pedindo ao chat.')).toHaveLength(1);
 });

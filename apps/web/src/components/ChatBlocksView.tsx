@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError } from '../lib/api';
 import type { ChatBlock, ChatBlockKind, ChatDefault, Project } from '../lib/types';
 import { ChatAutoThresholds } from './ChatAutoThresholds';
+import { ChatOpenQuotas } from './ChatOpenQuotas';
 import { i18n, tk, useTranslation } from '../i18n';
 
 /** What each block kind names, in pt-BR (TER-1164). Mirrors `BLOCK_KIND_LABEL` on the server. */
@@ -33,7 +34,8 @@ const blockDetails = (b: ChatBlock): string => {
  * "O que o chat não pode fazer" (TER-1164, flag chat_open_permissions): the chat acts without asking, and the
  * person lists what it must not do. The fixed core, the blocks in force with "Tirar", and a form to add one.
  * A default unchecked before the open model shows as a block for every project, lifted by turning that
- * default back on. Also the thresholds of an automatic answer from memory (`ChatAutoThresholds`).
+ * default back on. Also the hourly quotas (`ChatOpenQuotas`, TER-1215) and the thresholds of an automatic
+ * answer from memory (`ChatAutoThresholds`).
  */
 export function ChatBlocksView() {
   const { t } = useTranslation();
@@ -181,6 +183,7 @@ export function ChatBlocksView() {
           </button>
         </div>
       </form>
+      <ChatOpenQuotas onError={setError} />
       <ChatAutoThresholds onError={setError} />
     </div>
   );
