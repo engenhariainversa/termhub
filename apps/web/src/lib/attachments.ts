@@ -22,10 +22,34 @@ export const ATTACHMENT_LIMITS: Record<AttachmentKind, number> = {
 
 export const MAX_ATTACHMENTS_PER_MESSAGE = 5;
 
-export const TEXT_EXTENSIONS: readonly string[] = ['.txt', '.md', '.csv', '.json', '.log', '.yaml', '.yml', '.ts', '.js', '.py'];
+/** Text, config and source names (TER-1214): the contract's list, kept in step with it. */
+export const TEXT_EXTENSIONS: readonly string[] = [
+  '.txt', '.md', '.markdown', '.rst', '.csv', '.tsv', '.log', '.json', '.jsonc', '.json5', '.yaml', '.yml', '.toml', '.xml', '.sql', '.diff', '.patch', '.srt', '.vtt',
+  '.ini', '.cfg', '.conf', '.properties', '.editorconfig', '.gitignore', '.gitattributes', '.dockerignore', '.env.example', '.env.sample', '.env.template',
+  '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.py', '.rb', '.go', '.rs', '.java', '.kt', '.kts', '.swift', '.m', '.h', '.c', '.cpp', '.cs', '.php', '.css', '.scss', '.graphql', '.prisma',
+  '.sh', '.bash', '.zsh', '.fish', '.ps1', '.gradle',
+  '.entitlements', '.xcconfig', '.strings', '.stringsdict', '.pbxproj', '.storyboard', '.xib', '.xcscheme',
+];
 
 /** A property list (TER-1167), XML or binary: a text attachment, which the server checks by its bytes. */
 const PLIST_EXTENSION = '.plist';
+
+const ENV_TEMPLATE_SUFFIXES = ['.example', '.sample', '.template', '.dist'];
+
+/** A name that usually holds credentials (`.env`, `.env.local`, keys, token dotfiles): refused whatever it ends in. */
+export function isSecretFileName(name: string): boolean {
+  const base = (name.split(/[\\/]/).pop() ?? '').toLowerCase();
+  if (/(^|\.)env$/.test(base)) return true;
+  if (/(^|\.)env\./.test(base) && !ENV_TEMPLATE_SUFFIXES.some((s) => base.endsWith(s))) return true;
+  if (/\.(pem|key|p8|p12|pfx|jks|keystore|mobileprovision)$/.test(base)) return true;
+  return ['.npmrc', '.netrc', '.pgpass', '.pypirc', 'credentials', 'id_rsa', 'id_dsa', 'id_ecdsa', 'id_ed25519'].includes(base);
+}
+
+function isTextName(name: string): boolean {
+  if (isSecretFileName(name)) return false;
+  const lower = name.toLowerCase();
+  return lower.endsWith(PLIST_EXTENSION) || TEXT_EXTENSIONS.some((ext) => lower.endsWith(ext));
+}
 
 const IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
 const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.webp'];
@@ -52,7 +76,7 @@ export function kindFromNameAndMime(name: string, mime: string): AttachmentKind 
   if (m === XLSX_MIME || ext === '.xlsx') return 'xlsx';
   if (m.startsWith('audio/') || AUDIO_EXTENSIONS.includes(ext)) return 'audio';
   if (m.startsWith('video/') || VIDEO_EXTENSIONS.includes(ext)) return 'video';
-  if (TEXT_EXTENSIONS.includes(ext) || ext === PLIST_EXTENSION) return 'text';
+  if (isTextName(name)) return 'text';
   return null;
 }
 

@@ -6,7 +6,10 @@
  * may point at the same object many times (a 1 MB file could otherwise expand to gigabytes).
  */
 
-import { PLIST_EXTENSION } from '@termhub/mobile-api';
+import { hasPlistExtension } from '@termhub/mobile-api';
+
+/** By name only, and never a secret's name (TER-1214): the contract's rule, the same on every client. */
+export { hasPlistExtension };
 
 export const PLIST_MIME = 'application/x-plist';
 const MAGIC = 'bplist00';
@@ -22,7 +25,6 @@ const XML_PLIST = /^﻿?\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!DOC
 
 export class PlistError extends Error {}
 
-export const hasPlistExtension = (name: string): boolean => name.toLowerCase().endsWith(PLIST_EXTENSION);
 export const isBinaryPlist = (b: Uint8Array): boolean => b.length >= MAGIC.length && String.fromCharCode(...b.subarray(0, MAGIC.length)) === MAGIC;
 /** Whether decoded text is an XML property list (by its root, not its name). */
 export const isXmlPlist = (text: string): boolean => XML_PLIST.test(text.slice(0, 64 * 1024));

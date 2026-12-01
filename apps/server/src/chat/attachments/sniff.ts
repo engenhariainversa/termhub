@@ -1,5 +1,6 @@
 import { ATTACHMENT_MIMES, hasTextExtension, type AttachmentKind } from '@termhub/mobile-api';
 import { PLIST_MIME, PlistError, binaryPlistToXml, hasPlistExtension, isBinaryPlist, isXmlPlist } from './plist.js';
+import { decodeTextFile } from './text.js';
 import { readZipDirectory } from './zip.js';
 
 /** What the bytes are (spec 2026-09-26 §5.2), or why they are refused. Null = not accepted at all. */
@@ -15,7 +16,6 @@ const AUDIO_BRANDS = new Set(['M4A ', 'M4B ', 'M4P ']);
 const WEBM_VIDEO_CODECS = ['V_VP8', 'V_VP9', 'V_AV1', 'V_MPEG'];
 /** How far into a WebM the track entries are looked for. */
 const WEBM_SCAN = 64 * 1024;
-const utf8 = new TextDecoder('utf-8', { fatal: true });
 
 const startsWith = (b: Uint8Array, sig: number[], at = 0): boolean => b.length >= at + sig.length && sig.every((v, i) => b[at + i] === v);
 const ascii = (b: Uint8Array, at: number, len: number): string => (b.length >= at + len ? String.fromCharCode(...b.subarray(at, at + len)) : '');
@@ -58,14 +58,21 @@ export function sniff(bytes: Uint8Array, name: string): Sniffed {
   // A property list (TER-1167) is read as text: an XML one by its `<plist>` root, a binary one only when its
   // object table really parses. The name alone never makes a .plist: anything else under it is refused.
   if (hasPlistExtension(name)) return sniffPlist(bytes);
-  if (hasTextExtension(name) && !bytes.includes(0)) {
+  if (hasTextExtension(name)) {
     try {
-      utf8.decode(bytes);
-      return { kind: 'text', mime: ATTACHMENT_MIMES.text };
+      decodeTextFile(bytes);
+      return { kind: 'text', mime: utf16Charset(bytes) ?? ATTACHMENT_MIMES.text };
     } catch {
       return null;
     }
   }
+  return null;
+}
+
+/** The stored MIME of a UTF-16 text file, so a download shows it right; null for UTF-8. */
+function utf16Charset(b: Uint8Array): string | null {
+  if (b[0] === 0xff && b[1] === 0xfe) return 'text/plain; charset=utf-16le';
+  if (b[0] === 0xfe && b[1] === 0xff) return 'text/plain; charset=utf-16be';
   return null;
 }
 
@@ -82,9 +89,8 @@ function sniffPlist(bytes: Uint8Array): Sniffed {
       throw err;
     }
   }
-  if (bytes.includes(0)) return null;
   try {
-    return isXmlPlist(utf8.decode(bytes)) ? { kind: 'text', mime: PLIST_MIME } : null;
+    return isXmlPlist(decodeTextFile(bytes)) ? { kind: 'text', mime: PLIST_MIME } : null;
   } catch {
     return null;
   }

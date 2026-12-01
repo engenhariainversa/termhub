@@ -22,6 +22,16 @@ describe('kindFromNameAndMime', () => {
     expect(kindFromNameAndMime('com.apple.dock.plist', '')).toBe('text');
     expect(kindFromNameAndMime('Info.PLIST', 'application/octet-stream')).toBe('text');
     expect(kindFromNameAndMime('Info.plist', 'text/xml')).toBe('text');
+    // TER-1214: config and source files, the contract's list
+    for (const n of ['App.entitlements', 'Debug.xcconfig', 'Localizable.strings', 'Cargo.toml', 'php.ini', 'gradle.properties', 'build.gradle', 'pom.xml', 'deploy.sh', '.env.example', 'App.swift']) {
+      expect(kindFromNameAndMime(n, ''), n).toBe('text');
+    }
+  });
+
+  it('refuses names that usually hold secrets, whatever they end in (TER-1214)', () => {
+    for (const n of ['.env', '.env.local', 'prod.env', 'server.key', 'cert.pem', '.npmrc', 'id_rsa', '.env.plist']) {
+      expect(kindFromNameAndMime(n, 'text/plain'), n).toBeNull();
+    }
   });
 
   it('knows nothing about svg, html or binaries', () => {

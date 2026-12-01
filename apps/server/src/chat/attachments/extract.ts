@@ -3,6 +3,7 @@ import { transcribeUrl, whisperHeaders } from '../../lib/whisper.js';
 import { ExtractError } from './errors.js';
 import { PLIST_MIME, PlistError, binaryPlistToXml, isBinaryPlist } from './plist.js';
 import { type Extracted, TEXT_CAP, ZIP_EXPANDED_MAX_BYTES, capText } from './parsers.js';
+import { decodeTextFile } from './text.js';
 import { EXTRACT_WORKER_HEAP_MB, defaultWorkerUrl, runInWorker } from './worker-runner.js';
 
 export { ExtractError, type ExtractErrorCode, type TranscriptionReason } from './errors.js';
@@ -100,13 +101,13 @@ async function transcribe(kind: 'audio' | 'video', file: Buffer, mime: string, d
   return { text: c.text, meta: { duration_s: typeof body.duration === 'number' ? body.duration : null, language, language_probability: probability, truncated: c.truncated } };
 }
 
-/** The UTF-8 decode stays on this thread: linear and bounded by the upload size. A bad byte is an invalid attachment. */
+/** The decode stays on this thread: linear and bounded by the upload size. A bad byte is an invalid attachment. */
 function decodeText(file: Buffer): Extracted {
   try {
-    const c = capText(new TextDecoder('utf-8', { fatal: true }).decode(file));
+    const c = capText(decodeTextFile(file));
     return { text: c.text, meta: { truncated: c.truncated } };
   } catch {
-    throw new ExtractError('ATTACHMENT_INVALID', 'not utf-8');
+    throw new ExtractError('ATTACHMENT_INVALID', 'not text');
   }
 }
 

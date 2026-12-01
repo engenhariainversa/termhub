@@ -66,6 +66,10 @@ describe('extract: image and text', () => {
     expect(bin.meta).toEqual({ truncated: false, plist: 'binary' });
     expect(bin.text).toContain('<plist version="1.0">\n<dict>\n\t<key>Nome</key>\n\t<string>termhub &lt;&amp;&gt;</string>');
   });
+  it('UTF-16 with a byte-order mark is decoded too (TER-1214: older Xcode .strings)', async () => {
+    const le = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from('"ok" = "Olá";\n', 'utf16le')]);
+    expect(await extract('text', le, 'text/plain; charset=utf-16le', noWhisper)).toEqual({ text: '"ok" = "Olá";\n', meta: { truncated: false } });
+  });
   it('a binary plist that no longer parses is an invalid attachment', async () => {
     expect(await code(extract('text', buildBinaryPlist([{ t: 'array', refs: [1] }, { t: 'array', refs: [0] }]), 'application/x-plist', noWhisper))).toBe('ATTACHMENT_INVALID');
   });

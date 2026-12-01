@@ -69,6 +69,28 @@ describe('sniff: text', () => {
   });
 });
 
+describe('sniff: config and source files (TER-1214)', () => {
+  const UTF8 = { kind: 'text', mime: 'text/plain; charset=utf-8' };
+
+  it.each(['App.entitlements', 'Release.xcconfig', 'Localizable.strings', 'project.pbxproj', 'Cargo.toml', 'setup.cfg', 'gradle.properties', 'build.gradle', 'pom.xml', 'deploy.sh', '.env.example', '.gitignore', 'App.swift'])('%s is text', (name) => {
+    expect(sniff(Buffer.from('chave = valor\n'), name)).toEqual(UTF8);
+  });
+
+  it('UTF-16 with a BOM is text and keeps its charset; UTF-16 without one is not', () => {
+    const body = Buffer.from('"ok" = "Olá";\n', 'utf16le');
+    expect(sniff(Buffer.concat([Buffer.from([0xff, 0xfe]), body]), 'Localizable.strings')).toEqual({ kind: 'text', mime: 'text/plain; charset=utf-16le' });
+    expect(sniff(Buffer.concat([Buffer.from([0xfe, 0xff]), Buffer.from('"ok" = "1";', 'utf16le').swap16()]), 'Localizable.strings')).toEqual({ kind: 'text', mime: 'text/plain; charset=utf-16be' });
+    expect(sniff(body, 'Localizable.strings')).toBeNull();
+  });
+
+  it('a secret is refused whatever it is named after', () => {
+    for (const name of ['.env', '.env.local', '.env.production', 'prod.env', 'server.key', 'cert.pem', '.npmrc', 'id_ed25519', 'secrets.env']) {
+      expect(sniff(Buffer.from('TOKEN=abc\n'), name)).toBeNull();
+    }
+    expect(sniff(Buffer.from('<plist version="1.0"><dict/></plist>'), '.env.plist')).toBeNull();
+  });
+});
+
 describe('sniff: hostile input', () => {
   it('never throws: truncations and byte flips of every fixture answer a kind, a refusal or null', () => {
     let seed = 11;
