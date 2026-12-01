@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildZip, minimalDocx, minimalPdf } from '../../../test/zip.js';
+import { buildBinaryPlist, samplePlist, XML_PLIST } from '../../../test/plist.js';
 import { sniff } from './sniff.js';
 
 const bytes = (...parts: (number[] | string | Buffer)[]) => Buffer.concat(parts.map((p) => (Buffer.isBuffer(p) ? p : typeof p === 'string' ? Buffer.from(p, 'latin1') : Buffer.from(p))));
@@ -68,6 +69,28 @@ describe('sniff: text', () => {
   });
 });
 
+describe('sniff: config and source files (TER-1214)', () => {
+  const UTF8 = { kind: 'text', mime: 'text/plain; charset=utf-8' };
+
+  it.each(['App.entitlements', 'Release.xcconfig', 'Localizable.strings', 'project.pbxproj', 'Cargo.toml', 'setup.cfg', 'gradle.properties', 'build.gradle', 'pom.xml', 'deploy.sh', '.env.example', '.gitignore', 'App.swift', 'env.d.ts'])('%s is text', (name) => {
+    expect(sniff(Buffer.from('chave = valor\n'), name)).toEqual(UTF8);
+  });
+
+  it('UTF-16 with a BOM is text and keeps its charset; UTF-16 without one is not', () => {
+    const body = Buffer.from('"ok" = "Olá";\n', 'utf16le');
+    expect(sniff(Buffer.concat([Buffer.from([0xff, 0xfe]), body]), 'Localizable.strings')).toEqual({ kind: 'text', mime: 'text/plain; charset=utf-16le' });
+    expect(sniff(Buffer.concat([Buffer.from([0xfe, 0xff]), Buffer.from('"ok" = "1";', 'utf16le').swap16()]), 'Localizable.strings')).toEqual({ kind: 'text', mime: 'text/plain; charset=utf-16be' });
+    expect(sniff(body, 'Localizable.strings')).toBeNull();
+  });
+
+  it('a secret is refused whatever it is named after', () => {
+    for (const name of ['.env', '.env.local', '.env.production', 'prod.env', 'server.key', 'cert.pem', '.npmrc', 'id_ed25519', 'secrets.env']) {
+      expect(sniff(Buffer.from('TOKEN=abc\n'), name)).toBeNull();
+    }
+    expect(sniff(Buffer.from('<plist version="1.0"><dict/></plist>'), '.env.plist')).toBeNull();
+  });
+});
+
 describe('sniff: hostile input', () => {
   it('never throws: truncations and byte flips of every fixture answer a kind, a refusal or null', () => {
     let seed = 11;
@@ -87,5 +110,33 @@ describe('sniff: hostile input', () => {
       for (let k = 0; k < random.length; k++) random[k] = rnd(256);
       expect(() => sniff(random, names[rnd(names.length)])).not.toThrow();
     }
+  });
+});
+
+describe('sniff: property lists (TER-1167)', () => {
+  const PLIST = { kind: 'text', mime: 'application/x-plist' };
+
+  it('an XML plist is text, by its <plist> root', () => {
+    expect(sniff(Buffer.from(XML_PLIST), 'dev.termhub.agent.plist')).toEqual(PLIST);
+    expect(sniff(Buffer.from('<plist version="1.0"><array/></plist>'), 'Info.PLIST')).toEqual(PLIST);
+  });
+
+  it('a binary plist is text only when its object table parses', () => {
+    expect(sniff(samplePlist(), 'com.apple.dock.plist')).toEqual(PLIST);
+    expect(sniff(buildBinaryPlist([{ t: 'array', refs: [7] }]), 'quebrado.plist')).toBeNull();
+    expect(sniff(Buffer.concat([Buffer.from('bplist00', 'latin1'), Buffer.alloc(64)]), 'zeros.plist')).toBeNull();
+  });
+
+  it('the name alone never makes a .plist', () => {
+    expect(sniff(Buffer.from('Label = dev.termhub.agent\n'), 'texto.plist')).toBeNull();
+    expect(sniff(Buffer.from('<?xml version="1.0"?><html><script>x</script></html>'), 'pagina.plist')).toBeNull();
+    expect(sniff(Buffer.from([0x7f, 0x45, 0x4c, 0x46, 0, 1, 2, 3]), 'binario.plist')).toBeNull();
+    expect(sniff(Buffer.from([0xc3, 0x28, 0x3c, 0x70, 0x6c]), 'latin.plist')).toBeNull();
+  });
+
+  it('bytes of another kind keep their kind under a .plist name, and plist bytes need the name', () => {
+    expect(sniff(PNG, 'foto.plist')).toEqual({ kind: 'image', mime: 'image/png' });
+    expect(sniff(Buffer.from(XML_PLIST), 'config.txt')).toEqual({ kind: 'text', mime: 'text/plain; charset=utf-8' });
+    expect(sniff(samplePlist(), 'config.bin')).toBeNull();
   });
 });

@@ -1,7 +1,9 @@
 import type { AttachmentKind } from '@termhub/mobile-api';
 import { transcribeUrl, whisperHeaders } from '../../lib/whisper.js';
 import { ExtractError } from './errors.js';
-import { type Extracted, ZIP_EXPANDED_MAX_BYTES, capText } from './parsers.js';
+import { PLIST_MIME, PlistError, binaryPlistToXml, isBinaryPlist } from './plist.js';
+import { type Extracted, TEXT_CAP, ZIP_EXPANDED_MAX_BYTES, capText } from './parsers.js';
+import { decodeTextFile } from './text.js';
 import { EXTRACT_WORKER_HEAP_MB, defaultWorkerUrl, runInWorker } from './worker-runner.js';
 
 export { ExtractError, type ExtractErrorCode, type TranscriptionReason } from './errors.js';
@@ -99,13 +101,25 @@ async function transcribe(kind: 'audio' | 'video', file: Buffer, mime: string, d
   return { text: c.text, meta: { duration_s: typeof body.duration === 'number' ? body.duration : null, language, language_probability: probability, truncated: c.truncated } };
 }
 
-/** The UTF-8 decode stays on this thread: linear and bounded by the upload size. A bad byte is an invalid attachment. */
+/** The decode stays on this thread: linear and bounded by the upload size. A bad byte is an invalid attachment. */
 function decodeText(file: Buffer): Extracted {
   try {
-    const c = capText(new TextDecoder('utf-8', { fatal: true }).decode(file));
+    const c = capText(decodeTextFile(file));
     return { text: c.text, meta: { truncated: c.truncated } };
   } catch {
-    throw new ExtractError('ATTACHMENT_INVALID', 'not utf-8');
+    throw new ExtractError('ATTACHMENT_INVALID', 'not text');
+  }
+}
+
+/** A property list (TER-1167): an XML one is its own text; a binary one becomes the same XML first, never run. */
+function decodePlist(file: Buffer): Extracted {
+  if (!isBinaryPlist(file)) return decodeText(file);
+  try {
+    const c = binaryPlistToXml(file, TEXT_CAP);
+    return { text: c.text, meta: { truncated: c.truncated, plist: 'binary' } };
+  } catch (err) {
+    if (err instanceof PlistError) throw new ExtractError('ATTACHMENT_INVALID', 'invalid binary plist');
+    throw err;
   }
 }
 
@@ -118,7 +132,7 @@ export async function extract(kind: AttachmentKind, file: Buffer, mime: string, 
       return { text: null, meta: dims ? { width: dims.width, height: dims.height } : {} };
     }
     case 'text':
-      return decodeText(file);
+      return mime === PLIST_MIME ? decodePlist(file) : decodeText(file);
     case 'pdf':
     case 'docx':
     case 'xlsx':

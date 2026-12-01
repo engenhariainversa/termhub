@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ATTACHMENT_LIMITS, MAX_ATTACHMENTS_PER_MESSAGE, attachmentStatusText, canRetryAttachment, checkFile, formatBytes, kindFromNameAndMime, patchMessageAttachment, thumbSize } from './attachments';
+import { ACCEPT_ATTRIBUTE, ATTACHMENT_LIMITS, MAX_ATTACHMENTS_PER_MESSAGE, attachmentStatusText, canRetryAttachment, checkFile, formatBytes, kindFromNameAndMime, patchMessageAttachment, thumbSize } from './attachments';
 import type { ChatAttachment, ChatMessage } from './types';
 
 const att = (over: Partial<ChatAttachment> = {}): ChatAttachment => ({
@@ -17,12 +17,33 @@ describe('kindFromNameAndMime', () => {
     expect(kindFromNameAndMime('clip.webm', 'video/webm')).toBe('video');
     expect(kindFromNameAndMime('notas.md', 'text/markdown')).toBe('text');
     expect(kindFromNameAndMime('script.py', '')).toBe('text');
+    // TER-1167: a property list, whatever MIME the browser reports for it.
+    expect(kindFromNameAndMime('Info.plist', 'application/x-plist')).toBe('text');
+    expect(kindFromNameAndMime('com.apple.dock.plist', '')).toBe('text');
+    expect(kindFromNameAndMime('Info.PLIST', 'application/octet-stream')).toBe('text');
+    expect(kindFromNameAndMime('Info.plist', 'text/xml')).toBe('text');
+    // TER-1214: config and source files, the contract's list
+    for (const n of ['App.entitlements', 'Debug.xcconfig', 'Localizable.strings', 'Cargo.toml', 'php.ini', 'gradle.properties', 'build.gradle', 'pom.xml', 'deploy.sh', '.env.example', 'App.swift']) {
+      expect(kindFromNameAndMime(n, ''), n).toBe('text');
+    }
+  });
+
+  it('refuses names that usually hold secrets, whatever they end in (TER-1214)', () => {
+    for (const n of ['.env', '.env.local', 'prod.env', 'server.key', 'cert.pem', '.npmrc', 'id_rsa', '.env.plist']) {
+      expect(kindFromNameAndMime(n, 'text/plain'), n).toBeNull();
+    }
   });
 
   it('knows nothing about svg, html or binaries', () => {
     expect(kindFromNameAndMime('logo.svg', 'image/svg+xml')).toBeNull();
     expect(kindFromNameAndMime('page.html', 'text/html')).toBeNull();
     expect(kindFromNameAndMime('setup.exe', 'application/octet-stream')).toBeNull();
+  });
+});
+
+describe('ACCEPT_ATTRIBUTE', () => {
+  it('offers .plist files in the picker (TER-1167)', () => {
+    expect(ACCEPT_ATTRIBUTE.split(',')).toContain('.plist');
   });
 });
 

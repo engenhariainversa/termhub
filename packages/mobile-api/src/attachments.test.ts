@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ATTACHMENT_LIMITS, MAX_ATTACHMENTS_PER_MESSAGE, TEXT_EXTENSIONS, attachmentStatusText, chatAttachment, formatBytes, hasTextExtension, kindFromNameAndMime } from './attachments.js';
+import { ATTACHMENT_LIMITS, MAX_ATTACHMENTS_PER_MESSAGE, TEXT_EXTENSIONS, attachmentStatusText, chatAttachment, formatBytes, hasPlistExtension, hasTextExtension, isSecretFileName, kindFromNameAndMime } from './attachments.js';
 
 describe('limits table', () => {
   it('is the spec table (§5.2), in bytes', () => {
     expect(ATTACHMENT_LIMITS).toEqual({ image: 10_485_760, pdf: 20_971_520, docx: 20_971_520, xlsx: 20_971_520, audio: 67_108_864, video: 67_108_864, text: 1_048_576 });
     expect(MAX_ATTACHMENTS_PER_MESSAGE).toBe(5);
-    expect(TEXT_EXTENSIONS).toEqual(['.txt', '.md', '.csv', '.json', '.log', '.yaml', '.yml', '.ts', '.js', '.py']);
+    // TER-1214: the first ten stay, so nothing an older client accepted is refused now.
+    expect(TEXT_EXTENSIONS).toEqual(expect.arrayContaining(['.txt', '.md', '.csv', '.json', '.log', '.yaml', '.yml', '.ts', '.js', '.py']));
+    expect(TEXT_EXTENSIONS).not.toContain('.html');
+    expect(TEXT_EXTENSIONS).not.toContain('.svg');
   });
 });
 
@@ -24,6 +27,28 @@ describe('kindFromNameAndMime', () => {
     ['notas.md', 'text/markdown', 'text'],
     ['dados.csv', '', 'text'],
     ['binario.exe', 'application/octet-stream', null],
+    // TER-1167: whatever MIME the picker reports for a property list, it uploads as text.
+    ['Info.plist', 'application/x-plist', 'text'],
+    ['com.apple.dock.PLIST', 'application/octet-stream', 'text'],
+    ['Info.plist', 'text/xml', 'text'],
+    ['Info.plist', 'application/xml', 'text'],
+    // TER-1214: config and source files of everyday work
+    ['App.entitlements', 'application/octet-stream', 'text'],
+    ['Debug.xcconfig', '', 'text'],
+    ['Localizable.strings', '', 'text'],
+    ['Cargo.toml', 'application/toml', 'text'],
+    ['php.ini', '', 'text'],
+    ['gradle.properties', '', 'text'],
+    ['build.gradle', '', 'text'],
+    ['AndroidManifest.xml', 'text/xml', 'text'],
+    ['deploy.sh', 'application/x-sh', 'text'],
+    ['.env.example', '', 'text'],
+    ['.env', '', null],
+    ['.env.local', 'text/plain', null],
+    ['prod.env', '', null],
+    ['server.key', '', null],
+    ['.env.plist', '', null],
+    ['pagina.html', 'text/html', null],
   ])('%s (%s) → %s', (name, mime, kind) => {
     expect(kindFromNameAndMime(name, mime)).toBe(kind);
   });
@@ -32,6 +57,18 @@ describe('kindFromNameAndMime', () => {
     expect(kindFromNameAndMime('a.bin', 'IMAGE/JPEG; charset=binary')).toBe('image');
     expect(hasTextExtension('NOTAS.TXT')).toBe(true);
     expect(hasTextExtension('notas.txt.exe')).toBe(false);
+    // A .plist is not a plain text name: the server accepts it only by its plist content.
+    expect(hasTextExtension('Info.plist')).toBe(false);
+    expect(hasPlistExtension('Info.plist')).toBe(true);
+  });
+
+  it('isSecretFileName: env files, keys and token dotfiles, but not templates (TER-1214)', () => {
+    for (const n of ['.env', '.ENV', '.env.local', '.env.production', 'prod.env', 'app/.env', 'C:\\app\\.env', 'cert.pem', 'server.key', 'AuthKey_X.p8', 'dist.p12', 'release.keystore', 'App.mobileprovision', '.npmrc', '.netrc', 'id_rsa', 'id_ed25519']) {
+      expect(isSecretFileName(n), n).toBe(true);
+    }
+    for (const n of ['.env.example', '.env.sample', '.env.template', '.env.dist', 'environment.ts', 'env.ts', 'env.d.ts', 'vite-env.d.ts', 'Info.plist', 'notas.txt', 'id_rsa.pub', 'keys.json']) {
+      expect(isSecretFileName(n), n).toBe(false);
+    }
   });
 });
 

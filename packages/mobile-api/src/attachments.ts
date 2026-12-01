@@ -20,8 +20,47 @@ export const ATTACHMENT_LIMITS: Record<AttachmentKind, number> = {
   text: 1 * MB,
 };
 export const MAX_ATTACHMENTS_PER_MESSAGE = 5;
-/** A text file must be valid UTF-8 *and* be named like one: a body of text alone is not enough. */
-export const TEXT_EXTENSIONS: readonly string[] = ['.txt', '.md', '.csv', '.json', '.log', '.yaml', '.yml', '.ts', '.js', '.py'];
+/**
+ * A text file must be valid UTF-8 (or UTF-16 with a BOM) *and* be named like one: a body of text alone is
+ * not enough. TER-1214 widened it to the config and source files of everyday work. Web pages and SVG stay
+ * out (they are documents a browser runs), and so does anything named like a secret (`isSecretFileName`).
+ * The web keeps a copy in `apps/web/src/lib/attachments.ts`.
+ */
+export const TEXT_EXTENSIONS: readonly string[] = [
+  // text and data
+  '.txt', '.md', '.markdown', '.rst', '.csv', '.tsv', '.log', '.json', '.jsonc', '.json5', '.yaml', '.yml', '.toml', '.xml', '.sql', '.diff', '.patch', '.srt', '.vtt',
+  // config
+  '.ini', '.cfg', '.conf', '.properties', '.editorconfig', '.gitignore', '.gitattributes', '.dockerignore', '.env.example', '.env.sample', '.env.template',
+  // source
+  '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.py', '.rb', '.go', '.rs', '.java', '.kt', '.kts', '.swift', '.m', '.h', '.c', '.cpp', '.cs', '.php', '.css', '.scss', '.graphql', '.prisma',
+  '.sh', '.bash', '.zsh', '.fish', '.ps1', '.gradle',
+  // Apple and Android projects (a .plist has its own rule: `PLIST_EXTENSION`)
+  '.entitlements', '.xcconfig', '.strings', '.stringsdict', '.pbxproj', '.storyboard', '.xib', '.xcscheme',
+];
+
+/** Env-file templates: named like `.env.*`, but meant to be shared. */
+const ENV_TEMPLATE_SUFFIXES = ['.example', '.sample', '.template', '.dist'];
+
+/**
+ * A name that usually holds credentials: `.env`, `prod.env`, `.env.local` and the like (but not an
+ * `.env.example`), keys and keystores, and the dotfiles that keep tokens. Refused on every path, even when
+ * the rest of the name looks like text, so a secret is never attached by a slip of the picker.
+ */
+export function isSecretFileName(name: string): boolean {
+  const base = (name.split(/[\\/]/).pop() ?? '').toLowerCase();
+  if (base === '.env' || base.endsWith('.env')) return true;
+  if (base.startsWith('.env.') && !ENV_TEMPLATE_SUFFIXES.some((s) => base.endsWith(s))) return true;
+  if (/\.(pem|key|p8|p12|pfx|jks|keystore|mobileprovision)$/.test(base)) return true;
+  return ['.npmrc', '.netrc', '.pgpass', '.pypirc', 'credentials', 'id_rsa', 'id_dsa', 'id_ecdsa', 'id_ed25519'].includes(base);
+}
+/**
+ * A property list (TER-1167) is a text attachment too, XML or binary, but not one of `TEXT_EXTENSIONS`:
+ * the server takes it only when the bytes are a plist, never because of the name.
+ */
+export const PLIST_EXTENSION = '.plist';
+export function hasPlistExtension(name: string): boolean {
+  return !isSecretFileName(name) && name.toLowerCase().endsWith(PLIST_EXTENSION);
+}
 /** The stored MIME of the kinds with one fixed value; images, audio and video keep the sniffed one. */
 export const ATTACHMENT_MIMES = {
   pdf: 'application/pdf',
@@ -33,6 +72,7 @@ export const ATTACHMENT_MIMES = {
 const IMAGE_MIMES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
 
 export function hasTextExtension(name: string): boolean {
+  if (isSecretFileName(name)) return false;
   const lower = name.toLowerCase();
   return TEXT_EXTENSIONS.some((ext) => lower.endsWith(ext));
 }
@@ -47,7 +87,7 @@ export function kindFromNameAndMime(name: string, mime: string): AttachmentKind 
   if (m === ATTACHMENT_MIMES.xlsx || lower.endsWith('.xlsx')) return 'xlsx';
   if (m.startsWith('audio/')) return 'audio';
   if (m.startsWith('video/')) return 'video';
-  if (hasTextExtension(name)) return 'text';
+  if (hasTextExtension(name) || hasPlistExtension(name)) return 'text';
   return null;
 }
 
