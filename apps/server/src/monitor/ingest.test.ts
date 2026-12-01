@@ -8,10 +8,8 @@ const publish = vi.fn();
 vi.mock('./bus.js', () => ({ monitorBus: { publish: (...a: unknown[]) => publish(...a) } }));
 const note = vi.fn(async (..._args: unknown[]) => undefined);
 vi.mock('../chat/tab-questions.js', () => ({ noteHookEvent: (...a: unknown[]) => note(...a) }));
-const schedule = vi.fn();
-const cancel = vi.fn();
 const openReply = vi.fn(async (..._args: unknown[]) => undefined);
-vi.mock('../chat/tab-suggestions.js', () => ({ scheduleTabSuggestion: (...a: unknown[]) => schedule(...a), cancelTabSuggestion: (...a: unknown[]) => cancel(...a), openCodexReply: (...a: unknown[]) => openReply(...a) }));
+vi.mock('../chat/tab-suggestions.js', () => ({ openCodexReply: (...a: unknown[]) => openReply(...a) }));
 const autoSwapOnLimit = vi.fn();
 vi.mock('../control/account-swap.js', () => ({ autoSwapOnLimit: (...a: unknown[]) => autoSwapOnLimit(...a) }));
 const followLaunch = vi.fn();
@@ -222,9 +220,8 @@ describe('ingestHookEvent — tab questions', () => {
 });
 
 describe('ingestHookEvent — close-only events (spec 2026-09-30 tab questions per subagent)', () => {
-  it("a Claude SubagentStop records nothing, cancels no suggestion check and reaches the tab-question service", async () => {
+  it("a Claude SubagentStop records nothing and reaches the tab-question service", async () => {
     note.mockClear();
-    cancel.mockClear();
     const current = tab({ state: 'waiting_permission' });
     const { r, recordEvent, setActivity, setAgentFields } = repos(current);
     const event = { hook_event_name: 'SubagentStop', subagent: true, agent_id: 'ac5724783efd1ee13' };
@@ -232,7 +229,6 @@ describe('ingestHookEvent — close-only events (spec 2026-09-30 tab questions p
     expect(recordEvent).not.toHaveBeenCalled();
     expect(setActivity).not.toHaveBeenCalled();
     expect(setAgentFields).not.toHaveBeenCalled();
-    expect(cancel).not.toHaveBeenCalled();
     expect(note).toHaveBeenCalledTimes(1);
     const [, , passedTab, interpreted] = note.mock.calls[0]!;
     expect(passedTab).toBe(current);
@@ -241,40 +237,13 @@ describe('ingestHookEvent — close-only events (spec 2026-09-30 tab questions p
   });
 });
 
-describe('ingestHookEvent — suggestions', () => {
-  it('a Claude Stop schedules the suggestion check; every event of the tab first cancels a pending one', async () => {
-    schedule.mockClear();
-    cancel.mockClear();
+describe('ingestHookEvent — turn ends', () => {
+  it("a Claude Stop opens no card of its own: Claude Code's next-prompt suggestion is not offered (TER-1222)", async () => {
+    openReply.mockClear();
     const { r } = repos(tab({ state: 'working' }));
-    await ingestHookEvent(r, log, { machineId: 'm1', tool: 'claude', session: 'th-t1', event: { hook_event_name: 'Stop' } });
-    expect(cancel).toHaveBeenCalledWith('t1');
-    expect(schedule).toHaveBeenCalledWith(r, log, 't1', { context: null, backgroundTasks: 0 });
-    expect(cancel.mock.invocationCallOrder[0]!).toBeLessThan(schedule.mock.invocationCallOrder[0]!);
-  });
-
-  it("hands the Stop's own message and running background count to the check", async () => {
-    schedule.mockClear();
-    const { r } = repos(tab({ state: 'working' }));
-    const event = { hook_event_name: 'Stop', last_assistant_message: 'Vigiando o CI.', background_tasks: [{ id: 'b1', type: 'shell', status: 'running' }] };
+    const event = { hook_event_name: 'Stop', last_assistant_message: 'Quer que eu faça o commit?' };
     await ingestHookEvent(r, log, { machineId: 'm1', tool: 'claude', session: 'th-t1', event });
-    expect(schedule).toHaveBeenCalledWith(r, log, 't1', { context: 'Vigiando o CI.', backgroundTasks: 1 });
-  });
-
-  it('any other event only cancels — even one the interpreter ignores', async () => {
-    schedule.mockClear();
-    cancel.mockClear();
-    const { r } = repos(tab({ state: 'waiting_input' }));
-    await ingestHookEvent(r, log, pre('Edit'));
-    await ingestHookEvent(r, log, { machineId: 'm1', tool: 'claude', session: 'th-t1', event: { hook_event_name: 'SomethingNew' } });
-    expect(cancel).toHaveBeenCalledTimes(2);
-    expect(schedule).not.toHaveBeenCalled();
-  });
-
-  it('a Codex turn end is not a Claude Stop', async () => {
-    schedule.mockClear();
-    const { r } = repos(tab({ state: 'working' }));
-    await ingestHookEvent(r, log, { machineId: 'm1', tool: 'codex', session: 'th-t1', event: { type: 'agent-turn-complete', 'last-assistant-message': 'ok' } });
-    expect(schedule).not.toHaveBeenCalled();
+    expect(openReply).not.toHaveBeenCalled();
   });
 
   it("meters the tab's usage on a main-thread Stop (Claude or Codex), never on a subagent's", async () => {
@@ -289,7 +258,6 @@ describe('ingestHookEvent — suggestions', () => {
     await ingestHookEvent(codex.r, log, { machineId: 'm1', tool: 'codex', session: 'th-t1', event: { hook_event_name: 'Stop', last_assistant_message: 'Pronto.' } });
     await vi.waitFor(() => expect(codex.latestByTab).toHaveBeenCalledWith('t1'));
     expect((log as unknown as { warn: ReturnType<typeof vi.fn> }).warn).not.toHaveBeenCalledWith(expect.anything(), 'automation: tab usage failed');
-    schedule.mockClear(); // the Claude Stops above scheduled a suggestion check
   });
 });
 
@@ -304,7 +272,6 @@ describe('ingestHookEvent — a Codex Stop that asks a question', () => {
     expect(openReply).toHaveBeenCalledTimes(1);
     expect(openReply).toHaveBeenCalledWith(r, log, 't1', 'Rodo os testes?');
     expect(note.mock.invocationCallOrder[0]!).toBeLessThan(openReply.mock.invocationCallOrder[0]!);
-    expect(schedule).not.toHaveBeenCalled();
   });
 
   it('hands over the whole message, not the capped state text', async () => {
@@ -489,10 +456,9 @@ describe('ingestHookEvent — a Cursor session that just started (TER-1122)', ()
 });
 
 describe('ingestHookEvent — an event the repository dropped', () => {
-  it('ends as ignored: nothing is published, no card is touched, no suggestion check is scheduled', async () => {
+  it('ends as ignored: nothing is published, no card is touched', async () => {
     publish.mockClear();
     note.mockClear();
-    schedule.mockClear();
     const current = tab({ state: 'working', state_tool: 'cursor' });
     const { r } = repos(current);
     (r.tabs.recordEvent as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ tab: current, event: null, rearm: null });
@@ -502,7 +468,6 @@ describe('ingestHookEvent — an event the repository dropped', () => {
     expect(res).toEqual({ ok: false, reason: 'ignored' });
     expect(publish).not.toHaveBeenCalled();
     expect(note).not.toHaveBeenCalled();
-    expect(schedule).not.toHaveBeenCalled();
   });
   it('a subagent tool call dropped while the tab waits still closes that subagent\'s own card (TER-615)', async () => {
     publish.mockClear();

@@ -360,9 +360,10 @@ function tabSuggestionView(s: MockTabSuggestion): TTabSuggestion {
   return view as TTabSuggestion;
 }
 
-/** The canned suggestion a `sugest…` message makes the tab `api` show. */
+/** The canned Codex reply card a `sugest…` message makes the tab `api` show (TER-1222: the chat no longer shows
+ *  Claude Code's next-prompt suggestion, so the mock raises the kind it still does). */
 function createTabSuggestion(state: MockState, now: number, conversationId: string): MockTabSuggestion {
-  const suggestion: MockTabSuggestion = { id: randomId(10), conversation_id: conversationId, tab_id: 't-api', tab_name: 'api', kind: 'suggestion', payload: { text: 'commit it', context: 'Criei o arquivo notes.txt com a linha hello.\n\nQuer que eu faça o commit?' }, status: 'open', answer: null, error_code: null, created_at: new Date(now).toISOString(), answered_at: null, closed_at: null };
+  const suggestion: MockTabSuggestion = { id: randomId(10), conversation_id: conversationId, tab_id: 't-api', tab_name: 'api', kind: 'suggestion', payload: { text: '', context: 'Criei o arquivo notes.txt com a linha hello.\n\nQuer que eu faça o commit?', agent: 'codex' }, status: 'open', answer: null, error_code: null, created_at: new Date(now).toISOString(), answered_at: null, closed_at: null };
   state.tabSuggestions.push(suggestion);
   return suggestion;
 }
@@ -477,7 +478,7 @@ function pickAnswer(text: string): AnswerOutcome {
   }
   if (/pergunta/.test(text)) return { kind: 'tab_question', text: 'A aba api tem uma pergunta para você — responda no card.' };
   if (/permiss/.test(text)) return { kind: 'tab_permission', text: 'A aba api pede permissão — responda no card.' };
-  if (/sugest/.test(text)) return { kind: 'tab_suggestion', text: 'A aba api sugere um próximo passo — veja o card.' };
+  if (/sugest/.test(text)) return { kind: 'tab_suggestion', text: 'A aba api fez uma pergunta — veja o card.' };
   if (/limite/.test(text)) return { kind: 'tab_limit', text: 'A aba api atingiu o limite de uso da conta — veja o card.' };
   if (/subagente/.test(text)) return { kind: 'subagent', text: 'Chamei uma subagente para isso — acompanhe no painel.' };
   if (/avise/.test(text)) return { kind: 'watch', text: 'Combinado: aviso quando o PR #511 for mergeado ou o CI ficar vermelho.' };

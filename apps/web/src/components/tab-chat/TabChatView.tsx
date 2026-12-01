@@ -8,6 +8,7 @@ import { DropdownMenu, type MenuItem } from '../DropdownMenu';
 import { Modal } from '../Modal';
 import { TabQuestionCard } from '../chat/TabQuestionCard';
 import { TabSuggestionCard } from '../chat/TabSuggestionCard';
+import { isOfferedSuggestion } from '../chat/tab-suggestion-text';
 import { TabChatComposer } from './TabChatComposer';
 import { TabChatRowView } from './TabChatRows';
 import { TabChatStartAgent } from './TabChatStartAgent';
@@ -90,7 +91,7 @@ export function TabChatView({ tabId, projectId, machineId, active, onShowTermina
   const working = chat.tab?.state === 'working' && !chat.tab.background;
   const rows = useMemo(() => buildRows(chat.items, working), [chat.items, working]);
   const openQuestions = chat.questions.filter((q) => q.status === 'open' || q.id === chat.answeringQuestionId || chat.questionErrors[q.id]);
-  const openSuggestions = chat.suggestions.filter((s) => s.status === 'open' || s.id === chat.busySuggestionId);
+  const openSuggestions = chat.suggestions.filter((s) => isOfferedSuggestion(s) && (s.status === 'open' || s.id === chat.busySuggestionId));
 
   // --- Scroll ---------------------------------------------------------------
   const listRef = useRef<HTMLDivElement>(null);

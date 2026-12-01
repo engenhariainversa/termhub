@@ -12,7 +12,7 @@ import { lastNonBlankLines, permissionDialogVisible } from './permission-dialog.
 import { asHttp, codeOf, scopedTabOfRow } from './tab-question-answer.js';
 import { CONTROL_CHARS_RE, typedText, type SuggestionPayload } from './tab-question-payload.js';
 import { publishTabQuestions } from './tab-questions.js';
-import { readSuggestion, SUGGESTION_CAPTURE_LINES } from './tab-suggestions.js';
+import { SUGGESTION_CAPTURE_LINES } from './tab-suggestions.js';
 
 type Log = Pick<FastifyBaseLogger, 'info' | 'warn'>;
 
@@ -67,9 +67,9 @@ const suggestionRow = async (ctx: ControlContext, id: string) => {
 };
 
 /**
- * Sends a tab's suggestion from its card (spec §6.2). In order: `terminals:write`, the row through its
- * owner, the body, the tab through the scope (404), still open and still the tab's latest (409), the live
- * prompt still shows the same suggestion (else 409 and the card closes), the claim (409 for the loser of
+ * Sends a Codex reply or a resume line from its card (spec §6.2). In order: `terminals:write`, the row through
+ * its owner, the body, the tab through the scope (404), still open and still the tab's latest (409), the live
+ * check of the tab (else 409 and the card closes), the claim (409 for the loser of
  * a double click), then the text and Enter. A failure after the claim leaves the row `failed` and answers
  * 502. Logs ids and counts only — never the text.
  */
@@ -79,9 +79,12 @@ export async function sendTabSuggestion(ctx: ControlContext, id: string, raw: un
   const userId = ctx.scope.user.id;
   const row = await suggestionRow(ctx, id);
   const exited = (row.payload as SuggestionPayload).exited === true;
+  const isCodex = (row.payload as SuggestionPayload).agent === 'codex';
+  // A Claude Code next-prompt suggestion (neither a resume nor a Codex reply) is no longer offered (TER-1222):
+  // a card an old app still shows answers as stale, the way a suggestion that left the prompt does.
+  if (!exited && !isCodex) throw suggestionChanged();
   const { text } = (exited ? resumeSendBody : suggestionSendBody).parse(raw);
   const suggested = (row.payload as SuggestionPayload).text;
-  const isCodex = (row.payload as SuggestionPayload).agent === 'codex';
   const { tab, machine } = await scopedTabOfRow(ctx, row, deps.log);
   if (row.status !== 'open') throw suggestionChanged();
   const latest = await ctx.repos.tabQuestions.findOpenForTab(tab.id);
@@ -92,11 +95,7 @@ export async function sendTabSuggestion(ctx: ControlContext, id: string, raw: un
     assertTerminal(tab);
     // an agent moving between instances (a deploy) gets a few seconds to attach before it is called offline
     if (!(await agents.awaitAgent(machine))) throw offline();
-    stale = exited
-      ? await exitedStale(tab, machine, tab.tmux_session)
-      : isCodex
-      ? codexReplyStale(tab, await captureScreen(machine, tab.tmux_session, SUGGESTION_CAPTURE_LINES))
-      : (await readSuggestion(machine, tab.tmux_session)) !== suggested;
+    stale = exited ? await exitedStale(tab, machine, tab.tmux_session) : codexReplyStale(tab, await captureScreen(machine, tab.tmux_session, SUGGESTION_CAPTURE_LINES));
   } catch (err) {
     // agentRpc turns a connection that dropped mid-call into a bare 503 (toHttpError)
     throw asHttp(err instanceof HttpError && err.statusCode === 503 ? offline() : err);

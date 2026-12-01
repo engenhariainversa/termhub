@@ -214,7 +214,7 @@ describe('chatTimeline — tab questions', () => {
 });
 
 describe('tab suggestions', () => {
-  const suggestion = (over: Partial<TabSuggestion> = {}): TabSuggestion => ({ id: 's1', tab_id: 't1', tab_name: 'api', kind: 'suggestion', payload: { text: 'commit it' }, status: 'open', answer: null, error_code: null, created_at: T1, answered_at: null, closed_at: null, ...over });
+  const suggestion = (over: Partial<TabSuggestion> = {}): TabSuggestion => ({ id: 's1', tab_id: 't1', tab_name: 'api', kind: 'suggestion', payload: { text: '', context: 'Quer que eu faça o deploy?', agent: 'codex' }, status: 'open', answer: null, error_code: null, created_at: T1, answered_at: null, closed_at: null, ...over });
   const message = (id: string, created_at: string): ChatMessage => ({ id, conversation_id: 'c1', role: 'assistant', text: 'x', error_code: null, created_at }) as ChatMessage;
 
   it('interleaves a suggestion by created_at, after the message of the same instant', () => {
@@ -224,6 +224,13 @@ describe('tab suggestions', () => {
 
   it('follows the message window like a question card', () => {
     expect(chatTimeline([message('m1', T1)], [], [], [suggestion({ created_at: T0 })])).toHaveLength(1);
+  });
+
+  it('leaves out a Claude Code next-prompt suggestion; keeps a resume card (TER-1222)', () => {
+    const claude = suggestion({ id: 's-claude', payload: { text: 'commit it' } });
+    const resume = suggestion({ id: 's-resume', payload: { text: 'claude --continue', exited: true } });
+    const entries = chatTimeline([message('m1', T0)], [], [], [claude, resume]);
+    expect(entries.map((e) => (e.kind === 'tab_suggestion' ? e.suggestion.id : e.kind))).toEqual(['message', 's-resume']);
   });
 });
 
@@ -248,7 +255,7 @@ describe('chatTimeline — surfaced cards', () => {
   });
 
   it('orders a suggestion by surfaced_at too', () => {
-    const s: TabSuggestion = { id: 's1', tab_id: 't1', tab_name: 'api', kind: 'suggestion', payload: { text: 'x' }, status: 'open', answer: null, error_code: null, created_at: T0, surfaced_at: T3, answered_at: null, closed_at: null };
+    const s: TabSuggestion = { id: 's1', tab_id: 't1', tab_name: 'api', kind: 'suggestion', payload: { text: '', agent: 'codex' }, status: 'open', answer: null, error_code: null, created_at: T0, surfaced_at: T3, answered_at: null, closed_at: null };
     expect(chatTimeline([message({ id: 'm1', created_at: T0 }), message({ id: 'm2', created_at: T2 })], [], [], [s]).map(idOf)).toEqual(['m1', 'm2', 's1']);
   });
 

@@ -124,6 +124,15 @@ const queueKey = (agent: string | null): string => agent ?? '';
 /** `listByConversation`'s windows, one per kind of row. */
 export const LIST_QUESTIONS_MAX = 200;
 export const LIST_SUGGESTIONS_MAX = 50;
+
+/**
+ * The `suggestion` rows a screen still shows: a Codex reply card (`agent`) and a resume card (`exited`).
+ * Claude Code's next-prompt suggestion is no longer offered (TER-1222); its rows were deleted, and one the
+ * previous release opens during a deploy stays off every list.
+ */
+const OFFERED_SUGGESTION: Prisma.TabQuestionWhereInput = { OR: [{ payload: { path: ['agent'], equals: 'codex' } }, { payload: { path: ['exited'], equals: true } }] };
+/** A row of a Claude Code next-prompt suggestion (TER-1222): left out wherever rows are listed. */
+const RETIRED_SUGGESTION: Prisma.TabQuestionWhereInput = { kind: 'suggestion', NOT: OFFERED_SUGGESTION };
 /** `listOpenChoicesForUser`'s window (`list_tab_questions`): the newest 50 open cards. */
 export const LIST_OPEN_CHOICES_MAX = 50;
 
@@ -358,7 +367,7 @@ export class TabQuestionsRepository {
    */
   async listOpenForTab(tabId: string, userId: string): Promise<TabQuestion[]> {
     const rows = await this.db.tabQuestion.findMany({
-      where: { tabId, status: 'open', conversation: { userId } },
+      where: { tabId, status: 'open', conversation: { userId }, NOT: RETIRED_SUGGESTION },
       include: withOwner,
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
@@ -665,7 +674,7 @@ export class TabQuestionsRepository {
     const newest = [{ createdAt: 'desc' as const }, { id: 'desc' as const }];
     const [questions, suggestions] = await Promise.all([
       this.db.tabQuestion.findMany({ where: { conversationId, kind: { not: 'suggestion' } }, include: withOwner, orderBy: newest, take: LIST_QUESTIONS_MAX }),
-      this.db.tabQuestion.findMany({ where: { conversationId, kind: 'suggestion' }, include: withOwner, orderBy: newest, take: LIST_SUGGESTIONS_MAX }),
+      this.db.tabQuestion.findMany({ where: { conversationId, kind: 'suggestion', ...OFFERED_SUGGESTION }, include: withOwner, orderBy: newest, take: LIST_SUGGESTIONS_MAX }),
     ]);
     const rows = [...questions, ...suggestions].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     return rows.map(mapQuestion);

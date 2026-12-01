@@ -7,18 +7,21 @@ import type { TabSuggestion } from '../../lib/types';
 
 afterEach(() => cleanup());
 
-const open = (over: Partial<TabSuggestion> = {}): TabSuggestion => ({ id: 's1', tab_id: 't1', tab_name: 'api', kind: 'suggestion', payload: { text: 'commit it' }, status: 'open', answer: null, error_code: null, created_at: '', answered_at: null, closed_at: null, ...over });
+const open = (over: Partial<TabSuggestion> = {}): TabSuggestion => ({ id: 's1', tab_id: 't1', tab_name: 'api', kind: 'suggestion', payload: { text: '', agent: 'codex' }, status: 'open', answer: null, error_code: null, created_at: '', answered_at: null, closed_at: null, ...over });
+/** A resume card (TER-643): the tab's agent exited; the card holds the line that resumes it. */
+const resume = (over: Partial<TabSuggestion> = {}): TabSuggestion => open({ payload: { text: 'codex --no-alt-screen resume --last', agent: 'codex', exited: true, last_at: null }, ...over });
 
-it('"«api» sugere:" with the text editable; Enviar sends it as edited, Dispensar dismisses', () => {
+it('a Codex reply card: "«api» terminou — o Codex perguntou:", answer field; Enviar sends it trimmed, Dispensar dismisses', () => {
   const onSend = vi.fn();
   const onDismiss = vi.fn();
   render(<TabSuggestionCard suggestion={open()} busy={false} onSend={onSend} onDismiss={onDismiss} />);
-  expect(screen.getByText('«api» terminou — o Claude Code sugere:')).toBeInTheDocument();
-  const field = screen.getByLabelText('Sugestão do Claude Code (opcional — edite ou dispense)');
-  expect(field).toHaveValue('commit it');
-  fireEvent.change(field, { target: { value: '  commit it and push ' } });
+  expect(screen.getByText('«api» terminou — o Codex perguntou:')).toBeInTheDocument();
+  expect(screen.getByText('Responda aqui ou na aba.')).toBeInTheDocument();
+  const field = screen.getByPlaceholderText('Sua resposta');
+  expect(field).toHaveValue('');
+  fireEvent.change(field, { target: { value: '  sim, pode seguir ' } });
   fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
-  expect(onSend).toHaveBeenCalledWith('commit it and push');
+  expect(onSend).toHaveBeenCalledWith('sim, pode seguir');
   fireEvent.click(screen.getByRole('button', { name: 'Dispensar' }));
   expect(onDismiss).toHaveBeenCalled();
 });
@@ -28,34 +31,36 @@ it('Enviar is disabled while sending or with an empty field', () => {
   expect(screen.getByRole('button', { name: 'Enviar' })).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Dispensar' })).toBeDisabled();
   rerender(<TabSuggestionCard suggestion={open()} busy={false} onSend={vi.fn()} onDismiss={vi.fn()} />);
-  fireEvent.change(screen.getByLabelText('Sugestão do Claude Code (opcional — edite ou dispense)'), { target: { value: '   ' } });
+  expect(screen.getByRole('button', { name: 'Enviar' })).toBeDisabled();
+  fireEvent.change(screen.getByPlaceholderText('Sua resposta'), { target: { value: '   ' } });
   expect(screen.getByRole('button', { name: 'Enviar' })).toBeDisabled();
 });
 
-it('a card with no tab name says "Uma aba terminou — o Claude Code sugere:"', () => {
+it('a card with no tab name says "Uma aba terminou — o Codex perguntou:"', () => {
   render(<TabSuggestionCard suggestion={open({ tab_name: null })} busy={false} onSend={vi.fn()} onDismiss={vi.fn()} />);
-  expect(screen.getByText('Uma aba terminou — o Claude Code sugere:')).toBeInTheDocument();
+  expect(screen.getByText('Uma aba terminou — o Codex perguntou:')).toBeInTheDocument();
 });
 
-it('says an open suggestion needs no answer; a closed card does not', () => {
+it('an open card shows its hint; a closed card does not', () => {
   const { rerender } = render(<TabSuggestionCard suggestion={open()} busy={false} onSend={vi.fn()} onDismiss={vi.fn()} />);
-  expect(screen.getByText('Não precisa responder.')).toBeInTheDocument();
+  expect(screen.getByText('Responda aqui ou na aba.')).toBeInTheDocument();
   rerender(<TabSuggestionCard suggestion={open({ id: 's2', status: 'dismissed' })} busy={false} onSend={vi.fn()} onDismiss={vi.fn()} />);
-  expect(screen.queryByText('Não precisa responder.')).not.toBeInTheDocument();
+  expect(screen.queryByText('Responda aqui ou na aba.')).not.toBeInTheDocument();
 });
 
 it.each([
-  [open({ status: 'answered', answer: { text: 'commit it and push' } }), 'commit it and push', 'Enviada'],
-  [open({ status: 'dismissed' }), 'commit it', 'Dispensada'],
-  [open({ status: 'answered_in_tab' }), 'commit it', 'Respondida na aba'],
-  [open({ status: 'expired' }), 'commit it', 'Expirada'],
-  [open({ status: 'failed', error_code: 'MACHINE_OFFLINE', answer: { text: 'commit it' } }), 'commit it', 'Falhou — a máquina está offline'],
+  [open({ status: 'answered', answer: { text: 'sim, pode seguir' } }), 'sim, pode seguir', 'Enviada'],
+  [resume({ status: 'dismissed' }), 'codex --no-alt-screen resume --last', 'Dispensada'],
+  [resume({ status: 'answered_in_tab' }), 'codex --no-alt-screen resume --last', 'Respondida na aba'],
+  [resume({ status: 'expired' }), 'codex --no-alt-screen resume --last', 'Expirada'],
+  [open({ status: 'failed', error_code: 'MACHINE_OFFLINE', answer: { text: 'sim' } }), 'sim', 'Falhou — a máquina está offline'],
 ])('a closed card is read-only and says how it ended (%#)', (s, text, label) => {
   render(<TabSuggestionCard suggestion={s} busy={false} onSend={vi.fn()} onDismiss={vi.fn()} />);
   expect(screen.getByText(text)).toBeInTheDocument();
   expect(screen.getByText(label)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Enviar' })).toBeNull();
-  expect(screen.queryByLabelText('Sugestão do Claude Code (opcional — edite ou dispense)')).toBeNull();
+  expect(screen.queryByPlaceholderText('Sua resposta')).toBeNull();
+  expect(screen.queryByLabelText('Comando para retomar (edite ou dispense)')).toBeNull();
 });
 
 it('shows the error it is given', () => {
@@ -66,7 +71,7 @@ it('shows the error it is given', () => {
 const CONTEXT = `Criei o arquivo notes.txt.\n\n${'Detalhe. '.repeat(10).trim()}\n\nQuer que eu faça o commit?`;
 
 it('shows the message it answers: the last paragraph, the whole message on demand (spec 2026-09-26 §6.4)', () => {
-  render(<TabSuggestionCard suggestion={open({ payload: { text: 'C, pode seguir', context: CONTEXT } })} busy={false} onSend={vi.fn()} onDismiss={vi.fn()} />);
+  render(<TabSuggestionCard suggestion={open({ payload: { text: '', context: CONTEXT, agent: 'codex' } })} busy={false} onSend={vi.fn()} onDismiss={vi.fn()} />);
   expect(screen.getByText('Quer que eu faça o commit?')).toBeInTheDocument();
   expect(screen.queryByText(/Criei o arquivo/)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Ver mensagem inteira' }));
@@ -76,16 +81,16 @@ it('shows the message it answers: the last paragraph, the whole message on deman
 });
 
 it('a one-paragraph message has nothing to expand; no message, no quote', () => {
-  const { rerender, container } = render(<TabSuggestionCard suggestion={open({ payload: { text: 'commit it', context: 'Quer que eu faça o commit?' } })} busy={false} onSend={vi.fn()} onDismiss={vi.fn()} />);
+  const { rerender, container } = render(<TabSuggestionCard suggestion={open({ payload: { text: '', context: 'Quer que eu faça o commit?', agent: 'codex' } })} busy={false} onSend={vi.fn()} onDismiss={vi.fn()} />);
   expect(screen.getByText('Quer que eu faça o commit?')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Ver mensagem inteira' })).toBeNull();
-  rerender(<TabSuggestionCard suggestion={open({ payload: { text: 'commit it', context: null } })} busy={false} onSend={vi.fn()} onDismiss={vi.fn()} />);
+  rerender(<TabSuggestionCard suggestion={open({ payload: { text: '', context: null, agent: 'codex' } })} busy={false} onSend={vi.fn()} onDismiss={vi.fn()} />);
   expect(container.querySelector('blockquote')).toBeNull();
 });
 
 it('a closed card keeps the message, collapsed, under its old title', () => {
-  render(<TabSuggestionCard suggestion={open({ status: 'answered', answer: { text: 'C, pode seguir' }, payload: { text: 'C, pode seguir', context: CONTEXT } })} busy={false} onSend={vi.fn()} onDismiss={vi.fn()} />);
-  expect(screen.getByText('«api» sugere:')).toBeInTheDocument();
+  render(<TabSuggestionCard suggestion={open({ status: 'answered', answer: { text: 'C, pode seguir' }, payload: { text: '', context: CONTEXT, agent: 'codex' } })} busy={false} onSend={vi.fn()} onDismiss={vi.fn()} />);
+  expect(screen.getByText('«api» perguntou; você respondeu:')).toBeInTheDocument();
   expect(screen.getByText('Quer que eu faça o commit?')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Ver mensagem inteira' })).toBeInTheDocument();
 });
@@ -111,12 +116,15 @@ it('a closed Codex reply card says the tab asked and the person answered', () =>
   expect(screen.getByText('sim')).toBeInTheDocument();
 });
 
-it('a resume card (TER-643): the agent exited, the line is editable and Enviar types it', () => {
+it('a resume card (TER-643): the agent exited, the line is editable and Enviar types it as edited', () => {
   const onSend = vi.fn();
-  render(<TabSuggestionCard suggestion={open({ payload: { text: 'codex --no-alt-screen resume --last', agent: 'codex', exited: true, last_at: null } })} busy={false} onSend={onSend} onDismiss={vi.fn()} />);
+  render(<TabSuggestionCard suggestion={resume()} busy={false} onSend={onSend} onDismiss={vi.fn()} />);
   expect(screen.getByText('«api» parou: o agente encerrou sem terminar o turno.')).toBeInTheDocument();
   const field = screen.getByLabelText('Comando para retomar (edite ou dispense)');
   expect(field).toHaveValue('codex --no-alt-screen resume --last');
+  expect(screen.getByText('Envie o comando para retomar a sessão na aba, ou dispense.')).toBeInTheDocument();
+  expect(screen.queryByPlaceholderText('Sua resposta')).toBeNull();
+  fireEvent.change(field, { target: { value: ' codex resume --last ' } });
   fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
-  expect(onSend).toHaveBeenCalledWith('codex --no-alt-screen resume --last');
+  expect(onSend).toHaveBeenCalledWith('codex resume --last');
 });

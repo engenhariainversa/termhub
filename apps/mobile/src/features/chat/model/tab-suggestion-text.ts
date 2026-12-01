@@ -10,9 +10,13 @@ const FAILURE_TEXT: Record<string, string> = {
 };
 
 /**
- * While open the card offers Claude Code's suggestion for a tab that finished its turn — it asks nothing (spec
- * 2026-09-26 TER-203 §5); once closed it says what the tab had suggested. Keep in step with the web's copy.
+ * A `suggestion` row the chat still shows (TER-1222 retired Claude Code's next-prompt suggestion): a Codex
+ * reply card, or the resume card of a tab whose agent exited. A row of the retired kind (one kept in storage
+ * from before, or one the previous server release opened during a deploy) is left out of every list.
  */
+export const isOfferedSuggestion = (s: { payload: { agent?: string | null; exited?: boolean | null } }): boolean => s.payload.agent === 'codex' || s.payload.exited === true;
+
+/** The card's title: a resume card says the tab stopped; a Codex reply card, that the Codex asked. Keep in step with the web's copy. */
 export const suggestionTitle = (s: TabSuggestion): string => {
   if (s.payload.exited) {
     // TER-643: the tab's agent exited without finishing its turn; the card offers the line that resumes it.
@@ -20,24 +24,14 @@ export const suggestionTitle = (s: TabSuggestion): string => {
     return s.status === 'open' ? t('{{who}} parou: o agente encerrou sem terminar o turno.', { who }) : t('{{who}} parou; comando para retomar:', { who });
   }
   const tab = s.tab_name;
-  if (s.status === 'open') {
-    if (s.payload.agent === 'codex') return tab ? t('«{{tab}}» terminou — o Codex perguntou:', { tab }) : t('Uma aba terminou — o Codex perguntou:');
-    return tab ? t('«{{tab}}» terminou — o Claude Code sugere:', { tab }) : t('Uma aba terminou — o Claude Code sugere:');
-  }
-  if (s.payload.agent === 'codex') {
-    // A Codex reply card asked; the chat's answer (sent, or claimed and failed) is what the card shows under it.
-    if (s.status === 'answered' || s.status === 'failed') return tab ? t('«{{tab}}» perguntou; você respondeu:', { tab }) : t('Uma aba perguntou; você respondeu:');
-    return tab ? t('«{{tab}}» perguntou:', { tab }) : t('Uma aba perguntou:');
-  }
-  return tab ? t('«{{tab}}» sugere:', { tab }) : t('Uma aba sugere:');
+  if (s.status === 'open') return tab ? t('«{{tab}}» terminou — o Codex perguntou:', { tab }) : t('Uma aba terminou — o Codex perguntou:');
+  // A Codex reply card asked; the chat's answer (sent, or claimed and failed) is what the card shows under it.
+  if (s.status === 'answered' || s.status === 'failed') return tab ? t('«{{tab}}» perguntou; você respondeu:', { tab }) : t('Uma aba perguntou; você respondeu:');
+  return tab ? t('«{{tab}}» perguntou:', { tab }) : t('Uma aba perguntou:');
 };
 
-/** Under an open card's title: a suggestion never needs an answer (spec 2026-09-26 TER-203 §5). A
- * translation key, shown as `t(SUGGESTION_HINT)` (`suggestionHint` already translates it). */
-export const SUGGESTION_HINT = tk('Não precisa responder.');
-
 /** A Codex reply card (`payload.agent === 'codex'`) is a question ending the Codex's turn: the person
- * answers. A translation key, like `SUGGESTION_HINT`. */
+ * answers. A translation key, shown as `t(CODEX_REPLY_HINT)` (`suggestionHint` already translates it). */
 export const CODEX_REPLY_HINT = tk('Responda aqui ou na aba.');
 /** The empty input of a Codex reply card, and its accessible name: a translation key, shown as
  * `t(CODEX_REPLY_PLACEHOLDER)`. */
@@ -56,14 +50,14 @@ export const suggestionHint = (s: TabSuggestion): string => {
     const send = t('Envie o comando para retomar a sessão na aba, ou dispense.');
     return last ? `${t('Última atividade às {{time}}.', { time: last })} ${send}` : send;
   }
-  return t(s.payload.agent === 'codex' ? CODEX_REPLY_HINT : SUGGESTION_HINT);
+  return t(CODEX_REPLY_HINT);
 };
 
 /** A Codex reply card asks for an answer; every other card holds a line to edit (TER-643: a resume card of Codex too). */
 export const isReplyCard = (s: TabSuggestion): boolean => s.payload.agent === 'codex' && !s.payload.exited;
 
-/** The label over the editable line. */
-export const suggestionFieldLabel = (s: TabSuggestion): string => (s.payload.exited ? t('Comando para retomar (edite ou dispense)') : t('Sugestão do Claude Code (opcional — edite ou dispense)'));
+/** The label over the editable line: only a resume card has one (a Codex reply card takes an answer). */
+export const suggestionFieldLabel = (): string => t('Comando para retomar (edite ou dispense)');
 
 /** The editable line's length cap, the server's: a resume line (an automatic tab's runs to about 3 KB) is
  *  sourced from a file on the machine and takes up to 16 000 characters (TER-988); any other text, 2000.

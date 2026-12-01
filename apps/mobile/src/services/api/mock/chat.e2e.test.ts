@@ -874,7 +874,7 @@ it('a message containing sugestão raises a tab suggestion; sending it once work
   await api.sendMessage(auth, { text: 'alguma sugestão?', project_id: 'p-termhub' });
   await jest.advanceTimersByTimeAsync(5000);
   const opened = collected.events.find((e): e is Extract<TChatEvent, { type: 'tab_suggestion' }> => e.type === 'tab_suggestion');
-  expect(opened?.suggestion).toMatchObject({ kind: 'suggestion', status: 'open', tab_name: 'api', payload: { text: 'commit it' } });
+  expect(opened?.suggestion).toMatchObject({ kind: 'suggestion', status: 'open', tab_name: 'api', payload: { text: '', agent: 'codex' } });
   const id = opened!.suggestion.id;
   expect((await api.chat(auth, 'p-termhub')).tab_suggestions.map((s) => s.id)).toContain(id);
   expect((await api.chat(auth, 'p-termhub')).tab_questions.map((q) => q.id)).not.toContain(id);

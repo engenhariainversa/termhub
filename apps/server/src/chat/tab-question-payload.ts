@@ -77,9 +77,9 @@ export interface PermissionPayload {
   hint?: string;
 }
 /**
- * Claude Code's dimmed next prompt, read off the tab's screen (spec 2026-09-25 tab suggestions §6.1), and the
- * agent's last message it answers — the tab's `state_text` at the check, cleaned (spec 2026-09-26 §6.2).
- * `context` is absent on rows stored before it existed; the view always sends it (null then).
+ * A `suggestion` row: a Codex reply card (`agent`, empty `text`, the question in `context`) or a resume card
+ * (`exited`, the line in `text`). Claude Code's dimmed next prompt (no `agent`, no `exited`) was retired with
+ * TER-1222: such rows were deleted and are left off every list. `context` may be absent (null on the wire).
  */
 export interface SuggestionPayload {
   text: string;

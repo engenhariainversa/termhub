@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PLACEHOLDER, promptSuggestion, renderStyled } from './ansi.js';
+import { renderStyled } from './ansi.js';
 
 const fx = (name: string) => readFileSync(join(import.meta.dirname, '../chat/fixtures/tab-suggestions', name), 'utf8');
 const suggestion = { ansi: fx('screen-suggestion.ansi'), txt: fx('screen-suggestion.txt') };
@@ -40,35 +40,6 @@ describe('renderStyled', () => {
   });
 });
 
-describe('promptSuggestion', () => {
-  it('reads the suggestion off the real screen', () => {
-    expect(promptSuggestion(suggestion.ansi)).toBe('commit it');
-  });
-
-  it('is null for text the person typed', () => {
-    expect(promptSuggestion(typed.ansi)).toBeNull();
-  });
-
-  it('is null when something typed sits before the rest of the suggestion', () => {
-    expect(promptSuggestion(`\x1b[39m❯${NBSP}com\x1b[2mmit it\x1b[0m`)).toBeNull();
-  });
-
-  it('is null with no prompt on screen, or an empty prompt', () => {
-    expect(promptSuggestion('$ ls\nREADME.md\n')).toBeNull();
-    expect(promptSuggestion(`❯${NBSP}\n`)).toBeNull();
-    expect(promptSuggestion('')).toBeNull();
-  });
-
-  it('reads only the last prompt line, after optional spaces, with any SGR that sets dim', () => {
-    expect(promptSuggestion('❯ \x1b[2mold\x1b[0m\n❯ roda a migration\n')).toBeNull();
-    expect(promptSuggestion('❯ typed before\n  ❯ \x1b[2;38;5;244mrun the tests\x1b[22m  \n')).toBe('run the tests');
-  });
-
-  it("a dialog's selection marker is not a suggestion", () => {
-    expect(promptSuggestion(' Do you want to proceed?\n ❯ 1. Yes\n   2. No\n')).toBeNull();
-  });
-});
-
 describe('broken escapes (spec 2026-09-26 §5.2)', () => {
   it.each([
     ['a CSI truncated at the end of the capture is dropped whole', 'ok\x1b[31', 'ok'],
@@ -81,21 +52,8 @@ describe('broken escapes (spec 2026-09-26 §5.2)', () => {
 });
 
 describe("a new session's placeholder (spec 2026-09-26 §5.6)", () => {
-  it('is never a suggestion, but read_screen still marks it dim', () => {
-    expect(promptSuggestion(placeholder.ansi)).toBeNull();
+  it('read_screen marks it dim', () => {
     expect(renderStyled(placeholder.ansi)).toContain(`❯${NBSP}⟦Try "create a util logging.py that..."⟧`);
     expect(lines(renderStyled(placeholder.ansi).replace(/[⟦⟧]/g, ''))).toEqual(lines(placeholder.txt));
-  });
-
-  it.each([
-    ['straight quotes and an ellipsis', 'Try "fix lint errors…"'],
-    ['curly quotes', 'Try “refactor the parser”'],
-  ])('%s: no suggestion', (_label, dim) => {
-    expect(PLACEHOLDER.test(dim)).toBe(true);
-    expect(promptSuggestion(`\x1b[39m❯${NBSP}\x1b[2m${dim}\x1b[0m`)).toBeNull();
-  });
-
-  it('a real suggestion that merely starts with "Try" is still one', () => {
-    expect(promptSuggestion(`\x1b[39m❯${NBSP}\x1b[2mTry the tests again\x1b[0m`)).toBe('Try the tests again');
   });
 });

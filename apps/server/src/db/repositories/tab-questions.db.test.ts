@@ -366,7 +366,8 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('TabQuestionsRepository (P
     expect(await chat.findLatestActiveForProject('nope', userId)).toBeUndefined();
   });
 
-  const openSuggestion = (tabId: string, text = 'commit it') => repo.open({ tab_id: tid(tabId), project_id: projectId, conversation_id: conversationId, kind: 'suggestion', payload: { text }, tool_use_id: null, agent_id: null });
+  /** A Codex reply card: a `suggestion` row still offered (TER-1222 retired Claude Code's own). */
+  const openSuggestion = (tabId: string, text = 'commit it') => repo.open({ tab_id: tid(tabId), project_id: projectId, conversation_id: conversationId, kind: 'suggestion', payload: { text, agent: 'codex' }, tool_use_id: null, agent_id: null });
 
   it('hasOpenQuestion counts open questions and permissions, never suggestions (agentic board follower)', async () => {
     await openSuggestion('thq');
@@ -465,10 +466,31 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('TabQuestionsRepository (P
     const t0 = Date.parse('2026-09-25T10:00:00.000Z');
     const at = (i: number) => new Date(t0 + i * 1000);
     const q = { id: newId(), tabId: 'tl', projectId, conversationId: conv.id, kind: 'choice', payload, status: 'answered_in_tab', createdAt: at(0) };
-    const sugg = Array.from({ length: 60 }, (_, i) => ({ id: newId(), tabId: 'tl', projectId, conversationId: conv.id, kind: 'suggestion', payload: { text: `s${i}` }, status: 'answered_in_tab', createdAt: at(i + 1) }));
+    const sugg = Array.from({ length: 60 }, (_, i) => ({ id: newId(), tabId: 'tl', projectId, conversationId: conv.id, kind: 'suggestion', payload: { text: `s${i}`, agent: 'codex' }, status: 'answered_in_tab', createdAt: at(i + 1) }));
     await db.tabQuestion.createMany({ data: [q, ...sugg] });
     const listed = await repo.listByConversation(conv.id);
     expect(listed.map((r) => r.id)).toEqual([q.id, ...sugg.slice(10).map((r) => r.id)]);
+  });
+
+  it("a Claude Code next-prompt suggestion stays off every list; a Codex reply and a resume card stay on (TER-1222)", async () => {
+    // One active conversation per (user, project): the previous test's stays open, so it is archived first.
+    const stray = await db.chatConversation.findFirst({ where: { userId, projectId, tabId: null, archivedAt: null } });
+    if (stray) await chat.archive(stray.id);
+    const conv = await db.chatConversation.create({ data: { id: newId(), userId, projectId } });
+    const tabId = newId();
+    const row = (p: object) => ({ id: newId(), tabId, projectId, conversationId: conv.id, kind: 'suggestion', payload: p, status: 'open' });
+    const claude = row({ text: 'commit it', context: 'Quer o commit?' });
+    const codex = row({ text: '', context: 'Rodo os testes?', agent: 'codex' });
+    const resume = row({ text: 'claude --continue', exited: true, last_at: null });
+    await db.tabQuestion.createMany({ data: [claude, codex, resume] });
+    const listed = (await repo.listByConversation(conv.id)).map((r) => r.id);
+    expect(listed).not.toContain(claude.id);
+    expect(listed).toEqual(expect.arrayContaining([codex.id, resume.id]));
+    const openOnTab = (await repo.listOpenForTab(tabId, userId)).map((r) => r.id);
+    expect(openOnTab).not.toContain(claude.id);
+    expect(openOnTab).toEqual(expect.arrayContaining([codex.id, resume.id]));
+    await db.tabQuestion.deleteMany({ where: { conversationId: conv.id } });
+    await chat.archive(conv.id);
   });
 
   it('countOpenByConversation: open questions per conversation — never a suggestion, never a closed one', async () => {

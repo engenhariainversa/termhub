@@ -2,7 +2,7 @@ import type { FastifyBaseLogger } from 'fastify';
 import { isFreshClaudeStart, scheduleLoginExpiryRead } from '../ai/login-expiry.js';
 import { expireTabLimits } from '../chat/tab-limits.js';
 import { noteHookEvent } from '../chat/tab-questions.js';
-import { cancelTabSuggestion, openCodexReply, scheduleTabSuggestion } from '../chat/tab-suggestions.js';
+import { openCodexReply } from '../chat/tab-suggestions.js';
 import type { Waker } from '../chat/wake.js';
 import { autoSwapOnLimit } from '../control/account-swap.js';
 import { meterTab } from '../automation/usage.js';
@@ -85,14 +85,11 @@ async function ingestForTab(
   // (TER-1046). A failed read keeps the hook's own reading.
   const interpreted = raw ? await applyRunOutcome(repos, tab, input.tool, raw).catch(() => raw) : raw;
   // A subagent ended (spec 2026-09-30 tab questions per subagent §5): the tab's screen and state are
-  // its main thread's, so nothing is recorded and a suggestion check still waiting is left alone.
+  // its main thread's, so nothing is recorded.
   if (interpreted?.closeOnly) {
     await noteHookEvent(repos, log, tab, interpreted, waker);
     return { ok: true, tab };
   }
-  // Any other hook event of the tab means its screen moved: a suggestion check still waiting opens
-  // nothing (spec 2026-09-25 tab suggestions §6.1).
-  cancelTabSuggestion(tab.id);
   let current = tab;
   if (input.tool === 'claude') {
     current = await noteClaudeSession(repos, current, input.event, interpreted);
@@ -106,8 +103,7 @@ async function ingestForTab(
   if (!interpreted) return { ok: false, reason: 'ignored' };
   const recorded = await recordInterpretation(repos, log, current, input.tool, interpreted);
   // Dropped by the wait rule (a Cursor session start that arrived after its own prompt, a Codex
-  // PostToolUse that trails an Esc): nothing changed, so no card opens or closes and no suggestion
-  // check is scheduled. A background subagent's tool call dropped because the tab waits on its main
+  // PostToolUse that trails an Esc): nothing changed, so no card opens or closes. A background subagent's tool call dropped because the tab waits on its main
   // thread (TER-615) still does that subagent's card bookkeeping: it closes only its own card.
   if (recorded.dropped) {
     if (interpreted.meta.subagent === true) await noteHookEvent(repos, log, current, interpreted, waker);
@@ -117,15 +113,12 @@ async function ingestForTab(
   // After the tab row (spec 2026-09-25 §4.2): a question opens a card in the project's chat, any
   // other event closes the one on screen. Never throws.
   await noteHookEvent(repos, log, updated, interpreted, waker);
-  // Claude Code draws its suggested next prompt shortly after the turn ends: look in a few seconds, with the
-  // Stop's own message and background count (spec 2026-09-26 TER-203 §4.2).
-  if (input.tool === 'claude' && interpreted.meta.event === 'Stop') scheduleTabSuggestion(repos, log, updated.id, { context: interpreted.text, backgroundTasks: interpreted.backgroundTasks ?? 0 });
   // The turn's tokens, from the new lines of its transcript (agentic board, spec D23): automatic tabs only,
   // checked inside; a Codex tab is only noted, its card shows "—". Not awaited and never throws.
   if ((input.tool === 'claude' || input.tool === 'codex') && interpreted.meta.event === 'Stop' && interpreted.meta.subagent !== true) void meterTab({ repos, log }, updated);
-  // Codex has no suggestion to read: a Stop that ends in a question opens a reply card, after noteHookEvent
+  // A Codex Stop that ends in a question opens a reply card (opt-in), after noteHookEvent
   // (which closed the cards of the turn that just ended). It gets the whole message (`answer`), since the
-  // question is at its end and `text` is capped from the start. Not awaited, like Claude's check: it
+  // question is at its end and `text` is capped from the start. Not awaited: it
   // never throws, and the hook's answer does not wait for the card.
   if (input.tool === 'codex' && interpreted.meta.event === 'Stop' && interpreted.meta.subagent !== true) void openCodexReply(repos, log, updated.id, interpreted.answer ?? interpreted.text);
   if (isRateLimit(interpreted)) autoSwapOnLimit(repos, log, updated);

@@ -78,7 +78,6 @@ import { expireOrphanTabQuestions, startTabQuestionExpiry } from './chat/tab-que
 import { startStuckTabQuestionSweeper } from './chat/stuck-tab-questions.js';
 import { expireOrphanTabActions, startTabGoneActionExpiry } from './chat/tab-gone-actions.js';
 import { expireAbandonedSubagentCards } from './chat/pending-redundancy.js';
-import { stopTabSuggestions } from './chat/tab-suggestions.js';
 import { registerChatWs } from './chat/ws.js';
 import { registerTabChatWs } from './tab-chat/ws.js';
 import { roleRoutes } from './routes/roles.js';
@@ -614,7 +613,6 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
     await automation.stop();
     // A close without the SIGTERM drain (tests, a crash path): the runs still end before the database closes.
     await runService.shutdown();
-    stopTabSuggestions();
     tabChat.close();
     await simulators.shutdownAll();
     // What is still buffered goes in before the database closes.
