@@ -9,6 +9,7 @@ import type { Task, Ticket } from './types.js';
 import { commandRuleOffer } from '../../chat/command-rules.js';
 import { suggestProjectKey } from '../../lib/project-key.js';
 import { FEATURE_FLAG_COPY, isFeatureFlag } from '../../features/flags.js';
+import { BLOCK_KIND_LABEL, isBlockKind } from '../../chat/open-permissions.js';
 
 /**
  * The trimmed, human-facing shape of a chat action: what the card needs to read like a sentence
@@ -197,6 +198,12 @@ function verbPhrase(
     }
     case 'unblock_action':
       return `tirar o bloqueio \`${asString(args.block_id)}\` (o chat volta a fazer isso sem pedir)`;
+    case 'set_open_quota': {
+      // TER-1215: only a raise reaches a card; a lowering runs at once.
+      const kind = asString(args.kind);
+      const label = isBlockKind(kind) ? `«${BLOCK_KIND_LABEL[kind]}»` : `\`${kind}\``;
+      return typeof args.per_hour === 'number' ? `subir a cota por hora do modo liberado para ${label} a ${args.per_hour} por hora` : `voltar a cota por hora do modo liberado para ${label} ao padrão`;
+    }
     case 'set_feature_flag': {
       const key = asString(args.flag);
       const name = isFeatureFlag(key) ? `«${FEATURE_FLAG_COPY[key].label}»` : `\`${key}\``;

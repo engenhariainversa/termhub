@@ -32,7 +32,7 @@ const EXPIRED_REASON: Record<string, string> = {
 
 /** A pending card asked because the open model's hourly budget for its kind ran out (TER-1192). */
 export const OPEN_BUDGET_CODE = 'OPEN_BUDGET';
-export const OPEN_BUDGET_NOTE = tk('Pediu confirmação porque o limite por hora do modo liberado acabou.');
+export const OPEN_BUDGET_NOTE = tk('Pediu confirmação porque a cota por hora do modo liberado para este tipo de ação acabou. Mude as cotas em Configurações › Permissões do chat ou pedindo ao chat.');
 
 /** The line an expired or stale card reads, or null for any other card (TER-477). */
 export function staleLabel(action: ChatAction): string | null {

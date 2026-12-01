@@ -18,8 +18,9 @@ import { chatBus } from './bus.js';
 import { boardProjectOf } from './board-project.js';
 import { isReadOnlyCommand, isWrapperCommand, ruleEligible, ruleMatches, untrimmedCommand } from './command-rules.js';
 import { effectiveBlocks, openPermissionsOn } from './blocks.js';
-import { BLOCK_KIND_LABEL, blockFor, isQuotedAnswerGrantId, OPEN_BUDGETS, openGrantId, openKindOf, QUOTED_ANSWER_MAX_AGE_MS, quotedAnswerGrantId, type BlockKind } from './open-permissions.js';
+import { BLOCK_KIND_LABEL, blockFor, isQuotedAnswerGrantId, openGrantId, openQuotaOf, openKindOf, QUOTED_ANSWER_MAX_AGE_MS, quotedAnswerGrantId, type BlockKind } from './open-permissions.js';
 import { verifyOnBehalfOf } from '../control/input-origin.js';
+import { openQuotaCallIsBrake } from '../control/open-quotas.js';
 import { type ActionClass, actionClass, BOARD_GRANT_BUDGET, BOARD_GRANT_TOOLS, boardGrantable, COMMAND_RULE_BUDGET, DEFAULT_ALLOW_BUDGETS, defaultGrantId, defaultKindOf, FILE_GRANT_BUDGET, fileGrantable, gateDecision, insideFolder, grantable, GRANTABLE_TOOL, idempotencyKeyFor, STANDING_BUDGET_WINDOW_MS, STANDING_GRANT_BUDGETS, standingKindOf, TAB_TERMINAL_GRANT, TERMINAL_GRANT_BUDGET, TERMINAL_GRANT_TOOLS, terminalGrantable } from './gate.js';
 import { SCREEN_STATE_LINES, claudeScreenState } from '../monitor/screen-state.js';
 import { STALE_WORKING_MS } from '../monitor/stale-working.js';
@@ -54,8 +55,14 @@ const PENDING = (tool: string) =>
 
 /** The card says why it asked (TER-1192): the open model's hourly budget for its kind ran out. */
 export const OPEN_BUDGET_CODE = 'OPEN_BUDGET';
-const BUDGET_SPENT = (kind: BlockKind) =>
-  `Pediu confirmação porque o limite do modo liberado para este tipo de ação (${OPEN_BUDGETS[kind]} por hora, somando os chats da pessoa) acabou. Diga isso a ela; o limite volta sozinho em até uma hora.`;
+/** What a spent budget is: its kind and the quota in force for the person (TER-1215: theirs or the default). */
+export interface SpentBudget {
+  kind: BlockKind;
+  per_hour: number;
+}
+/** Says which quota ran out and how to change it (TER-1215). */
+export const BUDGET_SPENT = ({ kind, per_hour }: SpentBudget) =>
+  `Pediu confirmação porque a cota por hora do modo liberado para «${BLOCK_KIND_LABEL[kind]}» (${per_hour} por hora, somando os chats da pessoa; kind ${kind}) acabou. Diga isso a ela, nomeando a cota; ela volta sozinha em até uma hora. Para mudar a cota: Configurações › Permissões do chat › Cotas por hora, ou set_open_quota (baixar roda na hora; subir pede confirmação num card).`;
 
 const DUPLICATE_CARD: GateOutcome = {
   ok: false,
@@ -396,7 +403,7 @@ function actionNotRecorded(): never {
 }
 
 /** Records the proposal and puts the question in the chat. */
-async function ask(ctx: ControlContext, call: GatedCall, conversationId: string, key: string, cls: ChatActionClass, budget: BlockKind | null = null): Promise<GateOutcome> {
+async function ask(ctx: ControlContext, call: GatedCall, conversationId: string, key: string, cls: ChatActionClass, budget: SpentBudget | null = null): Promise<GateOutcome> {
   // TER-1192: the same card asked again (a subagent and then the concierge, two subagents) is one card.
   const duplicate = await duplicatePendingCreateTask(ctx.repos, ctx.scope.user.id, call.tool, call.args);
   if (duplicate) {
@@ -819,7 +826,7 @@ async function quotedAnswer(ctx: ControlContext, call: GatedCall, tab: Tab): Pro
   });
 }
 
-type OpenOutcome = { grantId: string } | { refused: GateOutcome } | { budget: BlockKind } | null;
+type OpenOutcome = { grantId: string } | { refused: GateOutcome } | { budget: SpentBudget } | null;
 
 /**
  * The open model (TER-1164, flag `chat_open_permissions`): what lets a call through without a card, or
@@ -899,8 +906,11 @@ async function openGrantCovering(ctx: ControlContext, call: GatedCall): Promise<
   if (block) return block.effect === 'never' ? { refused: BLOCKED(describeKind(block.kind, block.words)) } : null;
 
   const grantId = quoted ? quotedAnswerGrantId(userId) : openGrantId(userId, kind);
+  const budgetKind: BlockKind = quoted ? 'terminal' : kind;
   const used = await ctx.repos.chatActions.countByGrantSince(grantId, new Date(Date.now() - STANDING_BUDGET_WINDOW_MS));
-  if (used >= OPEN_BUDGETS[quoted ? 'terminal' : kind]) return { budget: quoted ? 'terminal' : kind };
+  // TER-1215: the person's own quota for the kind, within the server's ceiling; the default without one.
+  const perHour = openQuotaOf(await ctx.repos.chatOpenQuotas.listForUser(userId), budgetKind);
+  if (used >= perHour) return { budget: { kind: budgetKind, per_hour: perHour } };
 
   // Last, the screen: a dialog the hooks have not reported yet, or the wrong kind of prompt for the text.
   if (screen !== 'none') {
@@ -926,6 +936,7 @@ const describeKind = (kind: BlockKind, words: readonly string[]): string => (kin
 async function classOf(ctx: ControlContext, call: GatedCall): Promise<ActionClass> {
   const cls = actionClass(call.tool, call.args);
   if (call.token.gated && cls === 'write' && call.tool === 'set_automation_policy' && (await automationCallIsBrake(ctx, call.args))) return 'self_mediated';
+  if (call.token.gated && cls === 'write' && call.tool === 'set_open_quota' && (await openQuotaCallIsBrake(ctx, call.args))) return 'self_mediated';
   if (call.token.gated && cls === 'write' && call.tool === 'admin_user_troubleshoot' && (await troubleshootUserApproved(ctx, call))) return 'read';
   return cls;
 }
@@ -973,7 +984,7 @@ export async function applyGate(ctx: ControlContext, call: GatedCall): Promise<G
   if (!row || decision === 'ask') {
     // TER-1164: with the open model on, it alone decides; the grants and defaults below are the old model.
     const open = !row && (await openPermissionsOn(ctx.repos, ctx.scope.user.id));
-    let budget: BlockKind | null = null;
+    let budget: SpentBudget | null = null;
     if (open) {
       const outcome = await openGrantCovering(ctx, call);
       if (outcome && 'refused' in outcome) return outcome.refused;

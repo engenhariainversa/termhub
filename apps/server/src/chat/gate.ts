@@ -83,6 +83,8 @@ const readTools = new Set([
   'get_project_ai_setup',
   // TER-1164: the person's blocks of the open model; nothing is changed.
   'list_blocks',
+  // TER-1215: the person's hourly quotas of the open model; nothing is changed.
+  'list_open_quotas',
   // TER-1186: the person's features in testing and their values; nothing is changed.
   'list_feature_flags',
 ]);
@@ -125,6 +127,9 @@ const writeTools = new Set([
   'share_file',
   // TER-1164: lifts a block of the person's. Always a card: the open model's core, never a grant or a default.
   'unblock_action',
+  // TER-1215: changes one hourly quota of the open model. Raising it is a card no grant or default covers;
+  // lowering it is a brake, let through by `classOf` in gate-runtime.ts like a set_automation_policy brake.
+  'set_open_quota',
 ]);
 
 // close_tab stays irreversible. control/terminals.ts skips its per-token ownership check for a gated

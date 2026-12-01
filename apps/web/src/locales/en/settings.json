@@ -694,5 +694,14 @@
   "WhatsApp": "WhatsApp",
   "WhatsApp removido.": "WhatsApp removed.",
   "Dispensar": "Dismiss",
-  "Dispensar o aviso de {{label}}": "Dismiss the warning for {{label}}"
+  "Dispensar o aviso de {{label}}": "Dismiss the warning for {{label}}",
+  "Cotas por hora": "Hourly quotas",
+  "Quantas ações de cada tipo o chat faz por hora sem pedir, somando todos os seus chats. Passou da cota, cada ação a mais pede confirmação até a hora virar. O termhub tem um teto para cada cota; 0 faz o chat pedir sempre. Você também pode pedir ao chat (“aumenta o limite de agentes pra 80”).": "How many actions of each kind the chat takes per hour without asking, across all your chats. Past the quota, each further action asks for confirmation until the hour rolls over. termhub caps each quota; 0 makes the chat always ask. You can also ask the chat (“raise the agent limit to 80”).",
+  "Não foi possível carregar as cotas.": "Could not load the quotas.",
+  "Padrão {{default}} · máximo {{max}}": "Default {{default}} · maximum {{max}}",
+  "alterada por você": "changed by you",
+  "Cota por hora de {{label}}": "Hourly quota for {{label}}",
+  "por hora": "per hour",
+  "Padrão": "Default",
+  "Use um número inteiro de 0 a {{max}}.": "Use a whole number from 0 to {{max}}."
 }

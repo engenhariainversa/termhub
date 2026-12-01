@@ -184,7 +184,7 @@ describe('ActionCard: expired or stale (TER-477)', () => {
 
   it('a pending card asked past the open mode\'s hourly limit says why (TER-1192)', async () => {
     await renderCard({ status: 'pending', error_code: 'OPEN_BUDGET' });
-    expect(screen.getByText('Pediu confirmação porque o limite por hora do modo liberado acabou.')).toBeTruthy();
+    expect(screen.getByText('Pediu confirmação porque a cota por hora do modo liberado para este tipo de ação acabou. Mude as cotas em Configurações › Permissões do chat ou pedindo ao chat.')).toBeTruthy();
   });
 
   it('a send_input card whose tab was closed offers no grant at all, only "Propor de novo" (TER-986)', async () => {

@@ -34,6 +34,7 @@ import { ConciergeNoticesRepository } from './concierge-notices.js';
 import { ChatFileGrantsRepository } from './chat-file-grants.js';
 import { ChatDefaultRestrictionsRepository } from './chat-default-restrictions.js';
 import { ChatBlocksRepository } from './chat-blocks.js';
+import { ChatOpenQuotasRepository } from './chat-open-quotas.js';
 import { ChatSubagentsRepository } from './chat-subagents.js';
 import { ChatLiveRunsRepository } from './chat-live-runs.js';
 import { TabQuestionsRepository } from './tab-questions.js';
@@ -109,6 +110,7 @@ export interface Repositories {
   chatFileGrants: ChatFileGrantsRepository;
   chatDefaultRestrictions: ChatDefaultRestrictionsRepository;
   chatBlocks: ChatBlocksRepository;
+  chatOpenQuotas: ChatOpenQuotasRepository;
   chatSubagents: ChatSubagentsRepository;
   chatLiveRuns: ChatLiveRunsRepository;
   tabQuestions: TabQuestionsRepository;
@@ -189,6 +191,7 @@ export function createRepositories(db: PrismaClient): Repositories {
     chatFileGrants: new ChatFileGrantsRepository(db),
     chatDefaultRestrictions: new ChatDefaultRestrictionsRepository(db),
     chatBlocks: new ChatBlocksRepository(db),
+    chatOpenQuotas: new ChatOpenQuotasRepository(db),
     chatSubagents: new ChatSubagentsRepository(db),
     chatLiveRuns: new ChatLiveRunsRepository(db),
     tabQuestions: new TabQuestionsRepository(db),

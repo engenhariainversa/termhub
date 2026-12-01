@@ -58,8 +58,8 @@ export function openKindOf(tool: string, args: Record<string, unknown>): BlockKi
   return null;
 }
 
-/** Calls the open model covers per user, kind and rolling hour: a brake against an injected prompt, not a
- *  quota. Past it, the call is asked, and the card says why (`OPEN_BUDGET`). `board` was 30 until TER-1192:
+/** Calls the open model covers per user, kind and rolling hour, by default: a brake against an injected
+ *  prompt. Each person may change them within `OPEN_QUOTA_MAX` (TER-1215, `chat_open_quotas`). Past it, the call is asked, and the card says why (`OPEN_BUDGET`). `board` was 30 until TER-1192:
  *  a chat breaking a plan into cards with subagents spends 30 card writes in minutes, and every chat of the
  *  person shares the budget, so the rest of the plan turned into dozens of cards. A board write is undone
  *  on the board itself; the brake stays, sized for a whole plan instead of half of one. */
@@ -76,6 +76,50 @@ export const OPEN_BUDGETS: Record<BlockKind, number> = {
   tickets: 10,
   automation: 10,
 };
+
+/**
+ * The most a person may set one kind's hourly quota to (TER-1215). The quota stays a brake against an
+ * injected prompt: even at the ceiling, a loop of calls turns into cards within the hour. Each ceiling is
+ * several times the default, sized for a busy day's work (80 agents an hour, a big plan on the board),
+ * not for an unattended flood. 0 is allowed: every call of that kind asks.
+ */
+export const OPEN_QUOTA_MAX: Record<BlockKind, number> = {
+  open_tab: 300,
+  close_tab: 300,
+  start_agent: 200,
+  board: 1000,
+  link_tab_task: 300,
+  terminal: 1000,
+  run_command: 600,
+  share_file: 300,
+  machines: 100,
+  tickets: 100,
+  automation: 100,
+};
+
+/** One kind's quota as the screen, the tools and the gate read it. */
+export interface OpenQuota {
+  kind: BlockKind;
+  /** pt-BR, like `BLOCK_KIND_LABEL`. */
+  label: string;
+  /** What is in force: the person's own value, or the default. */
+  per_hour: number;
+  default_per_hour: number;
+  max_per_hour: number;
+  /** Whether the person set it (a row), even to the default's value. */
+  custom: boolean;
+}
+
+/** The quota in force for one kind: the person's value over the default. A value past a lowered ceiling
+ *  reads as the ceiling, never above it. */
+export function openQuotaOf(overrides: ReadonlyMap<BlockKind, number>, kind: BlockKind): number {
+  const own = overrides.get(kind);
+  return own === undefined ? OPEN_BUDGETS[kind] : Math.max(0, Math.min(own, OPEN_QUOTA_MAX[kind]));
+}
+
+/** Every kind's quota, in `BLOCK_KINDS` order. */
+export const openQuotas = (overrides: ReadonlyMap<BlockKind, number>): OpenQuota[] =>
+  BLOCK_KINDS.map((kind) => ({ kind, label: BLOCK_KIND_LABEL[kind], per_hour: openQuotaOf(overrides, kind), default_per_hour: OPEN_BUDGETS[kind], max_per_hour: OPEN_QUOTA_MAX[kind], custom: overrides.has(kind) }));
 
 /** The audit id of a call the open model let through. The `default:` prefix keeps the existing "liberado
  *  por padrão" mark on the web and in the app; no grant row has a colon in its id. */

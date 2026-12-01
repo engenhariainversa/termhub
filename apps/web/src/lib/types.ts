@@ -1725,6 +1725,17 @@ export interface ChatDefault {
 
 /** TER-1164 (flag chat_open_permissions): something the chat must not do on its own. */
 export type ChatBlockKind = 'open_tab' | 'close_tab' | 'start_agent' | 'board' | 'link_tab_task' | 'terminal' | 'run_command' | 'share_file' | 'machines' | 'tickets' | 'automation';
+/** One hourly quota of the open model (TER-1215): what is in force, the default and the server's ceiling. */
+export interface ChatOpenQuota {
+  kind: ChatBlockKind;
+  /** pt-BR, from the server; the screen shows its own translated label. */
+  label: string;
+  per_hour: number;
+  default_per_hour: number;
+  max_per_hour: number;
+  /** The person set it (even to the default's value). */
+  custom: boolean;
+}
 export interface ChatBlock {
   /** `restriction:<default kind>` for a default the person unchecked before the open model. */
   id: string;

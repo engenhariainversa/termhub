@@ -203,7 +203,7 @@ describe('an expired or stale card (TER-477)', () => {
 
   it('a pending card asked past the open mode\'s hourly limit says why (TER-1192)', () => {
     render(<ChatActionCard action={card({ status: 'pending', error_code: 'OPEN_BUDGET' })} deciding={false} onDecide={vi.fn()} />);
-    expect(screen.getByText('Pediu confirmação porque o limite por hora do modo liberado acabou.')).toBeInTheDocument();
+    expect(screen.getByText('Pediu confirmação porque a cota por hora do modo liberado para este tipo de ação acabou. Mude as cotas em Configurações › Permissões do chat ou pedindo ao chat.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Autorizar' })).toBeEnabled();
   });
 

@@ -145,6 +145,8 @@ function build(opts: {
       create: vi.fn(async (input: { user_id: string; project_id: string | null; kind: string; words: string[]; effect: string }) => ({ block: { id: 'b2', conversation_id: null, created_at: '2026-11-06T11:00:00.000Z', revoked_at: null, ...input }, created: true })),
       revoke: vi.fn(async (id: string, userId: string) => (id === 'b1' && userId === 'u1' ? { id, revoked_at: '2026-11-06T12:00:00.000Z' } : undefined)),
     },
+    // TER-1215: the person's hourly quotas; start_agent set to 80.
+    chatOpenQuotas: { listForUser: vi.fn(async () => new Map([['start_agent', 80]])), set: vi.fn(async () => {}) },
     // Watches (TER-1099): none by default.
     chatWatches: { listOpen: vi.fn(async () => []), cancel: vi.fn(async (): Promise<unknown> => null) },
     // ...and then to standing grants (TER-386): by default none matches either.
@@ -1354,6 +1356,45 @@ describe('blocks of the open model (TER-1164)', () => {
     const { app } = build({ openOn: true });
     expect((await app.inject({ method: 'DELETE', url: '/chat/blocks/b1' })).statusCode).toBe(200);
     expect((await app.inject({ method: 'DELETE', url: '/chat/blocks/other' })).statusCode).toBe(404);
+  });
+});
+
+describe('hourly quotas of the open model (TER-1215)', () => {
+  it.each([
+    ['GET', '/chat/open-quotas', undefined],
+    ['PUT', '/chat/open-quotas/start_agent', { per_hour: 80 }],
+  ] as const)('%s %s is a 404 while the flag is off, and touches nothing', async (method, url, payload) => {
+    const { app, repos } = build();
+    const res = await app.inject({ method, url, ...(payload ? { payload } : {}) });
+    expect(res.statusCode).toBe(404);
+    expect(repos.chatOpenQuotas.set).not.toHaveBeenCalled();
+  });
+
+  it('GET lists every kind: the person\'s own value, the default and the ceiling', async () => {
+    const { app } = build({ openOn: true });
+    const res = await app.inject({ method: 'GET', url: '/chat/open-quotas' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().quotas).toContainEqual(expect.objectContaining({ kind: 'start_agent', per_hour: 80, default_per_hour: 10, custom: true }));
+    expect(res.json().quotas).toContainEqual(expect.objectContaining({ kind: 'board', per_hour: 200, custom: false }));
+  });
+
+  it('PUT sets a quota up or down, and null goes back to the default', async () => {
+    const { app, repos } = build({ openOn: true });
+    expect((await app.inject({ method: 'PUT', url: '/chat/open-quotas/start_agent', payload: { per_hour: 120 } })).statusCode).toBe(200);
+    expect(repos.chatOpenQuotas.set).toHaveBeenCalledWith('u1', 'start_agent', 120);
+    expect((await app.inject({ method: 'PUT', url: '/chat/open-quotas/board', payload: { per_hour: null } })).statusCode).toBe(200);
+    expect(repos.chatOpenQuotas.set).toHaveBeenCalledWith('u1', 'board', null);
+  });
+
+  it.each([
+    ['/chat/open-quotas/start_agent', { per_hour: 100_000 }],
+    ['/chat/open-quotas/start_agent', { per_hour: -1 }],
+    ['/chat/open-quotas/start_agent', { per_hour: 2.5 }],
+    ['/chat/open-quotas/delete_task', { per_hour: 5 }],
+  ])('PUT %s %j is a 400 and sets nothing', async (url, payload) => {
+    const { app, repos } = build({ openOn: true });
+    expect((await app.inject({ method: 'PUT', url, payload })).statusCode).toBe(400);
+    expect(repos.chatOpenQuotas.set).not.toHaveBeenCalled();
   });
 });
 

@@ -200,5 +200,8 @@
   "Nenhum grupo do WhatsApp com \"{{group}}\"; veja list_whatsapp_groups": "No WhatsApp group named \"{{group}}\"; see list_whatsapp_groups",
   "Há {{count}} grupos chamados \"{{group}}\"; use o id (list_whatsapp_groups)": "There are {{count}} groups named \"{{group}}\"; use the id (list_whatsapp_groups)",
   "Só a pessoa dispensa o aviso de login de uma conta de IA, nunca um agente numa aba": "Only the person dismisses an AI account's login warning, never an agent in a tab",
-  "Só a pessoa remove uma conta de IA, nunca um agente numa aba": "Only the person removes an AI account, never an agent in a tab"
+  "Só a pessoa remove uma conta de IA, nunca um agente numa aba": "Only the person removes an AI account, never an agent in a tab",
+  "As cotas por hora só valem com o modelo \"liberado por padrão\", que não está ligado para esta pessoa. As permissões dela estão em Configurações › Permissões do chat.": "Hourly quotas only apply under the \"open by default\" model, which is not on for this person. Their permissions are in Settings › Chat permissions.",
+  "A cota deve ser um número inteiro de 0 para cima.": "The quota must be a whole number, 0 or more.",
+  "A cota de «{{label}}» vai no máximo até {{max}} por hora, o teto de segurança do termhub.": "The quota for “{{label}}” goes up to {{max}} per hour at most, termhub's safety ceiling."
 }

@@ -694,5 +694,14 @@
   "WhatsApp": "WhatsApp",
   "WhatsApp removido.": "WhatsApp quitado.",
   "Dispensar": "Descartar",
-  "Dispensar o aviso de {{label}}": "Descartar el aviso de {{label}}"
+  "Dispensar o aviso de {{label}}": "Descartar el aviso de {{label}}",
+  "Cotas por hora": "Cuotas por hora",
+  "Quantas ações de cada tipo o chat faz por hora sem pedir, somando todos os seus chats. Passou da cota, cada ação a mais pede confirmação até a hora virar. O termhub tem um teto para cada cota; 0 faz o chat pedir sempre. Você também pode pedir ao chat (“aumenta o limite de agentes pra 80”).": "Cuántas acciones de cada tipo hace el chat por hora sin preguntar, sumando todos tus chats. Pasada la cuota, cada acción de más pide confirmación hasta que cambie la hora. termhub tiene un tope para cada cuota; 0 hace que el chat pregunte siempre. También puedes pedírselo al chat (“sube el límite de agentes a 80”).",
+  "Não foi possível carregar as cotas.": "No se pudieron cargar las cuotas.",
+  "Padrão {{default}} · máximo {{max}}": "Predeterminada {{default}} · máximo {{max}}",
+  "alterada por você": "cambiada por ti",
+  "Cota por hora de {{label}}": "Cuota por hora de {{label}}",
+  "por hora": "por hora",
+  "Padrão": "Predeterminado",
+  "Use um número inteiro de 0 a {{max}}.": "Usa un número entero de 0 a {{max}}."
 }

@@ -44,6 +44,7 @@ let actions: ReturnType<typeof fakeActions>;
 let flagOn: boolean;
 let blocks: ChatBlock[];
 let restricted: Set<DefaultAllowKind>;
+let quotas: Map<BlockKind, number>;
 let standing: { kind: string; project_id: string }[];
 let tabs: Map<string, FakeTab>;
 let messages: { id: string; created_at: string }[];
@@ -73,6 +74,7 @@ beforeEach(() => {
   flagOn = true;
   blocks = [];
   restricted = new Set();
+  quotas = new Map();
   standing = [];
   messages = [];
   tabs = new Map([
@@ -98,6 +100,7 @@ beforeEach(() => {
     chatGrants: { findActive: vi.fn(async () => undefined) },
     chatProjectGrants: { findActive: vi.fn(async () => undefined) },
     chatDefaultRestrictions: { listForUser: vi.fn(async () => new Set(restricted)) },
+    chatOpenQuotas: { listForUser: vi.fn(async () => new Map(quotas)) },
     chatStandingGrants: { findActive: vi.fn(async (_u: string, p: string, k: string) => standing.find((g) => g.project_id === p && g.kind === k)) },
     chatCommandRules: { listActiveFor: vi.fn(async () => []) },
     chatFileGrants: { listActiveForMachine: vi.fn(async () => []) },
@@ -283,6 +286,33 @@ describe('open permissions (TER-1164): the chat acts without a card unless the c
     const r = await call('start_agent', { project_id: 'p1', prompt: 'one more' });
     expect(r).toMatchObject({ ok: false, code: 'CONFIRMATION_PENDING', message: expect.stringContaining('10 por hora') });
     expect(actions.rows.at(-1)).toMatchObject({ tool: 'start_agent', status: 'pending', error_code: 'OPEN_BUDGET' });
+  });
+
+  it('the person\'s own quota replaces the default: 80 agents an hour run, the 81st asks and says which quota (TER-1215)', async () => {
+    quotas.set('start_agent', 80);
+    for (let i = 0; i < 80; i++) expect(await call('start_agent', { project_id: 'p1', prompt: `x${i}` })).toMatchObject({ ok: true });
+    expect(actions.insertPending).not.toHaveBeenCalled();
+    const r = await call('start_agent', { project_id: 'p1', prompt: 'one more' });
+    expect(r).toMatchObject({ ok: false, code: 'CONFIRMATION_PENDING' });
+    const message = (r as { message: string }).message;
+    expect(message).toContain('«iniciar agentes» (80 por hora');
+    expect(message).toContain('Configurações › Permissões do chat');
+    expect(message).toContain('set_open_quota');
+    expect(actions.rows.at(-1)).toMatchObject({ tool: 'start_agent', status: 'pending', error_code: 'OPEN_BUDGET' });
+  });
+
+  it('a quota of 0 asks every call of that kind; other kinds keep theirs (TER-1215)', async () => {
+    quotas.set('board', 0);
+    await expectAsks('create_task', { project_id: 'p1', title: 't' });
+    await expectRuns('start_agent', { project_id: 'p1', prompt: 'x' }, O('start_agent'));
+  });
+
+  it('set_open_quota: lowering runs at once, raising is a card (TER-1215)', async () => {
+    quotas.set('start_agent', 80);
+    expect(await call('set_open_quota', { kind: 'start_agent', per_hour: 20 })).toEqual({ ok: true, value: { ok: 1 } });
+    expect(actions.insertPending).not.toHaveBeenCalled();
+    run.mockClear();
+    await expectAsks('set_open_quota', { kind: 'start_agent', per_hour: 120 });
   });
 
   it('a plan of 60 cards in an hour runs with no card; the budget for the board is 200 (TER-1192)', async () => {

@@ -447,6 +447,7 @@ export const ModelName = {
   ChatStandingGrant: 'ChatStandingGrant',
   ChatFileGrant: 'ChatFileGrant',
   ChatDefaultRestriction: 'ChatDefaultRestriction',
+  ChatOpenQuota: 'ChatOpenQuota',
   ChatBlock: 'ChatBlock',
   ChatCommandRule: 'ChatCommandRule',
   ChatWatch: 'ChatWatch',
@@ -495,7 +496,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "role" | "permission" | "session" | "loginCode" | "accountDeletionLink" | "loginAttempt" | "machine" | "project" | "projectMachine" | "projectRepository" | "projectRepositoryCheckout" | "tab" | "tabEvent" | "tabLastAnswer" | "machineHook" | "ticket" | "taskColumn" | "task" | "taskPullRequest" | "automationEvent" | "tabGcArchive" | "automationRun" | "automationRunRepo" | "tabUsage" | "tabUsageDay" | "aiMemoryPage" | "aiAccountExhaustion" | "note" | "integration" | "whatsappSettings" | "projectSetup" | "aiAccount" | "waitlistEntry" | "upload" | "apiToken" | "apiTokenEvent" | "apiRun" | "apiRunEvent" | "chatConversation" | "chatMessage" | "chatAttachment" | "chatAction" | "chatSubagent" | "chatLiveRun" | "chatGrant" | "chatProjectGrant" | "chatStandingGrant" | "chatFileGrant" | "chatDefaultRestriction" | "chatBlock" | "chatCommandRule" | "chatWatch" | "chatWatchFire" | "conciergeNotice" | "tabLimitNotice" | "tabQuestion" | "chatAutoSample" | "chatFocus" | "chatDecision" | "memoryItem" | "memoryWriteQueue" | "memoryRule" | "instanceSecret" | "projectGroup" | "projectGroupItem" | "deviceRequest" | "device" | "deviceToken" | "deviceChallenge" | "accessLog" | "deviceEvent" | "pushTicket" | "userNotification" | "automationSummary" | "projectHealthAlert" | "legalDocumentVersion" | "legalAcceptance" | "dataExport" | "viewAsAudit" | "securityEvent" | "featureFlag" | "featureFlagOverride"
+    modelProps: "user" | "role" | "permission" | "session" | "loginCode" | "accountDeletionLink" | "loginAttempt" | "machine" | "project" | "projectMachine" | "projectRepository" | "projectRepositoryCheckout" | "tab" | "tabEvent" | "tabLastAnswer" | "machineHook" | "ticket" | "taskColumn" | "task" | "taskPullRequest" | "automationEvent" | "tabGcArchive" | "automationRun" | "automationRunRepo" | "tabUsage" | "tabUsageDay" | "aiMemoryPage" | "aiAccountExhaustion" | "note" | "integration" | "whatsappSettings" | "projectSetup" | "aiAccount" | "waitlistEntry" | "upload" | "apiToken" | "apiTokenEvent" | "apiRun" | "apiRunEvent" | "chatConversation" | "chatMessage" | "chatAttachment" | "chatAction" | "chatSubagent" | "chatLiveRun" | "chatGrant" | "chatProjectGrant" | "chatStandingGrant" | "chatFileGrant" | "chatDefaultRestriction" | "chatOpenQuota" | "chatBlock" | "chatCommandRule" | "chatWatch" | "chatWatchFire" | "conciergeNotice" | "tabLimitNotice" | "tabQuestion" | "chatAutoSample" | "chatFocus" | "chatDecision" | "memoryItem" | "memoryWriteQueue" | "memoryRule" | "instanceSecret" | "projectGroup" | "projectGroupItem" | "deviceRequest" | "device" | "deviceToken" | "deviceChallenge" | "accessLog" | "deviceEvent" | "pushTicket" | "userNotification" | "automationSummary" | "projectHealthAlert" | "legalDocumentVersion" | "legalAcceptance" | "dataExport" | "viewAsAudit" | "securityEvent" | "featureFlag" | "featureFlagOverride"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4199,6 +4200,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ChatOpenQuota: {
+      payload: Prisma.$ChatOpenQuotaPayload<ExtArgs>
+      fields: Prisma.ChatOpenQuotaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ChatOpenQuotaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatOpenQuotaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ChatOpenQuotaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatOpenQuotaPayload>
+        }
+        findFirst: {
+          args: Prisma.ChatOpenQuotaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatOpenQuotaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ChatOpenQuotaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatOpenQuotaPayload>
+        }
+        findMany: {
+          args: Prisma.ChatOpenQuotaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatOpenQuotaPayload>[]
+        }
+        create: {
+          args: Prisma.ChatOpenQuotaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatOpenQuotaPayload>
+        }
+        createMany: {
+          args: Prisma.ChatOpenQuotaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ChatOpenQuotaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatOpenQuotaPayload>[]
+        }
+        delete: {
+          args: Prisma.ChatOpenQuotaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatOpenQuotaPayload>
+        }
+        update: {
+          args: Prisma.ChatOpenQuotaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatOpenQuotaPayload>
+        }
+        deleteMany: {
+          args: Prisma.ChatOpenQuotaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ChatOpenQuotaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ChatOpenQuotaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatOpenQuotaPayload>[]
+        }
+        upsert: {
+          args: Prisma.ChatOpenQuotaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatOpenQuotaPayload>
+        }
+        aggregate: {
+          args: Prisma.ChatOpenQuotaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateChatOpenQuota>
+        }
+        groupBy: {
+          args: Prisma.ChatOpenQuotaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ChatOpenQuotaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ChatOpenQuotaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ChatOpenQuotaCountAggregateOutputType> | number
+        }
+      }
+    }
     ChatBlock: {
       payload: Prisma.$ChatBlockPayload<ExtArgs>
       fields: Prisma.ChatBlockFieldRefs
@@ -7544,6 +7619,16 @@ export const ChatDefaultRestrictionScalarFieldEnum = {
 export type ChatDefaultRestrictionScalarFieldEnum = (typeof ChatDefaultRestrictionScalarFieldEnum)[keyof typeof ChatDefaultRestrictionScalarFieldEnum]
 
 
+export const ChatOpenQuotaScalarFieldEnum = {
+  userId: 'userId',
+  kind: 'kind',
+  perHour: 'perHour',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ChatOpenQuotaScalarFieldEnum = (typeof ChatOpenQuotaScalarFieldEnum)[keyof typeof ChatOpenQuotaScalarFieldEnum]
+
+
 export const ChatBlockScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -8595,6 +8680,7 @@ export type GlobalOmitConfig = {
   chatStandingGrant?: Prisma.ChatStandingGrantOmit
   chatFileGrant?: Prisma.ChatFileGrantOmit
   chatDefaultRestriction?: Prisma.ChatDefaultRestrictionOmit
+  chatOpenQuota?: Prisma.ChatOpenQuotaOmit
   chatBlock?: Prisma.ChatBlockOmit
   chatCommandRule?: Prisma.ChatCommandRuleOmit
   chatWatch?: Prisma.ChatWatchOmit

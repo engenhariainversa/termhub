@@ -101,6 +101,7 @@ export const ModelName = {
   ChatStandingGrant: 'ChatStandingGrant',
   ChatFileGrant: 'ChatFileGrant',
   ChatDefaultRestriction: 'ChatDefaultRestriction',
+  ChatOpenQuota: 'ChatOpenQuota',
   ChatBlock: 'ChatBlock',
   ChatCommandRule: 'ChatCommandRule',
   ChatWatch: 'ChatWatch',
@@ -1014,6 +1015,16 @@ export const ChatDefaultRestrictionScalarFieldEnum = {
 } as const
 
 export type ChatDefaultRestrictionScalarFieldEnum = (typeof ChatDefaultRestrictionScalarFieldEnum)[keyof typeof ChatDefaultRestrictionScalarFieldEnum]
+
+
+export const ChatOpenQuotaScalarFieldEnum = {
+  userId: 'userId',
+  kind: 'kind',
+  perHour: 'perHour',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ChatOpenQuotaScalarFieldEnum = (typeof ChatOpenQuotaScalarFieldEnum)[keyof typeof ChatOpenQuotaScalarFieldEnum]
 
 
 export const ChatBlockScalarFieldEnum = {
