@@ -72,7 +72,7 @@ describe('sniff: text', () => {
 describe('sniff: config and source files (TER-1214)', () => {
   const UTF8 = { kind: 'text', mime: 'text/plain; charset=utf-8' };
 
-  it.each(['App.entitlements', 'Release.xcconfig', 'Localizable.strings', 'project.pbxproj', 'Cargo.toml', 'setup.cfg', 'gradle.properties', 'build.gradle', 'pom.xml', 'deploy.sh', '.env.example', '.gitignore', 'App.swift'])('%s is text', (name) => {
+  it.each(['App.entitlements', 'Release.xcconfig', 'Localizable.strings', 'project.pbxproj', 'Cargo.toml', 'setup.cfg', 'gradle.properties', 'build.gradle', 'pom.xml', 'deploy.sh', '.env.example', '.gitignore', 'App.swift', 'env.d.ts'])('%s is text', (name) => {
     expect(sniff(Buffer.from('chave = valor\n'), name)).toEqual(UTF8);
   });
 

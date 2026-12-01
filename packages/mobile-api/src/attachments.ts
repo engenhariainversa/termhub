@@ -48,8 +48,8 @@ const ENV_TEMPLATE_SUFFIXES = ['.example', '.sample', '.template', '.dist'];
  */
 export function isSecretFileName(name: string): boolean {
   const base = (name.split(/[\\/]/).pop() ?? '').toLowerCase();
-  if (/(^|\.)env$/.test(base)) return true;
-  if (/(^|\.)env\./.test(base) && !ENV_TEMPLATE_SUFFIXES.some((s) => base.endsWith(s))) return true;
+  if (base === '.env' || base.endsWith('.env')) return true;
+  if (base.startsWith('.env.') && !ENV_TEMPLATE_SUFFIXES.some((s) => base.endsWith(s))) return true;
   if (/\.(pem|key|p8|p12|pfx|jks|keystore|mobileprovision)$/.test(base)) return true;
   return ['.npmrc', '.netrc', '.pgpass', '.pypirc', 'credentials', 'id_rsa', 'id_dsa', 'id_ecdsa', 'id_ed25519'].includes(base);
 }

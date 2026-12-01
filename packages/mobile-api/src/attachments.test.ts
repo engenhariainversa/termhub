@@ -66,7 +66,7 @@ describe('kindFromNameAndMime', () => {
     for (const n of ['.env', '.ENV', '.env.local', '.env.production', 'prod.env', 'app/.env', 'C:\\app\\.env', 'cert.pem', 'server.key', 'AuthKey_X.p8', 'dist.p12', 'release.keystore', 'App.mobileprovision', '.npmrc', '.netrc', 'id_rsa', 'id_ed25519']) {
       expect(isSecretFileName(n), n).toBe(true);
     }
-    for (const n of ['.env.example', '.env.sample', '.env.template', '.env.dist', 'environment.ts', 'Info.plist', 'notas.txt', 'id_rsa.pub', 'keys.json']) {
+    for (const n of ['.env.example', '.env.sample', '.env.template', '.env.dist', 'environment.ts', 'env.ts', 'env.d.ts', 'vite-env.d.ts', 'Info.plist', 'notas.txt', 'id_rsa.pub', 'keys.json']) {
       expect(isSecretFileName(n), n).toBe(false);
     }
   });
