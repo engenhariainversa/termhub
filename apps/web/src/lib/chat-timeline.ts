@@ -1,3 +1,4 @@
+import { isOfferedSuggestion } from '../components/chat/tab-suggestion-text';
 import type { ChatAction, ChatMessage, TabLimit, TabQuestion, TabSuggestion } from './types';
 
 export type ChatEntry =
@@ -38,7 +39,8 @@ export function chatTimeline(messages: ChatMessage[], actions: ChatAction[], tab
   // A tab's question card follows the same window rule as a gate card: it belongs next to the thread around it.
   const visibleActions = actions.filter(inWindow);
   const visibleQuestions = tabQuestions.filter(inWindow);
-  const visibleSuggestions = tabSuggestions.filter(inWindow);
+  // A retired Claude Code next-prompt suggestion (TER-1222) never shows, even one an event still brought.
+  const visibleSuggestions = tabSuggestions.filter((s) => isOfferedSuggestion(s) && inWindow(s));
   const visibleLimits = tabLimits.filter(inWindow);
 
   // Actions first, deliberately: a stable sort with no tiebreak would just preserve this

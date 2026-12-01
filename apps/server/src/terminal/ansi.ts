@@ -7,8 +7,6 @@
 /** Marks a dim run in `renderStyled`'s output. Nothing a shell prints uses these two. */
 export const DIM_OPEN = '⟦';
 export const DIM_CLOSE = '⟧';
-/** Claude Code's input prompt (followed by a no-break space in 2.1.282). */
-export const PROMPT_MARK = '❯';
 
 interface Cell {
   ch: string;
@@ -65,8 +63,6 @@ function parse(ansi: string): Cell[][] {
   return lines;
 }
 
-const isBlank = (ch: string) => /\s/.test(ch);
-
 function renderLine(cells: Cell[]): string {
   let out = '';
   let i = 0;
@@ -98,33 +94,4 @@ function renderLine(cells: Cell[]): string {
 /** The capture as plain text with each dim run marked `⟦…⟧` (per line; blanks stay outside the brackets). */
 export function renderStyled(ansi: string): string {
   return parse(ansi).map(renderLine).join('\n');
-}
-
-/**
- * A new session's empty prompt shows `Try "…"` dimmed, exactly like a suggestion: Claude Code's placeholder,
- * never a suggestion (spec 2026-09-26 §5.6). Curly quotes too. `renderStyled` still marks it `⟦…⟧`.
- */
-export const PLACEHOLDER = /^Try ["“].*["”]$/;
-
-/**
- * Claude Code's suggested next prompt, when the input box shows one: the last line whose first
- * non-blank character is `❯`, when everything after it is dim (blanks allowed). Anything non-dim —
- * text the person typed, a dialog's "❯ 1. Yes" — means there is no suggestion to offer, and so does
- * the new-session placeholder (`PLACEHOLDER`).
- */
-export function promptSuggestion(ansi: string): string | null {
-  const lines = parse(ansi);
-  for (let k = lines.length - 1; k >= 0; k--) {
-    const cells = lines[k] as Cell[];
-    const start = cells.findIndex((c) => !isBlank(c.ch));
-    if (start < 0 || (cells[start] as Cell).ch !== PROMPT_MARK) continue;
-    const rest = cells.slice(start + 1);
-    if (rest.some((c) => !c.dim && !isBlank(c.ch))) return null;
-    const text = rest
-      .map((c) => c.ch)
-      .join('')
-      .trim();
-    return text === '' || PLACEHOLDER.test(text) ? null : text;
-  }
-  return null;
 }

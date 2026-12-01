@@ -4,6 +4,7 @@ import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import { replyRefOf, type ReplyRef } from '@/features/chat/model/reply';
 import { MessageBubble } from '@/features/chat/view/message-bubble';
 import { MessageMenu } from '@/features/chat/view/message-menu';
+import { isOfferedSuggestion } from '@/features/chat/model/tab-suggestion-text';
 import { Composer } from '@/features/chat/view/composer';
 import { TabQuestionCard } from '@/features/chat/view/tab-question-card';
 import { TabSuggestionCard } from '@/features/chat/view/tab-suggestion-card';
@@ -141,7 +142,7 @@ export function SessionView({ tabId }: { tabId: string }) {
   // Newest first for the inverted list: the open cards sit after the last row, the first message before the first.
   const entries = useMemo<Entry[]>(
     () => [
-      ...suggestions.map((suggestion): Entry => ({ kind: 'suggestion', suggestion })).reverse(),
+      ...suggestions.filter(isOfferedSuggestion).map((suggestion): Entry => ({ kind: 'suggestion', suggestion })).reverse(),
       ...questions.map((question): Entry => ({ kind: 'question', question })).reverse(),
       ...rows.map((row): Entry => ({ kind: 'row', row })).reverse(),
       ...(pendingFirst !== null ? [{ kind: 'first', text: pendingFirst } as Entry] : []),

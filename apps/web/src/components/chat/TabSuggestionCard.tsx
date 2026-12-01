@@ -14,9 +14,9 @@ export interface TabSuggestionCardProps {
 }
 
 /**
- * Claude Code's dimmed next prompt in a tab that finished its turn — an offer, not a question (spec 2026-09-26
- * TER-203 §5) —, inline in the thread, with the agent's message it answers (spec 2026-09-26 §6.4): the text
- * editable, Enviar / Dispensar. Presentational: the requests live in `ChatPanel`. Plain text only.
+ * A tab's `suggestion` card inline in the thread: a Codex reply card (the question that ended its turn, with an
+ * answer field) or a resume card (TER-643, the line that resumes an agent that exited, editable) — Enviar /
+ * Dispensar. Presentational: the requests live in `ChatPanel`. Plain text only.
  */
 export const TabSuggestionCard = memo(function TabSuggestionCard({ suggestion, busy, error, onSend, onDismiss }: TabSuggestionCardProps) {
   const { t } = useTranslation();
@@ -37,7 +37,7 @@ export const TabSuggestionCard = memo(function TabSuggestionCard({ suggestion, b
             <input type="text" aria-label={t(CODEX_REPLY_PLACEHOLDER)} placeholder={t(CODEX_REPLY_PLACEHOLDER)} className="input mt-2" maxLength={2000} value={text} disabled={busy} onChange={(e) => setText(e.target.value)} />
           ) : (
             <label className="mt-2 block text-xs text-fg-dim">
-              {suggestionFieldLabel(suggestion)}
+              {suggestionFieldLabel()}
               <input type="text" className="input mt-1" maxLength={suggestionFieldMax(suggestion)} value={text} disabled={busy} onChange={(e) => setText(e.target.value)} />
             </label>
           )}

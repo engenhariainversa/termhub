@@ -12,9 +12,13 @@ const FAILURE_TEXT: Record<string, string> = {
 };
 
 /**
- * While open the card offers Claude Code's suggestion for a tab that finished its turn — it asks nothing (spec
- * 2026-09-26 TER-203 §5); once closed it says what the tab had suggested. Keep in step with the app's copy.
+ * A `suggestion` row the chat still shows (TER-1222 retired Claude Code's next-prompt suggestion): a Codex
+ * reply card, or the resume card of a tab whose agent exited. A row of the retired kind (one the previous
+ * release opened during a deploy, or one an app kept from before) is left out of every list.
  */
+export const isOfferedSuggestion = (s: TabSuggestion): boolean => s.payload.agent === 'codex' || s.payload.exited === true;
+
+/** The card's title: a resume card says the tab stopped; a Codex reply card, that the Codex asked. Keep in step with the app's copy. */
 export const suggestionTitle = (s: TabSuggestion): string => {
   if (s.payload.exited) {
     // TER-643: the tab's agent exited without finishing its turn; the card offers the line that resumes it.
@@ -22,19 +26,13 @@ export const suggestionTitle = (s: TabSuggestion): string => {
     return s.status === 'open' ? i18n.t('{{who}} parou: o agente encerrou sem terminar o turno.', { who }) : i18n.t('{{who}} parou; comando para retomar:', { who });
   }
   if (s.status === 'open') {
-    const who = s.payload.agent === 'codex' ? i18n.t('o Codex perguntou:') : i18n.t('o Claude Code sugere:');
+    const who = i18n.t('o Codex perguntou:');
     return s.tab_name ? i18n.t('«{{name}}» terminou — {{who}}', { name: s.tab_name, who }) : i18n.t('Uma aba terminou — {{who}}', { who });
   }
-  if (s.payload.agent === 'codex') {
-    // A Codex reply card asked; the chat's answer (sent, or claimed and failed) is what the card shows under it.
-    const asked = s.tab_name ? i18n.t('«{{name}}» perguntou', { name: s.tab_name }) : i18n.t('Uma aba perguntou');
-    return s.status === 'answered' || s.status === 'failed' ? i18n.t('{{asked}}; você respondeu:', { asked }) : `${asked}:`;
-  }
-  return s.tab_name ? i18n.t('«{{name}}» sugere:', { name: s.tab_name }) : i18n.t('Uma aba sugere:');
+  // A Codex reply card asked; the chat's answer (sent, or claimed and failed) is what the card shows under it.
+  const asked = s.tab_name ? i18n.t('«{{name}}» perguntou', { name: s.tab_name }) : i18n.t('Uma aba perguntou');
+  return s.status === 'answered' || s.status === 'failed' ? i18n.t('{{asked}}; você respondeu:', { asked }) : `${asked}:`;
 };
-
-/** Under an open card's title: a suggestion never needs an answer (spec 2026-09-26 TER-203 §5). */
-export const SUGGESTION_HINT = tk('Não precisa responder.');
 
 /** A Codex reply card (`payload.agent === 'codex'`) is a question ending the Codex's turn: the person answers. */
 export const CODEX_REPLY_HINT = tk('Responda aqui ou na aba.');
@@ -55,14 +53,14 @@ export const suggestionHint = (s: TabSuggestion): string => {
       ? i18n.t('Última atividade às {{time}}. Envie o comando para retomar a sessão na aba, ou dispense.', { time: last })
       : i18n.t('Envie o comando para retomar a sessão na aba, ou dispense.');
   }
-  return i18n.t(s.payload.agent === 'codex' ? CODEX_REPLY_HINT : SUGGESTION_HINT);
+  return i18n.t(CODEX_REPLY_HINT);
 };
 
 /** A Codex reply card asks for an answer; every other card holds a line to edit (TER-643: a resume card of Codex too). */
 export const isReplyCard = (s: TabSuggestion): boolean => s.payload.agent === 'codex' && !s.payload.exited;
 
-/** The label over the editable line. */
-export const suggestionFieldLabel = (s: TabSuggestion): string => (s.payload.exited ? i18n.t('Comando para retomar (edite ou dispense)') : i18n.t('Sugestão do Claude Code (opcional — edite ou dispense)'));
+/** The label over the editable line: only a resume card has one (a Codex reply card takes an answer). */
+export const suggestionFieldLabel = (): string => i18n.t('Comando para retomar (edite ou dispense)');
 
 /** The editable line's length cap, the server's: a resume line (an automatic tab's runs to about 3 KB) is
  *  sourced from a file on the machine and takes up to 16 000 characters (TER-988); any other text, 2000. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TabSuggestion } from '../../lib/types';
-import { CONTEXT_PREVIEW_MAX, isReplyCard, lastParagraph, suggestionFieldLabel, suggestionHint, suggestionTitle } from './tab-suggestion-text';
+import { CONTEXT_PREVIEW_MAX, isOfferedSuggestion, isReplyCard, lastParagraph, suggestionFieldLabel, suggestionHint, suggestionTitle } from './tab-suggestion-text';
 
 const s = (over: Partial<TabSuggestion> = {}): TabSuggestion => ({ id: 's1', tab_id: 't1', tab_name: 'api', kind: 'suggestion', payload: { text: 'commit it' }, status: 'open', answer: null, error_code: null, created_at: '', answered_at: null, closed_at: null, ...over });
 
@@ -25,12 +25,11 @@ describe('lastParagraph (spec 2026-09-26 §6.4)', () => {
   });
 });
 
-describe('suggestionTitle', () => {
-  it('offers the suggestion while open (it asks nothing), and says what the tab suggested once closed', () => {
-    expect(suggestionTitle(s())).toBe('«api» terminou — o Claude Code sugere:');
-    expect(suggestionTitle(s({ tab_name: null }))).toBe('Uma aba terminou — o Claude Code sugere:');
-    expect(suggestionTitle(s({ status: 'answered' }))).toBe('«api» sugere:');
-    expect(suggestionTitle(s({ status: 'dismissed', tab_name: null }))).toBe('Uma aba sugere:');
+describe('isOfferedSuggestion (TER-1222)', () => {
+  it("leaves out Claude Code's retired next-prompt suggestion, keeps a Codex reply and a resume card", () => {
+    expect(isOfferedSuggestion(s())).toBe(false);
+    expect(isOfferedSuggestion(s({ payload: { text: '', agent: 'codex' } } as Partial<TabSuggestion>))).toBe(true);
+    expect(isOfferedSuggestion(s({ payload: { text: 'claude --continue', exited: true } } as Partial<TabSuggestion>))).toBe(true);
   });
 });
 
@@ -49,9 +48,8 @@ describe('a Codex reply card', () => {
       expect(suggestionTitle(codex({ status, tab_name: null }))).toBe('Uma aba perguntou:');
     }
   });
-  it('asks for an answer instead of saying none is needed', () => {
+  it('asks for an answer', () => {
     expect(suggestionHint(codex())).toBe('Responda aqui ou na aba.');
-    expect(suggestionHint(s())).toBe('Não precisa responder.');
   });
 });
 
@@ -62,7 +60,7 @@ describe('a resume card (TER-643)', () => {
     expect(suggestionTitle(exited({ tab_name: null }))).toBe('Uma aba parou: o agente encerrou sem terminar o turno.');
     expect(suggestionTitle(exited({ status: 'answered' }))).toBe('«api» parou; comando para retomar:');
     expect(suggestionHint(exited())).toBe('Envie o comando para retomar a sessão na aba, ou dispense.');
-    expect(suggestionFieldLabel(exited())).toBe('Comando para retomar (edite ou dispense)');
+    expect(suggestionFieldLabel()).toBe('Comando para retomar (edite ou dispense)');
   });
   it('names the last activity in local time', () => {
     const at = new Date(2026, 9, 1, 2, 48);
@@ -71,6 +69,5 @@ describe('a resume card (TER-643)', () => {
   it('a Codex resume card holds a line to edit, not a reply', () => {
     expect(isReplyCard(exited({ payload: { text: 'codex resume --last', agent: 'codex', exited: true } } as Partial<TabSuggestion>))).toBe(false);
     expect(isReplyCard(s({ payload: { text: '', agent: 'codex' } } as Partial<TabSuggestion>))).toBe(true);
-    expect(suggestionFieldLabel(s())).toBe('Sugestão do Claude Code (opcional — edite ou dispense)');
   });
 });

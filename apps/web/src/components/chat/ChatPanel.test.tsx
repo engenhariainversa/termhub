@@ -809,27 +809,32 @@ it('tab question events add and update the card; another conversation\'s are ign
   expect(await screen.findByText('«api» · Bash · respondida na aba')).toBeInTheDocument();
 });
 
-const suggestion = (over: Partial<TabSuggestion> & { id: string }): TabSuggestion => ({ tab_id: 't1', tab_name: 'api', kind: 'suggestion', payload: { text: 'commit it' }, status: 'open', answer: null, error_code: null, created_at: '2026-09-21T00:00:00.000Z', answered_at: null, closed_at: null, ...over });
-const card = async () => (await screen.findByText('«api» terminou — o Claude Code sugere:')).closest('li') as HTMLElement;
+const suggestion = (over: Partial<TabSuggestion> & { id: string }): TabSuggestion => ({ tab_id: 't1', tab_name: 'api', kind: 'suggestion', payload: { text: '', context: 'Quer que eu faça o deploy?', agent: 'codex' }, status: 'open', answer: null, error_code: null, created_at: '2026-09-21T00:00:00.000Z', answered_at: null, closed_at: null, ...over });
+/** A Claude Code next-prompt suggestion: retired by TER-1222, the chat never shows it. */
+const claudeSuggestion = (over: Partial<TabSuggestion> & { id: string }): TabSuggestion => suggestion({ tab_name: 'CLAUDE', payload: { text: 'commit it' }, ...over });
+const card = async () => (await screen.findByText('«api» terminou — o Codex perguntou:')).closest('li') as HTMLElement;
 
 it('shows a tab suggestion from GET /chat and sends it, as edited, with one click', async () => {
-  chatMock.mockResolvedValue({ conversation: { id: 'c_p1', project_id: 'p1', ai_account_id: null }, messages: [], actions: [], host: READY, grants: [], tab_questions: [], tab_suggestions: [suggestion({ id: 's1' })] });
-  sendSuggestionMock.mockResolvedValue({ tab_suggestion: suggestion({ id: 's1', status: 'answered', answer: { text: 'commit it and push' } }) });
+  chatMock.mockResolvedValue({ conversation: { id: 'c_p1', project_id: 'p1', ai_account_id: null }, messages: [], actions: [], host: READY, grants: [], tab_questions: [], tab_suggestions: [suggestion({ id: 's1' }), claudeSuggestion({ id: 's-claude' })] });
+  sendSuggestionMock.mockResolvedValue({ tab_suggestion: suggestion({ id: 's1', status: 'answered', answer: { text: 'sim, pode seguir' } }) });
   render(
     <MemoryRouter>
       <ChatPanel projectId="p1" />
     </MemoryRouter>,
   );
   const li = await card();
-  fireEvent.change(within(li).getByLabelText('Sugestão do Claude Code (opcional — edite ou dispense)'), { target: { value: 'commit it and push' } });
+  // TER-1222: a Claude Code next-prompt suggestion in the payload is left out of the thread.
+  expect(screen.queryByText(/CLAUDE/)).toBeNull();
+  expect(screen.queryByText('commit it')).toBeNull();
+  fireEvent.change(within(li).getByPlaceholderText('Sua resposta'), { target: { value: ' sim, pode seguir ' } });
   fireEvent.click(within(li).getByRole('button', { name: 'Enviar' }));
-  await waitFor(() => expect(sendSuggestionMock).toHaveBeenCalledWith('s1', 'commit it and push'));
+  await waitFor(() => expect(sendSuggestionMock).toHaveBeenCalledWith('s1', 'sim, pode seguir'));
   expect(await screen.findByText('Enviada')).toBeInTheDocument();
 });
 
 it('Dispensar closes the card; a stale suggestion reads "A sugestão mudou na aba"', async () => {
   const { ApiError } = await import('../../lib/api');
-  chatMock.mockResolvedValue({ conversation: { id: 'c_p1', project_id: 'p1', ai_account_id: null }, messages: [], actions: [], host: READY, grants: [], tab_suggestions: [suggestion({ id: 's1' }), suggestion({ id: 's2', tab_name: 'web', created_at: '2026-09-21T00:01:00.000Z' })] });
+  chatMock.mockResolvedValue({ conversation: { id: 'c_p1', project_id: 'p1', ai_account_id: null }, messages: [], actions: [], host: READY, grants: [], tab_suggestions: [suggestion({ id: 's1' }), suggestion({ id: 's2', tab_name: 'web', payload: { text: 'codex resume --last', agent: 'codex', exited: true, last_at: null }, created_at: '2026-09-21T00:01:00.000Z' })] });
   dismissSuggestionMock.mockResolvedValue({ tab_suggestion: suggestion({ id: 's1', status: 'dismissed' }) });
   sendSuggestionMock.mockRejectedValue(new ApiError(409, 'A sugestão mudou na aba', 'TAB_PROMPT_CHANGED'));
   render(
@@ -840,7 +845,8 @@ it('Dispensar closes the card; a stale suggestion reads "A sugestão mudou na ab
   fireEvent.click(within(await card()).getByRole('button', { name: 'Dispensar' }));
   expect(await screen.findByText('Dispensada')).toBeInTheDocument();
   expect(dismissSuggestionMock).toHaveBeenCalledWith('s1');
-  const other = (await screen.findByText('«web» terminou — o Claude Code sugere:')).closest('li') as HTMLElement;
+  // The second card is a resume card (TER-643): its line is filled in, so Enviar goes straight to the 409.
+  const other = (await screen.findByText('«web» parou: o agente encerrou sem terminar o turno.')).closest('li') as HTMLElement;
   fireEvent.click(within(other).getByRole('button', { name: 'Enviar' }));
   expect(await screen.findByText('A sugestão mudou na aba')).toBeInTheDocument();
 });
@@ -860,8 +866,11 @@ it("tab suggestion events add and update the card; another conversation's are ig
   await waitFor(() => expect(chatMock).toHaveBeenCalled());
   onEvent({ type: 'tab_suggestion', conversation_id: 'c_other', suggestion: suggestion({ id: 's9', tab_name: 'OUTRA' }) });
   expect(screen.queryByText(/OUTRA/)).toBeNull();
+  onEvent({ type: 'tab_suggestion', conversation_id: 'c_p1', suggestion: claudeSuggestion({ id: 's-claude' }) });
   onEvent({ type: 'tab_suggestion', conversation_id: 'c_p1', suggestion: suggestion({ id: 's1' }) });
-  expect(await screen.findByText('«api» terminou — o Claude Code sugere:')).toBeInTheDocument();
+  expect(await screen.findByText('«api» terminou — o Codex perguntou:')).toBeInTheDocument();
+  // TER-1222: a Claude Code next-prompt suggestion arriving by event does not render.
+  expect(screen.queryByText(/CLAUDE/)).toBeNull();
   onEvent({ type: 'tab_suggestion_closed', conversation_id: 'c_p1', suggestion: suggestion({ id: 's1', status: 'answered_in_tab' }) });
   expect(await screen.findByText('Respondida na aba')).toBeInTheDocument();
 });

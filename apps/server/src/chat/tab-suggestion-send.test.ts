@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ZodError } from 'zod';
 import { agents } from '../agent/registry.js';
@@ -15,21 +14,20 @@ vi.mock('../control/terminals.js', async (orig) => ({
   sendInput: (...a: unknown[]) => sendInput(a[0], a[1] as never),
   typeCommandInTab: (...a: unknown[]) => typeCommandInTab(a[0], a[1] as string, a[2] as string),
 }));
-const captureStyledScreen = vi.fn();
-
 const captureScreen = vi.fn();
-vi.mock('../agent/screen.js', async (orig) => ({ ...(await orig<typeof import('../agent/screen.js')>()), captureStyledScreen: (...a: unknown[]) => captureStyledScreen(...a), captureScreen: (...a: unknown[]) => captureScreen(...a) }));
+vi.mock('../agent/screen.js', async (orig) => ({ ...(await orig<typeof import('../agent/screen.js')>()), captureScreen: (...a: unknown[]) => captureScreen(...a) }));
 
 const paneForeground = vi.fn();
 vi.mock('../terminal/session-ops.js', async (orig) => ({ ...(await orig<typeof import('../terminal/session-ops.js')>()), paneForeground: (...a: unknown[]) => paneForeground(...a) }));
 
 const { dismissTabSuggestion, sendTabSuggestion } = await import('./tab-suggestion-send.js');
 
-const fx = (name: string) => readFileSync(join(import.meta.dirname, 'fixtures/tab-suggestions', name), 'utf8');
-const screens = { suggestion: fx('screen-suggestion.ansi'), typed: fx('screen-typed.ansi') };
+/** A Codex composer waiting for input, no dialog on screen. */
+const composer = '  Rodo os testes?\n\n› Write tests for @filename\n\n  gpt-5 · ~/w\n';
 
+/** A Codex reply card: the one `suggestion` row that still takes a typed answer, besides a resume card. */
 const row = (over: Partial<TabQuestion> = {}): TabQuestion => ({
-  id: 's1', tab_id: 't1', project_id: 'p1', conversation_id: 'c1', user_id: 'u1', kind: 'suggestion', payload: { text: 'commit it' }, tool_use_id: null,
+  id: 's1', tab_id: 't1', project_id: 'p1', conversation_id: 'c1', user_id: 'u1', kind: 'suggestion', payload: { text: '', context: 'Rodo os testes?', agent: 'codex' }, tool_use_id: null,
   status: 'open', answer: null, error_code: null, answered_by: null, answered_at: null, closed_at: null, injected_at: null, created_at: '2026-09-25T12:00:00.000Z', suggestion: null, ...over,
 });
 
@@ -65,7 +63,7 @@ let events: ChatEvent[];
 let unsubscribe: () => void;
 beforeEach(() => {
   vi.clearAllMocks();
-  captureStyledScreen.mockResolvedValue({ text: screens.suggestion, styled: true });
+  captureScreen.mockResolvedValue(composer);
   vi.spyOn(agents, 'awaitAgent').mockResolvedValue(true);
   events = [];
   unsubscribe = chatBus.subscribe((e) => events.push(e));
@@ -84,7 +82,7 @@ describe('sendTabSuggestion — a resume card (TER-643)', () => {
     const { ctx } = ctxFor(exited(), { tab: { state: 'idle' } });
     await sendTabSuggestion(ctx, 's1', { text: LINE }, { log: log() });
     expect(paneForeground).toHaveBeenCalledWith({ id: 'm1', type: 'agent' }, 'th-t1');
-    expect(captureStyledScreen).not.toHaveBeenCalled();
+    expect(captureScreen).not.toHaveBeenCalled();
     // a shell line: typeCommandInTab, which sources a long one from a file (TER-988)
     expect(typeCommandInTab).toHaveBeenCalledWith(ctx, 't1', LINE);
     expect(sendInput).not.toHaveBeenCalled();
@@ -97,7 +95,7 @@ describe('sendTabSuggestion — a resume card (TER-643)', () => {
     const { ctx } = ctxFor(row({ payload: { text: long, exited: true, last_at: null } }), { tab: { state: 'idle' } });
     await sendTabSuggestion(ctx, 's1', { text: long }, { log: log() });
     expect(typeCommandInTab).toHaveBeenCalledWith(ctx, 't1', long);
-    // a suggestion that is not a resume line keeps the cap
+    // a reply that is not a resume line keeps the cap
     await expect(sendTabSuggestion(ctxFor(row()).ctx, 's1', { text: 'x'.repeat(2001) }, { log: log() })).rejects.toBeInstanceOf(ZodError);
   });
 
@@ -113,45 +111,33 @@ describe('sendTabSuggestion — a resume card (TER-643)', () => {
   });
 });
 
+describe("sendTabSuggestion — a Claude Code next-prompt suggestion (TER-1222)", () => {
+  it('a row left from before is never typed: 409 TAB_PROMPT_CHANGED, nothing read, claimed or sent', async () => {
+    const { ctx, tabQuestions } = ctxFor(row({ payload: { text: 'commit it', context: 'Quer o commit?' } }));
+    await rejects(sendTabSuggestion(ctx, 's1', { text: 'commit it' }, { log: log() }), 409, 'TAB_PROMPT_CHANGED');
+    expect(captureScreen).not.toHaveBeenCalled();
+    expect(tabQuestions.claimSuggestion).not.toHaveBeenCalled();
+    expect(sendInput).not.toHaveBeenCalled();
+  });
+});
+
 describe('sendTabSuggestion', () => {
-  it('checks the live prompt, claims, types the text and Enter, and announces the card closed as sent', async () => {
+  it('checks the tab live, claims, types the text and Enter, and announces the card closed as sent', async () => {
     const { ctx, tabQuestions } = ctxFor(row());
     const l = log();
     const view = await sendTabSuggestion(ctx, 's1', { text: 'commit it' }, { log: l });
-    expect(captureStyledScreen).toHaveBeenCalledWith({ id: 'm1', type: 'agent' }, 'th-t1', 15);
+    expect(captureScreen).toHaveBeenCalledWith({ id: 'm1', type: 'agent' }, 'th-t1', 15);
     expect(tabQuestions.claimSuggestion).toHaveBeenCalledWith('s1', 'u1', { text: 'commit it' });
     expect(sendInput).toHaveBeenCalledWith(ctx, { tab_id: 't1', text: 'commit it', enter: true });
     expect(tabQuestions.claimSuggestion.mock.invocationCallOrder[0]!).toBeLessThan(sendInput.mock.invocationCallOrder[0]!);
     expect(view).toMatchObject({ id: 's1', tab_name: 'api', status: 'answered', answer: { text: 'commit it' } });
     expect(events).toEqual([expect.objectContaining({ type: 'tab_suggestion_closed', user_id: 'u1', conversation_id: 'c1', suggestion: expect.objectContaining({ status: 'answered' }) })]);
-    expect(l.info).toHaveBeenCalledWith({ tabQuestionId: 's1', tabId: 't1', kind: 'suggestion', chars: 9, edited: false }, 'tab suggestion sent');
+    expect(l.info).toHaveBeenCalledWith({ tabQuestionId: 's1', tabId: 't1', kind: 'suggestion', chars: 9, edited: true }, 'tab suggestion sent');
     expect(JSON.stringify(l.info.mock.calls)).not.toContain('commit');
   });
 
-  it('sends the text as edited; the live check still compares the suggestion itself', async () => {
-    const { ctx, tabQuestions } = ctxFor(row());
-    await sendTabSuggestion(ctx, 's1', { text: '  commit it and push ' }, { log: log() });
-    expect(tabQuestions.claimSuggestion).toHaveBeenCalledWith('s1', 'u1', { text: 'commit it and push' });
-    expect(sendInput).toHaveBeenCalledWith(ctx, { tab_id: 't1', text: 'commit it and push', enter: true });
-  });
-
-  it.each([
-    ['text typed in the tab', { text: screens.typed, styled: true }],
-    ['a different suggestion now', { text: '❯ \x1b[2mrun the tests\x1b[0m', styled: true }],
-    ['a capture without attributes', { text: '❯ commit it', styled: false }],
-  ])('409 TAB_PROMPT_CHANGED and the card closes when the prompt shows %s', async (_label, shot) => {
-    captureStyledScreen.mockResolvedValue(shot);
-    const { ctx, tabQuestions } = ctxFor(row());
-    await rejects(sendTabSuggestion(ctx, 's1', { text: 'commit it' }, { log: log() }), 409, 'TAB_PROMPT_CHANGED');
-    expect(tabQuestions.closeOne).toHaveBeenCalledWith('s1', 'answered_in_tab');
-    expect(events).toEqual([expect.objectContaining({ type: 'tab_suggestion_closed', suggestion: expect.objectContaining({ status: 'answered_in_tab' }) })]);
-    expect(tabQuestions.claimSuggestion).not.toHaveBeenCalled();
-    expect(sendInput).not.toHaveBeenCalled();
-  });
-
-  it('says "A sugestão mudou na aba"', async () => {
-    captureStyledScreen.mockResolvedValue({ text: screens.typed, styled: true });
-    const { ctx } = ctxFor(row());
+  it('says "A sugestão mudou na aba" once the tab moved on', async () => {
+    const { ctx } = ctxFor(row(), { tab: { state: 'working' } });
     await expect(sendTabSuggestion(ctx, 's1', { text: 'commit it' }, { log: log() })).rejects.toThrow('A sugestão mudou na aba');
   });
 
@@ -169,14 +155,14 @@ describe('sendTabSuggestion', () => {
     const { ctx, tabQuestions } = ctxFor(current);
     await rejects(sendTabSuggestion(ctx, 's1', { text: 'commit it' }, { log: log() }), 404, 'NOT_FOUND');
     expect(tabQuestions.claimSuggestion).not.toHaveBeenCalled();
-    expect(captureStyledScreen).not.toHaveBeenCalled();
+    expect(captureScreen).not.toHaveBeenCalled();
     expect(sendInput).not.toHaveBeenCalled();
   });
 
   it('refuses C1 in the text, before any screen read or claim', async () => {
     const { ctx, tabQuestions } = ctxFor(row());
     await expect(sendTabSuggestion(ctx, 's1', { text: 'commit\u009bit' }, { log: log() })).rejects.toBeInstanceOf(ZodError);
-    expect(captureStyledScreen).not.toHaveBeenCalled();
+    expect(captureScreen).not.toHaveBeenCalled();
     expect(tabQuestions.claimSuggestion).not.toHaveBeenCalled();
     expect(sendInput).not.toHaveBeenCalled();
   });
@@ -186,7 +172,7 @@ describe('sendTabSuggestion', () => {
     await rejects(sendTabSuggestion(ctx, 's1', { text: 'commit it' }, { log: log() }), 404, 'NOT_FOUND');
     expect(tabQuestions.expireOne).toHaveBeenCalledWith('s1');
     expect(events).toEqual([expect.objectContaining({ type: 'tab_suggestion_closed', suggestion: expect.objectContaining({ id: 's1', status: 'expired' }) })]);
-    expect(captureStyledScreen).not.toHaveBeenCalled();
+    expect(captureScreen).not.toHaveBeenCalled();
   });
 
   it('409 without typing: not open, not the tab\'s latest, or the claim lost (a double click)', async () => {
@@ -199,7 +185,7 @@ describe('sendTabSuggestion', () => {
   it.each([['!rm -rf .'], ['/exit'], ['a\nb'], ['tab\there'], [''], ['   '], ['x'.repeat(2001)]])('refuses %j before anything is read', async (text) => {
     const { ctx } = ctxFor(row());
     await expect(sendTabSuggestion(ctx, 's1', { text }, { log: log() })).rejects.toBeInstanceOf(ZodError);
-    expect(captureStyledScreen).not.toHaveBeenCalled();
+    expect(captureScreen).not.toHaveBeenCalled();
   });
 
   it('an offline agent is 409 MACHINE_OFFLINE, nothing claimed', async () => {
@@ -211,7 +197,7 @@ describe('sendTabSuggestion', () => {
   });
 
   it('a live check that cannot read the tab answers its error: nothing closed, claimed or typed', async () => {
-    captureStyledScreen.mockRejectedValueOnce(new ControlError('MACHINE_FAILED', 'Falha na máquina'));
+    captureScreen.mockRejectedValueOnce(new ControlError('MACHINE_FAILED', 'Falha na máquina'));
     const { ctx, tabQuestions } = ctxFor(row());
     const err = await sendTabSuggestion(ctx, 's1', { text: 'commit it' }, { log: log() }).then(() => null, (e: unknown) => e);
     expect(err).toBeInstanceOf(HttpError);
@@ -232,15 +218,11 @@ describe('sendTabSuggestion', () => {
 });
 
 describe('sendTabSuggestion — a Codex reply card', () => {
-  const codexRow = (over: Partial<TabQuestion> = {}) => row({ payload: { text: '', context: 'Rodo os testes?', agent: 'codex' }, ...over });
-  const composer = '  Rodo os testes?\n\n› Write tests for @filename\n\n  gpt-5 · ~/w\n';
-
-  beforeEach(() => captureScreen.mockResolvedValue(composer));
+  const codexRow = (over: Partial<TabQuestion> = {}) => row(over);
 
   it('types the text literally and Enter, without comparing a dimmed suggestion', async () => {
     const { ctx, tabQuestions } = ctxFor(codexRow(), {});
     const view = await sendTabSuggestion(ctx, 's1', { text: 'sim, rode' }, { log: log() });
-    expect(captureStyledScreen).not.toHaveBeenCalled();
     expect(captureScreen).toHaveBeenCalledWith({ id: 'm1', type: 'agent' }, 'th-t1', 15);
     expect(tabQuestions.claimSuggestion).toHaveBeenCalledWith('s1', 'u1', { text: 'sim, rode' });
     expect(sendInput).toHaveBeenCalledWith(ctx, { tab_id: 't1', text: 'sim, rode', enter: true });
@@ -281,7 +263,7 @@ describe('dismissTabSuggestion', () => {
     expect(tabQuestions.dismiss).toHaveBeenCalledWith('s1', 'u1');
     expect(view).toMatchObject({ id: 's1', status: 'dismissed' });
     expect(events).toEqual([expect.objectContaining({ type: 'tab_suggestion_closed', suggestion: expect.objectContaining({ status: 'dismissed' }) })]);
-    expect(captureStyledScreen).not.toHaveBeenCalled();
+    expect(captureScreen).not.toHaveBeenCalled();
     expect(sendInput).not.toHaveBeenCalled();
   });
 

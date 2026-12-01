@@ -691,7 +691,9 @@ describe('Conversa', () => {
     expect(screen.queryByRole('button', { name: 'Permitir' })).toBeNull();
   });
 
-  const OPEN_SUGGESTION = { id: 's1', tab_id: 't-api', tab_name: 'api', kind: 'suggestion', payload: { text: 'commit it' }, status: 'open', answer: null, error_code: null, created_at: new Date().toISOString(), answered_at: null, closed_at: null } as TTabSuggestion;
+  const OPEN_SUGGESTION = { id: 's1', tab_id: 't-api', tab_name: 'api', kind: 'suggestion', payload: { text: '', context: 'Quer que eu faça o deploy?', agent: 'codex' }, status: 'open', answer: null, error_code: null, created_at: new Date().toISOString(), answered_at: null, closed_at: null } as TTabSuggestion;
+  /** A Claude Code next-prompt suggestion, retired by TER-1222: a row of it (kept from before) never renders. */
+  const CLAUDE_SUGGESTION = { ...OPEN_SUGGESTION, id: 's-claude', payload: { text: 'commit it' } } as TTabSuggestion;
 
   /** Serves the open project's `GET chat` with these tab suggestions. */
   function serveSuggestions(suggestions: TTabSuggestion[]) {
@@ -752,30 +754,32 @@ describe('Conversa', () => {
     expect(screen.queryByRole('button', { name: 'Conta e modelo' })).toBeNull();
   });
 
-  it("renders a tab's suggestion; Enviar sends the edited text, Dispensar dismisses", async () => {
-    serveSuggestions([OPEN_SUGGESTION]);
+  it("renders a tab's Codex reply card; Enviar sends the typed answer, Dispensar dismisses; a Claude suggestion does not render (TER-1222)", async () => {
+    serveSuggestions([OPEN_SUGGESTION, CLAUDE_SUGGESTION]);
     const sendSuggestion = stubAction('sendTabSuggestion');
     const dismissSuggestion = stubAction('dismissTabSuggestion');
     await render(<ConversationScreen />);
-    expect(await screen.findByText('«api» terminou — o Claude Code sugere:', undefined, LOAD)).toBeTruthy();
-    expect(screen.getByText('Não precisa responder.')).toBeTruthy();
-    await fireEvent.changeText(screen.getByLabelText('Sugestão do Claude Code (opcional — edite ou dispense)'), '  commit it and push ');
+    expect(await screen.findByText('«api» terminou — o Codex perguntou:', undefined, LOAD)).toBeTruthy();
+    expect(screen.getByText('Responda aqui ou na aba.')).toBeTruthy();
+    expect(screen.queryByTestId('tab-suggestion-s-claude')).toBeNull();
+    expect(screen.queryByDisplayValue('commit it')).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Sua resposta'), '  sim, pode fazer ');
     // Scoped to the card: the composer has its own "Enviar" button on screen at the same time.
     await fireEvent.press(within(screen.getByTestId('tab-suggestion-s1')).getByRole('button', { name: 'Enviar' }));
-    expect(sendSuggestion).toHaveBeenCalledWith('s1', 'commit it and push');
+    expect(sendSuggestion).toHaveBeenCalledWith('s1', 'sim, pode fazer');
     await fireEvent.press(screen.getByRole('button', { name: 'Dispensar' }));
     expect(dismissSuggestion).toHaveBeenCalledWith('s1');
   });
 
   it.each([
-    [{ ...OPEN_SUGGESTION, status: 'answered', answer: { text: 'commit it and push' } } as TTabSuggestion, ['commit it and push', 'Enviada']],
-    [{ ...OPEN_SUGGESTION, status: 'dismissed' } as TTabSuggestion, ['Dispensada']],
-    [{ ...OPEN_SUGGESTION, status: 'answered_in_tab' } as TTabSuggestion, ['Respondida na aba']],
+    [{ ...OPEN_SUGGESTION, status: 'answered', answer: { text: 'sim, pode fazer' } } as TTabSuggestion, ['«api» perguntou; você respondeu:', 'sim, pode fazer', 'Enviada']],
+    [{ ...OPEN_SUGGESTION, status: 'dismissed' } as TTabSuggestion, ['«api» perguntou:', 'Dispensada']],
+    [{ ...OPEN_SUGGESTION, status: 'answered_in_tab' } as TTabSuggestion, ['«api» perguntou:', 'Respondida na aba']],
   ])('a closed suggestion is read-only and says how it ended (%#)', async (s, texts) => {
     serveSuggestions([s]);
     await render(<ConversationScreen />);
     for (const t of texts) expect(await screen.findByText(t, undefined, LOAD)).toBeTruthy();
-    expect(screen.queryByLabelText('Sugestão do Claude Code (opcional — edite ou dispense)')).toBeNull();
+    expect(screen.queryByLabelText('Sua resposta')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Dispensar' })).toBeNull();
   });
 
@@ -803,7 +807,7 @@ describe('Conversa', () => {
   });
 
   it('a suggestion card shows the message it answers, collapsed to its last paragraph, and its own error', async () => {
-    serveSuggestions([{ ...OPEN_SUGGESTION, payload: { text: 'C, pode seguir', context: 'Criei o arquivo notes.txt.\n\nQuer que eu faça o commit?' } } as TTabSuggestion]);
+    serveSuggestions([{ ...OPEN_SUGGESTION, payload: { text: '', context: 'Criei o arquivo notes.txt.\n\nQuer que eu faça o commit?', agent: 'codex' } } as TTabSuggestion]);
     await render(<ConversationScreen />);
     expect(await screen.findByText('Quer que eu faça o commit?', undefined, LOAD)).toBeTruthy();
     expect(screen.queryByText(/Criei o arquivo/)).toBeNull();

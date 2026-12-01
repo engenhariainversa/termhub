@@ -28,7 +28,7 @@ export const TabSuggestionCard = memo(function TabSuggestionCard({ suggestion, b
   const context = suggestion.payload.context?.trim() || null;
   // A Codex reply card holds no suggested text: it asks the person a question, so it takes an answer, not an edit.
   const codex = isReplyCard(suggestion);
-  const fieldLabel = suggestionFieldLabel(suggestion);
+  const fieldLabel = suggestionFieldLabel();
   const label = codex ? t(CODEX_REPLY_PLACEHOLDER) : fieldLabel;
   return (
     // The testID tells this card's "Enviar" from the composer's, both on screen at once.

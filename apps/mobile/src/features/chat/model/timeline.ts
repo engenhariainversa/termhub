@@ -4,6 +4,7 @@
 // once `@termhub/mobile-api` exports it (design spec §6). The usage-limit cards (TER-589) follow the web's
 // own `chatTimeline`, which takes them the same way.
 import type { ChatAction, ChatMessage, TabLimit, TabQuestion, TabSuggestion } from './types';
+import { isOfferedSuggestion } from './tab-suggestion-text';
 
 export type ChatEntry =
   | { kind: 'message'; at: string; message: ChatMessage }
@@ -41,7 +42,9 @@ export function chatTimeline(messages: ChatMessage[], actions: ChatAction[], tab
   const visibleActions = oldestMessageAt === null ? actions : actions.filter((action) => cardAt(action) >= oldestMessageAt);
   // A tab's question card follows the same window rule as a gate card: it belongs next to the thread around it.
   const visibleQuestions = oldestMessageAt === null ? tabQuestions : tabQuestions.filter((q) => cardAt(q) >= oldestMessageAt);
-  const visibleSuggestions = oldestMessageAt === null ? tabSuggestions : tabSuggestions.filter((s) => cardAt(s) >= oldestMessageAt);
+  // A retired Claude Code next-prompt suggestion (TER-1222) never shows, even one kept in storage from before.
+  const offered = tabSuggestions.filter(isOfferedSuggestion);
+  const visibleSuggestions = oldestMessageAt === null ? offered : offered.filter((s) => cardAt(s) >= oldestMessageAt);
   const visibleLimits = oldestMessageAt === null ? tabLimits : tabLimits.filter((l) => cardAt(l) >= oldestMessageAt);
 
   // Actions first, deliberately: a stable sort with no tiebreak would just preserve this
