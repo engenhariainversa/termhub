@@ -10,7 +10,7 @@ import { openLinksInNewTab } from '../../lib/links';
 import { renderMarkdown } from '../../lib/markdown';
 import { filePreviewHref, linkifyMdPaths, MD_PATH_ATTR } from '../../lib/md-paths';
 import { splitSettled } from '../../lib/markdown-split';
-import { limitRepeatSentence, limitSentence, swapSentence } from '../../lib/chat-notice';
+import { limitRepeatSentence, limitSentence, swapSentence, unusableSentence } from '../../lib/chat-notice';
 import { isReplyable } from '../../lib/chat-reply';
 import type { ChatErrorCode, ChatMessage } from '../../lib/types';
 import { ChatMessageMenu, ChatMoreButton, keepsNativeMenu, type MenuPoint } from './ChatMessageMenu';
@@ -296,6 +296,7 @@ export const ChatTurn = memo(function ChatTurn({ message, streaming, tools, wait
        * GFM table's min-content width does not shrink, and gives that scroll to the answer instead of
        * to the thread. `pre` keeps its own horizontal scroll either way. */}
       {message.notice?.kind === 'account_swap' && <p className="mb-1 text-xs text-fg-dim">{swapSentence(message.notice)}</p>}
+      {message.notice?.kind === 'account_unusable' && <p className="mb-1 text-xs text-fg-dim">{unusableSentence(message.notice)}</p>}
       {body && (
         <div
           // `min-h-10` reserves one line (a paragraph and its margins) under "pensando…", so the first

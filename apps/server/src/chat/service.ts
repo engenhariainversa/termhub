@@ -14,7 +14,7 @@ import type { Machine, User } from '../db/repositories/types.js';
 import { HttpError, notFound } from '../lib/errors.js';
 import { currentRulesBlock } from '../memory/current-rules.js';
 import { newId } from '../lib/ids.js';
-import { fallbackShortfall, pickFallback, pickProjectElsewhere, type FallbackPick } from './account-fallback.js';
+import { fallbackShortfall, pickFallback, pickProjectElsewhere, pickUsable, type FallbackPick } from './account-fallback.js';
 import { attachmentContext, isTranscribed } from './attachments/context.js';
 import { chatBus } from './bus.js';
 import { replyContext, type ReplyTarget } from './reply-context.js';
@@ -140,6 +140,38 @@ class LimitFallback {
     const fallback = await fallbackShortfall(this.repos, this.machine, this.account.id).catch(() => 'none_free' as const);
     console.info('chat: usage limit, no account to fall back to', { conversation_id: this.conversationId, machine_id: this.machine.id, account: this.account.id, fallback });
     return { pick: null, notice: { kind: 'usage_limit', account: this.first.label, resets_at: this.first.resets_at, fallback } };
+  }
+  /**
+   * TER-1229: the account cannot run at all (`auth_failed`: not signed in; `subscription_blocked`) — the
+   * turn goes to the next usable account (`pickUsable`), or null keeps the failure as it is. The general
+   * chat stays on the account that took over: its host is rewritten, so the next message does not fail
+   * on the same login first. A project chat leaves the failing account aside for a while (`markUnusable`).
+   */
+  async unusable(reason: 'auth_failed' | 'subscription_blocked', session: { dir: string | null; id: string | null }): Promise<{ pick: FallbackPick; notice: ChatNotice } | null> {
+    const from = this.account.label;
+    let pick: FallbackPick | null = null;
+    try {
+      pick = await pickUsable(this.repos, { userId: this.elsewhere.userId, projectId: this.projectId, machine: this.machine, currentAccountId: this.account.id, tried: this.tried, ready: this.elsewhere.ready, sessionDir: session.dir, sessionId: session.id });
+    } catch (err) {
+      console.error('chat: account fallback failed', { conversation_id: this.conversationId, error: failureLabel(err) });
+    }
+    if (!pick) {
+      console.info('chat: account cannot run, none to fall back to', { conversation_id: this.conversationId, machine_id: this.machine.id, account: this.account.id, reason });
+      return null;
+    }
+    console.info('chat: account cannot run, answering on another account', { conversation_id: this.conversationId, machine_id: this.machine.id, from: this.account.id, to: pick.account.id, to_machine: pick.machine?.id ?? this.machine.id, resume: pick.resume, reason });
+    if (pick.machine) this.machine = pick.machine;
+    this.account = { id: pick.account.id, label: accountName(pick.account.label, this.machine), configDir: pick.account.config_dir };
+    if (this.projectId === null) {
+      try {
+        const host = await this.repos.chat.getOrCreateForUser(this.elsewhere.userId);
+        const moved = await this.repos.chat.moveHostKeepingSession(host.id, { machine_id: this.machine.id, ai_account_id: pick.account.id });
+        if (moved) await this.repos.chat.clearProjectSessions(this.elsewhere.userId);
+      } catch (err) {
+        console.error('chat: the new host could not be kept', { conversation_id: this.conversationId, error: failureLabel(err) });
+      }
+    }
+    return { pick, notice: { kind: 'account_unusable', from, to: this.account.label!, reason } };
   }
 }
 
@@ -1913,6 +1945,23 @@ export class ChatService {
             continue;
           }
 
+          // TER-1229: the account cannot run at all (no login, subscription refused) before the answer
+          // said anything: the turn goes to the next usable account.
+          if ((failed === 'AUTH_FAILED' || failed === 'SUBSCRIPTION_BLOCKED') && collected === '' && !acted) {
+            const next = await fallback.unusable(failed === 'AUTH_FAILED' ? 'auth_failed' : 'subscription_blocked', { dir: sessionDir, id: input.session_id });
+            if (next) {
+              notice = next.notice;
+              if (next.pick.machine) current = this.deps.runnerFor(next.pick.machine.id);
+              startOver();
+              if (!next.pick.resume) {
+                freshTried = true;
+                await this.deps.repos.chat.setCliSession(conversation.id, null);
+              }
+              input = { ...input, config_dir: next.pick.account.config_dir, model: fallback.model, resume: next.pick.resume, session_id: next.pick.resume ? input.session_id : randomUUID() };
+              continue;
+            }
+          }
+
           // A resume the account cannot honour is not a failure: start a fresh session once. The
           // signal is the error frame's reason, the only thing the container can tell us about the
           // CLI's stderr without forwarding it. The failed attempt may have streamed partial text
@@ -2041,7 +2090,7 @@ export class ChatService {
           append_system_prompt: appendSystemPrompt,
           stream_input: true,
         };
-        let outcome: { code: ChatErrorCode; missingSession: boolean; limit: { resets_at: string | null } | null };
+        let outcome: { code: ChatErrorCode; missingSession: boolean; limit: { resets_at: string | null } | null; unusable?: 'auth_failed' | 'subscription_blocked' | null };
         try {
           outcome = await live.consume(current.run(input));
         } catch (e) {
@@ -2074,6 +2123,22 @@ export class ChatService {
           await live.retryElsewhere({ fresh: !next.pick.resume, notice: next.notice });
           if (!next.pick.resume) freshTried = true;
           continue;
+        }
+        // TER-1229: the account cannot run at all before any turn ended: the next usable account takes over.
+        if (outcome.unusable) {
+          const next = await fallback.unusable(outcome.unusable, { dir: live.sessionDir, id: live.sessionId });
+          if (this.suspending) {
+            live.rejectOpen(serverRestarting());
+            return;
+          }
+          if (next) {
+            if (next.pick.machine) current = this.deps.runnerFor(next.pick.machine.id);
+            await live.retryElsewhere({ fresh: !next.pick.resume, notice: next.notice });
+            if (!next.pick.resume) freshTried = true;
+            continue;
+          }
+          await live.failOpen(outcome.unusable === 'auth_failed' ? 'AUTH_FAILED' : 'SUBSCRIPTION_BLOCKED');
+          return;
         }
         if (resume && outcome.missingSession && live.endedTurns === ended && !freshTried) {
           freshTried = true;

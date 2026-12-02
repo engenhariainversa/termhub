@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { normalizeSetup } from '../setup/schema.js';
 
@@ -94,6 +95,13 @@ function build(lines: string[] | (() => AsyncIterable<string>), opts: { chatActi
       return i >= 0;
     }),
     clearProjectSessions: vi.fn(async () => undefined),
+    moveHostKeepingSession: vi.fn(async (id: string, h: { machine_id: string; ai_account_id: string | null }) => {
+      const row = conversations.find((c) => c.id === id)!;
+      const moved = row.machine_id !== null && row.machine_id !== h.machine_id;
+      row.machine_id = h.machine_id;
+      row.ai_account_id = h.ai_account_id;
+      return moved;
+    }),
     listActiveProjectConversations: vi.fn(async () => [{ id: 'c_p1', project_id: 'p1' }]),
     setCliSession: vi.fn(async (id: string, s: string | null) => {
       const row = conversations.find((c) => c.id === id);
@@ -4292,6 +4300,86 @@ describe('usage limit (TER-588)', () => {
     const final = await started.done;
     expect(final).toMatchObject({ text: 'oi!', error_code: null });
     expect(chat.updateMessage).toHaveBeenLastCalledWith(final.id, expect.objectContaining({ notice: { kind: 'account_swap', from: null, to: 'Trabalho · jarvis', resets_at: RESETS } }));
+  });
+
+  // TER-1229: the general chat failed on every message with "not signed in on this machine" — an account
+  // whose login (or subscription) was gone — and never tried the person's other accounts.
+  const recordedFrames = (name: string) => readFileSync(new URL(`./fixtures/${name}.ndjson`, import.meta.url), 'utf8').split('\n').filter((l) => l.trim() !== '');
+  const notLoggedIn = () => [...recordedFrames('stream-not-logged-in'), errorFrame('run_failed')];
+
+  it('one-shot (TER-1229): an account without login hands the turn to the next usable account, and the general chat stays there', async () => {
+    const gone = { id: 'acc_g', provider: 'claude', machine_id: 'm2', config_dir: '~/.claude-gone', label: 'Velha' };
+    const built = build([], { host: { machines: [jarvis({ claude_auto_swap: false }), hulk()], account: gone }, accounts: [gone, work] });
+    built.conversation.machine_id = 'm2';
+    vi.mocked(built.runner.run).mockImplementationOnce(() => ({ write: () => true, [Symbol.asyncIterator]: async function* () { yield* notLoggedIn(); } }));
+    vi.mocked(built.runner.run).mockImplementationOnce(() => ({ write: () => true, [Symbol.asyncIterator]: async function* () { yield delta('oi!'); yield done(SID); } }));
+    const final = await built.service.send(user, 'oi');
+    expect(final).toMatchObject({ text: 'oi!', error_code: null });
+    expect(built.hosted).toEqual(['m2', 'm1']);
+    expect(built.inputs()[1]).toMatchObject({ config_dir: '~/.claude-work', resume: false });
+    expect(built.chat.updateMessage).toHaveBeenLastCalledWith(final.id, expect.objectContaining({ notice: { kind: 'account_unusable', from: 'Velha · hulk', to: 'Trabalho · jarvis', reason: 'auth_failed' } }));
+    // the next message starts on the account that worked, not on the dead login again
+    expect(built.chat.moveHostKeepingSession).toHaveBeenCalledWith('c1', { machine_id: 'm1', ai_account_id: 'acc_w' });
+    expect(built.chat.clearProjectSessions).toHaveBeenCalled();
+    expect(built.conversation).toMatchObject({ machine_id: 'm1', ai_account_id: 'acc_w' });
+  });
+
+  it('one-shot (TER-1229): with no other usable account the failure is kept as it was', async () => {
+    const { service, runner, chat } = build([], { host: { machines: [jarvis()] }, accounts: [] });
+    vi.mocked(runner.run).mockImplementation(() => ({ write: () => true, [Symbol.asyncIterator]: async function* () { yield* notLoggedIn(); } }));
+    expect(await service.send(user, 'oi')).toMatchObject({ error_code: 'AUTH_FAILED' });
+    expect(runner.run).toHaveBeenCalledTimes(1);
+    expect(chat.moveHostKeepingSession).not.toHaveBeenCalled();
+  });
+
+  it('one-shot (TER-1229): a refused subscription moves too; an account exclusive to a project never takes the general chat', async () => {
+    const exclusive = { ...work, id: 'acc_x', config_dir: '~/.claude-x', label: 'Cliente', exclusive_project: { id: 'p9', name: 'cliente' } };
+    const built = build([], { host: { machines: [jarvis()] }, accounts: [exclusive, work] });
+    vi.mocked(built.runner.run).mockImplementationOnce(() => ({ write: () => true, [Symbol.asyncIterator]: async function* () { yield* recordedFrames('stream-subscription-blocked'); yield errorFrame('run_failed'); } }));
+    vi.mocked(built.runner.run).mockImplementationOnce(() => ({ write: () => true, [Symbol.asyncIterator]: async function* () { yield delta('oi!'); yield done(SID); } }));
+    const final = await built.service.send(user, 'oi');
+    expect(final).toMatchObject({ text: 'oi!', error_code: null });
+    expect(built.inputs()[1]).toMatchObject({ config_dir: '~/.claude-work' });
+    expect(built.chat.updateMessage).toHaveBeenLastCalledWith(final.id, expect.objectContaining({ notice: expect.objectContaining({ kind: 'account_unusable', from: null, reason: 'subscription_blocked' }) }));
+  });
+
+  it('project chat (TER-1229): a listed account without login is skipped for the next of the project, and stays aside on the next message', async () => {
+    const built = build([], { host: { machines: [jarvis(), hulk()] }, accounts: [onJarvis, onHulk], projectAi: { accounts: ['acc_j', 'acc_h'] } });
+    linkedBoth(built);
+    built.conversation.machine_id = 'm1';
+    vi.mocked(built.runner.run).mockImplementationOnce(() => ({ write: () => true, [Symbol.asyncIterator]: async function* () { yield* notLoggedIn(); } }));
+    vi.mocked(built.runner.run).mockImplementationOnce(() => ({ write: () => true, [Symbol.asyncIterator]: async function* () { yield delta('oi!'); yield done(SID); } }));
+    const final = await built.service.send(user, 'oi', { projectId: 'p1' });
+    expect(final).toMatchObject({ text: 'oi!', error_code: null });
+    expect(built.hosted).toEqual(['m1', 'm2']);
+    // a project chat never rewrites the general chat's host
+    expect(built.chat.moveHostKeepingSession).not.toHaveBeenCalled();
+    vi.mocked(built.runner.run).mockImplementationOnce(() => ({ write: () => true, [Symbol.asyncIterator]: async function* () { yield delta('de novo'); yield done(SID); } }));
+    await built.service.send(user, 'de novo', { projectId: 'p1' });
+    expect(built.hosted).toEqual(['m1', 'm2', 'm2']);
+  });
+
+  it('streamed (TER-1229): the turn goes again on the next usable account in a new process', async () => {
+    const { service, runner, chat } = build([], { streaming: true, host: { machines: [jarvis()] }, accounts: [work] });
+    const lr = liveRunner();
+    vi.mocked(runner.run).mockImplementation(lr.run);
+    const started = await service.start(user, 'oi');
+    const first = await runAt(lr, 0);
+    first.push(replayOf(first.input.text.trim()));
+    for (const l of recordedFrames('stream-not-logged-in')) first.push(l);
+    await settled();
+    first.push(errorFrame('run_failed'));
+    first.end();
+    const second = await runAt(lr, 1);
+    expect(second.input).toMatchObject({ config_dir: '~/.claude-work' });
+    second.push(replayOf(second.input.text.trim()));
+    second.push(delta('oi!'));
+    second.push(done(SID));
+    await settled();
+    second.end();
+    const final = await started.done;
+    expect(final).toMatchObject({ text: 'oi!', error_code: null });
+    expect(chat.updateMessage).toHaveBeenLastCalledWith(final.id, expect.objectContaining({ notice: expect.objectContaining({ kind: 'account_unusable', to: 'Trabalho · jarvis', reason: 'auth_failed' }) }));
   });
 
   it('streamed: every account tried once, then the limit is stored', async () => {

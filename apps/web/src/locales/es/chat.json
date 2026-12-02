@@ -703,5 +703,9 @@
   "Expirou: o card já foi criado por outro pedido": "Expiró: la tarjeta ya se creó por otra solicitud",
   "Expirou: o subagente que pediu terminou e ninguém respondeu": "Expiró: el subagente que la pidió terminó y nadie respondió",
   "Pediu confirmação porque a cota por hora do modo liberado para este tipo de ação acabou. Mude as cotas em Configurações › Permissões do chat ou pedindo ao chat.": "Pidió confirmación porque se agotó la cuota por hora del modo liberado para este tipo de acción. Cambia las cuotas en Configuración › Permisos del chat o pidiéndoselo al chat.",
-  "Aprovada no auto mode: passou pela trava dura e pelos seus bloqueios": "Aprobada en auto mode: pasó el bloqueo fijo y tus bloqueos"
+  "Aprovada no auto mode: passou pela trava dura e pelos seus bloqueios": "Aprobada en auto mode: pasó el bloqueo fijo y tus bloqueos",
+  "{{who}} teve a assinatura recusada; a conta \"{{to}}\" assumiu esta resposta e o chat segue nela.": "{{who}} tuvo la suscripción rechazada; la cuenta \"{{to}}\" tomó esta respuesta y el chat sigue en ella.",
+  "{{who}} não está logada; a conta \"{{to}}\" assumiu esta resposta e o chat segue nela.": "{{who}} no tiene la sesión iniciada; la cuenta \"{{to}}\" tomó esta respuesta y el chat sigue en ella.",
+  "Conta do Claude do chat (em qualquer máquina sua)": "Cuenta de Claude del chat (en cualquiera de tus máquinas)",
+  "Ou só a máquina, com o login padrão dela": "O solo la máquina, con su inicio de sesión predeterminado"
 }

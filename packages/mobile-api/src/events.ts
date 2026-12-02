@@ -8,6 +8,8 @@ import { automationEventSchema } from './automation.js';
 export const chatNotice = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('usage_limit'), account: z.string().nullable(), resets_at: z.string().nullable(), fallback: z.enum(['none_free', 'no_other_account', 'auto_swap_off']) }),
   z.object({ kind: z.literal('account_swap'), from: z.string().nullable(), to: z.string(), resets_at: z.string().nullable() }),
+  /** TER-1229: the account could not run at all (no login, or the subscription refused) and another took over. */
+  z.object({ kind: z.literal('account_unusable'), from: z.string().nullable(), to: z.string(), reason: z.enum(['auth_failed', 'subscription_blocked']) }),
 ]);
 export type ChatNotice = z.infer<typeof chatNotice>;
 

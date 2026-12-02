@@ -415,5 +415,7 @@
   "Não foi possível copiar a mensagem": "No se pudo copiar el mensaje",
   "expirou: o card já foi criado por outro pedido": "expiró: la tarjeta ya se creó por otra solicitud",
   "expirou: o subagente que pediu terminou e ninguém respondeu": "expiró: el subagente que la pidió terminó y nadie respondió",
-  "Pediu confirmação porque a cota por hora do modo liberado para este tipo de ação acabou. Mude as cotas em Configurações › Permissões do chat ou pedindo ao chat.": "Pidió confirmación porque se agotó la cuota por hora del modo liberado para este tipo de acción. Cambia las cuotas en Configuración › Permisos del chat o pidiéndoselo al chat."
+  "Pediu confirmação porque a cota por hora do modo liberado para este tipo de ação acabou. Mude as cotas em Configurações › Permissões do chat ou pedindo ao chat.": "Pidió confirmación porque se agotó la cuota por hora del modo liberado para este tipo de acción. Cambia las cuotas en Configuración › Permisos del chat o pidiéndoselo al chat.",
+  "{{name}} (atual)": "{{name}} (actual)",
+  "Conta e máquina do chat geral": "Cuenta y máquina del chat general"
 }

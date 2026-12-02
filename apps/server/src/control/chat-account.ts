@@ -61,6 +61,11 @@ async function setGeneralChatAccount(ctx: ControlContext, accountId: string | nu
     if (!usableIn(account, null)) throw exclusiveError(account);
     machineId = account.machine_id;
   }
+  // what it ran on before, so the concierge can tell the person (and a card can record) what changed
+  const before = {
+    machine: agentMachines.find((m) => m.id === conversation.machine_id)?.name ?? null,
+    account: conversation.ai_account_id === null ? null : (accounts.find((a) => a.id === conversation.ai_account_id)?.label ?? conversation.ai_account_id),
+  };
   const { moved } = await ctx.repos.chat.setHost(conversation.id, { machine_id: machineId, ai_account_id: accountId });
   if (moved) await ctx.repos.chat.clearProjectSessions(user.id);
   const chosen = listed.find((a) => a.id === accountId) ?? null;
@@ -69,6 +74,7 @@ async function setGeneralChatAccount(ctx: ControlContext, accountId: string | nu
     project_id: null,
     account: chosen,
     machine: machine.name,
+    previous: before,
     accounts: listed,
     instruction: chosen
       ? `The general chat's next message runs on "${chosen.label}" (${chosen.machine}). The model's memory of this conversation starts over there; the history stays. Tell the person.`

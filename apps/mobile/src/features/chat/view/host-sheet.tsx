@@ -8,10 +8,20 @@ import { hostAccountLine } from '../model/copy';
 import type { ChatHostState } from '../model/types';
 import { useChatStore } from '../viewmodel/useChatStore';
 
-function Choice({ label, machine, onPress }: { label: string; machine: string; onPress(): void }) {
+function Choice({ label, machine, current = false, onPress }: { label: string; machine: string; current?: boolean; onPress(): void }) {
+  const { t } = useTranslation();
+  // TER-1229: the account with its machine, and the one in use marked, so the choice reads at a glance
+  const text = `${label} · ${machine}`;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label} (${machine})`} onPress={onPress} className="rounded-xl bg-app-surface2 px-4 py-3">
-      <AppText>{label}</AppText>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: current }}
+      accessibilityLabel={current ? t('{{name}} (atual)', { name: text }) : text}
+      disabled={current}
+      onPress={onPress}
+      className={`rounded-xl px-4 py-3 ${current ? 'border-2 border-app-accent bg-app-surface' : 'bg-app-surface2'}`}
+    >
+      <AppText>{current ? t('{{name}} (atual)', { name: text }) : text}</AppText>
     </Pressable>
   );
 }
@@ -63,6 +73,10 @@ function AccountWideHostSheet({ open, onClose }: { open: boolean; onClose(): voi
   const hostOptions = useChatStore((s) => s.hostOptions);
   const loadHostOptions = useChatStore((s) => s.loadHostOptions);
   const setHost = useChatStore((s) => s.setHost);
+  const host = useChatStore((s) => s.conversations['']?.host ?? null);
+  // What runs the general chat now: its machine, and the account (null = the machine's default login).
+  const currentMachine = host && (host.kind === 'ready' || host.kind === 'offline' || host.kind === 'agent_too_old') ? host.machine.id : null;
+  const currentAccount = host?.kind === 'ready' && host.account.kind === 'chosen' ? host.account.id : null;
 
   useEffect(() => {
     if (open) void loadHostOptions();
@@ -74,7 +88,7 @@ function AccountWideHostSheet({ open, onClose }: { open: boolean; onClose(): voi
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title={t('Onde o chat roda')}>
+    <Sheet open={open} onClose={onClose} title={t('Conta e máquina do chat geral')}>
       {hostOptions === null ? (
         <ActivityIndicator />
       ) : (
@@ -88,9 +102,12 @@ function AccountWideHostSheet({ open, onClose }: { open: boolean; onClose(): voi
                   {machine.agent_version ? <AppText variant="muted">{t('agente {{version}}', { version: machine.agent_version })}</AppText> : null}
                 </View>
                 {machine.accounts.map((account) => (
-                  <Choice key={account.id} label={account.label} machine={machine.name} onPress={() => choose(machine.id, account.id)} />
+                  <Choice key={account.id} label={account.label} machine={machine.name} current={machine.id === currentMachine && (account.id === currentAccount || (currentAccount === null && account.config_dir === null))} onPress={() => choose(machine.id, account.id)} />
                 ))}
-                <Choice label={t('conta padrão da máquina')} machine={machine.name} onPress={() => choose(machine.id)} />
+                {/* the default login is offered on its own only when it is not registered as an account already (TER-1229) */}
+                {machine.accounts.some((a) => a.config_dir === null) ? null : (
+                  <Choice label={t('conta padrão da máquina')} machine={machine.name} current={machine.id === currentMachine && currentAccount === null} onPress={() => choose(machine.id)} />
+                )}
               </View>
             ))}
           </View>

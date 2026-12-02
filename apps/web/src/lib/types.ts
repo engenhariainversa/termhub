@@ -1413,7 +1413,8 @@ export type ChatErrorCode =
  */
 export type ChatNotice =
   | { kind: 'usage_limit'; account: string | null; resets_at: string | null; fallback: 'none_free' | 'no_other_account' | 'auto_swap_off' }
-  | { kind: 'account_swap'; from: string | null; to: string; resets_at: string | null };
+  | { kind: 'account_swap'; from: string | null; to: string; resets_at: string | null }
+  | { kind: 'account_unusable'; from: string | null; to: string; reason: 'auth_failed' | 'subscription_blocked' };
 
 /** Mirrors `chatAttachment` in `packages/mobile-api/src/attachments.ts` (the web has no workspace deps). */
 export type AttachmentKind = 'image' | 'pdf' | 'docx' | 'xlsx' | 'audio' | 'video' | 'text';

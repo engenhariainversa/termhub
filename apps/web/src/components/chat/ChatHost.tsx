@@ -97,6 +97,14 @@ export interface ChatHostProps {
   projectAccountsError?: boolean;
   /** The project's Setup, where its accounts and concierge machine are set. */
   setupHref?: string | null;
+  /**
+   * TER-1229: every Claude account the general chat can run on, on any of the person's machines, so the
+   * account is one click and not "change the machine first, then its account". null = not read (or a
+   * project chat, which has its own list).
+   */
+  allAccounts?: { id: string; label: string; machine_id: string; machine_name: string }[] | null;
+  /** Sets the general chat's machine and account in one go (`POST /chat/host`). */
+  onChooseHost?: (machineId: string, accountId: string) => void;
   /** Picks one of the project's accounts for this conversation; `null` = the project decides. */
   onChooseProjectAccount?: (aiAccountId: string | null) => void;
 }
@@ -118,7 +126,7 @@ const PROJECT_CHOICE = '';
  * that performs the change names the machine it changes to, so the sentence about the model's memory is
  * always read before the change happens, never after.
  */
-export function ChatHost({ host, machines, accounts, accountsError, accountId, viewingAs, picking, changing, error, onPick, onCancelPick, onChoose, onChooseAccount, projectAccounts = null, projectAccountsError = false, setupHref = null, onChooseProjectAccount }: ChatHostProps) {
+export function ChatHost({ host, machines, accounts, accountsError, accountId, viewingAs, picking, changing, error, onPick, onCancelPick, onChoose, onChooseAccount, projectAccounts = null, projectAccountsError = false, setupHref = null, onChooseProjectAccount, allAccounts = null, onChooseHost }: ChatHostProps) {
   const { t } = useTranslation();
   // Which machine is the host right now, so the picker never offers to change to it.
   const current = host.kind === 'ready' || host.kind === 'offline' || host.kind === 'agent_too_old' ? host.machine : null;
@@ -265,6 +273,23 @@ export function ChatHost({ host, machines, accounts, accountsError, accountId, v
               </>
             ) : (
               <>
+            {allAccounts !== null && allAccounts.length > 0 && onChooseHost && (
+              // TER-1229: the account first, with its machine — the one click a person whose login went away needs
+              <>
+                <p className="mt-2 text-fg-dim">{t('Conta do Claude do chat (em qualquer máquina sua)')}</p>
+                <ChoiceList
+                  options={allAccounts.map((a) => ({ key: a.id, name: `${a.label} · ${a.machine_name}` }))}
+                  currentKey={allAccounts.some((a) => a.id === accountId && a.machine_id === current?.id) ? accountId : null}
+                  changing={changing}
+                  onChoose={(key) => {
+                    const a = allAccounts.find((x) => x.id === key);
+                    if (a) onChooseHost(a.machine_id, a.id);
+                  }}
+                  change
+                />
+                <p className="mt-3 text-fg-dim">{t('Ou só a máquina, com o login padrão dela')}</p>
+              </>
+            )}
             {machines === null ? (
               <p className="mt-2 text-fg-dim">{t('Carregando suas máquinas…')}</p>
             ) : otherMachines.length === 0 ? (

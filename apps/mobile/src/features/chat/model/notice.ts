@@ -60,6 +60,14 @@ export function limitSentence(notice: ChatNotice | undefined, now: Date = new Da
   return `${hit} ${t((project ? PROJECT_FALLBACK : FALLBACK)[notice.fallback])}`;
 }
 
+/** The line above an answer another account gave because the chat's own could not run at all (TER-1229). */
+export function unusableSentence(notice: Extract<ChatNotice, { kind: 'account_unusable' }>): string {
+  const who = whose(notice.from);
+  return notice.reason === 'subscription_blocked'
+    ? t('{{who}} teve a assinatura recusada; a conta "{{to}}" assumiu esta resposta e o chat segue nela.', { who, to: notice.to })
+    : t('{{who}} não está logada; a conta "{{to}}" assumiu esta resposta e o chat segue nela.', { who, to: notice.to });
+}
+
 /** Whether two answers stopped on the same limit: the same account, back at the same time (TER-1144). */
 export function sameLimit(a: ChatNotice | undefined, b: ChatNotice | undefined): boolean {
   return a?.kind === 'usage_limit' && b?.kind === 'usage_limit' && a.account === b.account && a.resets_at === b.resets_at;
