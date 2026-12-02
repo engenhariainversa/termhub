@@ -68,7 +68,7 @@ export const FEATURE_FLAGS = {
   whatsapp: {
     default: false,
     title: tk('WhatsApp'),
-    description: tk('Mostra Configurações → WhatsApp para ligar o seu servidor Evolution API: os avisos do concierge (Precisa de você e Concluído) também chegam no seu WhatsApp, e o chat ganha as ferramentas whatsapp_status e send_whatsapp (sempre com confirmação). Desligado, a tela e as rotas não existem e nada é enviado.'),
+    description: tk('Mostra Configurações → WhatsApp para ligar o seu servidor Evolution API: os avisos do concierge (Precisa de você e Concluído) também chegam no seu WhatsApp, e o chat ganha as ferramentas whatsapp_status e send_whatsapp (com confirmação, salvo quando você autoriza na conversa ou liga o envio sem confirmação na tela). Desligado, a tela e as rotas não existem e nada é enviado.'),
     card: 'TER-1201',
   },
 } as const satisfies Record<string, FlagDefinition>;
@@ -113,7 +113,7 @@ export const FEATURE_FLAG_COPY: Record<FeatureFlag, { label: string; description
   },
   whatsapp: {
     label: 'WhatsApp',
-    description: 'Configurações → WhatsApp: os avisos do concierge também chegam no seu WhatsApp, pelo seu servidor Evolution API, e o chat ganha whatsapp_status e send_whatsapp (sempre com confirmação).',
+    description: 'Configurações → WhatsApp: os avisos do concierge também chegam no seu WhatsApp, pelo seu servidor Evolution API, e o chat ganha whatsapp_status e send_whatsapp (com confirmação, salvo quando você autoriza na conversa ou liga o envio sem confirmação na tela).',
   },
 };
 

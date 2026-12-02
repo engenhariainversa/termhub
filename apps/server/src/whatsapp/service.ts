@@ -1,7 +1,7 @@
 /**
  * TER-1201 (spec docs/superpowers/specs/2026-11-23-whatsapp-evolution-design.md): the person's WhatsApp
  * through their own Evolution API server. Notices only ever go to the number saved in their setup;
- * `send_whatsapp` may also name a group or a contact (always on the person's card). Logs carry user ids
+ * `send_whatsapp` may also name a group or a contact (on the person's card, unless they authorized it: TER-1228). Logs carry user ids
  * and error codes only — never a number, a key or a message's text.
  */
 import type { FastifyBaseLogger } from 'fastify';
@@ -44,6 +44,9 @@ export interface WhatsappView {
   enabled: boolean;
   notify_needs_you: boolean;
   notify_done: boolean;
+  /** TER-1228: send_whatsapp from the chat without a card, to the own number / to groups and contacts. */
+  send_own_without_card: boolean;
+  send_others_without_card: boolean;
   has_api_key: boolean;
   last_sent_at: string | null;
   last_error: string | null;
@@ -51,7 +54,7 @@ export interface WhatsappView {
 }
 
 export function viewOf(s: WhatsappSettings | null): WhatsappView {
-  if (!s) return { configured: false, server_url: null, instance: null, number: null, enabled: false, notify_needs_you: true, notify_done: true, has_api_key: false, last_sent_at: null, last_error: null, last_error_at: null };
+  if (!s) return { configured: false, server_url: null, instance: null, number: null, enabled: false, notify_needs_you: true, notify_done: true, send_own_without_card: false, send_others_without_card: false, has_api_key: false, last_sent_at: null, last_error: null, last_error_at: null };
   return {
     configured: true,
     server_url: s.server_url,
@@ -60,6 +63,8 @@ export function viewOf(s: WhatsappSettings | null): WhatsappView {
     enabled: s.enabled,
     notify_needs_you: s.notify_needs_you,
     notify_done: s.notify_done,
+    send_own_without_card: s.send_own_without_card,
+    send_others_without_card: s.send_others_without_card,
     has_api_key: true,
     last_sent_at: s.last_sent_at,
     last_error: s.last_error,

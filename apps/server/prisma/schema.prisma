@@ -978,6 +978,10 @@ model WhatsappSettings {
   enabled        Boolean   @default(true)
   notifyNeedsYou Boolean   @default(true) @map("notify_needs_you")
   notifyDone     Boolean   @default(true) @map("notify_done")
+  /// TER-1228: send_whatsapp from the chat runs without a card to the person's own number / to a group or a
+  /// contact. Off by default; turning one on from the chat is always the person's card.
+  sendOwnWithoutCard    Boolean   @default(false) @map("send_own_without_card")
+  sendOthersWithoutCard Boolean   @default(false) @map("send_others_without_card")
   /// The last delivery attempt: when one went out, and the error code of the last failure (null = ok).
   lastSentAt     DateTime? @map("last_sent_at") @db.Timestamptz
   lastError      String?   @map("last_error")

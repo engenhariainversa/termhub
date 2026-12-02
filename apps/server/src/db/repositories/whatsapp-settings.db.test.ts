@@ -54,4 +54,15 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('WhatsappSettingsRepositor
     await db.user.delete({ where: { id: userId } });
     expect(await db.whatsappSettings.count({ where: { userId } })).toBe(0);
   });
+
+  it('the send-without-card switches start off, change one at a time and survive a save that omits them (TER-1228)', async () => {
+    expect(await repo.setSendWithoutCard(userId, { own: true })).toBeUndefined();
+    const saved = await repo.save(userId, { ...input, api_key: 'k' });
+    expect(saved).toMatchObject({ send_own_without_card: false, send_others_without_card: false });
+    expect(await repo.setSendWithoutCard(userId, { others: true })).toMatchObject({ send_own_without_card: false, send_others_without_card: true });
+    await repo.save(userId, input);
+    expect(await repo.get(userId)).toMatchObject({ send_own_without_card: false, send_others_without_card: true });
+    await repo.save(userId, { ...input, send_own_without_card: true, send_others_without_card: false });
+    expect(await repo.get(userId)).toMatchObject({ send_own_without_card: true, send_others_without_card: false });
+  });
 });

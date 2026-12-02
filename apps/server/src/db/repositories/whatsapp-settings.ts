@@ -10,6 +10,10 @@ export interface WhatsappSettings {
   enabled: boolean;
   notify_needs_you: boolean;
   notify_done: boolean;
+  /** TER-1228: send_whatsapp from the chat runs without a card to the person's own number. */
+  send_own_without_card: boolean;
+  /** TER-1228: send_whatsapp from the chat runs without a card to a group or a contact. */
+  send_others_without_card: boolean;
   last_sent_at: string | null;
   last_error: string | null;
   last_error_at: string | null;
@@ -23,6 +27,9 @@ export interface WhatsappSettingsInput {
   enabled: boolean;
   notify_needs_you: boolean;
   notify_done: boolean;
+  /** Absent keeps the stored value (a client that predates TER-1228 never turns them off). */
+  send_own_without_card?: boolean;
+  send_others_without_card?: boolean;
   /** Absent or empty keeps the stored key (the screen never shows it back). */
   api_key?: string;
 }
@@ -35,6 +42,8 @@ type Row = {
   enabled: boolean;
   notifyNeedsYou: boolean;
   notifyDone: boolean;
+  sendOwnWithoutCard: boolean;
+  sendOthersWithoutCard: boolean;
   lastSentAt: Date | null;
   lastError: string | null;
   lastErrorAt: Date | null;
@@ -49,13 +58,15 @@ const map = (r: Row): WhatsappSettings => ({
   enabled: r.enabled,
   notify_needs_you: r.notifyNeedsYou,
   notify_done: r.notifyDone,
+  send_own_without_card: r.sendOwnWithoutCard,
+  send_others_without_card: r.sendOthersWithoutCard,
   last_sent_at: r.lastSentAt?.toISOString() ?? null,
   last_error: r.lastError,
   last_error_at: r.lastErrorAt?.toISOString() ?? null,
   updated_at: r.updatedAt.toISOString(),
 });
 
-const omitKey = { userId: true, serverUrl: true, instance: true, number: true, enabled: true, notifyNeedsYou: true, notifyDone: true, lastSentAt: true, lastError: true, lastErrorAt: true, updatedAt: true } as const;
+const omitKey = { userId: true, serverUrl: true, instance: true, number: true, enabled: true, notifyNeedsYou: true, notifyDone: true, sendOwnWithoutCard: true, sendOthersWithoutCard: true, lastSentAt: true, lastError: true, lastErrorAt: true, updatedAt: true } as const;
 
 export class WhatsappSettingsRepository {
   constructor(private db: PrismaClient) {}
@@ -83,6 +94,8 @@ export class WhatsappSettingsRepository {
       enabled: input.enabled,
       notifyNeedsYou: input.notify_needs_you,
       notifyDone: input.notify_done,
+      ...(input.send_own_without_card === undefined ? {} : { sendOwnWithoutCard: input.send_own_without_card }),
+      ...(input.send_others_without_card === undefined ? {} : { sendOthersWithoutCard: input.send_others_without_card }),
       lastError: null,
       lastErrorAt: null,
     };
@@ -93,6 +106,19 @@ export class WhatsappSettingsRepository {
       return map(await this.db.whatsappSettings.create({ data: { userId, ...fields, apiKey: encryptSecret(input.api_key) }, select: omitKey }));
     }
     return map(await this.db.whatsappSettings.update({ where: { userId }, data: { ...fields, ...key }, select: omitKey }));
+  }
+
+  /**
+   * TER-1228: turns the "send without a card" switches on or off; an absent one is kept. Undefined when
+   * the person has no setup.
+   */
+  async setSendWithoutCard(userId: string, patch: { own?: boolean; others?: boolean }): Promise<WhatsappSettings | undefined> {
+    const data = {
+      ...(patch.own === undefined ? {} : { sendOwnWithoutCard: patch.own }),
+      ...(patch.others === undefined ? {} : { sendOthersWithoutCard: patch.others }),
+    };
+    const { count } = await this.db.whatsappSettings.updateMany({ where: { userId }, data });
+    return count > 0 ? ((await this.get(userId)) ?? undefined) : undefined;
   }
 
   async delete(userId: string): Promise<boolean> {

@@ -916,3 +916,18 @@ it('shows where a WhatsApp message goes (TER-1201): own number, a group or a con
     'enviar no WhatsApp para o número 5511988887777: "oi"',
   ]);
 });
+
+it('names the WhatsApp switch being turned on (TER-1228)', async () => {
+  const summaries = await describeActions(
+    fakeRepos(),
+    [
+      action({ tool: 'set_whatsapp_send_without_card', args: { own_number: true } }),
+      action({ tool: 'set_whatsapp_send_without_card', args: { own_number: false, others: true } }),
+    ],
+    OWNER,
+  );
+  expect(summaries.map((c) => c.summary)).toEqual([
+    'enviar pelo WhatsApp sem confirmação para o seu número, até 20 por hora',
+    'enviar pelo WhatsApp sem confirmação para grupos e contatos (e voltar a pedir para o seu número), até 20 por hora',
+  ]);
+});

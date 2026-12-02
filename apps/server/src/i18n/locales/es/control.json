@@ -203,5 +203,6 @@
   "Só a pessoa remove uma conta de IA, nunca um agente numa aba": "Solo la persona elimina una cuenta de IA, nunca un agente en una pestaña",
   "As cotas por hora só valem com o modelo \"liberado por padrão\", que não está ligado para esta pessoa. As permissões dela estão em Configurações › Permissões do chat.": "Las cuotas por hora solo valen con el modelo \"liberado por defecto\", que no está activado para esta persona. Sus permisos están en Configuración › Permisos del chat.",
   "A cota deve ser um número inteiro de 0 para cima.": "La cuota debe ser un número entero de 0 en adelante.",
-  "A cota de «{{label}}» vai no máximo até {{max}} por hora, o teto de segurança do termhub.": "La cuota de «{{label}}» llega como máximo a {{max}} por hora, el tope de seguridad de termhub."
+  "A cota de «{{label}}» vai no máximo até {{max}} por hora, o teto de segurança do termhub.": "La cuota de «{{label}}» llega como máximo a {{max}} por hora, el tope de seguridad de termhub.",
+  "Informe own_number, others ou os dois": "Indica own_number, others o los dos"
 }

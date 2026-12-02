@@ -20,8 +20,9 @@ import { isReadOnlyCommand, isWrapperCommand, ruleEligible, ruleMatches, untrimm
 import { effectiveBlocks, openPermissionsOn } from './blocks.js';
 import { BLOCK_KIND_LABEL, blockFor, isQuotedAnswerGrantId, openGrantId, openQuotaOf, openKindOf, QUOTED_ANSWER_MAX_AGE_MS, quotedAnswerGrantId, type BlockKind } from './open-permissions.js';
 import { verifyOnBehalfOf } from '../control/input-origin.js';
+import { normalizeNumber } from '../whatsapp/service.js';
 import { openQuotaCallIsBrake } from '../control/open-quotas.js';
-import { type ActionClass, actionClass, BOARD_GRANT_BUDGET, BOARD_GRANT_TOOLS, boardGrantable, COMMAND_RULE_BUDGET, DEFAULT_ALLOW_BUDGETS, defaultGrantId, defaultKindOf, FILE_GRANT_BUDGET, fileGrantable, gateDecision, insideFolder, grantable, GRANTABLE_TOOL, idempotencyKeyFor, STANDING_BUDGET_WINDOW_MS, STANDING_GRANT_BUDGETS, standingKindOf, TAB_TERMINAL_GRANT, TERMINAL_GRANT_BUDGET, TERMINAL_GRANT_TOOLS, terminalGrantable } from './gate.js';
+import { type ActionClass, actionClass, BOARD_GRANT_BUDGET, BOARD_GRANT_TOOLS, boardGrantable, COMMAND_RULE_BUDGET, DEFAULT_ALLOW_BUDGETS, defaultGrantId, defaultKindOf, FILE_GRANT_BUDGET, fileGrantable, gateDecision, insideFolder, grantable, GRANTABLE_TOOL, idempotencyKeyFor, STANDING_BUDGET_WINDOW_MS, WHATSAPP_WITHOUT_CARD_BUDGET, whatsappGrantId, type WhatsappAuthorization, STANDING_GRANT_BUDGETS, standingKindOf, TAB_TERMINAL_GRANT, TERMINAL_GRANT_BUDGET, TERMINAL_GRANT_TOOLS, terminalGrantable } from './gate.js';
 import { SCREEN_STATE_LINES, claudeScreenState } from '../monitor/screen-state.js';
 import { STALE_WORKING_MS } from '../monitor/stale-working.js';
 import { permissionDialogVisible } from './permission-dialog.js';
@@ -790,6 +791,50 @@ function trimmedCommand(call: GatedCall): GateOutcome | null {
   };
 }
 
+/**
+ * TER-1228: whether the person's own words back this `send_whatsapp`: `on_behalf_of` checks out
+ * (`verifyOnBehalfOf`: their own typed messages, at most 24 h old) and every quoted message belongs to
+ * the conversation the call comes from, so an order given in another chat never sends from this one.
+ */
+async function quotedWhatsappOrder(ctx: ControlContext, call: GatedCall, conversationId: string): Promise<boolean> {
+  const refs = call.args.on_behalf_of;
+  if (!Array.isArray(refs) || refs.length === 0 || !refs.every((r) => typeof r === 'string')) return false;
+  let ids: string[] | undefined;
+  try {
+    ids = await verifyOnBehalfOf(ctx, refs as string[]);
+  } catch {
+    return false;
+  }
+  if (!ids?.length) return false;
+  const messages = await ctx.repos.chat.findUserMessagesForUser(ids, ctx.scope.user.id);
+  return messages.length === ids.length && messages.every((m) => m.conversation_id === conversationId);
+}
+
+/**
+ * TER-1228: the audit id a `send_whatsapp` leaves under without a card, or null when it is asked: the
+ * person's quoted order (`quotedWhatsappOrder`) or, without one, their standing switch for the destination
+ * (own number, or a group/contact) in Configurações → WhatsApp. Either way within
+ * `WHATSAPP_WITHOUT_CARD_BUDGET` per rolling hour; past it, the card is back.
+ */
+async function whatsappWithoutCard(ctx: ControlContext, call: GatedCall, conversationId: string): Promise<string | null> {
+  if (call.tool !== 'send_whatsapp') return null;
+  const userId = ctx.scope.user.id;
+  let via: WhatsappAuthorization | null = null;
+  if (await quotedWhatsappOrder(ctx, call, conversationId)) via = 'quoted';
+  else {
+    const settings = await ctx.repos.whatsapp.get(userId);
+    if (!settings?.enabled) return null;
+    const { group, number } = call.args as { group?: unknown; number?: unknown };
+    const own = group === undefined && (number === undefined || (typeof number === 'string' && normalizeNumber(number) === settings.number));
+    if (own ? settings.send_own_without_card : settings.send_others_without_card) via = 'setting';
+  }
+  if (!via) return null;
+  const since = new Date(Date.now() - STANDING_BUDGET_WINDOW_MS);
+  const used = await Promise.all((['quoted', 'setting'] as const).map((v) => ctx.repos.chatActions.countByGrantSince(whatsappGrantId(userId, v), since)));
+  if (used[0] + used[1] >= WHATSAPP_WITHOUT_CARD_BUDGET) return null;
+  return whatsappGrantId(userId, via);
+}
+
 /** A call a block of the person's says "nunca" to (TER-1164): refused with no card. */
 const BLOCKED = (label: string): GateOutcome => ({
   ok: false,
@@ -990,6 +1035,11 @@ export async function applyGate(ctx: ControlContext, call: GatedCall): Promise<G
       if (outcome && 'refused' in outcome) return outcome.refused;
       if (outcome && 'budget' in outcome) budget = outcome.budget;
       else if (outcome) return executeGranted(ctx, call, conversationId, key, cls, outcome.grantId);
+    }
+    // TER-1228: a WhatsApp message the person authorized, in their words or by their standing switch.
+    if (!row) {
+      const grantId = await whatsappWithoutCard(ctx, call, conversationId);
+      if (grantId) return executeGranted(ctx, call, conversationId, key, cls, grantId);
     }
     // Only where the gate would otherwise ask: an open row or a "no" still in force decided above.
     if (!row && !open && grantable(call.tool, call.args) && !textOutsideGrant(call.args)) {

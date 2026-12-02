@@ -703,5 +703,11 @@
   "Cota por hora de {{label}}": "Hourly quota for {{label}}",
   "por hora": "per hour",
   "Padrão": "Default",
-  "Use um número inteiro de 0 a {{max}}.": "Use a whole number from 0 to {{max}}."
+  "Use um número inteiro de 0 a {{max}}.": "Use a whole number from 0 to {{max}}.",
+  "Para o seu número": "To your own number",
+  "Mensagens que o chat manda para você mesmo.": "Messages the chat sends to you.",
+  "Para grupos e contatos": "To groups and contacts",
+  "Mensagens que o chat manda em seu nome para outras pessoas. Elas leem como se fossem suas.": "Messages the chat sends on your behalf to other people. They read them as yours.",
+  "Envios do chat sem confirmação": "Chat messages without confirmation",
+  "Por padrão, cada mensagem que o chat manda pelo WhatsApp pede a sua confirmação num card. Marcado, o envio sai direto, até 20 por hora; o resto continua pedindo. Cada envio fica registrado na trilha de segurança do chat. Abas automáticas nunca enviam.": "By default, every message the chat sends through WhatsApp asks for your confirmation on a card. Ticked, it goes straight out, up to 20 an hour; the rest still asks. Every message is recorded in the chat's security trail. Automatic tabs never send."
 }

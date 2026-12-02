@@ -7282,6 +7282,8 @@ export const WhatsappSettingsScalarFieldEnum = {
   enabled: 'enabled',
   notifyNeedsYou: 'notifyNeedsYou',
   notifyDone: 'notifyDone',
+  sendOwnWithoutCard: 'sendOwnWithoutCard',
+  sendOthersWithoutCard: 'sendOthersWithoutCard',
   lastSentAt: 'lastSentAt',
   lastError: 'lastError',
   lastErrorAt: 'lastErrorAt',
