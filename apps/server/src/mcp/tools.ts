@@ -212,10 +212,10 @@ export const TOOLS: ToolDef[] = [
   {
     name: 'set_chat_account',
     description:
-      "Move a project's chat (the concierge of that project) to another of the project's Claude accounts, when the person asks (\"troca pra conta X\", \"usa a conta do jarvis\"): account_id is one of the accounts in the project's Setup (AI accounts and model); null gives the choice back to the project (its concierge machine, else the first account of the list with room). The answer lists the project's accounts (id, label, machine, limited) — when the person names an account that is not there, tell them to add it in the project's Setup. Takes effect from the next message; the history stays, the model's memory starts over on the new account. The person's own project chats only.",
+      "Move a project's chat (the concierge of that project) to another of the project's Claude accounts, when the person asks (\"troca pra conta X\", \"usa a conta do jarvis\"): account_id is one of the accounts in the project's Setup (AI accounts and model); null gives the choice back to the project (its concierge machine, else the first account of the list with room). The answer lists the project's accounts (id, label, machine, limited) — when the person names an account that is not there, tell them to add it in the project's Setup. Takes effect from the next message; the history stays, the model's memory starts over on the new account. The person's own project chats only. Without project_id (TER-1229) it moves the person's general chat (/chat, outside any project): account_id is any Claude account of their agent machines (list_ai_accounts) not exclusive to a project, and that account's machine becomes the chat's machine; null keeps the machine and uses its default Claude login. The answer lists the accounts the general chat can use.",
     scope: 'terminals', resource: 'chat', action: 'update',
-    input: { project_id: id, account_id: id.nullable() },
-    run: (ctx, a) => setChatAccount(ctx, a as { project_id: string; account_id: string | null }),
+    input: { project_id: id.nullish(), account_id: id.nullable() },
+    run: (ctx, a) => setChatAccount(ctx, a as { project_id?: string | null; account_id: string | null }),
   },
   {
     name: 'start_ai_login',

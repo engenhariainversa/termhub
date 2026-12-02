@@ -1,3 +1,4 @@
+import { exclusiveError, usableIn } from '../ai/exclusive.js';
 import { isLimited, projectChatAccounts } from '../chat/host.js';
 import { msg } from '../i18n/index.js';
 import { HttpError, notFound } from '../lib/errors.js';
@@ -9,7 +10,8 @@ import type { ControlContext } from './context.js';
  * The same write as the chat settings' picker: the project conversation's own account, never the
  * account-wide host, never the project's Setup. Only the person's own project chats.
  */
-export async function setChatAccount(ctx: ControlContext, args: { project_id: string; account_id: string | null }) {
+export async function setChatAccount(ctx: ControlContext, args: { project_id?: string | null; account_id: string | null }) {
+  if (!args.project_id) return setGeneralChatAccount(ctx, args.account_id);
   const { project } = await ctx.scoped.project(args.project_id);
   const user = ctx.scope.user;
   if (project.owner_id !== user.id) throw notFound(msg('Projeto não encontrado'));
@@ -30,5 +32,46 @@ export async function setChatAccount(ctx: ControlContext, args: { project_id: st
     instruction: chosen
       ? `The project chat's next message runs on "${chosen.label}" (${chosen.machine})${chosen.limited ? ', once its usage limit is over (until then the next account of the project with room answers)' : ''}. The model's memory of this conversation starts over there; the history stays. Tell the person.`
       : "The project chat's account follows the project again: its concierge machine, else the first account of the Setup's list with room. Tell the person.",
+  };
+}
+
+/**
+ * TER-1229: `set_chat_account` without a project moves the person's general chat (`/chat`, the
+ * account-wide conversation) — the same write as the host picker (`POST /api/chat/host`): the account's
+ * machine becomes the chat's host and the account its login. `null` keeps the machine and goes back to
+ * its own default Claude login. The project chats that run on this host start fresh sessions, as a
+ * host change in the picker does.
+ */
+async function setGeneralChatAccount(ctx: ControlContext, accountId: string | null) {
+  const user = ctx.scope.user;
+  const [machines, accounts] = await Promise.all([ctx.repos.machines.list(user.id), ctx.repos.aiAccounts.list(user.id)]);
+  const agentMachines = machines.filter((m) => m.type === 'agent');
+  const usable = accounts.filter((a) => a.provider === 'claude' && usableIn(a, null) && agentMachines.some((m) => m.id === a.machine_id));
+  const listed = usable.map((a) => ({ id: a.id, label: a.label, machine: agentMachines.find((m) => m.id === a.machine_id)!.name, limited: isLimited(a.id) }));
+  const conversation = await ctx.repos.chat.getOrCreateForUser(user.id);
+  let machineId: string;
+  if (accountId === null) {
+    if (!conversation.machine_id) throw new HttpError(400, msg('O chat geral ainda não tem máquina: escolha uma conta do Claude'), 'CHAT_ACCOUNT_REQUIRED');
+    machineId = conversation.machine_id;
+  } else {
+    const account = accounts.find((a) => a.id === accountId);
+    if (!account || account.provider !== 'claude' || !agentMachines.some((m) => m.id === account.machine_id)) {
+      throw new HttpError(400, msg('Essa conta não é uma conta do Claude de uma das suas máquinas com o agente do termhub'), 'CHAT_ACCOUNT_NOT_FOUND');
+    }
+    if (!usableIn(account, null)) throw exclusiveError(account);
+    machineId = account.machine_id;
+  }
+  const { moved } = await ctx.repos.chat.setHost(conversation.id, { machine_id: machineId, ai_account_id: accountId });
+  if (moved) await ctx.repos.chat.clearProjectSessions(user.id);
+  const chosen = listed.find((a) => a.id === accountId) ?? null;
+  const machine = agentMachines.find((m) => m.id === machineId)!;
+  return {
+    project_id: null,
+    account: chosen,
+    machine: machine.name,
+    accounts: listed,
+    instruction: chosen
+      ? `The general chat's next message runs on "${chosen.label}" (${chosen.machine}). The model's memory of this conversation starts over there; the history stays. Tell the person.`
+      : `The general chat runs on the default Claude login of ${machine.name}. Tell the person.`,
   };
 }
