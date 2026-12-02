@@ -7,7 +7,7 @@ import { useTranslation } from '@/i18n';
 import type { SchemeName } from '@/theme/tokens';
 import { AppText, Button, useSchemeName } from '@/ui';
 import { failureSentence } from '../model/copy';
-import { limitRepeatSentence, limitSentence, swapSentence } from '../model/notice';
+import { limitRepeatSentence, limitSentence, swapSentence, unusableSentence } from '../model/notice';
 import { splitSettled } from '../model/markdown-split';
 import type { ChatMessage } from '../model/types';
 import { isWebUrl } from '../model/links';
@@ -105,6 +105,7 @@ export const MessageBubble = memo(function MessageBubble({ message, streamed, st
   return (
     <View className={`max-w-[92%] gap-1 self-start rounded-2xl border-2 bg-app-surface px-4 py-2.5 ${highlighted ? 'border-app-accent' : 'border-transparent'}`}>
       {message.notice?.kind === 'account_swap' ? <AppText variant="muted">{swapSentence(message.notice)}</AppText> : null}
+      {message.notice?.kind === 'account_unusable' ? <AppText variant="muted">{unusableSentence(message.notice)}</AppText> : null}
       {settled ? <SettledMarkdown text={settled} scheme={scheme} onLink={onLink} /> : null}
       {tail ? (
         <Markdown style={markdownStyle(scheme)} rules={chatMarkdownRules} markdownit={chatMarkdownIt} onLinkPress={onLink}>

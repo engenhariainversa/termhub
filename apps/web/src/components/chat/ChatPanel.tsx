@@ -1125,6 +1125,12 @@ export function ChatPanel({ projectId }: { projectId: string | null }) {
       projectAccountsError={projectAccounts === 'error'}
       setupHref={projectId ? `/projects/${projectId}/settings` : null}
       onChooseProjectAccount={(aiAccountId) => void chooseProjectAccount(aiAccountId)}
+      // TER-1229: every account, on any machine, as one list: the account and its machine in one click
+      allAccounts={hostAccounts === null || hostAccounts === 'error' || hostMachines === null ? null : hostAccounts.flatMap((a) => {
+        const m = hostMachines.find((x) => x.id === a.machine_id);
+        return m ? [{ ...a, machine_name: m.name }] : [];
+      })}
+      onChooseHost={(machineId, aiAccountId) => void chooseHost(machineId, aiAccountId)}
     />
   );
 

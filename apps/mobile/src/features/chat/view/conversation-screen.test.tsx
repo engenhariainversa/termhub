@@ -548,7 +548,7 @@ describe('Conversa', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Trocar máquina ou conta' }, LOAD));
     expect(await screen.findByText('hulk', undefined, LOAD)).toBeTruthy();
     expect(screen.getByText('offline')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Claude Pedro (jarvis)' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Claude Pedro · jarvis' }));
     expect(setHost).toHaveBeenCalledWith('m-jarvis', 'acc-1');
   });
 

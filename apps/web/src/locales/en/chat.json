@@ -703,5 +703,9 @@
   "Expirou: o card já foi criado por outro pedido": "Expired: the card was already created by another request",
   "Expirou: o subagente que pediu terminou e ninguém respondeu": "Expired: the subagent that asked ended and nobody answered",
   "Pediu confirmação porque a cota por hora do modo liberado para este tipo de ação acabou. Mude as cotas em Configurações › Permissões do chat ou pedindo ao chat.": "Asked for confirmation because the open mode's hourly quota for this kind of action ran out. Change the quotas in Settings › Chat permissions or by asking the chat.",
-  "Aprovada no auto mode: passou pela trava dura e pelos seus bloqueios": "Approved in auto mode: it passed the hard lock and your blocks"
+  "Aprovada no auto mode: passou pela trava dura e pelos seus bloqueios": "Approved in auto mode: it passed the hard lock and your blocks",
+  "{{who}} teve a assinatura recusada; a conta \"{{to}}\" assumiu esta resposta e o chat segue nela.": "{{who}} had its subscription refused; the account \"{{to}}\" took over this answer and the chat stays on it.",
+  "{{who}} não está logada; a conta \"{{to}}\" assumiu esta resposta e o chat segue nela.": "{{who}} is not signed in; the account \"{{to}}\" took over this answer and the chat stays on it.",
+  "Conta do Claude do chat (em qualquer máquina sua)": "The chat's Claude account (on any of your machines)",
+  "Ou só a máquina, com o login padrão dela": "Or just the machine, with its default login"
 }

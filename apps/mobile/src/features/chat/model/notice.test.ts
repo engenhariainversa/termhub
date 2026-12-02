@@ -1,4 +1,4 @@
-import { limitRepeatSentence, limitSentence, resetClause, sameLimit, swapSentence } from './notice';
+import { limitRepeatSentence, limitSentence, resetClause, sameLimit, swapSentence, unusableSentence } from './notice';
 
 // 2026-09-30 05:56 in São Paulo; the limit resets at 06:20 UTC, 03:20 there.
 const NOW = new Date('2026-09-30T08:56:00.000Z');
@@ -43,5 +43,12 @@ describe('a project chat at its limit (TER-1144)', () => {
     expect(limitSentence(notice, undefined, undefined, true)).toBe('A conta "Claude · jarvis" do Claude atingiu o limite de uso. Nenhuma outra conta do projeto tem limite livre agora.');
     expect(sameLimit(notice, { ...notice })).toBe(true);
     expect(limitRepeatSentence(notice)).toBe('Ainda no mesmo limite de uso.');
+  });
+});
+
+describe('unusableSentence (TER-1229)', () => {
+  it('says the account could not run and which one took over, for good', () => {
+    expect(unusableSentence({ kind: 'account_unusable', from: 'Velha · hulk', to: 'Claude · jarvis', reason: 'auth_failed' })).toBe('A conta "Velha · hulk" do Claude não está logada; a conta "Claude · jarvis" assumiu esta resposta e o chat segue nela.');
+    expect(unusableSentence({ kind: 'account_unusable', from: null, to: 'Claude · jarvis', reason: 'subscription_blocked' })).toBe('A conta padrão do Claude desta máquina teve a assinatura recusada; a conta "Claude · jarvis" assumiu esta resposta e o chat segue nela.');
   });
 });

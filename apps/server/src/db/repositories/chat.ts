@@ -329,6 +329,18 @@ export class ChatRepository {
   }
 
   /**
+   * TER-1229: the general chat moved to another account mid-turn because its own could not run (no login,
+   * subscription refused). Unlike `setHost`, the session is left alone: the run that moved already
+   * decided whether it resumes there or starts fresh. True when the machine changed (the project chats'
+   * sessions are then stranded, as on any host move).
+   */
+  async moveHostKeepingSession(id: string, host: { machine_id: string; ai_account_id: string | null }): Promise<boolean> {
+    const current = await this.db.chatConversation.findUnique({ where: { id }, select: { machineId: true } });
+    await this.db.chatConversation.update({ where: { id }, data: { machineId: host.machine_id, aiAccountId: host.ai_account_id } });
+    return current !== null && current.machineId !== null && current.machineId !== host.machine_id;
+  }
+
+  /**
    * The account the person picked for a project chat (TER-1144; null: the project's order decides):
    * written on that project conversation's own row only, never the account-wide host, and without
    * touching its session — a session the new account cannot resume is started fresh by the run.

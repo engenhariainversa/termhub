@@ -96,6 +96,8 @@ export class LiveRun {
   private limitHit: { resets_at: string | null } | null = null;
   /** Whether this process put a turn back because of the usage limit (see `consume`). */
   private limited = false;
+  /** TER-1229: the account could not run at all (no login, subscription refused) before the turn said anything. */
+  private unusable: 'auth_failed' | 'subscription_blocked' | null = null;
   private dir: string | null = null;
   private runModel: string | null = null;
   /** What each answer says besides its text, stored with it (an account that took over, a limit). */
@@ -219,12 +221,13 @@ export class LiveRun {
   }
 
   /** Reads one process to its end. Throws what the stream throws (a setup failure is the caller's). */
-  async consume(stream: RunStream): Promise<{ code: ChatErrorCode; missingSession: boolean; limit: { resets_at: string | null } | null }> {
+  async consume(stream: RunStream): Promise<{ code: ChatErrorCode; missingSession: boolean; limit: { resets_at: string | null } | null; unusable?: 'auth_failed' | 'subscription_blocked' | null }> {
     this.stream = stream;
     this.replayed = false;
     this.turnReason = null;
     this.limitHit = null;
     this.limited = false;
+    this.unusable = null;
     let code: ChatErrorCode = null;
     let missingSession = false;
     try {
@@ -318,6 +321,12 @@ export class LiveRun {
               this.limited = true;
               await this.requeueCurrent();
               this.endInput();
+            } else if ((reason === 'auth_failed' || reason === 'subscription_blocked') && (!cur || (cur.turn && cur.collected === '' && !cur.acted))) {
+              // TER-1229: the same for an account that cannot run at all; the caller tries the next usable one.
+              this.limited = true;
+              this.unusable = reason;
+              if (cur) await this.requeueCurrent();
+              this.endInput();
             } else if (cur) await this.finish(cur, codeForReason(reason));
             if (this.reportsOwed > 0) this.reportsOwed -= 1;
             this.endInputIfIdle();
@@ -374,7 +383,7 @@ export class LiveRun {
       this.stream = null;
       this.inputOpen = false;
     }
-    return { code, missingSession, limit: this.limited ? { resets_at: this.limitHit?.resets_at ?? null } : null };
+    return { code, missingSession, limit: this.limited && !this.unusable ? { resets_at: this.limitHit?.resets_at ?? null } : null, ...(this.unusable ? { unusable: this.unusable } : {}) };
   }
 
   /** The turn being answered goes back to the front of the queue, its screen cleared, its session kept. */

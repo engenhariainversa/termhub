@@ -308,3 +308,21 @@ it('says why a project chat is on its account, and when the concierge machine is
   show({ ...host, account: { kind: 'chosen', id: 'a2', label: 'trabalho', via: 'project', source: 'conversation' } });
   expect(screen.getByText('Esta conversa roda na máquina jarvis, na conta trabalho, escolhida para esta conversa.')).toBeTruthy();
 });
+
+it('lists every Claude account of every machine, and one click sets the machine and the account (TER-1229)', () => {
+  const props = show(READY_M1, {
+    picking: true,
+    machines: BOTH_MACHINES,
+    accounts: [],
+    allAccounts: [
+      { id: 'acc_old', label: 'Velha', machine_id: 'm1', machine_name: 'macbook' },
+      { id: 'acc_j', label: 'Claude', machine_id: 'm2', machine_name: 'jarvis' },
+    ],
+    accountId: 'acc_old',
+    onChooseHost: vi.fn(),
+  });
+  expect(screen.getByText(/conta do claude do chat/i)).toBeTruthy();
+  expect(screen.getByText(/velha · macbook \(atual\)/i)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: /trocar para claude · jarvis/i }));
+  expect(props.onChooseHost).toHaveBeenCalledWith('m2', 'acc_j');
+});

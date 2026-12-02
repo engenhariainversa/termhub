@@ -843,11 +843,13 @@ it('sends the account with the machine, so the chat can actually run on a chosen
   const settings = await openSettings();
   fireEvent.click(await settings.findByRole('button', { name: /trocar máquina/i }));
 
-  expect(await settings.findByRole('button', { name: /trocar para trabalho/i })).toBeTruthy();
+  expect(await settings.findByRole('button', { name: /^trocar para trabalho$/i })).toBeTruthy();
+  // TER-1229: the one-click list names it with its machine
+  expect(settings.getByRole('button', { name: /^trocar para trabalho · macbook$/i })).toBeTruthy();
   expect(settings.queryByRole('button', { name: /trocar para gpt/i })).toBeNull();
   expect(settings.queryByRole('button', { name: /trocar para outra máquina/i })).toBeNull();
 
-  fireEvent.click(settings.getByRole('button', { name: /trocar para trabalho/i }));
+  fireEvent.click(settings.getByRole('button', { name: /^trocar para trabalho$/i }));
 
   // The pair in one call: the account the person picked, on the machine that already hosts the
   // conversation. Nothing in the product sent this before, so `chosen` and `lost` were unreachable.

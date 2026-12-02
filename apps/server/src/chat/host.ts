@@ -239,6 +239,27 @@ export function forgetLimited(accountIds: Iterable<string>): void {
 /** Tests only. */
 export function clearLimited(): void {
   limitedUntil.clear();
+  unusableUntil.clear();
+}
+
+/**
+ * Accounts a chat found it cannot run on at all (TER-1229): the CLI is not signed in there, or Anthropic
+ * refused the subscription. Left aside for an hour, so the next message of a project chat starts on the
+ * next account of the project's order instead of failing on the same login. In-process, like the limit marks.
+ */
+const unusableUntil = new Map<string, number>();
+const UNUSABLE_MS = 60 * 60_000;
+
+export function markUnusable(accountId: string, now = Date.now()): void {
+  unusableUntil.set(accountId, now + UNUSABLE_MS);
+}
+
+export function isUnusable(accountId: string, now = Date.now()): boolean {
+  const until = unusableUntil.get(accountId);
+  if (until === undefined) return false;
+  if (until > now) return true;
+  unusableUntil.delete(accountId);
+  return false;
 }
 
 /** Whether a machine's agent can run a chat now: connected, and saying it runs Claude (and `requires`). */
@@ -286,7 +307,8 @@ export function projectPick<T extends { account: AiAccount; machine: Machine }>(
   pickedId: string | null,
   chatMachineId: string | null,
 ): { pick: T | undefined; reason: ProjectPickReason } {
-  const usable = accounts.filter((a) => ready(a.machine));
+  // TER-1229: an account found without login (or refused) is as good as absent while it is marked
+  const usable = accounts.filter((a) => ready(a.machine) && !isUnusable(a.account.id));
   const free = usable.filter((a) => !isLimited(a.account.id));
   let pick: T | undefined;
   if ((pick = free.find((a) => a.account.id === pickedId))) return { pick, reason: 'conversation' };
