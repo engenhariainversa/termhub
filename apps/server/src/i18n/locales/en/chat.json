@@ -103,5 +103,7 @@
   "Essa conta não está nas contas do Claude do projeto (Setup → Contas de IA e modelo)": "That account is not one of the project's Claude accounts (Setup → AI accounts and model)",
   "Comando inválido para o bloqueio: use o começo de um comando simples, como «git push».": "Invalid command for the block: use the start of a simple command, such as «git push».",
   "Limite de bloqueios atingido: tire algum antes de criar outro.": "Block limit reached: lift one before adding another.",
-  "Bloqueio não encontrado": "Block not found"
+  "Bloqueio não encontrado": "Block not found",
+  "O chat geral ainda não tem máquina: escolha uma conta do Claude": "The general chat has no machine yet: choose a Claude account",
+  "Essa conta não é uma conta do Claude de uma das suas máquinas com o agente do termhub": "That is not a Claude account of one of your machines running the termhub agent"
 }
