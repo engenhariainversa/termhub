@@ -153,8 +153,11 @@ const irreversibleTools = new Set([
   'set_ai_account_exclusive',
   'start_ai_login',
   'submit_ai_login_code',
-  // TER-1201: a WhatsApp message leaves for a third-party system: always the person's card, with the
-  // destination (own number, a group or a contact) and the text, under any permission mode.
+  // TER-1201: a WhatsApp message leaves for a third-party system: the person's card, with the destination
+  // (own number, a group or a contact) and the text, under any permission mode — unless the person
+  // authorized it (TER-1228): their own message in this conversation quoted as `on_behalf_of`, or their
+  // standing switch in Configurações → WhatsApp (`whatsappWithoutCard` in gate-runtime.ts). No grant,
+  // default nor the open model ever covers it.
   'send_whatsapp',
 ]);
 
@@ -257,6 +260,14 @@ export function actionClass(tool: string, args: unknown): ActionClass {
   // a grant or a default (`openKindOf` leaves it in the core).
   if (tool === 'set_feature_flag') {
     return (args as { enabled?: unknown } | undefined)?.enabled === false ? 'self_mediated' : 'write';
+  }
+
+  // TER-1228: the "send without a card" switches of send_whatsapp. Turning them off is a brake and runs at
+  // once; turning one on lets later messages leave with no card: always the person's card, never a grant,
+  // a default or the open model (`openKindOf` leaves it in the core).
+  if (tool === 'set_whatsapp_send_without_card') {
+    const a = (args ?? {}) as { own_number?: unknown; others?: unknown };
+    return a.own_number === true || a.others === true ? 'write' : 'self_mediated';
   }
 
   // Unknown tools default to irreversible: a tool added later must not silently
@@ -420,6 +431,17 @@ export function defaultKindOf(tool: string, args: Record<string, unknown>): Excl
  * random, never with a colon), and it names the user so the budget counts one person's calls. */
 export const defaultGrantId = (userId: string, kind: DefaultAllowKind): string => `default:${kind}:${userId}`;
 export const isDefaultGrantId = (id: string | null | undefined): boolean => typeof id === 'string' && id.startsWith('default:');
+
+/**
+ * TER-1228: how a send_whatsapp left without a card. `quoted`: the person's own message of the same
+ * conversation, at most 24 h old, passed as `on_behalf_of`; `setting`: their standing switch in
+ * Configurações → WhatsApp. The `default:` prefix keeps the "liberado" mark on the security trail.
+ */
+export type WhatsappAuthorization = 'quoted' | 'setting';
+export const whatsappGrantId = (userId: string, via: WhatsappAuthorization): string => `default:whatsapp-${via}:${userId}`;
+/** Messages that leave without a card per user and rolling hour, both ways counted together: a brake
+ *  against an injected prompt. Past it, each message is asked on a card again. */
+export const WHATSAPP_WITHOUT_CARD_BUDGET = 20;
 
 /** Calls one standing grant covers per rolling hour, per kind — a brake, not a quota (spec §2). */
 export const STANDING_GRANT_BUDGETS: Record<StandingGrantKind, number> = { open_tab: 30, close_tab: 30, start_agent: 10, board: 30, terminal: 120 };

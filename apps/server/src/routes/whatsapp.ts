@@ -27,6 +27,9 @@ const saveBody = z.object({
   enabled: z.boolean().default(true),
   notify_needs_you: z.boolean().default(true),
   notify_done: z.boolean().default(true),
+  // TER-1228: absent keeps the stored value, so an older client never turns them off.
+  send_own_without_card: z.boolean().optional(),
+  send_others_without_card: z.boolean().optional(),
 });
 
 /** Test the form's values before saving; the key may be left out to use the stored one. */

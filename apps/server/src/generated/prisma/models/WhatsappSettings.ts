@@ -34,6 +34,8 @@ export type WhatsappSettingsMinAggregateOutputType = {
   enabled: boolean | null
   notifyNeedsYou: boolean | null
   notifyDone: boolean | null
+  sendOwnWithoutCard: boolean | null
+  sendOthersWithoutCard: boolean | null
   lastSentAt: Date | null
   lastError: string | null
   lastErrorAt: Date | null
@@ -50,6 +52,8 @@ export type WhatsappSettingsMaxAggregateOutputType = {
   enabled: boolean | null
   notifyNeedsYou: boolean | null
   notifyDone: boolean | null
+  sendOwnWithoutCard: boolean | null
+  sendOthersWithoutCard: boolean | null
   lastSentAt: Date | null
   lastError: string | null
   lastErrorAt: Date | null
@@ -66,6 +70,8 @@ export type WhatsappSettingsCountAggregateOutputType = {
   enabled: number
   notifyNeedsYou: number
   notifyDone: number
+  sendOwnWithoutCard: number
+  sendOthersWithoutCard: number
   lastSentAt: number
   lastError: number
   lastErrorAt: number
@@ -84,6 +90,8 @@ export type WhatsappSettingsMinAggregateInputType = {
   enabled?: true
   notifyNeedsYou?: true
   notifyDone?: true
+  sendOwnWithoutCard?: true
+  sendOthersWithoutCard?: true
   lastSentAt?: true
   lastError?: true
   lastErrorAt?: true
@@ -100,6 +108,8 @@ export type WhatsappSettingsMaxAggregateInputType = {
   enabled?: true
   notifyNeedsYou?: true
   notifyDone?: true
+  sendOwnWithoutCard?: true
+  sendOthersWithoutCard?: true
   lastSentAt?: true
   lastError?: true
   lastErrorAt?: true
@@ -116,6 +126,8 @@ export type WhatsappSettingsCountAggregateInputType = {
   enabled?: true
   notifyNeedsYou?: true
   notifyDone?: true
+  sendOwnWithoutCard?: true
+  sendOthersWithoutCard?: true
   lastSentAt?: true
   lastError?: true
   lastErrorAt?: true
@@ -205,6 +217,8 @@ export type WhatsappSettingsGroupByOutputType = {
   enabled: boolean
   notifyNeedsYou: boolean
   notifyDone: boolean
+  sendOwnWithoutCard: boolean
+  sendOthersWithoutCard: boolean
   lastSentAt: Date | null
   lastError: string | null
   lastErrorAt: Date | null
@@ -242,6 +256,8 @@ export type WhatsappSettingsWhereInput = {
   enabled?: Prisma.BoolFilter<"WhatsappSettings"> | boolean
   notifyNeedsYou?: Prisma.BoolFilter<"WhatsappSettings"> | boolean
   notifyDone?: Prisma.BoolFilter<"WhatsappSettings"> | boolean
+  sendOwnWithoutCard?: Prisma.BoolFilter<"WhatsappSettings"> | boolean
+  sendOthersWithoutCard?: Prisma.BoolFilter<"WhatsappSettings"> | boolean
   lastSentAt?: Prisma.DateTimeNullableFilter<"WhatsappSettings"> | Date | string | null
   lastError?: Prisma.StringNullableFilter<"WhatsappSettings"> | string | null
   lastErrorAt?: Prisma.DateTimeNullableFilter<"WhatsappSettings"> | Date | string | null
@@ -259,6 +275,8 @@ export type WhatsappSettingsOrderByWithRelationInput = {
   enabled?: Prisma.SortOrder
   notifyNeedsYou?: Prisma.SortOrder
   notifyDone?: Prisma.SortOrder
+  sendOwnWithoutCard?: Prisma.SortOrder
+  sendOthersWithoutCard?: Prisma.SortOrder
   lastSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastError?: Prisma.SortOrderInput | Prisma.SortOrder
   lastErrorAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -279,6 +297,8 @@ export type WhatsappSettingsWhereUniqueInput = Prisma.AtLeast<{
   enabled?: Prisma.BoolFilter<"WhatsappSettings"> | boolean
   notifyNeedsYou?: Prisma.BoolFilter<"WhatsappSettings"> | boolean
   notifyDone?: Prisma.BoolFilter<"WhatsappSettings"> | boolean
+  sendOwnWithoutCard?: Prisma.BoolFilter<"WhatsappSettings"> | boolean
+  sendOthersWithoutCard?: Prisma.BoolFilter<"WhatsappSettings"> | boolean
   lastSentAt?: Prisma.DateTimeNullableFilter<"WhatsappSettings"> | Date | string | null
   lastError?: Prisma.StringNullableFilter<"WhatsappSettings"> | string | null
   lastErrorAt?: Prisma.DateTimeNullableFilter<"WhatsappSettings"> | Date | string | null
@@ -296,6 +316,8 @@ export type WhatsappSettingsOrderByWithAggregationInput = {
   enabled?: Prisma.SortOrder
   notifyNeedsYou?: Prisma.SortOrder
   notifyDone?: Prisma.SortOrder
+  sendOwnWithoutCard?: Prisma.SortOrder
+  sendOthersWithoutCard?: Prisma.SortOrder
   lastSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastError?: Prisma.SortOrderInput | Prisma.SortOrder
   lastErrorAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -318,6 +340,8 @@ export type WhatsappSettingsScalarWhereWithAggregatesInput = {
   enabled?: Prisma.BoolWithAggregatesFilter<"WhatsappSettings"> | boolean
   notifyNeedsYou?: Prisma.BoolWithAggregatesFilter<"WhatsappSettings"> | boolean
   notifyDone?: Prisma.BoolWithAggregatesFilter<"WhatsappSettings"> | boolean
+  sendOwnWithoutCard?: Prisma.BoolWithAggregatesFilter<"WhatsappSettings"> | boolean
+  sendOthersWithoutCard?: Prisma.BoolWithAggregatesFilter<"WhatsappSettings"> | boolean
   lastSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"WhatsappSettings"> | Date | string | null
   lastError?: Prisma.StringNullableWithAggregatesFilter<"WhatsappSettings"> | string | null
   lastErrorAt?: Prisma.DateTimeNullableWithAggregatesFilter<"WhatsappSettings"> | Date | string | null
@@ -333,6 +357,8 @@ export type WhatsappSettingsCreateInput = {
   enabled?: boolean
   notifyNeedsYou?: boolean
   notifyDone?: boolean
+  sendOwnWithoutCard?: boolean
+  sendOthersWithoutCard?: boolean
   lastSentAt?: Date | string | null
   lastError?: string | null
   lastErrorAt?: Date | string | null
@@ -350,6 +376,8 @@ export type WhatsappSettingsUncheckedCreateInput = {
   enabled?: boolean
   notifyNeedsYou?: boolean
   notifyDone?: boolean
+  sendOwnWithoutCard?: boolean
+  sendOthersWithoutCard?: boolean
   lastSentAt?: Date | string | null
   lastError?: string | null
   lastErrorAt?: Date | string | null
@@ -365,6 +393,8 @@ export type WhatsappSettingsUpdateInput = {
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyNeedsYou?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyDone?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sendOwnWithoutCard?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sendOthersWithoutCard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastErrorAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -382,6 +412,8 @@ export type WhatsappSettingsUncheckedUpdateInput = {
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyNeedsYou?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyDone?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sendOwnWithoutCard?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sendOthersWithoutCard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastErrorAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -398,6 +430,8 @@ export type WhatsappSettingsCreateManyInput = {
   enabled?: boolean
   notifyNeedsYou?: boolean
   notifyDone?: boolean
+  sendOwnWithoutCard?: boolean
+  sendOthersWithoutCard?: boolean
   lastSentAt?: Date | string | null
   lastError?: string | null
   lastErrorAt?: Date | string | null
@@ -413,6 +447,8 @@ export type WhatsappSettingsUpdateManyMutationInput = {
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyNeedsYou?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyDone?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sendOwnWithoutCard?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sendOthersWithoutCard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastErrorAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -429,6 +465,8 @@ export type WhatsappSettingsUncheckedUpdateManyInput = {
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyNeedsYou?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyDone?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sendOwnWithoutCard?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sendOthersWithoutCard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastErrorAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -450,6 +488,8 @@ export type WhatsappSettingsCountOrderByAggregateInput = {
   enabled?: Prisma.SortOrder
   notifyNeedsYou?: Prisma.SortOrder
   notifyDone?: Prisma.SortOrder
+  sendOwnWithoutCard?: Prisma.SortOrder
+  sendOthersWithoutCard?: Prisma.SortOrder
   lastSentAt?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
   lastErrorAt?: Prisma.SortOrder
@@ -466,6 +506,8 @@ export type WhatsappSettingsMaxOrderByAggregateInput = {
   enabled?: Prisma.SortOrder
   notifyNeedsYou?: Prisma.SortOrder
   notifyDone?: Prisma.SortOrder
+  sendOwnWithoutCard?: Prisma.SortOrder
+  sendOthersWithoutCard?: Prisma.SortOrder
   lastSentAt?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
   lastErrorAt?: Prisma.SortOrder
@@ -482,6 +524,8 @@ export type WhatsappSettingsMinOrderByAggregateInput = {
   enabled?: Prisma.SortOrder
   notifyNeedsYou?: Prisma.SortOrder
   notifyDone?: Prisma.SortOrder
+  sendOwnWithoutCard?: Prisma.SortOrder
+  sendOthersWithoutCard?: Prisma.SortOrder
   lastSentAt?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
   lastErrorAt?: Prisma.SortOrder
@@ -529,6 +573,8 @@ export type WhatsappSettingsCreateWithoutUserInput = {
   enabled?: boolean
   notifyNeedsYou?: boolean
   notifyDone?: boolean
+  sendOwnWithoutCard?: boolean
+  sendOthersWithoutCard?: boolean
   lastSentAt?: Date | string | null
   lastError?: string | null
   lastErrorAt?: Date | string | null
@@ -544,6 +590,8 @@ export type WhatsappSettingsUncheckedCreateWithoutUserInput = {
   enabled?: boolean
   notifyNeedsYou?: boolean
   notifyDone?: boolean
+  sendOwnWithoutCard?: boolean
+  sendOthersWithoutCard?: boolean
   lastSentAt?: Date | string | null
   lastError?: string | null
   lastErrorAt?: Date | string | null
@@ -575,6 +623,8 @@ export type WhatsappSettingsUpdateWithoutUserInput = {
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyNeedsYou?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyDone?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sendOwnWithoutCard?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sendOthersWithoutCard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastErrorAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -590,6 +640,8 @@ export type WhatsappSettingsUncheckedUpdateWithoutUserInput = {
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyNeedsYou?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyDone?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sendOwnWithoutCard?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sendOthersWithoutCard?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastErrorAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -608,6 +660,8 @@ export type WhatsappSettingsSelect<ExtArgs extends runtime.Types.Extensions.Inte
   enabled?: boolean
   notifyNeedsYou?: boolean
   notifyDone?: boolean
+  sendOwnWithoutCard?: boolean
+  sendOthersWithoutCard?: boolean
   lastSentAt?: boolean
   lastError?: boolean
   lastErrorAt?: boolean
@@ -625,6 +679,8 @@ export type WhatsappSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   enabled?: boolean
   notifyNeedsYou?: boolean
   notifyDone?: boolean
+  sendOwnWithoutCard?: boolean
+  sendOthersWithoutCard?: boolean
   lastSentAt?: boolean
   lastError?: boolean
   lastErrorAt?: boolean
@@ -642,6 +698,8 @@ export type WhatsappSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   enabled?: boolean
   notifyNeedsYou?: boolean
   notifyDone?: boolean
+  sendOwnWithoutCard?: boolean
+  sendOthersWithoutCard?: boolean
   lastSentAt?: boolean
   lastError?: boolean
   lastErrorAt?: boolean
@@ -659,6 +717,8 @@ export type WhatsappSettingsSelectScalar = {
   enabled?: boolean
   notifyNeedsYou?: boolean
   notifyDone?: boolean
+  sendOwnWithoutCard?: boolean
+  sendOthersWithoutCard?: boolean
   lastSentAt?: boolean
   lastError?: boolean
   lastErrorAt?: boolean
@@ -666,7 +726,7 @@ export type WhatsappSettingsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type WhatsappSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "serverUrl" | "instance" | "number" | "apiKey" | "enabled" | "notifyNeedsYou" | "notifyDone" | "lastSentAt" | "lastError" | "lastErrorAt" | "createdAt" | "updatedAt", ExtArgs["result"]["whatsappSettings"]>
+export type WhatsappSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "serverUrl" | "instance" | "number" | "apiKey" | "enabled" | "notifyNeedsYou" | "notifyDone" | "sendOwnWithoutCard" | "sendOthersWithoutCard" | "lastSentAt" | "lastError" | "lastErrorAt" | "createdAt" | "updatedAt", ExtArgs["result"]["whatsappSettings"]>
 export type WhatsappSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -697,6 +757,12 @@ export type $WhatsappSettingsPayload<ExtArgs extends runtime.Types.Extensions.In
     enabled: boolean
     notifyNeedsYou: boolean
     notifyDone: boolean
+    /**
+     * TER-1228: send_whatsapp from the chat runs without a card to the person's own number / to a group or a
+     * contact. Off by default; turning one on from the chat is always the person's card.
+     */
+    sendOwnWithoutCard: boolean
+    sendOthersWithoutCard: boolean
     /**
      * The last delivery attempt: when one went out, and the error code of the last failure (null = ok).
      */
@@ -1137,6 +1203,8 @@ export interface WhatsappSettingsFieldRefs {
   readonly enabled: Prisma.FieldRef<"WhatsappSettings", 'Boolean'>
   readonly notifyNeedsYou: Prisma.FieldRef<"WhatsappSettings", 'Boolean'>
   readonly notifyDone: Prisma.FieldRef<"WhatsappSettings", 'Boolean'>
+  readonly sendOwnWithoutCard: Prisma.FieldRef<"WhatsappSettings", 'Boolean'>
+  readonly sendOthersWithoutCard: Prisma.FieldRef<"WhatsappSettings", 'Boolean'>
   readonly lastSentAt: Prisma.FieldRef<"WhatsappSettings", 'DateTime'>
   readonly lastError: Prisma.FieldRef<"WhatsappSettings", 'String'>
   readonly lastErrorAt: Prisma.FieldRef<"WhatsappSettings", 'DateTime'>

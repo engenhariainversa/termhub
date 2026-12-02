@@ -2531,6 +2531,9 @@ export interface WhatsAppSettings {
   enabled: boolean;
   notify_needs_you: boolean;
   notify_done: boolean;
+  /** TER-1228: the chat's send_whatsapp runs without a card to the own number / to groups and contacts. */
+  send_own_without_card: boolean;
+  send_others_without_card: boolean;
   has_api_key: boolean;
   last_sent_at: string | null;
   last_error: string | null;
@@ -2546,6 +2549,8 @@ export interface WhatsAppSettingsInput {
   enabled: boolean;
   notify_needs_you: boolean;
   notify_done: boolean;
+  send_own_without_card: boolean;
+  send_others_without_card: boolean;
 }
 
 /** "Testar conexão" and "Enviar mensagem de teste". */

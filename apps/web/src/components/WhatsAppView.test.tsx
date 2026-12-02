@@ -22,7 +22,7 @@ vi.mock('../lib/api', () => ({
   },
 }));
 
-const empty: WhatsAppSettings = { configured: false, server_url: null, instance: null, number: null, enabled: false, notify_needs_you: true, notify_done: true, has_api_key: false, last_sent_at: null, last_error: null, last_error_at: null };
+const empty: WhatsAppSettings = { configured: false, server_url: null, instance: null, number: null, enabled: false, notify_needs_you: true, notify_done: true, send_own_without_card: false, send_others_without_card: false, has_api_key: false, last_sent_at: null, last_error: null, last_error_at: null };
 const saved: WhatsAppSettings = { ...empty, configured: true, server_url: 'https://wpp.example.com', instance: 'termhub', number: '5562999998888', enabled: true, has_api_key: true };
 
 afterEach(() => {
@@ -45,7 +45,7 @@ describe('WhatsAppView (TER-1201)', () => {
     expect(screen.queryByRole('button', { name: 'Enviar mensagem de teste' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
     await waitFor(() =>
-      expect(saveMock).toHaveBeenCalledWith({ server_url: 'https://wpp.example.com', api_key: 'k-1', instance: 'termhub', number: '5562999998888', enabled: true, notify_needs_you: true, notify_done: true }),
+      expect(saveMock).toHaveBeenCalledWith({ server_url: 'https://wpp.example.com', api_key: 'k-1', instance: 'termhub', number: '5562999998888', enabled: true, notify_needs_you: true, notify_done: true, send_own_without_card: false, send_others_without_card: false }),
     );
     expect(await screen.findByRole('status')).toHaveTextContent('Salvo.');
   });
@@ -62,6 +62,18 @@ describe('WhatsAppView (TER-1201)', () => {
     const sent = saveMock.mock.lastCall?.[0] as Record<string, unknown>;
     expect(sent).toMatchObject({ notify_done: false });
     expect(sent).not.toHaveProperty('api_key');
+  });
+
+  it('turns on sending without a card, apart for the own number and for groups/contacts (TER-1228)', async () => {
+    getMock.mockResolvedValue({ whatsapp: saved });
+    render(<WhatsAppView />);
+    const others = await screen.findByRole('checkbox', { name: /Para grupos e contatos/ });
+    expect(others).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Para o seu número/ })).not.toBeChecked();
+    fireEvent.click(others);
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(saveMock).toHaveBeenCalled());
+    expect(saveMock.mock.lastCall?.[0]).toMatchObject({ send_own_without_card: false, send_others_without_card: true });
   });
 
   it('explains a failed connection test', async () => {

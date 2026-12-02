@@ -51,8 +51,9 @@ import { BLOCK_EFFECTS, BLOCK_KINDS, OPEN_QUOTA_MAX, type BlockEffect, type Bloc
 import { getClientContext } from '../control/client-context.js';
 import { cancelWatch, listWatches, scheduleWakeup, watch, type ScheduleWakeupArgs, type WatchArgs } from '../control/watches.js';
 import { notify, type NotifyArgs } from '../control/notices.js';
-import { listWhatsappGroups, sendWhatsapp, whatsappStatus, WHATSAPP_GROUPS_MAX, WHATSAPP_TOOL_TEXT_MAX } from '../control/whatsapp.js';
+import { listWhatsappGroups, sendWhatsapp, setWhatsappSendWithoutCard, whatsappStatus, WHATSAPP_GROUPS_MAX, WHATSAPP_TOOL_TEXT_MAX } from '../control/whatsapp.js';
 import { NOTICE_LEVELS, NOTICE_LIMITS } from '../chat/notices/rules.js';
+import { WHATSAPP_WITHOUT_CARD_BUDGET } from '../chat/gate.js';
 import { REMINDER_LIMITS, WATCH_KINDS, WATCH_LIMITS } from '../chat/watches/kinds.js';
 import { getMachineHooks, HOOK_TOOLS, installMachineHooks, type HookTool } from '../control/machine-hooks.js';
 import { updateMachineAgent } from '../control/agent-update.js';
@@ -928,7 +929,7 @@ export const TOOLS: ToolDef[] = [
   {
     name: 'whatsapp_status',
     description:
-      "The person's WhatsApp integration (Configurações → WhatsApp, their own Evolution API server): configured, enabled (paused or not), server host, instance, the destination number masked, which notice levels also go to WhatsApp, the instance's live connection state (connection.ok false with error AUTH, INSTANCE_NOT_FOUND, NOT_CONNECTED — WhatsApp not paired —, UNREACHABLE…), and the last delivery. The API key and the full number are never returned. WHATSAPP_OFF = the \"WhatsApp\" feature in test is off for them.",
+      "The person's WhatsApp integration (Configurações → WhatsApp, their own Evolution API server): configured, enabled (paused or not), server host, instance, the destination number masked, which notice levels also go to WhatsApp, send_without_card (own_number, others: whether send_whatsapp from the chat leaves with no card, set_whatsapp_send_without_card), the instance's live connection state (connection.ok false with error AUTH, INSTANCE_NOT_FOUND, NOT_CONNECTED — WhatsApp not paired —, UNREACHABLE…), and the last delivery. The API key and the full number are never returned. WHATSAPP_OFF = the \"WhatsApp\" feature in test is off for them.",
     scope: 'read',
     resource: 'integrations',
     action: 'read',
@@ -946,7 +947,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'send_whatsapp',
-    description: `Send a WhatsApp message through the person's own Evolution instance. Without group or number it goes to the person's own number (Configurações → WhatsApp). group: a group's exact name or its id (…@g.us, from list_whatsapp_groups); number: a contact's number with country code and area code (5562999998888). At most one of them. text: plain text in the person's language (max ${WHATSAPP_TOOL_TEXT_MAX} chars; *bold* and _italic_ work), never secrets, tokens or terminal output. It writes to a third-party system: in the chat the person always confirms it on a card showing the destination and the text, whatever the permission mode. For the concierge's own notices use notify: they reach WhatsApp by the person's rules.`,
+    description: `Send a WhatsApp message through the person's own Evolution instance. Without group or number it goes to the person's own number (Configurações → WhatsApp). group: a group's exact name or its id (…@g.us, from list_whatsapp_groups); number: a contact's number with country code and area code (5562999998888). At most one of them. text: plain text in the person's language (max ${WHATSAPP_TOOL_TEXT_MAX} chars; *bold* and _italic_ work), never secrets, tokens or terminal output. It writes to a third-party system, so in the chat the person confirms it on a card showing the destination and the text, whatever the permission mode, unless they authorized it: (1) on_behalf_of: the refs (message:…, the ref each message they type comes with) of their own message in THIS conversation, at most 24 h old, that asks for this send or says it needs no confirmation ("manda sem pedir", "não precisa confirmar"); the server checks the message is theirs, from this chat and recent, never what it says, so quote only a message that really asks for it, and never one from another conversation; or (2) their standing switch in Configurações → WhatsApp for their own number or for groups/contacts (whatsapp_status send_without_card; set_whatsapp_send_without_card). Either way at most ${WHATSAPP_WITHOUT_CARD_BUDGET} messages an hour leave without a card (past it, a card again), and each one is written to the chat's security trail. Without authorization it is a card: never ask the person to authorize just to skip it. For the concierge's own notices use notify: they reach WhatsApp by the person's rules.`,
     scope: 'terminals',
     resource: 'integrations',
     action: 'update',
@@ -955,8 +956,22 @@ export const TOOLS: ToolDef[] = [
       text: z.string().trim().min(1).max(WHATSAPP_TOOL_TEXT_MAX),
       group: z.string().trim().min(1).max(200).optional(),
       number: z.string().trim().min(1).max(40).optional(),
+      on_behalf_of: z.array(z.string().regex(/^message:[a-z0-9]{1,64}$/)).min(1).max(3).optional(),
     },
-    run: (ctx, a) => sendWhatsapp(ctx, a as { text: string; group?: string; number?: string }),
+    run: (ctx, a) => sendWhatsapp(ctx, a as { text: string; group?: string; number?: string; on_behalf_of?: string[] }),
+  },
+  {
+    name: 'set_whatsapp_send_without_card',
+    description:
+      "Turn on or off the person's standing \"send without confirmation\" switches of Configurações → WhatsApp: own_number (send_whatsapp to their own number) and others (to groups and contacts), apart; a field left out keeps its value. On, send_whatsapp from the chat leaves with no card for that destination (at most " +
+      WHATSAPP_WITHOUT_CARD_BUDGET +
+      " an hour, each on the security trail). Turning one on is always the person's card; turning off runs at once. Use it when the person asks for it for good (\"pode sempre mandar pro meu WhatsApp sem perguntar\"); for one message, pass on_behalf_of to send_whatsapp instead. Returns both switches.",
+    scope: 'terminals',
+    resource: 'integrations',
+    action: 'update',
+    strict: true,
+    input: { own_number: z.boolean().optional(), others: z.boolean().optional() },
+    run: (ctx, a) => setWhatsappSendWithoutCard(ctx, a as { own_number?: boolean; others?: boolean }),
   },
   {
     name: 'get_client_context',

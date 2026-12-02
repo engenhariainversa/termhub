@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { listWhatsappGroups, sendWhatsapp } from './whatsapp.js';
+import { listWhatsappGroups, sendWhatsapp, setWhatsappSendWithoutCard } from './whatsapp.js';
 import type { ControlContext } from './context.js';
 import type { WhatsappSettings } from '../db/repositories/whatsapp-settings.js';
 
@@ -16,6 +16,8 @@ const settings: WhatsappSettings = {
   enabled: true,
   notify_needs_you: false,
   notify_done: false,
+  send_own_without_card: false,
+  send_others_without_card: false,
   last_sent_at: null,
   last_error: null,
   last_error_at: null,
@@ -30,10 +32,10 @@ const groups = [
 ];
 
 let fetchMock: ReturnType<typeof vi.fn>;
-let whatsapp: { get: ReturnType<typeof vi.fn>; apiKey: ReturnType<typeof vi.fn>; noteDelivery: ReturnType<typeof vi.fn> };
+let whatsapp: { get: ReturnType<typeof vi.fn>; apiKey: ReturnType<typeof vi.fn>; noteDelivery: ReturnType<typeof vi.fn>; setSendWithoutCard: ReturnType<typeof vi.fn> };
 
 function ctx(): ControlContext {
-  whatsapp = { get: vi.fn(async () => settings), apiKey: vi.fn(async () => 'k-1'), noteDelivery: vi.fn(async () => undefined) };
+  whatsapp = { get: vi.fn(async () => settings), apiKey: vi.fn(async () => 'k-1'), noteDelivery: vi.fn(async () => undefined), setSendWithoutCard: vi.fn(async (_u: string, p: { own?: boolean; others?: boolean }) => ({ ...settings, send_own_without_card: p.own ?? false, send_others_without_card: p.others ?? false })) };
   return {
     repos: { whatsapp, featureFlags: { overrideFor: vi.fn(async () => true), instanceValue: vi.fn(async () => null) } },
     scope: { user: { id: 'u1', locale: 'pt-BR' } },
@@ -103,5 +105,20 @@ describe('send_whatsapp destinations', () => {
     whatsapp.get.mockResolvedValue({ ...settings, enabled: false });
     await expect(sendWhatsapp(c, { text: 'oi', group: 'Família' })).rejects.toMatchObject({ code: 'WHATSAPP_DISABLED' });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('set_whatsapp_send_without_card (TER-1228)', () => {
+  it('changes only the switches given and answers both', async () => {
+    const c = ctx();
+    expect(await setWhatsappSendWithoutCard(c, { others: true })).toEqual({ send_without_card: { own_number: false, others: true } });
+    expect(whatsapp.setSendWithoutCard).toHaveBeenCalledWith('u1', { own: undefined, others: true });
+  });
+
+  it('refuses with nothing to change, or without a setup', async () => {
+    const c = ctx();
+    await expect(setWhatsappSendWithoutCard(c, {})).rejects.toMatchObject({ code: 'WHATSAPP_NOTHING_TO_CHANGE' });
+    whatsapp.setSendWithoutCard.mockResolvedValue(undefined);
+    await expect(setWhatsappSendWithoutCard(c, { own_number: true })).rejects.toMatchObject({ code: 'WHATSAPP_NOT_CONFIGURED' });
   });
 });

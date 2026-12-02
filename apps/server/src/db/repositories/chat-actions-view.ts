@@ -10,6 +10,7 @@ import { commandRuleOffer } from '../../chat/command-rules.js';
 import { suggestProjectKey } from '../../lib/project-key.js';
 import { FEATURE_FLAG_COPY, isFeatureFlag } from '../../features/flags.js';
 import { BLOCK_KIND_LABEL, isBlockKind } from '../../chat/open-permissions.js';
+import { WHATSAPP_WITHOUT_CARD_BUDGET } from '../../chat/gate.js';
 
 /**
  * The trimmed, human-facing shape of a chat action: what the card needs to read like a sentence
@@ -302,6 +303,12 @@ function verbPhrase(
       if (group) return `enviar no WhatsApp para o grupo "${group}": "${asString(args.text)}"`;
       if (number) return `enviar no WhatsApp para o número ${number}: "${asString(args.text)}"`;
       return `enviar no seu WhatsApp: "${asString(args.text)}"`;
+    }
+    // TER-1228: only turning a switch on reaches a card; turning off runs at once.
+    case 'set_whatsapp_send_without_card': {
+      const on = [args.own_number === true ? 'para o seu número' : null, args.others === true ? 'para grupos e contatos' : null].filter(Boolean).join(' e ');
+      const off = [args.own_number === false ? 'para o seu número' : null, args.others === false ? 'para grupos e contatos' : null].filter(Boolean).join(' e ');
+      return `enviar pelo WhatsApp sem confirmação ${on || 'nada'}${off ? ` (e voltar a pedir ${off})` : ''}, até ${WHATSAPP_WITHOUT_CARD_BUDGET} por hora`;
     }
     case 'create_integration':
       return `criar a integração do GitHub "${asString(args.name)}" com o login do gh (\`gh auth token\`)`;

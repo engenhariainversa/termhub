@@ -74,3 +74,30 @@ Approved by the maintainer after the first release.
 - Notices still go only to the saved number.
 
 **Impact on other users:** none unless they have the `whatsapp` flag on and ask the chat to message a group or contact; every such message is a card they confirm.
+
+## Follow-up (2026-12-01, TER-1228): sending without a card when the person authorized it
+
+Asked by the maintainer: "configura pra não precisar pedir permissão quando eu falar que não precisa".
+
+- `send_whatsapp` stays in `irreversibleTools` (no grant, default or open-model kind covers it). The gate
+  (`whatsappWithoutCard` in `chat/gate-runtime.ts`) lets one through with no card in two cases only:
+  1. **The person's words:** `on_behalf_of` names their own chat messages (`verifyOnBehalfOf`: typed by
+     them, at most 24 h old), and every one of them belongs to the conversation the call comes from. The
+     server cannot read intent; the tool description tells the chat to quote only a message that asks for
+     this send or says it needs no confirmation.
+  2. **The standing switches** in Configurações → WhatsApp, "Envios do chat sem confirmação": one for the
+     person's own number, one for groups and contacts. Both off by default
+     (`whatsapp_settings.send_own_without_card` / `send_others_without_card`). A paused setup never sends
+     without a card.
+- At most `WHATSAPP_WITHOUT_CARD_BUDGET` (20) messages per user and rolling hour leave this way, both cases
+  counted together; past it, the card is back. Each one is an approved `chat_actions` row with grant id
+  `default:whatsapp-quoted:<user>` or `default:whatsapp-setting:<user>`, so it shows on the security trail.
+- `set_whatsapp_send_without_card { own_number?, others? }`: turning a switch on is always the person's
+  card (a `write` no grant, default or open-model kind covers); turning off runs at once (a brake).
+  `whatsapp_status` returns both switches as `send_without_card`.
+- Automatic tabs still cannot call `send_whatsapp` (`AUTOMATION_MCP_DENIED_TOOLS`).
+
+**Impact on other users:** none by default. The switches are opt-in per user; the quoted-message path only
+applies when the person writes, in the same chat, that a message may go without confirmation.
+
+**CLIs covered:** not applicable — the chat's gate, not a tab's agent.

@@ -23,6 +23,12 @@ const LEVELS: { key: 'notify_needs_you' | 'notify_done'; label: string; hint: st
   { key: 'notify_done', label: tk('Concluído'), hint: tk('Aconteceu o que você pediu para acompanhar: build pronto, PR mesclado, versão publicada.') },
 ];
 
+/** TER-1228: what the chat's send_whatsapp may send without a confirmation card. */
+const WITHOUT_CARD: { key: 'send_own_without_card' | 'send_others_without_card'; label: string; hint: string }[] = [
+  { key: 'send_own_without_card', label: tk('Para o seu número'), hint: tk('Mensagens que o chat manda para você mesmo.') },
+  { key: 'send_others_without_card', label: tk('Para grupos e contatos'), hint: tk('Mensagens que o chat manda em seu nome para outras pessoas. Elas leem como se fossem suas.') },
+];
+
 interface Form {
   server_url: string;
   api_key: string;
@@ -31,6 +37,8 @@ interface Form {
   enabled: boolean;
   notify_needs_you: boolean;
   notify_done: boolean;
+  send_own_without_card: boolean;
+  send_others_without_card: boolean;
 }
 
 const formOf = (s: WhatsAppSettings): Form => ({
@@ -41,6 +49,8 @@ const formOf = (s: WhatsAppSettings): Form => ({
   enabled: s.configured ? s.enabled : true,
   notify_needs_you: s.notify_needs_you,
   notify_done: s.notify_done,
+  send_own_without_card: s.send_own_without_card,
+  send_others_without_card: s.send_others_without_card,
 });
 
 /**
@@ -184,6 +194,23 @@ export function WhatsAppView() {
         {LEVELS.map((l) => (
           <label key={l.key} className="flex items-start gap-3 pl-6">
             <input type="checkbox" className="mt-1" disabled={!form.enabled} checked={form[l.key]} onChange={(e) => set({ [l.key]: e.target.checked })} />
+            <span>
+              <span className="block text-sm font-medium">{t(l.label)}</span>
+              <span className="block text-xs text-fg-muted">{t(l.hint)}</span>
+            </span>
+          </label>
+        ))}
+      </section>
+      <section aria-label={t('Envios do chat sem confirmação')} className="space-y-3 rounded-lg border border-line bg-bg-2 p-4">
+        <div>
+          <p className="text-sm font-medium">{t('Envios do chat sem confirmação')}</p>
+          <p className="text-xs text-fg-muted">
+            {t('Por padrão, cada mensagem que o chat manda pelo WhatsApp pede a sua confirmação num card. Marcado, o envio sai direto, até 20 por hora; o resto continua pedindo. Cada envio fica registrado na trilha de segurança do chat. Abas automáticas nunca enviam.')}
+          </p>
+        </div>
+        {WITHOUT_CARD.map((l) => (
+          <label key={l.key} className="flex items-start gap-3">
+            <input type="checkbox" className="mt-1" checked={form[l.key]} onChange={(e) => set({ [l.key]: e.target.checked })} />
             <span>
               <span className="block text-sm font-medium">{t(l.label)}</span>
               <span className="block text-xs text-fg-muted">{t(l.hint)}</span>
