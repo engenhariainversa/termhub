@@ -1,10 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, FolderPlus, Laptop, ListChecks, SquareTerminal, X, type LucideIcon } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useData } from '../lib/data';
 import { useMonitor } from '../lib/monitor';
+import { useLiveReload } from '../lib/live-reload';
 import { useProjectGroups } from '../lib/project-groups';
 import { homeStep, loadNextStepsDismissed, nextSteps, saveNextStepsDismissed, starterProjects, type NextStep } from '../lib/home-onboarding';
 import type { DashboardItem, Machine } from '../lib/types';
@@ -255,16 +256,32 @@ function Dashboard() {
     return () => clearInterval(timer);
   }, []);
 
+  // Only the latest request may write: a live re-read can overtake one in flight.
+  const latest = useRef(0);
+  const loaded = useRef(false);
+  const load = useCallback(async () => {
+    const mine = ++latest.current;
+    try {
+      const r = await api.dashboard();
+      if (mine !== latest.current) return;
+      loaded.current = true;
+      setItems(r.items);
+      setError(false);
+    } catch {
+      // a failed re-read keeps what is on screen; only a load with nothing on screen shows the error
+      if (mine === latest.current && !loaded.current) setError(true);
+    }
+  }, []);
+
   useEffect(() => {
-    let cancelled = false;
-    api.dashboard()
-      .then((r) => !cancelled && setItems(r.items))
-      .catch(() => !cancelled && setError(true));
+    void load();
     return () => {
-      cancelled = true;
+      latest.current++;
     };
-    // recarrega quando a lista de projetos mudar (criação/status/contadores)
-  }, [projects]);
+    // reloads when the project list changes (created, status, counters)
+  }, [projects, load]);
+  // TER-1233: a card moving or an agent starting/ending in any project re-reads the "in progress" lists without a refresh
+  useLiveReload(load);
 
   const totalDoing = items?.reduce((n, i) => n + i.doing.length, 0) ?? 0;
   const totalOpen = items?.reduce((n, i) => n + i.open_tasks, 0) ?? 0;

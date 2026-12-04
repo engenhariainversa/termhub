@@ -19,6 +19,15 @@ export type TabLifecycle =
   | { kind: 'upsert'; tab: Tab; project_id: string; machine_id: string; owner_id: string | null }
   | { kind: 'removed'; tab_id: string; project_id: string; machine_id: string; owner_id: string | null };
 
+/**
+ * A card or column of a project was written (created, edited, moved, linked to a tab, deleted): the
+ * screens built from the board (Progresso, the dashboard) re-read. Carries no card data, only whose it is.
+ */
+export interface BoardChange {
+  project_id: string;
+  owner_id: string | null;
+}
+
 /** In-process fan-out of monitor state changes (one server process; the WS handler subscribes). */
 class MonitorBus {
   private emitter = new EventEmitter();
@@ -44,6 +53,20 @@ class MonitorBus {
   subscribeLifecycle(listener: (event: TabLifecycle) => void): () => void {
     this.emitter.on('lifecycle', listener);
     return () => this.emitter.off('lifecycle', listener);
+  }
+
+  publishBoard(change: BoardChange): void {
+    this.emitter.emit('board', change);
+  }
+
+  subscribeBoard(listener: (change: BoardChange) => void): () => void {
+    this.emitter.on('board', listener);
+    return () => this.emitter.off('board', listener);
+  }
+
+  /** Whether anyone listens to board changes: the publisher skips its owner lookup otherwise. */
+  hasBoardListeners(): boolean {
+    return this.emitter.listenerCount('board') > 0;
   }
 
   /** Number of state subscribers (tests, diagnostics). */

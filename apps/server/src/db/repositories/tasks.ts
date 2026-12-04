@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../prisma.js';
+import { publishBoardChanged, withBoardChange } from './board-events.js';
 import type { Task as PrismaTask } from '../../generated/prisma/client.js';
 import { newId } from '../../lib/ids.js';
 import { closeGap, defaultEpicId, endOf, ensureDefaultColumns, firstColumnId, lockProject, openSlot, placementFor, placementOf, requireEpic, type Tx } from './task-board.js';
@@ -214,7 +215,7 @@ export class TasksRepository {
       const [subtask] = await this.createSubtasks(input.parent_id, [{ title: input.title, description: input.description, status: input.status }], projectId);
       return subtask;
     }
-    return this.db.$transaction(async (tx) => toTask(await this.insertCard(tx, projectId, input)));
+    return withBoardChange(this.db, () => this.db.$transaction(async (tx) => toTask(await this.insertCard(tx, projectId, input))), () => projectId);
   }
 
   /**
@@ -226,6 +227,10 @@ export class TasksRepository {
     if (subtasks.length > MAX_SUBTASKS_PER_CALL) throw new TaskRuleError('TOO_MANY_SUBTASKS');
     if (input.type === 'subtask') throw new TaskRuleError('PARENT_NOT_FOUND');
     if (subtasks.length > 0 && !PARENT_TYPES.includes(input.type ?? 'task')) throw new TaskRuleError('PARENT_TYPE');
+    return withBoardChange(this.db, () => this.createWithSubtasksTx(projectId, input, subtasks), () => projectId);
+  }
+
+  private createWithSubtasksTx(projectId: string, input: Omit<TaskInput, 'parent_id'>, subtasks: SubtaskInput[]): Promise<TaskWithSubtasks> {
     return this.db.$transaction(async (tx) => {
       const parent = await this.insertCard(tx, projectId, input);
       const rows = [toTask(parent)];
@@ -264,9 +269,13 @@ export class TasksRepository {
     if (items.length > MAX_SUBTASKS_PER_CALL) throw new TaskRuleError('TOO_MANY_SUBTASKS');
     const found = await this.db.task.findUnique({ where: { id: parentId }, select: { projectId: true } });
     if (!found || (expectProjectId && found.projectId !== expectProjectId)) throw new TaskRuleError('PARENT_NOT_FOUND');
+    return withBoardChange(this.db, () => this.createSubtasksTx(parentId, found.projectId, items), () => found.projectId);
+  }
+
+  private createSubtasksTx(parentId: string, projectId: string, items: SubtaskInput[]): Promise<Task[]> {
     return this.db.$transaction(async (tx) => {
       // The project lock serializes every writer of this board, concurrent appends to one parent included.
-      await lockProject(tx, found.projectId);
+      await lockProject(tx, projectId);
       const parent = await tx.task.findUnique({ where: { id: parentId } });
       if (!parent) throw new TaskRuleError('PARENT_NOT_FOUND');
       checkSubtaskParent(parent);
@@ -305,6 +314,10 @@ export class TasksRepository {
    * its epic's backlog). A backlog item that changes epic goes to the top of the new epic's backlog.
    */
   async update(id: string, patch: TaskPatch): Promise<Task | undefined> {
+    return withBoardChange(this.db, () => this.updateTx(id, patch), (t) => t?.project_id);
+  }
+
+  private updateTx(id: string, patch: TaskPatch): Promise<Task | undefined> {
     return this.db.$transaction(async (tx) => {
       const found = await tx.task.findUnique({ where: { id }, select: { projectId: true } });
       if (!found) return undefined;
@@ -350,9 +363,11 @@ export class TasksRepository {
    * top-level card in it, cards tagged one by one included (spec D2). Subtasks never carry the tag.
    */
   async setAuto(taskId: string, auto: boolean): Promise<{ changed: number }> {
-    return this.db.$transaction(async (tx) => {
+    let projectId: string | null = null;
+    return withBoardChange(this.db, () => this.db.$transaction(async (tx) => {
       const found = await tx.task.findUnique({ where: { id: taskId }, select: { projectId: true } });
       if (!found) return { changed: 0 };
+      projectId = found.projectId;
       await lockProject(tx, found.projectId);
       const cur = await tx.task.findUnique({ where: { id: taskId } });
       if (!cur) return { changed: 0 };
@@ -361,7 +376,7 @@ export class TasksRepository {
       if (cur.type !== 'epic') return { changed: own.count };
       const cards = await tx.task.updateMany({ where: { projectId: cur.projectId, epicId: taskId, parentId: null, auto: { not: auto } }, data: { auto } });
       return { changed: own.count + cards.count };
-    });
+    }), (r) => (r.changed > 0 ? projectId : null));
   }
 
   /** TER-1170: an epic's "executar em ordem". Undefined when the card does not exist; refused on anything but an epic. */
@@ -370,11 +385,17 @@ export class TasksRepository {
     if (!cur) return undefined;
     if (cur.type !== 'epic') throw new TaskRuleError('SEQUENTIAL_ONLY_EPIC');
     await this.db.task.update({ where: { id: taskId }, data: { sequential } });
-    return this.findById(taskId);
+    const t = await this.findById(taskId);
+    publishBoardChanged(this.db, t?.project_id);
+    return t;
   }
 
   /** Moves a top-level card to a column (or a status) at `position` (clamped), closing its old gap. */
   async move(id: string, target: MoveTarget, position: number): Promise<Task | undefined> {
+    return withBoardChange(this.db, () => this.moveTx(id, target, position), (t) => t?.project_id);
+  }
+
+  private moveTx(id: string, target: MoveTarget, position: number): Promise<Task | undefined> {
     return this.db.$transaction(async (tx) => {
       const found = await tx.task.findUnique({ where: { id }, select: { projectId: true, parentId: true } });
       if (!found) return undefined;
@@ -408,9 +429,13 @@ export class TasksRepository {
     const current = await this.findById(id);
     if (!current) return undefined;
     if (!current.parent_id) throw new TaskRuleError('NOT_A_SUBTASK');
+    return withBoardChange(this.db, () => this.reorderTx(id, current.project_id, current.parent_id as string, position), () => current.project_id);
+  }
+
+  private reorderTx(id: string, projectId: string, parentId: string, position: number): Promise<Task | undefined> {
     return this.db.$transaction(async (tx) => {
-      await lockProject(tx, current.project_id);
-      const siblings = await tx.task.findMany({ where: { parentId: current.parent_id }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }], select: { id: true, position: true } });
+      await lockProject(tx, projectId);
+      const siblings = await tx.task.findMany({ where: { parentId }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }], select: { id: true, position: true } });
       const ids = siblings.map((s) => s.id).filter((s) => s !== id);
       ids.splice(Math.max(0, Math.min(Math.trunc(position), ids.length)), 0, id);
       for (const [i, siblingId] of ids.entries()) {
@@ -423,9 +448,11 @@ export class TasksRepository {
 
   /** Deletes the card (its subtasks cascade) and closes the gap it leaves. An epic with cards is refused. */
   async delete(id: string): Promise<boolean> {
-    return this.db.$transaction(async (tx) => {
+    let projectId: string | null = null;
+    return withBoardChange(this.db, () => this.db.$transaction(async (tx) => {
       const found = await tx.task.findUnique({ where: { id }, select: { projectId: true } });
       if (!found) return false;
+      projectId = found.projectId;
       await lockProject(tx, found.projectId);
       const cur = await tx.task.findUnique({ where: { id } });
       if (!cur) return false;
@@ -437,7 +464,7 @@ export class TasksRepository {
         await closeGap(tx, cur.projectId, placementOf(cur), cur.position);
       }
       return true;
-    });
+    }), (deleted) => (deleted ? projectId : null));
   }
 
   /**
@@ -448,6 +475,13 @@ export class TasksRepository {
   /** With `ticketId`, that staging ticket is linked to the new card in the same transaction (no card without its link). */
   /** `repo_keys`: already resolved by the caller (`ticketRepoKeys`), stored as given. */
   async createFromTicket(
+    projectId: string,
+    ticket: { key: string; title: string; description: string | null; ref: Record<string, unknown>; ticketId?: string; repo_keys?: string[] },
+  ): Promise<Task> {
+    return withBoardChange(this.db, () => this.createFromTicketTx(projectId, ticket), () => projectId);
+  }
+
+  private createFromTicketTx(
     projectId: string,
     ticket: { key: string; title: string; description: string | null; ref: Record<string, unknown>; ticketId?: string; repo_keys?: string[] },
   ): Promise<Task> {
@@ -483,8 +517,9 @@ export class TasksRepository {
   }
 
   async setTab(id: string, tabId: string | null): Promise<Task | undefined> {
-    const t = await this.db.task.update({ where: { id }, data: { tabId }, include: KEY });
-    return toTask(t);
+    const t = toTask(await this.db.task.update({ where: { id }, data: { tabId }, include: KEY }));
+    publishBoardChanged(this.db, t.project_id);
+    return t;
   }
 
   /** Open work (todo + doing) per project: stories, tasks, bugs and spikes. */
