@@ -267,5 +267,21 @@
   "Nenhuma máquina do projeto procura repositórios; atualize o agente para 0.29 ou mais novo": "Ninguna máquina del proyecto busca repositorios; actualiza el agente a 0.29 o más nuevo",
   "O repositório não está em nenhuma máquina do projeto": "El repositorio no está en ninguna máquina del proyecto",
   "WhatsApp": "WhatsApp",
-  "Mostra Configurações → WhatsApp para ligar o seu servidor Evolution API: os avisos do concierge (Precisa de você e Concluído) também chegam no seu WhatsApp, e o chat ganha as ferramentas whatsapp_status e send_whatsapp (com confirmação, salvo quando você autoriza na conversa ou liga o envio sem confirmação na tela). Desligado, a tela e as rotas não existem e nada é enviado.": "Muestra Configuración → WhatsApp para conectar tu propio servidor de Evolution API: los avisos del concierge (Te necesita y Terminado) también llegan a tu WhatsApp, y el chat recibe las herramientas whatsapp_status y send_whatsapp (con confirmación, salvo cuando lo autorizas en la conversación o activas el envío sin confirmación en la pantalla). Apagado, la pantalla y las rutas no existen y no se envía nada."
+  "Mostra Configurações → WhatsApp para ligar o seu servidor Evolution API: os avisos do concierge (Precisa de você e Concluído) também chegam no seu WhatsApp, e o chat ganha as ferramentas whatsapp_status e send_whatsapp (com confirmação, salvo quando você autoriza na conversa ou liga o envio sem confirmação na tela). Desligado, a tela e as rotas não existem e nada é enviado.": "Muestra Configuración → WhatsApp para conectar tu propio servidor de Evolution API: los avisos del concierge (Te necesita y Terminado) también llegan a tu WhatsApp, y el chat recibe las herramientas whatsapp_status y send_whatsapp (con confirmación, salvo cuando lo autorizas en la conversación o activas el envío sin confirmación en la pantalla). Apagado, la pantalla y las rutas no existen y no se envía nada.",
+  "Coletor de worktrees (teste)": "Recolector de worktrees (prueba)",
+  "Todo dia, e logo depois que um card vai para Feito, procura as worktrees dos cards concluídos nas pastas dos projetos e registra no card e no feed o que removeria. Não remove nada: é o modo de teste.": "Todos los días, y justo después de que una tarjeta pasa a Hecho, busca los worktrees de las tarjetas terminadas en las carpetas de los proyectos y registra en la tarjeta y en el feed lo que eliminaría. No elimina nada: es el modo de prueba.",
+  "Coletor de worktrees: remover de verdade": "Recolector de worktrees: eliminar de verdad",
+  "Com o coletor ligado, remove a worktree de um card em Feito com o PR mesclado ou fechado, sem aba aberta nela, sem mudanças não commitadas e sem commits fora do remoto. O branch fica. Sem esta, o coletor só simula.": "Con el recolector activado, elimina el worktree de una tarjeta en Hecho con el PR fusionado o cerrado, sin pestañas abiertas en él, sin cambios sin commit y sin commits fuera del remoto. La rama se mantiene. Sin esta opción, el recolector solo simula.",
+  "o PR ainda está aberto": "el PR sigue abierto",
+  "o card não tem PR mesclado nem fechado": "la tarjeta no tiene un PR fusionado ni cerrado",
+  "há uma aba aberta nela": "hay una pestaña abierta en él",
+  "tem mudanças não commitadas": "tiene cambios sin commit",
+  "tem commits que não estão no remoto": "tiene commits que no están en el remoto",
+  "não deu para conferir o estado dela": "no se pudo comprobar su estado",
+  "está travada (git worktree lock)": "está bloqueado (git worktree lock)",
+  "Worktree {{name}} mantida em {{machine}}: {{why}}": "Worktree {{name}} conservado en {{machine}}: {{why}}",
+  "Teste do coletor de worktrees, nada foi removido: a worktree {{name}} em {{machine}} seria removida": "Prueba del recolector de worktrees, no se eliminó nada: el worktree {{name}} en {{machine}} se eliminaría",
+  "Teste do coletor de worktrees, nada foi removido: a worktree {{name}} em {{machine}} seria removida ({{size}})": "Prueba del recolector de worktrees, no se eliminó nada: el worktree {{name}} en {{machine}} se eliminaría ({{size}})",
+  "Worktree {{name}} removida em {{machine}}": "Worktree {{name}} eliminado en {{machine}}",
+  "Worktree {{name}} removida em {{machine}}: liberou {{size}}": "Worktree {{name}} eliminado en {{machine}}: liberó {{size}}"
 }

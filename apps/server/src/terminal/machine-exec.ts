@@ -272,7 +272,7 @@ export function clearTmuxProbeMemo(): void {
 /**
  * Kills a tab's tmux session. `tree` (TER-1232, for agent tabs): also ends what its panes started outside
  * their foreground process group — background jobs of the agent that the hangup misses and that would
- * otherwise outlive the tab (`buildKillSessionTreeScript`). An agent older than 0.40.0 only kills the session.
+ * otherwise outlive the tab (`buildKillSessionTreeScript`). An agent older than 0.41.0 only kills the session.
  */
 export async function killTmuxSession(machine: Machine, session: string, opts: { tree?: boolean } = {}): Promise<boolean> {
   assertSessionName(session);

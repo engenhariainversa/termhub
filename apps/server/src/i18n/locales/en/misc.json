@@ -267,5 +267,21 @@
   "Nenhuma máquina do projeto procura repositórios; atualize o agente para 0.29 ou mais novo": "No machine of the project looks for repositories; update the agent to 0.29 or newer",
   "O repositório não está em nenhuma máquina do projeto": "The repository is not on any machine of the project",
   "WhatsApp": "WhatsApp",
-  "Mostra Configurações → WhatsApp para ligar o seu servidor Evolution API: os avisos do concierge (Precisa de você e Concluído) também chegam no seu WhatsApp, e o chat ganha as ferramentas whatsapp_status e send_whatsapp (com confirmação, salvo quando você autoriza na conversa ou liga o envio sem confirmação na tela). Desligado, a tela e as rotas não existem e nada é enviado.": "Shows Settings → WhatsApp to connect your own Evolution API server: the concierge's notices (Needs you and Done) also reach your WhatsApp, and the chat gets the whatsapp_status and send_whatsapp tools (confirmed on a card, unless you authorize it in the conversation or turn on sending without confirmation on the screen). Off, the screen and the routes do not exist and nothing is sent."
+  "Mostra Configurações → WhatsApp para ligar o seu servidor Evolution API: os avisos do concierge (Precisa de você e Concluído) também chegam no seu WhatsApp, e o chat ganha as ferramentas whatsapp_status e send_whatsapp (com confirmação, salvo quando você autoriza na conversa ou liga o envio sem confirmação na tela). Desligado, a tela e as rotas não existem e nada é enviado.": "Shows Settings → WhatsApp to connect your own Evolution API server: the concierge's notices (Needs you and Done) also reach your WhatsApp, and the chat gets the whatsapp_status and send_whatsapp tools (confirmed on a card, unless you authorize it in the conversation or turn on sending without confirmation on the screen). Off, the screen and the routes do not exist and nothing is sent.",
+  "Coletor de worktrees (teste)": "Worktree collector (test)",
+  "Todo dia, e logo depois que um card vai para Feito, procura as worktrees dos cards concluídos nas pastas dos projetos e registra no card e no feed o que removeria. Não remove nada: é o modo de teste.": "Every day, and right after a card goes to Done, looks for the worktrees of finished cards in the projects' folders and records on the card and in the feed what it would remove. It removes nothing: this is the test mode.",
+  "Coletor de worktrees: remover de verdade": "Worktree collector: remove for real",
+  "Com o coletor ligado, remove a worktree de um card em Feito com o PR mesclado ou fechado, sem aba aberta nela, sem mudanças não commitadas e sem commits fora do remoto. O branch fica. Sem esta, o coletor só simula.": "With the collector on, removes the worktree of a card in Done whose PR was merged or closed, with no tab open in it, no uncommitted changes and no commits missing from the remote. The branch stays. Without this, the collector only simulates.",
+  "o PR ainda está aberto": "the PR is still open",
+  "o card não tem PR mesclado nem fechado": "the card has no merged or closed PR",
+  "há uma aba aberta nela": "a tab is open in it",
+  "tem mudanças não commitadas": "it has uncommitted changes",
+  "tem commits que não estão no remoto": "it has commits that are not on the remote",
+  "não deu para conferir o estado dela": "its state could not be checked",
+  "está travada (git worktree lock)": "it is locked (git worktree lock)",
+  "Worktree {{name}} mantida em {{machine}}: {{why}}": "Worktree {{name}} kept on {{machine}}: {{why}}",
+  "Teste do coletor de worktrees, nada foi removido: a worktree {{name}} em {{machine}} seria removida": "Worktree collector test, nothing was removed: worktree {{name}} on {{machine}} would be removed",
+  "Teste do coletor de worktrees, nada foi removido: a worktree {{name}} em {{machine}} seria removida ({{size}})": "Worktree collector test, nothing was removed: worktree {{name}} on {{machine}} would be removed ({{size}})",
+  "Worktree {{name}} removida em {{machine}}": "Worktree {{name}} removed on {{machine}}",
+  "Worktree {{name}} removida em {{machine}}: liberou {{size}}": "Worktree {{name}} removed on {{machine}}: freed {{size}}"
 }

@@ -204,5 +204,7 @@
   "As cotas por hora só valem com o modelo \"liberado por padrão\", que não está ligado para esta pessoa. As permissões dela estão em Configurações › Permissões do chat.": "Hourly quotas only apply under the \"open by default\" model, which is not on for this person. Their permissions are in Settings › Chat permissions.",
   "A cota deve ser um número inteiro de 0 para cima.": "The quota must be a whole number, 0 or more.",
   "A cota de «{{label}}» vai no máximo até {{max}} por hora, o teto de segurança do termhub.": "The quota for “{{label}}” goes up to {{max}} per hour at most, termhub's safety ceiling.",
-  "Informe own_number, others ou os dois": "Give own_number, others or both"
+  "Informe own_number, others ou os dois": "Give own_number, others or both",
+  "O coletor de worktrees está desligado para você (recurso em teste worktree_gc)": "The worktree collector is off for you (worktree_gc feature in test)",
+  "O coletor de worktrees está em teste: só roda com dry_run (recurso worktree_gc_live desligado)": "The worktree collector is in test: it only runs with dry_run (worktree_gc_live feature off)"
 }

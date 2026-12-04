@@ -15,6 +15,7 @@ import { startAiLogin, submitAiLogin } from '../control/ai-login.js';
 import { ANSWER_DEFAULT_CHARS, ANSWER_MAX_CHARS, readLastAnswer, readScreen, SCREEN_MAX_LINES, WAIT_MAX_SECONDS, waitForState } from '../control/screen.js';
 import { listGcCandidates, runGc, setTabGc, type SetTabGcInput } from '../control/tab-gc.js';
 import { TAB_GC_LIMITS } from '../monitor/tab-gc/config.js';
+import { listWorktreeGcCandidates, runWorktreeGcNow } from '../control/worktree-gc.js';
 import { closeTab, INPUT_MAX_CHARS, openTab, runCommand, RUN_MAX_SECONDS, sendInput, sendKey } from '../control/terminals.js';
 import { linkProjectMachine, PROJECT_CWD, setProjectMachineCwd, unlinkProjectMachine } from '../control/project-links.js';
 import { createProject, type CreateProjectInput } from '../control/projects.js';
@@ -440,6 +441,22 @@ export const TOOLS: ToolDef[] = [
       close_stale_card: z.boolean().optional(),
     },
     run: (ctx, a) => setTabGc(ctx, a as SetTabGcInput),
+  },
+  {
+    name: 'list_worktree_gc_candidates',
+    description:
+      "The finished-worktree collector (TER-1230, feature worktree_gc): the git worktrees under each project's worktrees_dir on the person's machines (or of project_id / machine_id), with the card each belongs to and what a pass would do. action: collect (it would remove it: card in done, PR merged or closed, no open tab in it, clean, every commit on the remote) or keep, with reason: locked, no_card, card_not_done, pr_open, no_pr, run_active, tab_open, dirty, unpushed, unknown (a check failed). keep rows only with all: true. size_kb per worktree; freed_kb the total that would go. skipped_machines: offline, outdated (agent before 0.40.0), not_agent, error. live: false = the collector is in test mode (it removes nothing). Branches are never deleted. Writes nothing.",
+    scope: 'read', resource: 'terminals', action: 'read',
+    input: { project_id: id.optional(), machine_id: id.optional(), all: z.boolean().optional() },
+    run: (ctx, a) => listWorktreeGcCandidates(ctx, a as { project_id?: string; machine_id?: string; all?: boolean }),
+  },
+  {
+    name: 'run_worktree_gc',
+    description:
+      "Run one pass of the finished-worktree collector now (TER-1230, feature worktree_gc) over the person's projects, or project_id / machine_id. dry_run (default true) answers what the pass would do and writes nothing. dry_run: false removes the worktrees it would collect (the agent checks again that each is clean and pushed right before; the branch stays) and records each removal on its card; it needs the worktree_gc_live feature (else WORKTREE_GC_NOT_LIVE) and, in the chat, the person's confirmation.",
+    scope: 'terminals', resource: 'terminals', action: 'write',
+    input: { project_id: id.optional(), machine_id: id.optional(), dry_run: z.boolean().optional() },
+    run: (ctx, a) => runWorktreeGcNow(ctx, a as { project_id?: string; machine_id?: string; dry_run?: boolean }),
   },
   {
     name: 'create_project',

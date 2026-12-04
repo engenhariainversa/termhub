@@ -11,6 +11,7 @@ import { ApiRunsList } from './ApiRunsList';
 import { useFeatureFlag } from '../lib/feature-flags';
 import { feedLine, feedWhy } from '../lib/automation-feed';
 import { useMonitor } from '../lib/monitor';
+import { useLiveReload } from '../lib/live-reload';
 import { basisLabel, ciLabel, epicCiLine, formatEstimate, lifecycleLine, needsYouAgents, releaseLabel, fullStateOf, stateLabel, withLiveTab } from '../lib/progress';
 import { relativeTime } from '../lib/time';
 import { i18n, useTranslation } from '../i18n';
@@ -286,6 +287,8 @@ export function ProgressPanel({ projectId }: { projectId: string }) {
       latest.current++;
     };
   }, [load]);
+  // TER-1233: an agent appearing, leaving or changing state, a card moving, a run starting — re-read now, not at the next poll
+  useLiveReload(load, projectId);
 
   const epics = (data?.epics ?? []).map((e) => ({
     ...e,

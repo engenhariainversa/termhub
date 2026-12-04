@@ -81,6 +81,9 @@ export function feedLine(e: AutomationFeedEvent): string | null {
     // TER-1071: a repository found in, or gone from, the project's folder (the server's line names it)
     case 'repo_discovered':
     case 'repo_missing':
+    // TER-1230: the worktree collector's removal, test line or why it kept a done card's worktree (the server's line)
+    case 'worktree_collected':
+    case 'worktree_gc_kept':
       return e.reason_text;
     case 'release_ok':
       return e.version ? t('Publicado {{package}} {{version}}', { package: package_, version: e.version }) : t('Publicado {{package}}', { package: package_ });

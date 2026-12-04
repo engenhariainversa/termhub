@@ -177,7 +177,7 @@ background shell's dev server or mock backend) never gets the hangup and is repa
 Closing an **agent tab** (one with `state_tool`; the collector's closes, `close_tab`, the tab's ✕) now runs
 `buildKillSessionTreeScript`: one snapshot of the process table, every descendant of the session's pane pids,
 `kill-session`, then SIGTERM to the descendants still alive, ~3 s, SIGKILL to the rest. Same script on agent
-machines (`tmux.kill` with `tree`, agent 0.40.0; an older agent ignores it and only kills the session), local
+machines (`tmux.kill` with `tree`, agent 0.41.0; an older agent ignores it and only kills the session), local
 and ssh machines. A process that daemonized itself (already a child of init) is not a descendant and stays.
 Plain shell tabs keep closing as before (session only): a person may have left something running on purpose.
 
@@ -198,7 +198,7 @@ own MCP servers out of them would change what their agent can do, so it is left 
   the collector itself (`tab_gc`, `tab_gc_live`).
 - A card moved to an "aguardando" column lets its tab be collected after X (24 h) — with the collector on.
 - Closing an agent tab now ends its background processes too, for everyone, once their machine's agent is
-  0.40.0 (agent machines) or at once (local/ssh). Plain shell tabs are unchanged.
+  0.41.0 (agent machines) or at once (local/ssh). Plain shell tabs are unchanged.
 
 **CLIs covered:** Claude Code ✅ · Codex ✅ (hooks trusted) · Cursor ⚠️ (state from hooks only, no screen check)
 · Gemini ❌ (reports no state, so its tabs are never agent tabs: TER-1124).

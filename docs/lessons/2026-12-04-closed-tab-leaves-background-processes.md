@@ -24,7 +24,7 @@ Closing an agent tab runs `buildKillSessionTreeScript` (`packages/machine-ops/sr
 process table once (`ps -A -o pid= -o ppid=`), take every descendant of the session's pane pids
 (`tmux list-panes -s -F '#{pane_pid}'`), kill the session, SIGTERM the descendants still alive, wait ~3 s,
 SIGKILL the rest. The descendants must be taken **before** the kill: once the pane shell dies they are children
-of init and the tree is lost. Agent machines get it through `tmux.kill` with `tree: true` (agent 0.40.0).
+of init and the tree is lost. Agent machines get it through `tmux.kill` with `tree: true` (agent 0.41.0).
 
 ## How to check
 

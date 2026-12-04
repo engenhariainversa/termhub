@@ -48,6 +48,8 @@ const readTools = new Set([
   'get_project_health',
   // TER-1171: what the tab GC would close and why; nothing is written
   'list_gc_candidates',
+  // TER-1230: what the worktree collector would remove and why; nothing is written
+  'list_worktree_gc_candidates',
   'get_automation_policy',
   // a tab tool (agentic board F-8): reads the calling tab's own run card; the concierge never lists it
   'get_card',
@@ -207,8 +209,9 @@ export function actionClass(tool: string, args: unknown): ActionClass {
   }
 
   // TER-1171: run_gc with dry_run (the default) only answers what a pass would do and writes nothing; a real
-  // pass closes tabs, which is the person's card every time (no grant nor default covers it)
-  if (tool === 'run_gc') {
+  // pass closes tabs, which is the person's card every time (no grant nor default covers it). TER-1230: the same
+  // for run_worktree_gc, whose real pass removes worktrees
+  if (tool === 'run_gc' || tool === 'run_worktree_gc') {
     return (args as { dry_run?: unknown } | undefined)?.dry_run === false ? 'irreversible' : 'read';
   }
 

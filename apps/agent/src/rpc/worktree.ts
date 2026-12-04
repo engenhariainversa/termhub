@@ -1,7 +1,7 @@
 import { lstat, mkdir, readdir, realpath, rmdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { GIT_BRANCH_RE, RPC, type RpcParams, type RpcResult } from '@termhub/agent-protocol';
+import { GIT_BRANCH_RE, RPC, WORKTREE_INSPECT_MAX, type RpcParams, type RpcResult } from '@termhub/agent-protocol';
 import { expandHome } from '@termhub/machine-ops';
 import { trustWorktree } from '../claude-trust.js';
 import { RpcFailure, agentEnv, run, type RunResult } from '../exec.js';
@@ -17,6 +17,9 @@ const RPC_MARGIN_MS = 10_000;
 /** The whole of one call, every git step included (the server waits `RPC[...].timeoutMs`). */
 export const ENSURE_BUDGET_MS = RPC['git.worktree.ensure'].timeoutMs - RPC_MARGIN_MS;
 export const REMOVE_BUDGET_MS = RPC['git.worktree.remove'].timeoutMs - RPC_MARGIN_MS;
+export const INSPECT_BUDGET_MS = RPC['git.worktree.inspect'].timeoutMs - RPC_MARGIN_MS;
+/** Cap for `du -sk` of one worktree (a large `node_modules` is slow to walk): past it the size is unknown. */
+const SIZE_STEP_MS = 20_000;
 /** What `ensure` keeps for `git worktree add` (a checkout of a large repo is slow): the network
  *  steps (ls-remote, fetch) only get what is left above it. */
 const WORKTREE_ADD_SHARE_MS = 60_000;
@@ -124,6 +127,10 @@ export interface WorktreeEntry {
   path: string;
   /** `refs/heads/<name>` stripped to `<name>`; null when detached. */
   branch: string | null;
+  /** the commit checked out; null when git did not say (a bare entry) */
+  head: string | null;
+  /** `git worktree lock`ed */
+  locked: boolean;
 }
 
 /** Parses `git worktree list --porcelain` output: `sep` is `\0` with `-z`, else `\n`; an empty field ends an entry. */
@@ -131,13 +138,19 @@ export function parseWorktreeList(out: string, sep: '\0' | '\n'): WorktreeEntry[
   const entries: WorktreeEntry[] = [];
   let p: string | null = null;
   let branch: string | null = null;
+  let head: string | null = null;
+  let locked = false;
   for (const field of [...out.split(sep), '']) {
     if (field === '') {
-      if (p !== null) entries.push({ path: p, branch });
+      if (p !== null) entries.push({ path: p, branch, head, locked });
       p = null;
       branch = null;
+      head = null;
+      locked = false;
     } else if (field.startsWith('worktree ')) p = field.slice('worktree '.length);
     else if (field.startsWith('branch refs/heads/')) branch = field.slice('branch refs/heads/'.length);
+    else if (field.startsWith('HEAD ')) head = field.slice('HEAD '.length);
+    else if (field === 'locked' || field.startsWith('locked ')) locked = true;
   }
   return entries;
 }
@@ -257,6 +270,8 @@ export async function remove(params: RpcParams<'git.worktree.remove'>, home = os
   if (!(await findWorktree(repoDir, target, d.step('git worktree list', QUICK_STEP_MS)))) throw new RpcFailure('invalid', 'not a worktree of this repository', params.path);
   const status = await gitOk('git status', ['-C', target, 'status', '--porcelain'], d.step('git status', QUICK_STEP_MS));
   if (status !== '') return { removed: false, dirty: true };
+  // TER-1230: the collector's removal re-checks, right before it, that nothing of HEAD lives only here
+  if (params.require_pushed && (await unpushedOf(target, d.step('git rev-list', QUICK_STEP_MS))) !== 0) return { removed: false, dirty: false, unpushed: true };
   await gitOk('git worktree remove', ['-C', repoDir, 'worktree', 'remove', target], d.step('git worktree remove', REMOVE_BUDGET_MS));
   if (params.remove_empty_parent) await removeEmptyParent(params.root, target, home);
   return { removed: true, dirty: false };
@@ -278,4 +293,66 @@ async function removeEmptyParent(rootParam: string, target: string, home: string
   } catch {
     // not empty, or gone already: nothing to do
   }
+}
+
+/** Commits of HEAD on no remote-tracking ref (`--not --remotes`), or null when git could not tell. */
+async function unpushedOf(dir: string, timeoutMs: number): Promise<number | null> {
+  const r = await git(['-C', dir, 'rev-list', '--count', 'HEAD', '--not', '--remotes'], timeoutMs);
+  if (r.code !== 0) return null;
+  const n = Number.parseInt(r.stdout.trim(), 10);
+  return Number.isInteger(n) && n >= 0 ? n : null;
+}
+
+/** `du -sk` of a folder, in KiB, or null (no `du`, timed out). */
+async function sizeKbOf(dir: string, timeoutMs: number): Promise<number | null> {
+  const r = await run('du', ['-sk', dir], { timeoutMs, env: agentEnv(process.env) });
+  if (r.code !== 0 && !r.stdout) return null;
+  const n = Number.parseInt(r.stdout.trim().split(/\s/)[0] ?? '', 10);
+  return Number.isInteger(n) && n >= 0 ? n : null;
+}
+
+/**
+ * TER-1230: the worktrees of `repo_dir` under `root`, with what the collector needs to judge them. Never the main
+ * worktree; one whose folder is gone (prunable) or whose real path leaves `root` is left out. Each check that
+ * fails or runs out of time is null: the server keeps such a worktree. Read only.
+ */
+export async function inspect(params: RpcParams<'git.worktree.inspect'>, home = os.homedir()): Promise<RpcResult<'git.worktree.inspect'>> {
+  const d = new Deadline(INSPECT_BUDGET_MS);
+  // the same guard as `remove`, on a path under root that never exists: it checks root itself
+  const probe = path.join(params.root, '.termhub-inspect');
+  if ((await guardPath(params.root, probe, home, { createRoot: false })) === null) return { worktrees: [], truncated: false };
+  const realRoot = await realpath(absolute(params.root, home));
+  const repoDir = await repoOf(params.repo_dir, home, d.step('git rev-parse', QUICK_STEP_MS));
+  const entries = (await listWorktrees(repoDir, d.step('git worktree list', QUICK_STEP_MS))).slice(1);
+  const out: RpcResult<'git.worktree.inspect'>['worktrees'] = [];
+  let truncated = false;
+  for (const e of entries) {
+    const real = await realpath(e.path).catch(() => null);
+    if (real === null || !inside(realRoot, real)) continue;
+    if (out.length >= WORKTREE_INSPECT_MAX) {
+      truncated = true;
+      break;
+    }
+    const left = (cap: number) => {
+      try {
+        return d.step('worktree check', cap);
+      } catch {
+        return 0;
+      }
+    };
+    let dirty: boolean | null = null;
+    let unpushed: number | null = null;
+    let size_kb: number | null = null;
+    const ms = left(QUICK_STEP_MS);
+    if (ms > 0) {
+      const st = await git(['-C', real, 'status', '--porcelain'], ms);
+      dirty = st.code === 0 ? st.stdout.trim() !== '' : null;
+    }
+    const ms2 = left(QUICK_STEP_MS);
+    if (ms2 > 0) unpushed = await unpushedOf(real, ms2);
+    const ms3 = left(SIZE_STEP_MS);
+    if (ms3 > 0) size_kb = await sizeKbOf(real, ms3);
+    out.push({ path: real, branch: e.branch, head: e.head, locked: e.locked, dirty, unpushed, size_kb });
+  }
+  return { worktrees: out, truncated };
 }

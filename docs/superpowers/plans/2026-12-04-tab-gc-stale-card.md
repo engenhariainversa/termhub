@@ -15,7 +15,7 @@ Spec: `docs/superpowers/specs/2026-11-11-agent-tab-gc-design.md`, addendum "TER-
 5. **`set_tab_gc`** MCP tool (`control/tab-gc.ts`): read or patch the project level; chat gate read/write;
    confirmation card sentence. Setup PUT keeps a stored `tab_gc`.
 6. **Kill tree**: `buildKillSessionTreeScript` in machine-ops (real tmux test on a private socket), protocol
-   `tmux.kill` `tree`/`reaped`, agent handler (0.40.0), `killTmuxSession(…, { tree })` for local/ssh, used by
+   `tmux.kill` `tree`/`reaped`, agent handler (0.41.0), `killTmuxSession(…, { tree })` for local/ssh, used by
    `close_tab` and the tab's DELETE for agent tabs.
 7. Docs: parity table, lesson on processes outliving a tab; typecheck and tests in `node:22`; PR; card to
    "Esperando validação" with the steps.

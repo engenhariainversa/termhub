@@ -155,6 +155,8 @@ export const gitBranch = z.string().regex(GIT_BRANCH_RE);
 
 /** How deep `git.repos.scan` looks below the project folder (spec 2026-10-07 multi-repo R2). */
 export const REPO_SCAN_MAX_DEPTH = 3;
+/** The most worktrees `git.worktree.inspect` answers for one repository (TER-1230). */
+export const WORKTREE_INSPECT_MAX = 200;
 /** The most checkouts one `git.repos.scan` answers; past it the answer says `truncated`. */
 export const REPO_SCAN_MAX_REPOS = 200;
 /** The longest repository description `git.repos.scan` answers (spec R10). */
@@ -163,7 +165,7 @@ export const REPO_DESCRIPTION_MAX_CHARS = 200;
 export const RPC = {
   'tmux.list': def(z.object({}), z.object({ sessions: z.array(sessionName) })),
   /**
-   * `tree` (TER-1232, agent 0.40.0): also end what the session's panes started outside their foreground
+   * `tree` (TER-1232, agent 0.41.0): also end what the session's panes started outside their foreground
    * process group (`buildKillSessionTreeScript`); `reaped` says how many such processes were signalled. An
    * older agent strips the param and only kills the session, with no `reaped` in the result.
    */
@@ -379,9 +381,37 @@ export const RPC = {
    * it is empty and strictly under `root` (`rmdir`, never recursive). An older agent drops the field.
    */
   'git.worktree.remove': def(
-    z.object({ repo_dir: machinePath, root: machinePath, path: machinePath, remove_empty_parent: z.boolean().optional() }),
-    z.object({ removed: z.boolean(), dirty: z.boolean() }),
+    z.object({ repo_dir: machinePath, root: machinePath, path: machinePath, remove_empty_parent: z.boolean().optional(), require_pushed: z.boolean().optional() }),
+    z.object({ removed: z.boolean(), dirty: z.boolean(), unpushed: z.boolean().optional() }),
     30_000,
+  ),
+  /**
+   * The worktrees of `repo_dir` under `root`, for the finished-worktree collector (TER-1230; since agent 0.40.0,
+   * capability `worktree_gc`). Never the main worktree, never one whose real path is outside `root` (same guard as
+   * `remove`); a `root` that does not exist answers an empty list. Per worktree: its real `path`, `branch` (null:
+   * detached), `head`, `locked`, `dirty` (`git status --porcelain` not empty), `unpushed` (commits of HEAD on no
+   * remote-tracking ref) and `size_kb` (`du -sk`). A check that could not run is null, which the server reads as
+   * unsafe. At most WORKTREE_INSPECT_MAX; `truncated` past it. git with an argv, never a shell.
+   */
+  'git.worktree.inspect': def(
+    z.object({ repo_dir: machinePath, root: machinePath }),
+    z.object({
+      worktrees: z
+        .array(
+          z.object({
+            path: z.string().min(1).max(4096),
+            branch: z.string().max(255).nullable(),
+            head: z.string().max(64).nullable(),
+            locked: z.boolean(),
+            dirty: z.boolean().nullable(),
+            unpushed: z.number().int().min(0).nullable(),
+            size_kb: z.number().int().min(0).nullable(),
+          }),
+        )
+        .max(WORKTREE_INSPECT_MAX),
+      truncated: z.boolean(),
+    }),
+    120_000,
   ),
   /**
    * The git checkouts of a project folder (spec 2026-10-07 multi-repo R2, R4, R10, §5; since agent 0.29.0,
