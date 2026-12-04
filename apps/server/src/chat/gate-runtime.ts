@@ -6,7 +6,8 @@
  * CLI session is told to repeat the call, and *that* arrival executes it.
  */
 import { CONTROL_CHARS } from '../control/agents.js';
-import { ControlError, type ControlContext } from '../control/context.js';
+import { ControlError, controlContextFor, type ControlContext } from '../control/context.js';
+import { sendWhatsapp } from '../control/whatsapp.js';
 import { readScreen } from '../control/screen.js';
 import type { ChatAction, ChatActionClass } from '../db/repositories/chat-actions.js';
 import { describeActions } from '../db/repositories/chat-actions-view.js';
@@ -49,6 +50,9 @@ export interface GatedCall {
   /** The tool call itself, already scope-checked and argument-validated by the caller. `approval` is
    *  passed only when it runs a card the person clicked, never under a grant (TER-851). */
   run(approval?: { actionId: string; approvedAt: Date }): Promise<unknown>;
+  /** TER-1231: the agent tab whose token made the call (`applyTabGate`): its card is born injected, since the
+   *  concierge never made the call, and the server runs it on approval (`runApprovedTabCard`). */
+  fromTab?: { id: string; project_id: string };
 }
 
 const PENDING = (tool: string) =>
@@ -286,7 +290,7 @@ async function bindLateOrigin(ctx: ControlContext, call: GatedCall, conversation
  */
 /** Tools that name a tab without sending it a key (TER-499): an approval of one is not an answer to
  *  whatever the tab is asking, so only a closed tab spends it. */
-const NON_TYPING_TAB_TOOLS: ReadonlySet<string> = new Set(['link_tab_task']);
+const NON_TYPING_TAB_TOOLS: ReadonlySet<string> = new Set(['link_tab_task', 'send_whatsapp']);
 
 const typesFreeText = (call: GatedCall) => call.tool === 'run_command' || (call.tool === 'send_input' && call.args.answering_permission !== true);
 
@@ -428,6 +432,8 @@ async function ask(ctx: ControlContext, call: GatedCall, conversationId: string,
       ...target,
       ...originFor(call, conversationId),
       ...(budget ? { error_code: OPEN_BUDGET_CODE } : {}),
+      // TER-1231: a tab's call is no concierge proposal: its decision is the server's to act on
+      ...(call.fromTab ? { injected: true } : {}),
     });
   } catch {
     // Two calls of the same proposal can both read "no open row" before either inserts; the partial
@@ -439,6 +445,7 @@ async function ask(ctx: ControlContext, call: GatedCall, conversationId: string,
   }
   row = await bindLateOrigin(ctx, call, conversationId, row);
   await publishCard(ctx.repos, ctx.scope.user.id, row);
+  if (call.fromTab) return TAB_PENDING;
   return { ok: false, code: 'CONFIRMATION_PENDING', message: budget ? `${PENDING(call.tool)} ${BUDGET_SPENT(budget)}` : PENDING(call.tool) };
 }
 
@@ -797,6 +804,8 @@ function trimmedCommand(call: GatedCall): GateOutcome | null {
  * the conversation the call comes from, so an order given in another chat never sends from this one.
  */
 async function quotedWhatsappOrder(ctx: ControlContext, call: GatedCall, conversationId: string): Promise<boolean> {
+  // TER-1231: from a tab, the person's message may be in any of their conversations of the tab's project
+  if (call.fromTab) return quotedTabOrder(ctx, call, call.fromTab.project_id);
   const refs = call.args.on_behalf_of;
   if (!Array.isArray(refs) || refs.length === 0 || !refs.every((r) => typeof r === 'string')) return false;
   let ids: string[] | undefined;
@@ -833,6 +842,33 @@ async function whatsappWithoutCard(ctx: ControlContext, call: GatedCall, convers
   const used = await Promise.all((['quoted', 'setting'] as const).map((v) => ctx.repos.chatActions.countByGrantSince(whatsappGrantId(userId, v), since)));
   if (used[0] + used[1] >= WHATSAPP_WITHOUT_CARD_BUDGET) return null;
   return whatsappGrantId(userId, via);
+}
+
+/**
+ * TER-1231: `quotedWhatsappOrder` for a call from an agent tab. The refs check out (`verifyOnBehalfOf`: the
+ * person's own typed messages, at most 24 h old) and every message is in one of the person's conversations
+ * of the tab's own project: the order the chat relayed to the tab, never one from another project's chat.
+ */
+async function quotedTabOrder(ctx: ControlContext, call: GatedCall, projectId: string): Promise<boolean> {
+  const refs = call.args.on_behalf_of;
+  if (!Array.isArray(refs) || refs.length === 0 || !refs.every((r) => typeof r === 'string')) return false;
+  let ids: string[] | undefined;
+  try {
+    // verifyOnBehalfOf takes the chat's token only; this call is mediated by the gate all the same, and the
+    // checks below (the person's own, recent, from this project's chat) are the chat's
+    ids = await verifyOnBehalfOf({ ...ctx, token: ctx.token ? { ...ctx.token, gated: true } : ctx.token }, refs as string[]);
+  } catch {
+    return false;
+  }
+  if (!ids?.length) return false;
+  const userId = ctx.scope.user.id;
+  const messages = await ctx.repos.chat.findUserMessagesForUser(ids, userId);
+  if (messages.length !== ids.length) return false;
+  for (const conversationId of new Set(messages.map((m) => m.conversation_id))) {
+    const conversation = await ctx.repos.chat.findByIdForUser(conversationId, userId);
+    if (conversation?.project_id !== projectId) return false;
+  }
+  return true;
 }
 
 /** A call a block of the person's says "nunca" to (TER-1164): refused with no card. */
@@ -996,6 +1032,96 @@ async function troubleshootUserApproved(ctx: ControlContext, call: GatedCall): P
   if (typeof userId !== 'string' || !userId) return false;
   const conversationId = call.token.chat_conversation_id ?? (await ctx.repos.chat.getOrCreateForUser(ctx.scope.user.id)).id;
   return ctx.repos.chatActions.executedWithArg(conversationId, call.tool, 'user_id', userId);
+}
+
+/** TER-1231: the key prefix of a card an agent tab asked, the one `runApprovedTabCard` acts on. */
+export const TAB_GATE_KEY_PREFIX = 'tab:';
+
+/** The tab is told its card waits on the person and the server sends it on approval: it never repeats the call. */
+const TAB_PENDING: GateOutcome = {
+  ok: false,
+  code: 'CONFIRMATION_PENDING',
+  message:
+    'A confirmation card is waiting for the person in the project\'s termhub chat; nothing was sent yet. termhub sends it by itself when they approve, so do not call again. Tell the person it waits on the card in the project\'s chat and go on with your work.',
+};
+
+const TAB_WAITING: GateOutcome = {
+  ok: false,
+  code: 'CONFIRMATION_WAITING',
+  message: 'The same request already waits on a card in the project\'s termhub chat; nothing was sent. Do not call again: termhub sends it when the person approves.',
+};
+
+const TAB_REFUSED: GateOutcome = {
+  ok: false,
+  code: 'CONFIRMATION_DENIED',
+  message: 'The person refused this request on its card in the project\'s termhub chat; nothing was sent. Do not try again nor by another way.',
+};
+
+const TAB_AUTOMATIC: GateOutcome = {
+  ok: false,
+  code: 'NOT_FOR_AUTOMATION',
+  message: 'A tab running automatic work cannot use this tool; nothing was sent or asked. Note it in your report instead.',
+};
+
+/**
+ * TER-1231: the gate for a tab token's write outside termhub (`TAB_GATED_TOOLS`), run as if the tab's
+ * project chat had called it: the person's latest active conversation of the project (opened when there is
+ * none) holds the card and the trail. The same rules as the chat for the tool — today only `send_whatsapp`:
+ * the person's quoted order (from a conversation of this project) or their standing switch lets it leave
+ * with no card, within the hourly budget shared with the chat; otherwise a card born injected, run by the
+ * server on approval. A tab running automatic work (`opts.automatic`, the caller's `tabHasActiveRun`) is
+ * refused outright.
+ */
+export async function applyTabGate(ctx: ControlContext, tab: { id: string; project_id: string }, call: GatedCall, opts: { automatic: boolean }): Promise<GateOutcome> {
+  if (opts.automatic) return TAB_AUTOMATIC;
+  const userId = ctx.scope.user.id;
+  const conversation = (await ctx.repos.chat.findLatestActiveForProject(tab.project_id, userId)) ?? (await ctx.repos.chat.getOrCreateForProject(userId, tab.project_id));
+  const conversationId = conversation.id;
+  // tool_use_id is the tab CLI's own, never a subagent of this conversation
+  const tabCall: GatedCall = { ...call, token: { gated: true, chat_conversation_id: conversationId }, args: { ...call.args, tab_id: tab.id }, tool_use_id: undefined, fromTab: tab };
+  const cls = await classOf(ctx, tabCall);
+  if (cls === 'read' || cls === 'self_mediated') return { ok: true, value: await call.run() };
+  const key = `${TAB_GATE_KEY_PREFIX}${idempotencyKeyFor(conversationId, call.tool, tabCall.args)}`;
+  const open = await ctx.repos.chatActions.findOpenByKey(conversationId, key);
+  if (open?.status === 'approved' && !approvalInForce(open)) return expireApproval(ctx, open);
+  const row = open ?? (await denialInForce(ctx, conversationId, key));
+  const decision = gateDecision(row, cls);
+  if (!row || decision === 'ask') {
+    if (!row) {
+      const grantId = await whatsappWithoutCard(ctx, tabCall, conversationId);
+      if (grantId) return executeGranted(ctx, tabCall, conversationId, key, cls, grantId);
+    }
+    return ask(ctx, tabCall, conversationId, key, cls);
+  }
+  if (decision === 'waiting') return TAB_WAITING;
+  // approved and not yet run by the server's hook: this arrival runs it (the claim lets exactly one through)
+  if (decision === 'allow') return execute(ctx, tabCall, row);
+  return TAB_REFUSED;
+}
+
+/**
+ * TER-1231: the person approved a card an agent tab asked (`applyTabGate`). The server runs it now, as the
+ * person: today a `send_whatsapp`. Claimed first (`claimApproved`), so the tab calling again in the same
+ * moment, or both colours, run it once; closed with its outcome on the trail. Any other card is left alone.
+ */
+export async function runApprovedTabCard(repos: Repositories, action: ChatAction): Promise<void> {
+  if (action.tool !== 'send_whatsapp' || action.status !== 'approved' || !action.idempotency_key?.startsWith(TAB_GATE_KEY_PREFIX) || !action.decided_by) return;
+  const owner = await repos.users.findById(action.decided_by);
+  if (!owner || !(await repos.chat.findByIdForUser(action.conversation_id, owner.id))) return;
+  if (!(await repos.chatActions.claimApproved(action.id))) return;
+  const started = Date.now();
+  const args = (action.args ?? {}) as { text?: unknown; group?: unknown; number?: unknown };
+  let code: string | null = typeof args.text === 'string' ? null : 'BAD_ARGS';
+  if (typeof args.text === 'string') {
+    try {
+      const ctx = { ...controlContextFor(repos, owner), approval: { actionId: action.id, approvedAt: new Date(action.decided_at ?? Date.now()) } };
+      await sendWhatsapp(ctx, { text: args.text, ...(typeof args.group === 'string' ? { group: args.group } : {}), ...(typeof args.number === 'string' ? { number: args.number } : {}) });
+    } catch (err) {
+      code = err instanceof ControlError || err instanceof HttpError ? (err.code ?? 'ERROR') : 'INTERNAL';
+    }
+  }
+  await repos.chatActions.markExecuted(action.id, code === null, code, Date.now() - started);
+  chatBus.publish({ type: 'action_status', user_id: owner.id, conversation_id: action.conversation_id, action_id: action.id, status: code === null ? 'executed' : 'failed', error_code: code });
 }
 
 /** The gate itself: run the call, or answer why it did not run. */

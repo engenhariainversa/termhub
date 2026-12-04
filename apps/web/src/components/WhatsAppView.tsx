@@ -205,7 +205,7 @@ export function WhatsAppView() {
         <div>
           <p className="text-sm font-medium">{t('Envios do chat sem confirmação')}</p>
           <p className="text-xs text-fg-muted">
-            {t('Por padrão, cada mensagem que o chat manda pelo WhatsApp pede a sua confirmação num card. Marcado, o envio sai direto, até 20 por hora; o resto continua pedindo. Cada envio fica registrado na trilha de segurança do chat. Abas automáticas nunca enviam.')}
+            {t('Por padrão, cada mensagem que o chat ou um agente numa aba manda pelo WhatsApp pede a sua confirmação num card no chat. Marcado, o envio sai direto, até 20 por hora; o resto continua pedindo. Cada envio fica registrado na trilha de segurança do chat. Abas automáticas nunca enviam.')}
           </p>
         </div>
         {WITHOUT_CARD.map((l) => (

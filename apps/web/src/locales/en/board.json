@@ -542,5 +542,10 @@
   "Esperar a pessoa (um card no chat pede a confirmação)": "Wait for a person (a card in the chat asks for confirmation)",
   "Mesclar quando o repositório não tem CI nem regra de proteção": "Merge when the repository has no CI and no protection rule",
   "O termhub mescla 2 minutos depois do último push, se o PR não tem nenhum check e a branch base não tem proteção nem ruleset exigindo checks ou revisão.": "termhub merges 2 minutes after the last push, if the PR has no check and the base branch has no protection or ruleset requiring checks or review.",
-  "Aba \"trabalhando\" ou esperando segundo plano sem nenhum evento": "Tab \"working\" or waiting on background work with no event"
+  "Aba \"trabalhando\" ou esperando segundo plano sem nenhum evento": "Tab \"working\" or waiting on background work with no event",
+  "Codex roda sem pedir permissão": "Codex runs without asking for permission",
+  "As abas do Codex abertas pelo termhub neste projeto rodam comandos sem cards de permissão, com escrita só na pasta do projeto. Vale para as abas abertas depois de salvar.": "Codex tabs termhub opens in this project run commands without permission cards, writing only inside the project folder. Applies to tabs opened after you save.",
+  "Codex sem pedir permissão": "Codex without asking for permission",
+  "O Codex deste projeto passa a rodar comandos sem pedir permissão: sem cards de aprovação, com escrita só na pasta do projeto. Um comando errado roda sem ninguém conferir. Ligar?": "This project's Codex will run commands without asking for permission: no approval cards, writing only inside the project folder. A wrong command runs with nobody checking it. Turn it on?",
+  "Ligar a opção": "Turn it on"
 }

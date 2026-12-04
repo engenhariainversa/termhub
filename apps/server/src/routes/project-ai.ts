@@ -19,6 +19,9 @@ export async function projectAiRoutes(app: FastifyInstance, repos: Repositories)
     const { id } = idParam.parse(request.params);
     const { ai } = projectAiBody.parse(request.body);
     const sent = (request.body as { ai?: Record<string, unknown> }).ai;
-    return saveProjectAi(repos, requestAiScope(repos, request), id, ai, { keepChatMachine: !sent || !('chat_machine_id' in sent) });
+    return saveProjectAi(repos, requestAiScope(repos, request), id, ai, {
+      keepChatMachine: !sent || !('chat_machine_id' in sent),
+      keepCodexAutoApprove: !sent || !('codex_auto_approve' in sent),
+    });
   });
 }

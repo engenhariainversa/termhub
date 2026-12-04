@@ -16,9 +16,22 @@ import { DEFAULT_LOCALE, t, type Locale } from '../i18n/index.js';
  *  level and what it covers, so the agent knows what happens after it opens a PR. `report_card` and `get_card`
  *  are listed and callable only by a tab with an active automatic run (their `allowedIf`), and act on that
  *  run's card only: the scopes stay `read`/`memory`. `share_file` (TER-1086) publishes a file of the tab's own
- *  folder in the project's chat. `report_card` also answers a tab whose latest run ended
+ *  folder in the project's chat. `list_whatsapp_groups` and `send_whatsapp` (TER-1231) reach the person's
+ *  WhatsApp, the send through the chat's gate (`TAB_GATED_TOOLS`). `report_card` also answers a tab whose latest run ended
  *  `blocked` and may still be adopted (spike TER-1031 §5.4), for `done` with the PR the agent opened by hand. */
-export const TAB_TOKEN_TOOLS = ['search_memory', 'record_lesson', 'get_automation_policy', 'report_card', 'get_card', 'share_file'] as const;
+export const TAB_TOKEN_TOOLS = ['search_memory', 'record_lesson', 'get_automation_policy', 'report_card', 'get_card', 'share_file', 'list_whatsapp_groups', 'send_whatsapp'] as const;
+
+/**
+ * TER-1231: the tab tools that write outside termhub and so always go through the chat's gate, as if the
+ * project's chat had called them (`applyTabGate`): a card in the project's conversation unless the person
+ * authorized it. Never unmediated, which is why a tab token, whose scopes stop at `read`, may call them:
+ * the gate is the boundary here, not the scope. Never for a tab running automatic work.
+ */
+export const TAB_GATED_TOOLS: readonly string[] = ['send_whatsapp'];
+
+/** TER-1231: the tab tools an automatic run never uses (`applyTabGate` refuses it), left off its Claude line,
+ *  which has no room to spare under the typed-input cap (TER-989). */
+export const TAB_MANUAL_ONLY_TOOLS: readonly string[] = ['list_whatsapp_groups', 'send_whatsapp'];
 
 /** Scopes of a tab token (D2). The allowlist narrows them further. */
 export const TAB_TOKEN_SCOPES: ApiTokenScope[] = ['read', 'memory'];

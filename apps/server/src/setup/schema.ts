@@ -102,6 +102,9 @@ export const aiSchema = z
      *  automatic: the first listed account with room, on any machine. A machine that is offline or has no
      *  listed account with room also falls back to automatic. */
     chat_machine_id: z.string().min(1).max(64).nullable().default(null),
+    /** TER-1231: termhub starts the project's Codex tabs with no approval prompt (`-a never`) and writes
+     *  limited to the workspace (`-s workspace-write`). Off by default; turning it on is the person's. */
+    codex_auto_approve: z.boolean().default(false),
   })
   .superRefine((d, ctx) => {
     if (new Set(d.accounts).size !== d.accounts.length) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['accounts'], message: 'Conta repetida' });

@@ -104,6 +104,8 @@ export interface ProjectAiSetupView {
   /** accounts the project may add (of a machine linked to it), not listed yet */
   available: ProjectAiOption[];
   models: ProjectAi['models'];
+  /** TER-1231: the project's Codex tabs start with no approval prompt, writes limited to the workspace */
+  codex_auto_approve: boolean;
   /** the project's concierge machine (TER-1144); null = automatic */
   chat_machine: { id: string; name: string } | null;
   concierge: ConciergeView;
@@ -138,6 +140,7 @@ export async function getProjectAiSetup(ctx: ControlContext, input: { project_id
     accounts: views,
     available: available.filter((o) => !ai.accounts.includes(o.id)),
     models: ai.models,
+    codex_auto_approve: ai.codex_auto_approve,
     chat_machine: ai.chat_machine_id ? { id: ai.chat_machine_id, name: machines.find((m) => m.id === ai.chat_machine_id)?.name ?? '' } : null,
     concierge: await conciergeNow(ctx, project.id, ai, machines, agents),
   };
@@ -152,6 +155,8 @@ export interface SetProjectAiInput {
   /** the project's concierge machine (TER-1144); null = automatic */
   chat_machine_id?: string | null;
   models?: { claude?: string | null; chatgpt?: string | null };
+  /** TER-1231: "Codex roda sem pedir permissão" for the project's Codex tabs */
+  codex_auto_approve?: boolean;
   confirm?: boolean;
 }
 
@@ -169,7 +174,8 @@ const sameOrder = (a: string[], b: string[]) => a.length === b.length && a.every
 function describe(ai: ProjectAi, nameOf: (id: string) => string, machineName: (id: string) => string): string {
   const accounts = ai.accounts.length ? ai.accounts.map((id, i) => `${i + 1}. ${nameOf(id)}`).join(', ') : 'nenhuma conta (vale o comportamento de antes do Setup)';
   const model = (m: string | null) => m ?? 'padrão do CLI';
-  return `${accounts}; modelos: Claude ${model(ai.models.claude)}, Codex ${model(ai.models.chatgpt)}; máquina do concierge: ${ai.chat_machine_id ? machineName(ai.chat_machine_id) : 'automática'}`;
+  const codex = ai.codex_auto_approve ? 'roda sem pedir permissão (escrita só no workspace)' : 'pede permissão';
+  return `${accounts}; modelos: Claude ${model(ai.models.claude)}, Codex ${model(ai.models.chatgpt)}; máquina do concierge: ${ai.chat_machine_id ? machineName(ai.chat_machine_id) : 'automática'}; Codex: ${codex}`;
 }
 
 export interface SetProjectAiOut {
@@ -206,6 +212,7 @@ export async function setProjectAiSetup(ctx: ControlContext, input: SetProjectAi
       chatgpt: input.models?.chatgpt !== undefined ? input.models.chatgpt : current.models.chatgpt,
     },
     chat_machine_id: input.chat_machine_id !== undefined ? input.chat_machine_id : current.chat_machine_id,
+    codex_auto_approve: input.codex_auto_approve ?? current.codex_auto_approve,
   };
   const machineName = (id: string) => machines.find((m) => m.id === id)?.name ?? id;
   const nameOf = (id: string) => {
@@ -214,7 +221,7 @@ export async function setProjectAiSetup(ctx: ControlContext, input: SetProjectAi
     return a ? `${a.label} · ${machine?.name ?? a.machine_id}` : id;
   };
   const base = { project_id: project.id, before: describe(current, nameOf, machineName) };
-  if (sameOrder(current.accounts, next.accounts) && current.models.claude === next.models.claude && current.models.chatgpt === next.models.chatgpt && current.chat_machine_id === next.chat_machine_id) {
+  if (sameOrder(current.accounts, next.accounts) && current.models.claude === next.models.claude && current.models.chatgpt === next.models.chatgpt && current.chat_machine_id === next.chat_machine_id && current.codex_auto_approve === next.codex_auto_approve) {
     return { ...base, changed: false, confirm_required: false, after: base.before, ai: current };
   }
   if (!input.confirm) return { ...base, changed: false, confirm_required: true, after: describe(next, nameOf, machineName), ai: current };

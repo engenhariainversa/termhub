@@ -1,6 +1,6 @@
 import { setLocale } from '@/i18n';
 import type { TProjectAiOption } from '@/services/api/contract';
-import { accountLabel, addAccount, canSave, chatMachinesOf, draftFrom, modelError, modelValid, modelWarning, moveAccount, payload, PROJECT_AI_MSG, providersOf, removeAccount, sameAi, setChatMachine, setModel } from './project-ai';
+import { accountLabel, addAccount, canSave, chatMachinesOf, draftFrom, modelError, modelValid, modelWarning, moveAccount, payload, PROJECT_AI_MSG, providersOf, removeAccount, sameAi, setChatMachine, setCodexAutoApprove, setModel } from './project-ai';
 
 const AVAILABLE: TProjectAiOption[] = [
   { id: 'a1', label: 'Pessoal', provider: 'claude', machine_id: 'm1', machine_name: 'jarvis', default: true },
@@ -130,5 +130,18 @@ describe('concierge machine (TER-1144)', () => {
     const picked = setChatMachine(draft, 'm1');
     expect(payload(picked, opts as never)).toMatchObject({ chat_machine_id: 'm1' });
     expect(sameAi(payload(picked, opts as never), { accounts: ['a1', 'c1'], models: { claude: null, chatgpt: null } })).toBe(false);
+  });
+});
+
+describe('"Codex roda sem pedir permissão" (TER-1231)', () => {
+  it('reads it off by default, saves it, and counts it as a change', () => {
+    const saved = { accounts: ['a3'], models: NONE };
+    const draft = draftFrom(saved, AVAILABLE);
+    expect(draft.codexAutoApprove).toBe(false);
+    expect(canSave(draft, saved, AVAILABLE)).toBe(false);
+    const on = setCodexAutoApprove(draft, true);
+    expect(payload(on, AVAILABLE)).toMatchObject({ codex_auto_approve: true });
+    expect(canSave(on, saved, AVAILABLE)).toBe(true);
+    expect(draftFrom({ ...saved, codex_auto_approve: true }, AVAILABLE).codexAutoApprove).toBe(true);
   });
 });

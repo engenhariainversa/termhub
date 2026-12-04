@@ -43,7 +43,7 @@ describe('project AI routes', () => {
     const res = await app.inject({ method: 'GET', url: '/projects/p1/setup/ai' });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({
-      ai: { accounts: [], models: { claude: null, chatgpt: null }, chat_machine_id: null },
+      ai: { accounts: [], models: { claude: null, chatgpt: null }, chat_machine_id: null, codex_auto_approve: false },
       available: [
         { id: 'a1', label: 'conta a1', provider: 'claude', machine_id: 'm1', machine_name: 'máquina m1', default: true, exclusive_project: null },
         { id: 'a2', label: 'conta a2', provider: 'claude', machine_id: 'm1', machine_name: 'máquina m1', default: false, exclusive_project: null },
@@ -57,8 +57,8 @@ describe('project AI routes', () => {
     const ai = { accounts: ['a2', 'a1', 'c1'], models: { claude: 'opus', chatgpt: null } };
     const res = await app.inject({ method: 'PUT', url: '/projects/p1/setup/ai', payload: { ai } });
     expect(res.statusCode).toBe(200);
-    expect(res.json().ai).toEqual({ ...ai, chat_machine_id: null });
-    expect(stored().ai).toEqual({ ...ai, chat_machine_id: null });
+    expect(res.json().ai).toEqual({ ...ai, chat_machine_id: null, codex_auto_approve: false });
+    expect(stored().ai).toEqual({ ...ai, chat_machine_id: null, codex_auto_approve: false });
     expect(stored().runner.worktree).toBe(false);
   });
 
@@ -74,6 +74,17 @@ describe('project AI routes', () => {
     // a screen from before the field sends none: the saved machine stays
     await app.inject({ method: 'PUT', url: '/projects/p1/setup/ai', payload: { ai: { accounts: ['a1'], models: { claude: null, chatgpt: null } } } });
     expect(stored().ai).toMatchObject({ accounts: ['a1'], chat_machine_id: 'm1' });
+  });
+
+  it('TER-1231: saves "Codex roda sem pedir permissão", and a screen from before the field keeps it', async () => {
+    const { app, stored } = build();
+    const ai = { accounts: ['c1'], models: { claude: null, chatgpt: null }, codex_auto_approve: true };
+    expect((await app.inject({ method: 'PUT', url: '/projects/p1/setup/ai', payload: { ai } })).statusCode).toBe(200);
+    expect(stored().ai.codex_auto_approve).toBe(true);
+    await app.inject({ method: 'PUT', url: '/projects/p1/setup/ai', payload: { ai: { accounts: ['a1'], models: { claude: null, chatgpt: null } } } });
+    expect(stored().ai).toMatchObject({ accounts: ['a1'], codex_auto_approve: true });
+    await app.inject({ method: 'PUT', url: '/projects/p1/setup/ai', payload: { ai: { ...ai, codex_auto_approve: false } } });
+    expect(stored().ai.codex_auto_approve).toBe(false);
   });
 
   it.each([
@@ -142,7 +153,7 @@ describe('project AI routes with an account exclusive to a project (TER-990)', (
     await withExclusive(async () => {
       const res = await app.inject({ method: 'PUT', url: '/projects/p1/setup/ai', payload: { ai: { accounts: ['a2', 'a1'], models: { claude: 'opus' } } } });
       expect(res.statusCode).toBe(200);
-      expect(stored().ai).toEqual({ accounts: ['a1'], models: { claude: 'opus', chatgpt: null }, chat_machine_id: null });
+      expect(stored().ai).toEqual({ accounts: ['a1'], models: { claude: 'opus', chatgpt: null }, chat_machine_id: null, codex_auto_approve: false });
     });
   });
 });

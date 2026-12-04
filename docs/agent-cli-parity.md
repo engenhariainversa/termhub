@@ -31,6 +31,8 @@ First written for TER-1122 (2026-10-27) from a read of the code on `main` plus t
 | Attachments into the session (TER-1105) | ✅ | ✅ | ⚠️ path typed, no history | ⚠️ same | `routes/m-tabs.ts` | |
 | Origin note on typed messages (TER-851) | ✅ | ❌ | ❌ | ❌ | `monitor/ingest.ts` `originNoteFor` | TER-952 (Codex) |
 | Tab memory MCP (`termhub_tab`) | ✅ | ✅ | ❌ | ❌ | `control/agents.ts` `tabMcp` | |
+| WhatsApp from the tab MCP (`list_whatsapp_groups`, `send_whatsapp` through the project chat's gate) | ✅ card, standing switch or `on_behalf_of` from the origin note | ⚠️ card or standing switch; no `on_behalf_of` (no origin note) | ❌ no tab MCP | ❌ no tab MCP | `chat/gate-runtime.ts` `applyTabGate` | TER-1231; TER-952 (Codex note), TER-1125, TER-1124 |
+| Run without approval prompts, per project (Setup "Codex roda sem pedir permissão") | — permission modes of its own | ✅ `-a never -s workspace-write` on start, "Iniciar sessão" and resume | ❌ not started by termhub | ❌ not started by termhub | `control/agents.ts` `CODEX_AUTO_APPROVE_FLAGS` | TER-1231; TER-1125, TER-1124 |
 | Stuck `working` read from the screen | ✅ | ⚠️ agent exited and trust dialog only | ❌ left out of the sweep | ❌ | `db/repositories/tabs.ts` `listStaleWorking` | TER-1126 (Cursor) |
 | Agent exited → resume card | ✅ | ✅ `codex resume --last` | ❌ never seen; the line would be `claude --continue` | ❌ | `chat/agent-exited.ts` | TER-1126 (Cursor) |
 | Account swap and usage-limit resume | ✅ | ❌ no limit detection | ❌ | ❌ | `control/account-swap.ts`, `monitor/state.ts` `isRateLimit` | TER-1128 (Codex) |

@@ -39,7 +39,8 @@ async function quotesOf(repos: NoteRepos, userId: string, messageIds: string[]):
     const quoted = cut(message.text.trim(), Math.min(QUOTE_MAX_PER_MESSAGE, budget));
     budget -= quoted.text.length;
     wasCut ||= quoted.cut;
-    parts.push(`at ${when(message.created_at)}: «${quoted.text}»`);
+    // TER-1231: the ref lets the tab quote this order to a tool that takes on_behalf_of (send_whatsapp)
+    parts.push(`at ${when(message.created_at)} (ref message:${message.id}): «${quoted.text}»`);
   }
   if (parts.length === 0) return null;
   return parts.join('\n') + (wasCut ? '\n(Quote cut for length.)' : '');

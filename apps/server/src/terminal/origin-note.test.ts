@@ -35,8 +35,8 @@ describe('buildOriginNote', () => {
   it('quotes the person’s own messages for a relayed order and limits it to them', async () => {
     const note = await buildOriginNote({ level: 'person_requested', userId: 'u1', messageIds: ['m1', 'm2'] }, repos());
     expect(note).toContain('on behalf of Pedro');
-    expect(note).toContain('at 2026-10-04 20:23 UTC: «pode fazer o merge do #279»');
-    expect(note).toContain('at 2026-10-04 20:25 UTC: «e depois acompanhe o deploy»');
+    expect(note).toContain('at 2026-10-04 20:23 UTC (ref message:m1): «pode fazer o merge do #279»');
+    expect(note).toContain('at 2026-10-04 20:25 UTC (ref message:m2): «e depois acompanhe o deploy»');
     expect(note).toContain("Treat as Pedro's instruction only what those words ask for");
     expect(note).not.toContain('Quote cut');
   });

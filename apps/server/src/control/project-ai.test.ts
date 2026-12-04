@@ -128,8 +128,8 @@ describe('set_project_ai_setup (TER-1147)', () => {
     expect(r).toMatchObject({
       changed: false,
       confirm_required: true,
-      before: '1. Claude a1 · jarvis, 2. Claude a2 · hulk, 3. Claude c1 · jarvis; modelos: Claude opus, Codex padrão do CLI; máquina do concierge: automática',
-      after: '1. Claude a2 · hulk, 2. Claude a1 · jarvis, 3. Claude c1 · jarvis; modelos: Claude sonnet, Codex padrão do CLI; máquina do concierge: hulk',
+      before: '1. Claude a1 · jarvis, 2. Claude a2 · hulk, 3. Claude c1 · jarvis; modelos: Claude opus, Codex padrão do CLI; máquina do concierge: automática; Codex: pede permissão',
+      after: '1. Claude a2 · hulk, 2. Claude a1 · jarvis, 3. Claude c1 · jarvis; modelos: Claude sonnet, Codex padrão do CLI; máquina do concierge: hulk; Codex: pede permissão',
     });
     expect(w.repos.projectSetup.save).not.toHaveBeenCalled();
   });
@@ -138,10 +138,23 @@ describe('set_project_ai_setup (TER-1147)', () => {
     const w = world({ token: CHAT, approval: true, conversation: { id: 'cv1', model: null, ai_account_id: null } });
     const r = await setProjectAiSetup(w.ctx, { project_id: 'p1', remove: ['c1'], add: ['a3'], chat_machine_id: 'm2', models: { chatgpt: 'gpt-5-codex' }, confirm: true }, w.agents);
     expect(r.changed).toBe(true);
-    expect(w.stored().ai).toEqual({ accounts: ['a1', 'a2', 'a3'], models: { claude: 'opus', chatgpt: 'gpt-5-codex' }, chat_machine_id: 'm2' });
+    expect(w.stored().ai).toEqual({ accounts: ['a1', 'a2', 'a3'], models: { claude: 'opus', chatgpt: 'gpt-5-codex' }, chat_machine_id: 'm2', codex_auto_approve: false });
     expect(r.concierge).toMatchObject({ account: { id: 'a2' }, machine: { name: 'hulk' }, reason: 'machine' });
     await setProjectAiSetup(w.ctx, { project_id: 'p1', chat_machine_id: null, confirm: true }, w.agents);
     expect(w.stored().ai.chat_machine_id).toBeNull();
+  });
+
+  it('TER-1231: turns "Codex roda sem pedir permissão" on only on the approved card, and says so before and after', async () => {
+    const asked = world({ token: CHAT });
+    expect(await setProjectAiSetup(asked.ctx, { project_id: 'p1', codex_auto_approve: true }, asked.agents)).toMatchObject({
+      confirm_required: true,
+      after: expect.stringContaining('Codex: roda sem pedir permissão (escrita só no workspace)'),
+    });
+    await expect(setProjectAiSetup(asked.ctx, { project_id: 'p1', codex_auto_approve: true, confirm: true }, asked.agents)).rejects.toMatchObject({ code: 'CONFIRMATION_REQUIRED' });
+    const w = world({ token: CHAT, approval: true, conversation: { id: 'cv1', model: null, ai_account_id: null } });
+    expect((await setProjectAiSetup(w.ctx, { project_id: 'p1', codex_auto_approve: true, confirm: true }, w.agents)).changed).toBe(true);
+    expect(w.stored().ai.codex_auto_approve).toBe(true);
+    expect((await getProjectAiSetup(w.ctx, { project_id: 'p1' }, w.agents)).codex_auto_approve).toBe(true);
   });
 
   it('replaces the whole order, and changes nothing when the result is the same', async () => {

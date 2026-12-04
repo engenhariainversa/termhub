@@ -598,6 +598,8 @@ export interface ProjectAi {
   models: { claude: string | null; chatgpt: string | null };
   /** TER-1144: the machine the project chat runs on; null = automatic (first account with room, any machine). */
   chat_machine_id?: string | null;
+  /** TER-1231: the project's Codex tabs start with no approval prompt, writes limited to the workspace. Absent from an older server. */
+  codex_auto_approve?: boolean;
 }
 export interface ProjectAiOption {
   id: string;
