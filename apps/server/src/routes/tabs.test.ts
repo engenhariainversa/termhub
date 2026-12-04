@@ -228,7 +228,7 @@ describe('DELETE /tabs/:id', () => {
     const { app } = buildApp(store);
     const res = await app.inject({ method: 'DELETE', url: '/tabs/t1' });
     expect(res.json()).toEqual({ ok: true, killed: false });
-    expect(killTmuxSession).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }), 'th-t1');
+    expect(killTmuxSession).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }), 'th-t1', { tree: false });
     expect(removeTabMcp).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }), 't1');
   });
 });
