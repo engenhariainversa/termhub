@@ -4,9 +4,39 @@ import { MOBILE_API_VERSION } from '@termhub/mobile-api';
 import { canAccess } from '../auth/permissions.js';
 import { chatBus } from '../chat/bus.js';
 import { automationBus } from '../automation/events.js';
+import { monitorBus } from '../monitor/bus.js';
 import { rejectUpgrade, type createUpgradeRouter } from '../ws/router.js';
 import type { MobileSocketRegistry } from './revocation.js';
 import { authenticateMobileUpgrade, type MobileUpgradeDeps } from './ws-auth.js';
+
+/** `progress_changed` frames are coalesced per project for this long: a working agent reports often. */
+export const PROGRESS_CHANGED_COALESCE_MS = 1_000;
+
+/**
+ * Collects the projects whose Progresso changed and flushes each one once per `ms` (TER-1233): a burst of
+ * tab states or card writes becomes one `{ type: 'progress_changed', project_id }` per project.
+ */
+export function progressChangedCoalescer(send: (frame: { type: 'progress_changed'; project_id: string }) => void, ms = PROGRESS_CHANGED_COALESCE_MS) {
+  const pending = new Set<string>();
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  return {
+    add(projectId: string) {
+      pending.add(projectId);
+      if (timer) return;
+      timer = setTimeout(() => {
+        timer = null;
+        const ids = [...pending];
+        pending.clear();
+        for (const project_id of ids) send({ type: 'progress_changed', project_id });
+      }, ms);
+    },
+    stop() {
+      if (timer) clearTimeout(timer);
+      timer = null;
+      pending.clear();
+    },
+  };
+}
 
 export interface MobileChatWsDeps extends MobileUpgradeDeps {
   sockets: MobileSocketRegistry;
@@ -17,7 +47,7 @@ export interface MobileChatWsDeps extends MobileUpgradeDeps {
  * `/ws/m/chat`: the phone's server → client chat stream. A public upgrade route that authenticates
  * itself like the REST prefix does — `Authorization: Bearer thb_mob_…` plus a DPoP proof over
  * `GET <publicUrl>/ws/m/chat` bound to that token — then pushes `hello`, the user's own chat
- * events and the automation events of their own projects. Registered in the device's socket registry so a revoke closes it with 4401.
+ * events, the automation events of their own projects and `progress_changed` when one of them changed. Registered in the device's socket registry so a revoke closes it with 4401.
  * Never log a token or a proof.
  */
 export function registerMobileChatWs(router: ReturnType<typeof createUpgradeRouter>, deps: MobileChatWsDeps): WebSocketServer {
@@ -78,9 +108,26 @@ export function registerMobileChatWs(router: ReturnType<typeof createUpgradeRout
             if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'automation', event }));
           })
         : () => {};
+      // `{ type: 'progress_changed', project_id }` (TER-1233): a card, a column or an agent of one of the user's
+      // projects changed, so the Progresso tab re-reads. Only the project id travels; an older app drops it.
+      const progress = progressChangedCoalescer((frame) => {
+        if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(frame));
+      });
+      const mine = (owner: string | null, projectId: string) => {
+        if (owner === user.id) progress.add(projectId);
+      };
+      const offProgress = seesAutomation
+        ? [
+            monitorBus.subscribeBoard((c) => mine(c.owner_id, c.project_id)),
+            monitorBus.subscribeLifecycle((e) => mine(e.owner_id, e.project_id)),
+            monitorBus.subscribe((c) => mine(c.owner_id, c.project_id)),
+          ]
+        : [];
       unsubscribe = () => {
         offChat();
         offAutomation();
+        offProgress.forEach((off) => off());
+        progress.stop();
       };
       log.info({ userId: user.id, deviceId }, 'mobile chat connected');
     });

@@ -12,11 +12,16 @@ const runsMock = vi.fn();
 const flags = { on: new Set<string>() };
 vi.mock('../lib/api', () => ({ api: { progress: (...a: unknown[]) => progressMock(...a), automation: { usage: (...a: unknown[]) => usageMock(...a) }, runs: { list: (...a: unknown[]) => runsMock(...a) } } }));
 vi.mock('../lib/feature-flags', () => ({ useFeatureFlag: (flag: string) => flags.on.has(flag) }));
-vi.mock('../lib/monitor', () => ({ useMonitor: () => ({ tabState: (id: string) => live[id] }) }));
+const liveListeners = new Set<(projectId: string | null) => void>();
+vi.mock('../lib/monitor', () => ({
+  useMonitor: () => ({ tabState: (id: string) => live[id], onLiveChange: (l: (p: string | null) => void) => (liveListeners.add(l), () => void liveListeners.delete(l)) }),
+}));
+const pushLive = (projectId: string | null) => act(() => liveListeners.forEach((l) => l(projectId)));
 
 vi.mock('./PauseAutomationButton', () => ({ PauseBanner: () => null }));
 
 import { PROGRESS_REFRESH_MS, ProgressPanel } from './ProgressPanel';
+import { LIVE_RELOAD_DEBOUNCE_MS } from '../lib/live-reload';
 
 const response = (): ProgressResponse => ({
   generated_at: '2026-09-27T12:00:00.000Z',
@@ -150,6 +155,26 @@ describe('ProgressPanel', () => {
       vi.advanceTimersByTime(PROGRESS_REFRESH_MS);
     });
     expect(progressMock).toHaveBeenCalledTimes(2);
+  });
+
+  // TER-1233: a new agent, a state change or a card move shows up without a refresh
+  it('re-reads when the monitor says this project changed, once per burst, and ignores other projects', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    mount();
+    await screen.findByText('Visão gerencial');
+    expect(progressMock).toHaveBeenCalledTimes(1);
+    const r = response();
+    r.epics[0]!.cards[0]!.agents!.push({ ...r.epics[0]!.cards[0]!.agents![0]!, tab_id: 't2', tab_name: 'novo-agente' });
+    progressMock.mockResolvedValue(r);
+    await pushLive('p2');
+    await pushLive('p1');
+    await pushLive('p1');
+    await act(() => vi.advanceTimersByTimeAsync(LIVE_RELOAD_DEBOUNCE_MS));
+    expect(progressMock).toHaveBeenCalledTimes(2);
+    expect(await screen.findByText(/novo-agente/)).toBeInTheDocument();
+    await pushLive(null); // the socket came back: anything may have changed
+    await act(() => vi.advanceTimersByTimeAsync(LIVE_RELOAD_DEBOUNCE_MS));
+    expect(progressMock).toHaveBeenCalledTimes(3);
   });
 
   it('shows the error when loading fails', async () => {

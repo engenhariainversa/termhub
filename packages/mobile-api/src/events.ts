@@ -451,6 +451,9 @@ export const chatEventSchema = z.discriminatedUnion('type', [
   /** An automation event of one of the user's projects (agentic board): pauses, runs, PRs. Not chat-bound,
    * so it carries no user or conversation id. A new event, so an older app drops it. */
   z.object({ type: z.literal('automation'), event: automationEventSchema }),
+  /** TER-1233: a card, a column or an agent of one of the user's projects changed — the Progresso tab re-reads.
+   * Only the project id; coalesced by the server (about one per project per second). A new event, so an older app drops it. */
+  z.object({ type: z.literal('progress_changed'), project_id: z.string() }),
   z.object({
     type: z.literal('message_removed'),
     user_id: z.string(),

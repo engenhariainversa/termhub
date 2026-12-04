@@ -3,6 +3,7 @@ import { api } from './api';
 import { useAuth } from './auth';
 import { entersNeedsYou, optimisticSeenAt, shouldMarkSeen, tabNeedsYou } from './needs-you';
 import { applyOpenTabFrame, type OpenTabFrame } from './open-tabs';
+import { liveProjectOf, type LiveChangeListener } from './live-change';
 import { reconnectDelay } from './reconnect';
 import type { MonitorItem, Tab } from './types';
 
@@ -34,6 +35,8 @@ interface MonitorState {
   automationSeq: number;
   /** subscribes to tabs that start needing you; returns the unsubscribe */
   onNeedsYou: (listener: NeedsYouListener) => () => void;
+  /** subscribes to changes of agents, cards and automatic work (TER-1233; `useLiveReload`); returns the unsubscribe */
+  onLiveChange: (listener: LiveChangeListener) => () => void;
 }
 
 const MonitorContext = createContext<MonitorState | null>(null);
@@ -71,6 +74,11 @@ export function MonitorProvider({ children }: { children: ReactNode }) {
   const onNeedsYou = useCallback((listener: NeedsYouListener) => {
     listeners.current.add(listener);
     return () => void listeners.current.delete(listener);
+  }, []);
+  const liveListeners = useRef(new Set<LiveChangeListener>());
+  const onLiveChange = useCallback((listener: LiveChangeListener) => {
+    liveListeners.current.add(listener);
+    return () => void liveListeners.current.delete(listener);
   }, []);
 
   /**
@@ -122,6 +130,7 @@ export function MonitorProvider({ children }: { children: ReactNode }) {
     let ws: WebSocket | null = null;
     let timer: ReturnType<typeof setTimeout> | null = null;
     let stopped = false;
+    let wasOpen = false;
     const open = () => {
       if (stopped) return;
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
@@ -129,14 +138,20 @@ export function MonitorProvider({ children }: { children: ReactNode }) {
       ws.onopen = () => {
         setConnected(true);
         void reload();
+        // back after a drop: pushes may have been missed, so every live screen re-reads
+        if (wasOpen) liveListeners.current.forEach((l) => l(null));
+        wasOpen = true;
       };
       ws.onmessage = (ev) => {
-        let msg: { type?: string; tab?: Tab; tab_id?: string; project_id?: string; machine_id?: string };
+        let msg: { type?: string; tab?: Tab; tab_id?: string; project_id?: string; machine_id?: string; event?: { project_id?: string } };
         try {
           msg = JSON.parse(String(ev.data));
         } catch {
           return;
         }
+        const live = liveProjectOf(msg);
+        if (live !== undefined) liveListeners.current.forEach((l) => l(live));
+        if (msg.type === 'board') return; // only the live screens (Progresso, dashboard) use it
         // automation events (pauses, runs, PRs): only a tick, the pause switch re-reads its own state
         if (msg.type === 'automation') {
           setAutomationSeq((n) => n + 1);
@@ -223,8 +238,9 @@ export function MonitorProvider({ children }: { children: ReactNode }) {
       connected,
       automationSeq,
       onNeedsYou,
+      onLiveChange,
     }),
-    [items, openTabs, openTabsLoaded, openTabsFailed, autoRuns, reload, connected, automationSeq, onNeedsYou],
+    [items, openTabs, openTabsLoaded, openTabsFailed, autoRuns, reload, connected, automationSeq, onNeedsYou, onLiveChange],
   );
 
   return <MonitorContext.Provider value={value}>{children}</MonitorContext.Provider>;
