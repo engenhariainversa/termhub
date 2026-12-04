@@ -541,5 +541,10 @@
   "Esperar a pessoa (um card no chat pede a confirmação)": "Esperar a la persona (una tarjeta en el chat pide la confirmación)",
   "Mesclar quando o repositório não tem CI nem regra de proteção": "Fusionar cuando el repositorio no tiene CI ni regla de protección",
   "O termhub mescla 2 minutos depois do último push, se o PR não tem nenhum check e a branch base não tem proteção nem ruleset exigindo checks ou revisão.": "termhub fusiona 2 minutos después del último push, si el PR no tiene ningún check y la rama base no tiene protección ni ruleset que exija checks o revisión.",
-  "Aba \"trabalhando\" ou esperando segundo plano sem nenhum evento": "Pestaña \"trabajando\" o esperando trabajo en segundo plano sin ningún evento"
+  "Aba \"trabalhando\" ou esperando segundo plano sem nenhum evento": "Pestaña \"trabajando\" o esperando trabajo en segundo plano sin ningún evento",
+  "Codex roda sem pedir permissão": "Codex se ejecuta sin pedir permiso",
+  "As abas do Codex abertas pelo termhub neste projeto rodam comandos sem cards de permissão, com escrita só na pasta do projeto. Vale para as abas abertas depois de salvar.": "Las pestañas de Codex que termhub abre en este proyecto ejecutan comandos sin tarjetas de permiso, escribiendo solo dentro de la carpeta del proyecto. Vale para las pestañas abiertas después de guardar.",
+  "Codex sem pedir permissão": "Codex sin pedir permiso",
+  "O Codex deste projeto passa a rodar comandos sem pedir permissão: sem cards de aprovação, com escrita só na pasta do projeto. Um comando errado roda sem ninguém conferir. Ligar?": "El Codex de este proyecto pasará a ejecutar comandos sin pedir permiso: sin tarjetas de aprobación, escribiendo solo dentro de la carpeta del proyecto. Un comando equivocado se ejecuta sin que nadie lo revise. ¿Activarlo?",
+  "Ligar a opção": "Activarla"
 }

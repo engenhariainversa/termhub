@@ -158,6 +158,9 @@ function projectAiPhrase(args: Record<string, unknown>): string {
   const model = (v: unknown) => (typeof v === 'string' ? `\`${v}\`` : 'o padrão do CLI');
   if (models.claude !== undefined) parts.push(`modelo do Claude: ${model(models.claude)}`);
   if (models.chatgpt !== undefined) parts.push(`modelo do Codex: ${model(models.chatgpt)}`);
+  // TER-1231: the Codex mode is the line the person must not miss on this card
+  if (args.codex_auto_approve === true) parts.push('Codex passa a rodar sem pedir permissão (comandos sem confirmação, escrita só no workspace)');
+  if (args.codex_auto_approve === false) parts.push('Codex volta a pedir permissão');
   return `mudar as contas de IA e o modelo do projeto${parts.length ? ` (${parts.join('; ')})` : ''}`;
 }
 
@@ -300,9 +303,11 @@ function verbPhrase(
     case 'send_whatsapp': {
       const group = asString(args.group);
       const number = asString(args.number);
-      if (group) return `enviar no WhatsApp para o grupo "${group}": "${asString(args.text)}"`;
-      if (number) return `enviar no WhatsApp para o número ${number}: "${asString(args.text)}"`;
-      return `enviar no seu WhatsApp: "${asString(args.text)}"`;
+      // TER-1231: asked by the agent of a tab (the place, "na aba …", follows the sentence)
+      const who = typeof args.tab_id === 'string' ? 'a pedido do agente, ' : '';
+      if (group) return `${who}enviar no WhatsApp para o grupo "${group}": "${asString(args.text)}"`;
+      if (number) return `${who}enviar no WhatsApp para o número ${number}: "${asString(args.text)}"`;
+      return `${who}enviar no seu WhatsApp: "${asString(args.text)}"`;
     }
     // TER-1228: only turning a switch on reaches a card; turning off runs at once.
     case 'set_whatsapp_send_without_card': {

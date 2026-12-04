@@ -141,7 +141,9 @@ const denyGlob = (rule: string) => {
   const spec = m[1]!.endsWith(':*') ? `${m[1]!.slice(0, -2)} *` : m[1]!;
   return new RegExp(`^Bash\\(${spec.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}\\)$`);
 };
-const MCP_FLAGS = `--mcp-config "$HOME"/'.termhub/tabs/abc/mcp.json' --allowedTools 'mcp__termhub_tab__search_memory' 'mcp__termhub_tab__record_lesson' 'mcp__termhub_tab__get_automation_policy' 'mcp__termhub_tab__report_card' 'mcp__termhub_tab__get_card' 'mcp__termhub_tab__share_file'`;
+/** An automatic run's line: the tab tools it may use (TER-1231: no WhatsApp, its line is near the input cap). */
+const AUTO_MCP_FLAGS = `--mcp-config "$HOME"/'.termhub/tabs/abc/mcp.json' --allowedTools 'mcp__termhub_tab__search_memory' 'mcp__termhub_tab__record_lesson' 'mcp__termhub_tab__get_automation_policy' 'mcp__termhub_tab__report_card' 'mcp__termhub_tab__get_card' 'mcp__termhub_tab__share_file'`;
+const MCP_FLAGS = `${AUTO_MCP_FLAGS} 'mcp__termhub_tab__list_whatsapp_groups' 'mcp__termhub_tab__send_whatsapp'`;
 /** What the line of an account without a config dir starts with: the CLI's variable cleared in the tab's shell (TER-499). */
 const CLEAR_CLAUDE = 'command -v unset >/dev/null 2>&1 && unset CLAUDE_CONFIG_DIR; ';
 const CLEAR_CODEX = 'command -v unset >/dev/null 2>&1 && unset CODEX_HOME; ';
@@ -164,6 +166,19 @@ describe('launchLine', () => {
     expect(launchLine('chatgpt', null, 'fix it', { tabId: 'abc', url: MCP_URL })).toBe(
       `${CLEAR_CODEX}TERMHUB_MCP_TOKEN="$(cat "$HOME"/'.termhub/tabs/abc/token')" codex --no-alt-screen -c 'mcp_servers.termhub_tab.url="https://termhub.dev/mcp"' -c 'mcp_servers.termhub_tab.bearer_token_env_var="TERMHUB_MCP_TOKEN"' 'fix it'`,
     );
+  });
+
+  // TER-1231: "Codex roda sem pedir permissão" — no approval prompt, writes limited to the workspace
+  it('starts codex with -a never -s workspace-write when the project turned it on, and nothing else does', () => {
+    expect(launchLine('chatgpt', '/Users/p/.codex-work', 'fix it', null, 'gpt-5-codex', null, null, null, true)).toBe(
+      "CODEX_HOME='/Users/p/.codex-work' codex --no-alt-screen -a never -s workspace-write -m 'gpt-5-codex' 'fix it'",
+    );
+    expect(launchLine('chatgpt', null, 'x', { tabId: 'abc', url: MCP_URL }, null, null, null, null, true)).toContain(' codex --no-alt-screen -a never -s workspace-write -c ');
+    expect(launchLine('chatgpt', null, 'x', null, null, null, null, null, false)).not.toContain('-a never');
+    expect(launchLine('claude', null, 'x', null, null, null, null, null, true)).not.toContain('-a never');
+    expect(continueLine('chatgpt', null, null, true)).toBe(`${CLEAR_CODEX}codex --no-alt-screen resume --last -a never -s workspace-write`);
+    expect(continueLine('chatgpt', null)).toBe(`${CLEAR_CODEX}codex --no-alt-screen resume --last`);
+    expect(continueLine('claude', null, null, true)).not.toContain('-a never');
   });
 
   it('starts codex under CODEX_HOME, out of the alternate screen', () => {
@@ -261,7 +276,7 @@ describe('resume and continue lines of an automatic tab (preflight F-12)', () =>
 
   it('resumeLine keeps acceptEdits and the allow list, merged with the tab MCP\'s tools, ended by --', () => {
     expect(resumeLine(null, SID, 'x', null, null, permission)).toBe(`${CLEAR_CLAUDE}claude --permission-mode acceptEdits --allowedTools ${READ} 'Bash(git status:*)' 'Bash(npm test:*)' ${DENY} --resume ${SID} -- 'x'`);
-    expect(resumeLine('/c', SID, 'x', 'abc', 'opus', permission)).toBe(`CLAUDE_CONFIG_DIR='/c' claude --model 'opus' --permission-mode acceptEdits ${MCP_FLAGS} ${READ} 'Bash(git status:*)' 'Bash(npm test:*)' ${DENY} --resume ${SID} -- 'x'`);
+    expect(resumeLine('/c', SID, 'x', 'abc', 'opus', permission)).toBe(`CLAUDE_CONFIG_DIR='/c' claude --model 'opus' --permission-mode acceptEdits ${AUTO_MCP_FLAGS} ${READ} 'Bash(git status:*)' 'Bash(npm test:*)' ${DENY} --resume ${SID} -- 'x'`);
     expect(() => resumeLine(null, SID, 'x', null, null, { mode: 'acceptEdits', allowedTools: ['--dangerously-skip-permissions'], branch: null })).toThrow(ControlError);
     expect(() => resumeLine(null, SID, 'x', null, null, { mode: 'bypassPermissions' as 'acceptEdits', allowedTools: [], branch: null })).toThrow(ControlError);
   });
@@ -270,7 +285,7 @@ describe('resume and continue lines of an automatic tab (preflight F-12)', () =>
     expect(continueLine('claude', null, { permission, prompt: '[termhub automático] x', mcpTabId: null })).toBe(
       `${CLEAR_CLAUDE}claude --permission-mode acceptEdits --allowedTools ${READ} 'Bash(git status:*)' 'Bash(npm test:*)' ${DENY} --continue -- '[termhub automático] x'`,
     );
-    expect(continueLine('claude', null, { permission, prompt: 'x', mcpTabId: 'abc' })).toContain(`${MCP_FLAGS} ${READ} 'Bash(git status:*)' 'Bash(npm test:*)' ${DENY} --continue -- 'x'`);
+    expect(continueLine('claude', null, { permission, prompt: 'x', mcpTabId: 'abc' })).toContain(`${AUTO_MCP_FLAGS} ${READ} 'Bash(git status:*)' 'Bash(npm test:*)' ${DENY} --continue -- 'x'`);
     expect(continueLine('chatgpt', '/home/u/.codex_b', { permission, prompt: 'x', mcpTabId: null })).toBe(`CODEX_HOME='/home/u/.codex_b' codex --no-alt-screen resume --last`);
   });
 });
@@ -398,6 +413,18 @@ describe('startAgent', () => {
     const again = await startAgent(c, { project_id: 'p1', account_id: 'a1', prompt: 'write a spec' });
     expect(again.watch_id).toBeUndefined();
     expect(again.note).toContain('use watch (kind tab)');
+  });
+
+  it('TER-1231: a project with "Codex roda sem pedir permissão" on starts Codex without approvals; Claude is untouched', async () => {
+    const { c } = ctx(undefined, { ai: { codex_auto_approve: true } });
+    sendTextToSession.mockClear();
+    await startAgent(c, { project_id: 'p1', account_id: 'a2', prompt: 'fix it' });
+    expect(sendTextToSession.mock.calls.at(-1)![2]).toContain('codex --no-alt-screen -a never -s workspace-write ');
+    await startAgent(c, { project_id: 'p1', account_id: 'a1', prompt: 'fix it' });
+    expect(sendTextToSession.mock.calls.at(-1)![2]).not.toContain('-a never');
+    const { c: off } = ctx();
+    await startAgent(off, { project_id: 'p1', account_id: 'a2', prompt: 'fix it' });
+    expect(sendTextToSession.mock.calls.at(-1)![2]).not.toContain('-a never');
   });
 
   it('TER-1122: a Codex start is read for its trust dialog too; an automatic run (its follower answers) is not', async () => {

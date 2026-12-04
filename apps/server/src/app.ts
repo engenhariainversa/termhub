@@ -105,6 +105,7 @@ import { startTicketSyncScheduler } from './setup/tickets-sync.js';
 import { startCiSyncScheduler } from './ci/scheduler.js';
 import { MERGE_TOOL } from './automation/merge.js';
 import { applyPolicyCard, POLICY_TOOL } from './memory/rules-service.js';
+import { runApprovedTabCard } from './chat/gate-runtime.js';
 import { defaultEmbedder } from './chat/embeddings.js';
 import { startSummaryTimer } from './automation/summary.js';
 import { startAgentUpdateScheduler } from './agent/latest-version.js';
@@ -568,6 +569,9 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
   // A policy proposal of "Regras vigentes" (TER-1010) changes the Setup only through these cards; the hook
   // leaves the concierge's own `set_automation_policy` cards alone (they have no `memory_rule:` key).
   chat.onApproved(POLICY_TOOL, (action) => applyPolicyCard(repos, action, { embedder: defaultEmbedder(), log: fastify.log, threshold: config.rulesSimilarityThreshold }));
+  // TER-1231: a send_whatsapp an agent tab asked is sent by the server once the person approves its card;
+  // the concierge's own send_whatsapp cards (no `tab:` key) are left to the concierge.
+  chat.onApproved('send_whatsapp', (action) => runApprovedTabCard(repos, action));
   // The daily summary of the automatic work (spec D26): both colours tick, the claim row sends it once; a draining colour sends nothing.
   const stopSummaries = startSummaryTimer({ repos, lifecycle, log: fastify.log, push: mobile ? (...a) => mobile.push.automationSummary(...a) : undefined });
   // AI CLI logins (TER-1047): every 10 min the accounts of online agent machines are checked, and an expired

@@ -7,14 +7,15 @@ import type { ApiToken } from '../db/repositories/api-tokens.js';
 import { isToolContent, type ToolContent } from '../chat/attachments/read-tool.js';
 import type { AttachmentStore } from '../chat/attachments/store.js';
 import type { PostRunWaker } from '../chat/wake.js';
-import { applyGate } from '../chat/gate-runtime.js';
+import { applyGate, applyTabGate } from '../chat/gate-runtime.js';
+import { tabHasActiveRun } from '../automation/follower.js';
 import { toolUseIdOf } from '../chat/subagent-origin.js';
 import { controlContextFor, ControlError, type ControlContext, type ShareDeps } from '../control/context.js';
 import { HttpError, sendError } from '../lib/errors.js';
 import { authenticateToken } from './auth.js';
 import { legalRefusal } from './legal-gate.js';
 import { TokenRateLimiter } from './rate-limit.js';
-import { pinTabArgs, tabInputShape, tabRefusalMessage } from './tab-token.js';
+import { pinTabArgs, TAB_GATED_TOOLS, tabInputShape, tabRefusalMessage } from './tab-token.js';
 import { allowedTools, inputSchemaOf, parseArgs, refusalMessage, type ToolDef } from './tools.js';
 import { requestLocale, t } from '../i18n/index.js';
 
@@ -107,7 +108,7 @@ export async function mcpRoutes(app: FastifyInstance, deps: { repos: Repositorie
       text(t(locale, 'Limite de {{limit}} chamadas por minuto deste token; tente de novo em {{seconds}} s', { limit: limiter.limit, seconds: retryInSeconds }), true);
     // A tab token's calls are validated (by the SDK and the pre-check below) with project_id/tab_id
     // optional: pinTabArgs fills them in before the tool runs (TER-212 D5).
-    const tabView = (t: ToolDef): ToolDef => (ctx.token?.tab ? { ...t, input: tabInputShape(t.input) } : t);
+    const tabView = (t: ToolDef): ToolDef => (ctx.token?.tab ? { ...t, description: t.tabDescription ?? t.description, input: tabInputShape(t.input) } : t);
     const tools = (await allowedTools(ctx, token.scopes)).map(tabView);
     // With no tools at all the SDK would answer "Method not found" to tools/list; answer an empty list instead.
     if (tools.length === 0) server.server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: [] }));
@@ -132,7 +133,9 @@ export async function mcpRoutes(app: FastifyInstance, deps: { repos: Repositorie
             // validation, around the one place a tool actually runs. On a gated token a write is
             // answered as pending instead of being executed — the row in chat_actions remembers it,
             // and this request does not wait for the user (spec §5.2). One audit row either way.
-            const gated = await applyGate(ctx, { token, tool: tool.name, args: callArgs, tool_use_id: toolUseIdOf(extra._meta), run: (approval) => tool.run(approval ? { ...ctx, approval } : ctx, callArgs, extra.signal) });
+            const call = { token, tool: tool.name, args: callArgs, tool_use_id: toolUseIdOf(extra._meta), run: (approval?: { actionId: string; approvedAt: Date }) => tool.run(approval ? { ...ctx, approval } : ctx, callArgs, extra.signal) };
+            // TER-1231: a tab's write outside termhub goes through the gate of its project's chat.
+            const gated = tab && TAB_GATED_TOOLS.includes(tool.name) ? await applyTabGate(ctx, tab, call, { automatic: await tabHasActiveRun(ctx) }) : await applyGate(ctx, call);
             if (gated.ok) {
               // A tool that already answers MCP content (read_attachment's image or paged text) is passed through as it is.
               out = isToolContent(gated.value) ? { content: gated.value.content } : text(JSON.stringify(gated.value, null, 2));

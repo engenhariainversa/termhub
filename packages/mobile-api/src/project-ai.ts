@@ -11,6 +11,8 @@ export const projectAiSchema = z.object({
   models: z.object({ claude: z.string().nullable(), chatgpt: z.string().nullable() }),
   /** TER-1144: the machine the project chat runs on; null = automatic. Absent from a server that predates it. */
   chat_machine_id: z.string().nullable().optional(),
+  /** TER-1231: the project's Codex tabs start with no approval prompt, writes limited to the workspace. Absent from a server that predates it. */
+  codex_auto_approve: z.boolean().optional(),
 });
 export type ProjectAi = z.infer<typeof projectAiSchema>;
 

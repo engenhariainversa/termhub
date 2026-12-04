@@ -61,11 +61,13 @@ export async function describeProjectAi(repos: Repositories, scope: ProjectAiSco
  * exclusive to another project (TER-990) is refused when it is being added, and dropped when the block
  * already listed it from before it became exclusive (every path skips it anyway), so the rest saves.
  */
-export async function saveProjectAi(repos: Repositories, scope: ProjectAiScope, projectId: string, ai: ProjectAi, opts: { keepChatMachine?: boolean } = {}): Promise<ProjectAiView> {
+export async function saveProjectAi(repos: Repositories, scope: ProjectAiScope, projectId: string, ai: ProjectAi, opts: { keepChatMachine?: boolean; keepCodexAutoApprove?: boolean } = {}): Promise<ProjectAiView> {
   const s = scope.scoped;
   const available = await options(repos, scope, projectId);
   const allowed = new Set(available.map((o) => o.id));
   const current = await repos.projectSetup.get(projectId);
+  // TER-1231: a screen that predates the Codex option sends none; its zod default must not turn it off
+  if (opts.keepCodexAutoApprove) ai = { ...ai, codex_auto_approve: current.data.ai.codex_auto_approve ?? false };
   // TER-1144: a screen that predates the concierge machine sends no `chat_machine_id`; it keeps the saved one
   if (opts.keepChatMachine) ai = { ...ai, chat_machine_id: current.data.ai.chat_machine_id };
   else if (ai.chat_machine_id !== null) {

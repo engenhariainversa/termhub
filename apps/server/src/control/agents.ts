@@ -9,7 +9,7 @@ import { guardAccount, usableIn } from '../ai/exclusive.js';
 import { peakUtilization, SWAP_MAX_UTILIZATION } from './account-swap.js';
 import type { AiAccount, AiProvider, Machine, Project, Tab, Task } from '../db/repositories/types.js';
 import { HttpError, localizedOf } from '../lib/errors.js';
-import { mintTabToken, TAB_TOKEN_TOOLS } from '../mcp/tab-token.js';
+import { mintTabToken, TAB_MANUAL_ONLY_TOOLS, TAB_TOKEN_TOOLS } from '../mcp/tab-token.js';
 import { paneForeground, typeCommandLine } from '../terminal/session-ops.js';
 import { GUARD_MIN_AGENT_VERSION, guardSupported, installTabMcp, TAB_MCP_SERVER, tabMcpSupported } from '../terminal/tab-mcp.js';
 import { ControlError, type ControlContext } from './context.js';
@@ -129,8 +129,10 @@ function tabMcpPath(tabId: string, file: 'mcp.json' | 'token' | 'guard.json'): s
  * exactly its tools pre-allowed — not a bypass flag, every other tool still asks. Both options are variadic,
  * so the caller ends them with `--` before the prompt.
  */
-function claudeMcpFlags(tabId: string, extraTools: string[] = []): string {
-  const allowed = [...TAB_TOKEN_TOOLS.map((t) => `mcp__${TAB_MCP_SERVER}__${t}`), ...extraTools].map((t) => shellQuote(t)).join(' ');
+function claudeMcpFlags(tabId: string, extraTools: string[] = [], automatic = false): string {
+  // an automatic run's line leaves out the tools it may not use (TER-1231): its line is near the input cap
+  const tabTools = automatic ? TAB_TOKEN_TOOLS.filter((t) => !TAB_MANUAL_ONLY_TOOLS.includes(t)) : TAB_TOKEN_TOOLS;
+  const allowed = [...tabTools.map((t) => `mcp__${TAB_MCP_SERVER}__${t}`), ...extraTools].map((t) => shellQuote(t)).join(' ');
   return `--mcp-config ${tabMcpPath(tabId, 'mcp.json')} --allowedTools ${allowed}`;
 }
 
@@ -257,7 +259,7 @@ function permissionFlags(permission: AgentPermission, mcpTabId: string | null, g
   if (!PERMISSION_MODES.has(permission.mode)) throw new ControlError('INVALID_PERMISSION_MODE', 'Modo de permissão inválido');
   const forms = permission.worktree ? { worktree: permission.worktree, keys: permission.repoKeys ?? [] } : null;
   const tools = automationAllowList(checkAllowedTools(permission.allowedTools), permission.branch, forms);
-  const allow = mcpTabId ? claudeMcpFlags(mcpTabId, tools) : tools.length ? `--allowedTools ${tools.map((t) => shellQuote(t)).join(' ')}` : '';
+  const allow = mcpTabId ? claudeMcpFlags(mcpTabId, tools, true) : tools.length ? `--allowedTools ${tools.map((t) => shellQuote(t)).join(' ')}` : '';
   const deny = `--disallowedTools ${automationDenyList(forms !== null).map((t) => shellQuote(t)).join(' ')}`;
   // The hard-lock PreToolUse hook (TER-993): an automatic run (it has a worktree) also carries
   // `--settings <its guard.json>`, written to the machine before the line is typed. Independent of the
@@ -265,6 +267,17 @@ function permissionFlags(permission: AgentPermission, mcpTabId: string | null, g
   const guard = permission.worktree && guardTabId ? ` --settings ${tabMcpPath(guardTabId, 'guard.json')}` : '';
   return `--permission-mode ${permission.mode}${allow ? ` ${allow}` : ''} ${deny}${guard}`;
 }
+
+/**
+ * TER-1231: the Codex options of a project with "Codex roda sem pedir permissão" on (`ai.codex_auto_approve`):
+ * no approval prompt (`--ask-for-approval never`: a refused command goes back to the model) and writes limited
+ * to the workspace (`--sandbox workspace-write`). Not `--dangerously-bypass-approvals-and-sandbox`, and not
+ * `--full-auto`, which codex-cli 0.159 no longer has; `-a` and `-s` exist in every release we support, on
+ * `codex resume` too. Fixed text: nothing of the person's goes in it.
+ */
+export const CODEX_AUTO_APPROVE_FLAGS = ' -a never -s workspace-write';
+
+const codexAutoFlags = (provider: AiProvider, on: boolean | undefined) => (on && provider === 'chatgpt' ? CODEX_AUTO_APPROVE_FLAGS : '');
 
 /** What the MCP URL may look like to be spliced into a TOML string inside a quoted argument (D9):
  *  no whitespace, quote, backslash or control byte. */
@@ -318,9 +331,10 @@ export function launchLine(
   permission?: AgentPermission | null,
   guardTabId?: string | null,
   aiMemoryMcpUrl?: string | null,
+  codexAutoApprove?: boolean,
 ): string {
   const { binary: bin, configEnv, flags } = launcher(provider);
-  const binary = `${bin}${flags}${modelFlag(provider, model)}`;
+  const binary = `${bin}${flags}${codexAutoFlags(provider, codexAutoApprove)}${modelFlag(provider, model)}`;
   const { clear, prefix } = accountEnv(configEnv, configDir);
   const aiMemory = aiMemoryFlags(provider, aiMemoryMcpUrl);
   const quoted = prompt === null ? '' : ` ${shellQuote(prompt)}`;
@@ -403,12 +417,17 @@ export function resumeLine(
  * unknown: Claude's last session in the tab's directory (`--continue`), Codex's last one (`resume --last`),
  * under the tab's account. A Claude tab whose session id is known resumes it by id instead (`resumeLine`).
  */
-export function continueLine(provider: AiProvider, configDir: string | null, auto?: { permission: AgentPermission; prompt: string; mcpTabId: string | null; guardTabId?: string | null } | null): string {
+export function continueLine(
+  provider: AiProvider,
+  configDir: string | null,
+  auto?: { permission: AgentPermission; prompt: string; mcpTabId: string | null; guardTabId?: string | null } | null,
+  codexAutoApprove?: boolean,
+): string {
   const { binary, configEnv, flags } = launcher(provider);
   const { clear, prefix } = accountEnv(configEnv, configDir);
   // An automatic Claude tab (preflight F-12): its permission profile, its MCP and a first message.
   if (auto && provider === 'claude') return `${clear}${prefix}${binary}${flags} ${permissionFlags(auto.permission, auto.mcpTabId, auto.guardTabId ?? null)} --continue -- ${shellQuote(checkPrompt(auto.prompt))}`;
-  return provider === 'chatgpt' ? `${clear}${prefix}${binary}${flags} resume --last` : `${clear}${prefix}${binary}${flags} --continue`;
+  return provider === 'chatgpt' ? `${clear}${prefix}${binary}${flags} resume --last${codexAutoFlags(provider, codexAutoApprove)}` : `${clear}${prefix}${binary}${flags} --continue`;
 }
 
 async function accountOnMachine(ctx: ControlContext, accountId: string, machine: Machine): Promise<AiAccount> {
@@ -595,7 +614,7 @@ export async function startAgent(
   const { binary } = launcher(account.provider);
   const model = input.model ?? modelFor(ai, account.provider);
   // checked before the tab exists, like every other refusal
-  withSetup(internal?.setupCommand, launchLine(account.provider, account.config_dir, prompt, null, model, permission, null, aiMemory?.mcpUrl));
+  withSetup(internal?.setupCommand, launchLine(account.provider, account.config_dir, prompt, null, model, permission, null, aiMemory?.mcpUrl, ai.codex_auto_approve));
   // an automatic run never starts without its hard-lock guard (TER-1005): refused before the tab exists
   if (permission?.worktree) requireGuard(machine);
   if (!machine.capabilities.includes(binary)) {
@@ -637,8 +656,8 @@ export async function startAgent(
     // A Claude tab whose mcp.json was written already holds the ai-memory server (so a resume keeps it).
     const aiMemoryOnLine = mcp.installed && account.provider === 'claude' ? null : aiMemory?.mcpUrl;
     const cli = mcp.installed
-      ? launchLine(account.provider, account.config_dir, prompt, { tabId: tab.tab_id, url: mcp.url }, model, permission, guardTabId, aiMemoryOnLine)
-      : launchLine(account.provider, account.config_dir, prompt, null, model, permission, guardTabId, aiMemoryOnLine);
+      ? launchLine(account.provider, account.config_dir, prompt, { tabId: tab.tab_id, url: mcp.url }, model, permission, guardTabId, aiMemoryOnLine, ai.codex_auto_approve)
+      : launchLine(account.provider, account.config_dir, prompt, null, model, permission, guardTabId, aiMemoryOnLine, ai.codex_auto_approve);
     if (aiMemory) ctx.log?.info({ tabId: tab.tab_id, machineId: machine.id, provider: account.provider, inFile: aiMemoryOnLine === null }, 'start_agent: ai-memory mcp');
     line = withSetup(internal?.setupCommand, `${await aiMemoryPrep(ctx, project.id, machine, account.provider, aiMemory, permission)}${cli}`);
   } catch (e) {
@@ -795,7 +814,9 @@ export async function startTabAgent(ctx: ControlContext, tab: Tab, project: Proj
   // an account exclusive to another project (TER-990) is never among the choices
   const account = await accountOnMachine(ctx, choice.account_id, machine);
   // checked before anything is typed or opened
-  launchLine(account.provider, account.config_dir, null, null, choice.model);
+  // TER-1231: the project's Codex mode, as start_agent launches it
+  const codexAuto = (await ctx.repos.projectSetup.get(project.id)).data.ai.codex_auto_approve;
+  launchLine(account.provider, account.config_dir, null, null, choice.model, null, null, null, codexAuto);
 
   const pane = await paneForeground(machine, tab.tmux_session).catch((e: unknown) => {
     if (e instanceof HttpError && e.code === 'AGENT_OUTDATED') return null;
@@ -810,7 +831,9 @@ export async function startTabAgent(ctx: ControlContext, tab: Tab, project: Proj
   // the tab's earlier MCP token (an agent that exited) dies before a new one is minted; best effort
   if (target.tab_id === tab.id) await ctx.repos.apiTokens.revokeForTab(tab.id).catch(() => undefined);
   const mcp = await tabMcp(ctx, machine, account.provider, target, { projectId: project.id, automatic: false });
-  const line = mcp.installed ? launchLine(account.provider, account.config_dir, null, { tabId: target.tab_id, url: mcp.url }, choice.model) : launchLine(account.provider, account.config_dir, null, null, choice.model);
+  const line = mcp.installed
+    ? launchLine(account.provider, account.config_dir, null, { tabId: target.tab_id, url: mcp.url }, choice.model, null, null, null, codexAuto)
+    : launchLine(account.provider, account.config_dir, null, null, choice.model, null, null, null, codexAuto);
   if (account.provider === 'claude') {
     const where = target.tab_id === tab.id ? tab : { id: target.tab_id, cwd: null, project_id: project.id, machine_id: machine.id };
     await pretrustFolder(ctx.repos, ctx.log ?? quiet, where, machine, [account.config_dir]);

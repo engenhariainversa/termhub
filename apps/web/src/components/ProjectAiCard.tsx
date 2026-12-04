@@ -37,6 +37,8 @@ export function ProjectAiCard({ project }: { project: Project }) {
   const [loadError, setLoadError] = useState<string | null>(null);
   // TER-990: the account whose exclusivity to this project is being set or cleared
   const [marking, setMarking] = useState<ProjectAiOption | null>(null);
+  // TER-1231: turning on "Codex roda sem pedir permissão" waits on this dialog
+  const [confirmCodex, setConfirmCodex] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -70,6 +72,7 @@ export function ProjectAiCard({ project }: { project: Project }) {
   };
   const setModel = (p: ProviderKey, value: string | null) => setAi({ ...ai, models: { ...ai.models, [p]: value } });
   const providersHere = PROVIDERS.filter((p) => available.some((a) => a.provider === p.key));
+  const hasCodex = providersHere.some((p) => p.key === 'chatgpt') || !!ai.codex_auto_approve;
   const invalid = PROVIDERS.some((p) => ai.models[p.key] !== null && !MODEL_RE.test(ai.models[p.key] ?? ''));
   const dirty = !sameAi(ai, saved);
   // TER-1144: the machines with a Claude account of the project, where its chat may be pinned (the saved one stays listed)
@@ -225,6 +228,23 @@ export function ProjectAiCard({ project }: { project: Project }) {
         );
       })}
 
+      {hasCodex && (
+        <div>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="accent-accent"
+              checked={!!ai.codex_auto_approve}
+              onChange={(e) => (e.target.checked ? setConfirmCodex(true) : setAi({ ...ai, codex_auto_approve: false }))}
+            />
+            {t('Codex roda sem pedir permissão')}
+          </label>
+          <p className="mt-1 text-xs text-fg-dim">
+            {t('As abas do Codex abertas pelo termhub neste projeto rodam comandos sem cards de permissão, com escrita só na pasta do projeto. Vale para as abas abertas depois de salvar.')}
+          </p>
+        </div>
+      )}
+
       <div className="flex items-center gap-3">
         <button type="button" className="btn-primary" disabled={!dirty || busy || invalid} onClick={() => void save()}>
           {t('Salvar contas e modelo')}
@@ -245,6 +265,20 @@ export function ProjectAiCard({ project }: { project: Project }) {
           const a = marking;
           setMarking(null);
           if (a) await toggleExclusive(a);
+        }}
+      />
+      <ConfirmDialog
+        open={confirmCodex}
+        title={t('Codex sem pedir permissão')}
+        message={t(
+          'O Codex deste projeto passa a rodar comandos sem pedir permissão: sem cards de aprovação, com escrita só na pasta do projeto. Um comando errado roda sem ninguém conferir. Ligar?',
+        )}
+        confirmLabel={t('Ligar a opção')}
+        danger
+        onCancel={() => setConfirmCodex(false)}
+        onConfirm={() => {
+          setConfirmCodex(false);
+          setAi({ ...ai, codex_auto_approve: true });
         }}
       />
     </Section>

@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { ActivityIndicator, Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, Switch, Text, TextInput, View } from 'react-native';
 import { useTranslation } from '@/i18n';
 import type { TProjectAiOption } from '@/services/api/contract';
 import { AppText, Banner, Button, Screen } from '@/ui';
@@ -17,6 +17,7 @@ import {
   providersOf,
   removeAccount,
   setChatMachine,
+  setCodexAutoApprove,
   setModel,
   type ModelDraft,
   type Provider,
@@ -100,6 +101,14 @@ export function ProjectAiView({ projectId }: { projectId: string }) {
     return o ? [o] : [];
   });
   const others = available.filter((o) => !draft?.accounts.includes(o.id));
+  // TER-1231: turning the Codex option on asks first; off goes straight to the draft
+  const toggleCodexAuto = (on: boolean) => {
+    if (!on) return edit((d) => setCodexAutoApprove(d, false));
+    Alert.alert(PROJECT_AI_MSG.codexAutoConfirm, undefined, [
+      { text: t('Cancelar'), style: 'cancel' },
+      { text: PROJECT_AI_MSG.codexAutoConfirmButton, style: 'destructive', onPress: () => edit((d) => setCodexAutoApprove(d, true)) },
+    ]);
+  };
 
   return (
     <Screen scroll>
@@ -158,6 +167,15 @@ export function ProjectAiView({ projectId }: { projectId: string }) {
             {providersOf(available).map((provider) => (
               <ModelChoice key={provider} provider={provider} model={draft.models[provider]} onChange={(patch) => edit((d) => setModel(d, provider, patch))} />
             ))}
+            {providersOf(available).includes('chatgpt') || draft.codexAutoApprove ? (
+              <View className="gap-2">
+                <View className="flex-row items-center justify-between gap-2">
+                  <AppText className="flex-1">{PROJECT_AI_MSG.codexAuto}</AppText>
+                  <Switch accessibilityLabel={PROJECT_AI_MSG.codexAuto} value={draft.codexAutoApprove} onValueChange={toggleCodexAuto} />
+                </View>
+                <AppText variant="muted">{PROJECT_AI_MSG.codexAutoHint}</AppText>
+              </View>
+            ) : null}
             {saveError ? <Banner tone="danger" text={saveError} /> : null}
             {notice ? <AppText variant="muted">{notice}</AppText> : null}
             <Button label={t('Salvar')} onPress={() => void save()} disabled={!canSave} loading={saving} />

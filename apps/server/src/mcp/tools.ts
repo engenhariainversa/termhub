@@ -6,7 +6,7 @@ import type { Action, Resource } from '../auth/permissions.js';
 import type { ApiTokenScope } from '../auth/api-tokens.js';
 import type { ControlContext } from '../control/context.js';
 import { setChatAccount } from '../control/chat-account.js';
-import { TAB_TOKEN_TOOLS } from './tab-token.js';
+import { TAB_GATED_TOOLS, TAB_TOKEN_TOOLS } from './tab-token.js';
 import { listProjectGroups } from '../control/groups.js';
 import { find, listAiAccounts, listMachines, listProjects, listTabs } from '../control/inventory.js';
 import { setAccountExclusive } from '../control/account-exclusive.js';
@@ -80,6 +80,8 @@ export interface ToolDef {
   /** how the refusal names the grant when `allowedIf` is set (after "da permissão ") */
   grantText?: string;
   input: ZodRawShape;
+  /** What an agent tab's token reads instead of `description` (TER-1231), when the tool works differently there. */
+  tabDescription?: string;
   /** Refuse unknown arguments instead of stripping them — for a tool where a stray argument (a pasted
    * token, say) must never be accepted, stored on the chat action or shown on its card. */
   strict?: true;
@@ -179,7 +181,7 @@ export const TOOLS: ToolDef[] = [
   {
     name: 'get_project_ai_setup',
     description:
-      "Read a project's Setup \"AI accounts and model\": accounts (Claude and Codex) in the project's order — position, id, label, provider, machine (id, name, online), default (the machine's own login), exclusive_project, usable (false: listed but skipped everywhere — exclusive to another project, or its machine unlinked), limited_until (Claude: the project chat leaves the account aside until then, after it met its usage limit) and usage (plan and every window with utilization 0..100 and resets_at; model names a window that caps one family only, e.g. fable) —, available (accounts of the project's linked machines it could add), models (the default model per CLI; null = the CLI's own) chat_machine (the project's concierge machine, or null = automatic) and concierge: the account, machine and model the project's chat answers on now, reason and text (why). Among the listed Claude accounts whose machine is online and that have not met their limit, the project's chat runs on the one the person picked for the conversation (set_chat_account), else the first on the concierge machine, else the first of the list.",
+      "Read a project's Setup \"AI accounts and model\": accounts (Claude and Codex) in the project's order — position, id, label, provider, machine (id, name, online), default (the machine's own login), exclusive_project, usable (false: listed but skipped everywhere — exclusive to another project, or its machine unlinked), limited_until (Claude: the project chat leaves the account aside until then, after it met its usage limit) and usage (plan and every window with utilization 0..100 and resets_at; model names a window that caps one family only, e.g. fable) —, available (accounts of the project's linked machines it could add), models (the default model per CLI; null = the CLI's own), codex_auto_approve (true: the project's Codex tabs start with no approval prompt, writes limited to the workspace), chat_machine (the project's concierge machine, or null = automatic) and concierge: the account, machine and model the project's chat answers on now, reason and text (why). Among the listed Claude accounts whose machine is online and that have not met their limit, the project's chat runs on the one the person picked for the conversation (set_chat_account), else the first on the concierge machine, else the first of the list.",
     scope: 'read', resource: 'projects', action: 'read',
     input: { project_id: id },
     run: (ctx, a) => getProjectAiSetup(ctx, a as { project_id: string }),
@@ -187,7 +189,7 @@ export const TOOLS: ToolDef[] = [
   {
     name: 'set_project_ai_setup',
     description:
-      "Change a project's Setup \"AI accounts and model\" (the project's chat, start_agent and automatic work follow it). accounts: the whole order of ai_accounts ids (replaces it); remove: ids to drop; add: ids appended at the end; chat_machine_id: the project's concierge machine (a linked machine: the project's chat runs there on its listed accounts, in order, and falls back to the automatic order when it is offline or out of room; null = automatic); models: { claude, chatgpt } default model per CLI (an alias like opus or sonnet for Claude; null = the CLI's own); a key left out keeps its value. The account changes apply in that order. To move one conversation only, use set_chat_account instead. Accounts must be Claude or Codex logins on a machine linked to the project; an account exclusive to another project is refused. Without confirm: true nothing is saved: the answer has before and after (confirm_required: true) — show them to the person, then repeat the same call with confirm: true, which asks the person on a card. Agent tabs cannot call it.",
+      "Change a project's Setup \"AI accounts and model\" (the project's chat, start_agent and automatic work follow it). accounts: the whole order of ai_accounts ids (replaces it); remove: ids to drop; add: ids appended at the end; chat_machine_id: the project's concierge machine (a linked machine: the project's chat runs there on its listed accounts, in order, and falls back to the automatic order when it is offline or out of room; null = automatic); models: { claude, chatgpt } default model per CLI (an alias like opus or sonnet for Claude; null = the CLI's own); codex_auto_approve: true starts the project's Codex tabs with no approval prompt and writes limited to the workspace (codex -a never -s workspace-write), false makes them ask again — only when the person asks for it; it applies to Codex tabs started from then on (a tab already open keeps its mode: to change it there, send_input \"/approvals\" to it with the person's on_behalf_of); a key left out keeps its value. The account changes apply in that order. To move one conversation only, use set_chat_account instead. Accounts must be Claude or Codex logins on a machine linked to the project; an account exclusive to another project is refused. Without confirm: true nothing is saved: the answer has before and after (confirm_required: true) — show them to the person, then repeat the same call with confirm: true, which asks the person on a card. Agent tabs cannot call it.",
     scope: 'terminals', resource: 'projects', action: 'update',
     strict: true,
     input: {
@@ -197,6 +199,7 @@ export const TOOLS: ToolDef[] = [
       remove: z.array(id).max(20).optional(),
       chat_machine_id: id.nullable().optional(),
       models: z.object({ claude: z.string().trim().regex(MODEL_RE).nullable().optional(), chatgpt: z.string().trim().regex(MODEL_RE).nullable().optional() }).strict().optional(),
+      codex_auto_approve: z.boolean().optional(),
       confirm: z.boolean().optional(),
     },
     run: (ctx, a) => setProjectAiSetup(ctx, a as unknown as SetProjectAiInput),
@@ -958,6 +961,7 @@ export const TOOLS: ToolDef[] = [
       number: z.string().trim().min(1).max(40).optional(),
       on_behalf_of: z.array(z.string().regex(/^message:[a-z0-9]{1,64}$/)).min(1).max(3).optional(),
     },
+    tabDescription: `Send a WhatsApp message through the person's own Evolution instance (Configurações → WhatsApp). Without group or number it goes to the person's own number; group: a group's exact name or its id (…@g.us, from list_whatsapp_groups); number: a contact's number with country code and area code (5562999998888). At most one of them. text: plain text in the person's language (max ${WHATSAPP_TOOL_TEXT_MAX} chars; *bold* and _italic_ work), never secrets, tokens or terminal output. Only when the person asked for it. It goes through the person's chat: unless they authorized it, a confirmation card appears in the project's chat with the destination and the text, and termhub sends it when they approve — the answer is then CONFIRMATION_PENDING: do not call again, tell the person it waits on the card in the project's chat and go on with your work. It leaves without a card when (1) on_behalf_of carries the refs (message:…) the termhub origin note gives for the person's own chat message that asks for this send, at most 24 h old, from this project's chat — quote only a message that really asks for it; or (2) the person turned on "send without confirmation" in Configurações → WhatsApp for that destination. Either way at most ${WHATSAPP_WITHOUT_CARD_BUDGET} an hour leave without a card, and each send is written to the chat's security trail. Never ask the person to authorize just to skip the card. Not available in a tab running automatic work.`,
     run: (ctx, a) => sendWhatsapp(ctx, a as { text: string; group?: string; number?: string; on_behalf_of?: string[] }),
   },
   {
@@ -1157,7 +1161,9 @@ export async function allowedTools(ctx: ControlContext, scopes: readonly ApiToke
   const out: ToolDef[] = [];
   // A tab token sees only its fixed allowlist (TER-212 D2), still intersected with scopes and grants.
   const tabOnly: readonly string[] | null = ctx.token?.tab ? TAB_TOKEN_TOOLS : null;
-  for (const t of TOOLS) if ((!tabOnly || tabOnly.includes(t.name)) && scopes.includes(t.scope) && (await (t.allowedIf ? t.allowedIf(ctx) : ctx.can(t.resource, t.action)))) out.push(t);
+  // TER-1231: a tab's gated tools are always mediated by the chat's gate, so its `read` scope is enough for them.
+  const scopeOk = (t: ToolDef) => scopes.includes(t.scope) || (!!tabOnly && TAB_GATED_TOOLS.includes(t.name) && scopes.includes('read'));
+  for (const t of TOOLS) if ((!tabOnly || tabOnly.includes(t.name)) && scopeOk(t) && (await (t.allowedIf ? t.allowedIf(ctx) : ctx.can(t.resource, t.action)))) out.push(t);
   return out;
 }
 
