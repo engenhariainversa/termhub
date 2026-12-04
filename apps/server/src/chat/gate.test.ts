@@ -67,6 +67,10 @@ it('TER-1171: list_gc_candidates and a dry run_gc only read; a real run_gc is th
   expect(actionClass('run_gc', {})).toBe('read');
   expect(actionClass('run_gc', { dry_run: true })).toBe('read');
   expect(actionClass('run_gc', { dry_run: false })).toBe('irreversible');
+  // TER-1232: reading the project's settings is a read; changing them asks the person
+  expect(actionClass('set_tab_gc', { project_id: 'p1' })).toBe('read');
+  expect(actionClass('set_tab_gc', { project_id: 'p1', close_stale_card: true })).toBe('write');
+  expect(actionClass('set_tab_gc', { project_id: 'p1', close_stale_card: false })).toBe('write');
 });
 
 it('pause_automation is the brake: self-mediated alone, a write with interrupt (it sends Escape); resume asks', () => {

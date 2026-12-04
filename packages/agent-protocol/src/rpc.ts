@@ -162,7 +162,12 @@ export const REPO_DESCRIPTION_MAX_CHARS = 200;
 
 export const RPC = {
   'tmux.list': def(z.object({}), z.object({ sessions: z.array(sessionName) })),
-  'tmux.kill': def(z.object({ session: sessionName }), z.object({ killed: z.boolean() })),
+  /**
+   * `tree` (TER-1232, agent 0.40.0): also end what the session's panes started outside their foreground
+   * process group (`buildKillSessionTreeScript`); `reaped` says how many such processes were signalled. An
+   * older agent strips the param and only kills the session, with no `reaped` in the result.
+   */
+  'tmux.kill': def(z.object({ session: sessionName, tree: z.boolean().optional() }), z.object({ killed: z.boolean(), reaped: z.number().int().nonnegative().optional() })),
   /**
    * `escapes`: keep the SGR attributes (`capture-pane -e`) so the server can tell dimmed text from typed
    * text (since agent 0.5.2). An older agent strips the unknown param and answers plain text with no

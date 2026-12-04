@@ -119,7 +119,7 @@ describe('runTabGc (TER-1171): grace period', () => {
   });
 
   it('collects once the grace period is over and nothing changed: archive with the last answer, close, event', async () => {
-    const { repos, deps, closeTab, tabGc } = setup([gcTab({ gc_warned_at: at(31 * MIN), gc_warned_state_at: at(30 * HOUR), task: { id: 'c1', ref_number: 7, status: 'done' } })]);
+    const { repos, deps, closeTab, tabGc } = setup([gcTab({ gc_warned_at: at(31 * MIN), gc_warned_state_at: at(30 * HOUR), task: { id: 'c1', ref_number: 7, status: 'done', waiting: false } })]);
     const r = await runTabGc(repos, log() as never, { mode: 'live', now: NOW }, deps);
     expect(r).toMatchObject({ collected: 1 });
     expect(closeTab.mock.calls.map((c) => (c as unknown[])[1])).toEqual(['t1']);
@@ -169,9 +169,31 @@ describe('runTabGc (TER-1171): what is never closed', () => {
     expect(kinds()).toEqual([]);
   });
 
-  it('finished with its card in doing: kept', async () => {
-    const { repos, deps } = setup([gcTab({ task: { id: 'c1', ref_number: 7, status: 'doing' }, state_at: at(300 * HOUR) })]);
-    expect((await runTabGc(repos, log() as never, { mode: 'live', now: NOW }, deps)).items[0]).toMatchObject({ step: 'keep', reason: 'card_in_progress' });
+  it('finished with its card in doing: kept, then flagged as stale past stale_card_hours', async () => {
+    const doing = { id: 'c1', ref_number: 7, status: 'doing' as const, waiting: false };
+    const a = setup([gcTab({ task: doing, state_at: at(10 * HOUR), last_event_at: at(10 * HOUR) })]);
+    expect((await runTabGc(a.repos, log() as never, { mode: 'live', now: NOW }, a.deps)).items[0]).toMatchObject({ step: 'keep', reason: 'card_in_progress' });
+    const b = setup([gcTab({ task: doing, state_at: at(300 * HOUR), last_event_at: at(300 * HOUR) })]);
+    const r = await runTabGc(b.repos, log() as never, { mode: 'live', now: NOW }, b.deps);
+    expect(r.items[0]).toMatchObject({ step: 'keep', reason: 'card_stale', rest_hours: 300, task_id: 'c1' });
+    expect(b.closeTab).not.toHaveBeenCalled();
+    expect(kinds()).toEqual([]);
+  });
+
+  it('TER-1232: a project that opted in (close_stale_card) warns, then collects the stale tab of a card in doing', async () => {
+    const doing = { id: 'c1', ref_number: 7, status: 'doing' as const, waiting: false };
+    const a = setup([gcTab({ task: doing, state_at: at(30 * HOUR) })], { projectLevel: { close_stale_card: true } });
+    expect((await runTabGc(a.repos, log() as never, { mode: 'live', now: NOW }, a.deps)).items[0]).toMatchObject({ step: 'warn', reason: 'card_stale', rest_hours: 30 });
+    expect(payloadOf()).toMatchObject({ reason: 'card_stale' });
+    const b = setup([gcTab({ task: doing, state_at: at(30 * HOUR), gc_warned_at: at(31 * MIN), gc_warned_state_at: at(30 * HOUR) })], { projectLevel: { close_stale_card: true } });
+    expect((await runTabGc(b.repos, log() as never, { mode: 'live', now: NOW }, b.deps)).items[0]).toMatchObject({ step: 'collect', reason: 'card_stale' });
+    expect(b.closeTab).toHaveBeenCalledTimes(1);
+    expect(b.tabGc.archive).toHaveBeenCalledWith(expect.objectContaining({ task_id: 'c1', reason: 'card_stale', last_answer: 'Pronto: PR aberto.' }));
+  });
+
+  it('TER-1232: a card moved to an "aguardando" column lets its tab follow the idle rule', async () => {
+    const { repos, deps } = setup([gcTab({ task: { id: 'c1', ref_number: 7, status: 'doing', waiting: true } })]);
+    expect((await runTabGc(repos, log() as never, { mode: 'live', now: NOW }, deps)).items[0]).toMatchObject({ step: 'warn', reason: 'idle' });
   });
 
   it('touches nothing on an offline machine, not even a tab whose session it cannot see', async () => {

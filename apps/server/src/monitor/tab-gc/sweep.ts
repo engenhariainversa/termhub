@@ -229,6 +229,7 @@ async function handleTab(repos: Repositories, log: Log, deps: TabGcDeps, cache: 
     rateLimited: !!tab.rate_limited_at,
     state: tab.state,
     cardStatus: tab.task?.status ?? null,
+    cardWaiting: tab.task?.waiting ?? false,
     stateAt: ms(tab.state_at),
     lastEventAt: ms(tab.last_event_at),
     resetAt: ms(tab.gc_reset_at),

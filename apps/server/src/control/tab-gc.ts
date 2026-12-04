@@ -1,6 +1,7 @@
 import { tk } from '../i18n/index.js';
 import { isEnabled } from '../features/flags.js';
 import { runTabGc, type GcItem, type GcMode } from '../monitor/tab-gc/sweep.js';
+import { parseLevel, resolveGcConfig, TAB_GC_FIELDS, tabGcLevelSchema, type TabGcField, type TabGcLevel } from '../monitor/tab-gc/config.js';
 import { ControlError, type ControlContext } from './context.js';
 
 /*
@@ -63,4 +64,28 @@ export async function runGc(ctx: ControlContext, input: { project_id?: string; m
     removed: r.removed,
     acted: r.items.filter((i) => i.step !== 'keep').map(view),
   };
+}
+
+export type SetTabGcInput = { project_id: string } & Partial<Record<TabGcField, unknown>>;
+
+/**
+ * `set_tab_gc` (TER-1232): reads the project's own tab collector settings, or changes the fields given (each
+ * checked like the stored level; `max_agent_tabs: null` = no cap at this level). Answers the project's level
+ * and what holds for the tabs of the project (its owner's level under it; a machine's own level, if
+ * any, still wins per tab). No flag needed: the settings wait for `tab_gc` like the rest of the level.
+ */
+export async function setTabGc(ctx: ControlContext, input: SetTabGcInput) {
+  const { project } = await ctx.scoped.project(input.project_id);
+  const setup = await ctx.repos.projectSetup.get(project.id);
+  const stored = parseLevel(setup.data.tab_gc ?? null);
+  const patch: Record<string, unknown> = {};
+  for (const k of TAB_GC_FIELDS) if (input[k] !== undefined) patch[k] = input[k];
+  const changed = Object.keys(patch);
+  let level: TabGcLevel = stored;
+  if (changed.length) {
+    level = tabGcLevelSchema.parse({ ...stored, ...patch });
+    await ctx.repos.projectSetup.save(project.id, { ...setup.data, tab_gc: level });
+  }
+  const user = await ctx.repos.tabGc.userLevel(project.owner_id ?? ctx.scope.user.id).catch(() => null);
+  return { project_id: project.id, level, effective: resolveGcConfig({ user, project: level }), changed };
 }

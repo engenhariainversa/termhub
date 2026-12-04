@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { RpcParams, RpcResult } from '@termhub/agent-protocol';
-import { buildPaneForegroundScript, buildScrollScript, parsePaneForeground, shellQuote } from '@termhub/machine-ops';
+import { buildKillSessionTreeScript, buildPaneForegroundScript, buildScrollScript, parseKillSessionTree, parsePaneForeground, shellQuote } from '@termhub/machine-ops';
 import { RpcFailure, run, sh, tmuxPath, type RunResult } from '../exec.js';
 
 /** Pause between the typed text and the Enter that submits it (same value the server used before). */
@@ -34,6 +34,13 @@ export async function list(_params: RpcParams<'tmux.list'>): Promise<RpcResult<'
 }
 
 export async function kill(params: RpcParams<'tmux.kill'>): Promise<RpcResult<'tmux.kill'>> {
+  if (params.tree) {
+    // TER-1232: the session and every process its panes started (a background job of the agent, too)
+    const r = await sh(buildKillSessionTreeScript(params.session, shellQuote(tmuxPath())), { timeoutMs: 15_000 });
+    const failure = processFailure(r);
+    if (failure) throw failure;
+    return { killed: r.code === 0, reaped: parseKillSessionTree(r.stdout) ?? 0 };
+  }
   const r = await run(tmuxPath(), ['kill-session', '-t', `=${params.session}`]);
   const failure = processFailure(r);
   if (failure) throw failure;

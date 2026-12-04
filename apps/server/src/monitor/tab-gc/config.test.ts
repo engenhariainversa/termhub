@@ -18,6 +18,13 @@ describe('resolveGcConfig (TER-1171)', () => {
     expect(c).toMatchObject({ idle_hours: 8, error_hours: 12, grace_minutes: 60, max_agent_tabs: 10 });
   });
 
+  it('TER-1232: stale card hours and the opt-in close resolve like the numbers, off by default', () => {
+    expect(TAB_GC_DEFAULTS).toMatchObject({ stale_card_hours: 24, close_stale_card: false });
+    expect(resolveGcConfig({ project: { close_stale_card: true, stale_card_hours: 12 } })).toMatchObject({ close_stale_card: true, stale_card_hours: 12 });
+    expect(resolveGcConfig({ user: { close_stale_card: true }, machine: { close_stale_card: false } }).close_stale_card).toBe(false);
+    expect(parseLevel({ stale_card_hours: 1, close_stale_card: 'yes' })).toEqual({});
+  });
+
   it('a level may say "no cap" over a lower one', () => {
     expect(resolveGcConfig({ user: { max_agent_tabs: 5 }, machine: { max_agent_tabs: null } }).max_agent_tabs).toBeNull();
   });

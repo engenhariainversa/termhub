@@ -17,6 +17,7 @@ const SIGNALS: { key: HealthSignal; label: string; light?: boolean }[] = [
   { key: 'machine_offline', label: tk('Máquina offline com trabalho do projeto'), light: true },
   { key: 'agent_exited', label: tk('Agente fora do ar em aba ligada a card ou acompanhada pelo chat'), light: true },
   { key: 'approval_stalled', label: tk('Confirmação do chat sem resposta (acorda o chat uma vez para achar outro caminho ou te avisar)'), light: true },
+  { key: 'tab_stale_card', label: tk('Aba de agente parada com o card ainda em andamento (sugere mover o card ou fechar a aba)'), light: true },
 ];
 
 /**

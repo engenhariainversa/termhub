@@ -25,6 +25,7 @@ const TEXT: Record<HealthSignal, string> = {
   done_unmerged: tk('Card {{label}} em Feito com o PR {{pr}} ainda aberto há {{duration}}'),
   agent_exited: tk('Agente da aba {{label}} fora do ar há {{duration}}'),
   approval_stalled: tk('Confirmação do chat sem resposta há {{duration}}: {{label}}'),
+  tab_stale_card: tk('Aba {{label}} parada há {{duration}} com o card {{ref}} ainda em andamento'),
 };
 const TAB_BACKGROUND_QUIET = tk('Aba {{label}} esperando trabalho em segundo plano sem nenhum evento há {{duration}}');
 const BASE_PENDING = tk('Branch base {{label}} com a CI sem terminar há {{duration}}');
@@ -50,6 +51,7 @@ export const SIGNAL_NAME: Record<HealthSignal, string> = {
   done_unmerged: tk('Card em Feito com PR não mesclado'),
   agent_exited: tk('Agente fora do ar em aba acompanhada'),
   approval_stalled: tk('Confirmação do chat sem resposta'),
+  tab_stale_card: tk('Aba parada com card em andamento'),
 };
 
 /** "45 min", "3 h", "2 d". */
@@ -110,6 +112,7 @@ const HINT: Record<HealthSignal, string> = {
   done_unmerged: 'o card está em Feito mas o PR não foi mesclado: veja o PR (CI vermelha, conflito, aprovação); se o trabalho não acabou, mova o card de volta para Em andamento, senão a pessoa mescla ou fecha o PR',
   agent_exited: 'o terminal da aba voltou ao shell: o que for mandado a ela não chega a nenhum agente; conte à pessoa, que retoma pelo card de agente encerrado, ou start_agent no card se o trabalho não acabou',
   approval_stalled: 'o card de confirmação acima (action_id) espera a pessoa e o que você prometeu depende dele; não repita a mesma chamada (ela só traz o card de volta). Tente um caminho que não peça confirmação: a mesma leitura na forma simples da lista padrão (sem clear, pipe ou ;, use lines do run_command), ou peça a um agente numa aba do projeto que leia (send_input). Se nenhum servir, notify com level needs_you uma vez, dizendo o que está travado e o que a pessoa precisa aprovar',
+  tab_stale_card: 'o agente terminou e o card segue em Fazendo: read_last_answer na aba diz se o trabalho acabou. Acabou: sugira à pessoa mover o card para a coluna aguardando (validação) ou Feito, ou fechar a aba (o coletor guarda a última resposta e a sessão pode ser retomada). Não acabou: mande a aba seguir. Para fechar sozinho nesse caso, o projeto liga close_stale_card no coletor de abas (set_tab_gc)',
 };
 
 const q = (v: unknown): string => `«${sanitisePromptText(str(v)).slice(0, 200)}»`;

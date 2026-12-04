@@ -13,7 +13,8 @@ import { setAccountExclusive } from '../control/account-exclusive.js';
 import { getProjectAiSetup, setProjectAiSetup, unstickProjectChat, type SetProjectAiInput } from '../control/project-ai.js';
 import { startAiLogin, submitAiLogin } from '../control/ai-login.js';
 import { ANSWER_DEFAULT_CHARS, ANSWER_MAX_CHARS, readLastAnswer, readScreen, SCREEN_MAX_LINES, WAIT_MAX_SECONDS, waitForState } from '../control/screen.js';
-import { listGcCandidates, runGc } from '../control/tab-gc.js';
+import { listGcCandidates, runGc, setTabGc, type SetTabGcInput } from '../control/tab-gc.js';
+import { TAB_GC_LIMITS } from '../monitor/tab-gc/config.js';
 import { closeTab, INPUT_MAX_CHARS, openTab, runCommand, RUN_MAX_SECONDS, sendInput, sendKey } from '../control/terminals.js';
 import { linkProjectMachine, PROJECT_CWD, setProjectMachineCwd, unlinkProjectMachine } from '../control/project-links.js';
 import { createProject, type CreateProjectInput } from '../control/projects.js';
@@ -410,7 +411,7 @@ export const TOOLS: ToolDef[] = [
   {
     name: 'list_gc_candidates',
     description:
-      "The agent tab collector (TER-1171, feature tab_gc): what it would do now with each agent tab of the person's (or of project_id / machine_id) and why. action: warn (it would warn now and close after the grace period, closes_at), warned (warned, closes at closes_at unless it gets active or the person keeps it), collect (it would close it now), remove (its tmux session no longer exists: removed at once). reason: idle (finished/idle past X hours, card done or none), error (in error past Y hours), over_cap / no_room (the machine holds too many agent tabs or is short of room), session_gone; with all: true also the kept tabs, with why (busy, needs_you, run_active, card_in_progress, pinned, recent, not_quiet, machine_offline, rate_limited, disabled). live: false = the collector is in its test week (dry run: it closes nothing). Writes nothing.",
+      "The agent tab collector (TER-1171, feature tab_gc): what it would do now with each agent tab of the person's (or of project_id / machine_id) and why. action: warn (it would warn now and close after the grace period, closes_at), warned (warned, closes at closes_at unless it gets active or the person keeps it), collect (it would close it now), remove (its tmux session no longer exists: removed at once). reason: idle (finished/idle past X hours, card done, in an \"aguardando\" column or none), error (in error past Y hours), over_cap / no_room (the machine holds too many agent tabs or is short of room), card_stale (finished/idle past stale_card_hours with its card still in doing: kept and flagged, or collected when the project turned close_stale_card on — then suggest moving the card to its \"aguardando\" column or to done, or closing the tab: its last answer is kept), session_gone; with all: true also the kept tabs, with why (busy, needs_you, run_active, card_in_progress, card_stale, pinned, recent, not_quiet, machine_offline, rate_limited, disabled). live: false = the collector is in its test week (dry run: it closes nothing). Writes nothing.",
     scope: 'read', resource: 'terminals', action: 'read',
     input: { project_id: id.optional(), machine_id: id.optional(), all: z.boolean().optional() },
     run: (ctx, a) => listGcCandidates(ctx, a as { project_id?: string; machine_id?: string; all?: boolean }),
@@ -418,10 +419,27 @@ export const TOOLS: ToolDef[] = [
   {
     name: 'run_gc',
     description:
-      "Run one pass of the agent tab collector now (TER-1171, feature tab_gc) over the person's tabs, or project_id / machine_id. dry_run (default true) answers what the pass would do and writes nothing. dry_run: false warns, keeps and closes for real (same rules and 30-minute warning as the scheduled pass, never a tab working, waiting on the person, running an automatic run, with its card in doing, or pinned); it needs the tab_gc_live feature (else TAB_GC_NOT_LIVE) and, in the chat, the person's confirmation.",
+      "Run one pass of the agent tab collector now (TER-1171, feature tab_gc) over the person's tabs, or project_id / machine_id. dry_run (default true) answers what the pass would do and writes nothing. dry_run: false warns, keeps and closes for real (same rules and 30-minute warning as the scheduled pass, never a tab working, waiting on the person, running an automatic run, pinned, or with its card in doing unless the project turned close_stale_card on and it rested past stale_card_hours); it needs the tab_gc_live feature (else TAB_GC_NOT_LIVE) and, in the chat, the person's confirmation.",
     scope: 'terminals', resource: 'terminals', action: 'write',
     input: { project_id: id.optional(), machine_id: id.optional(), dry_run: z.boolean().optional() },
     run: (ctx, a) => runGc(ctx, a as { project_id?: string; machine_id?: string; dry_run?: boolean }),
+  },
+  {
+    name: 'set_tab_gc',
+    description:
+      "Read or change a project's own settings of the agent tab collector (TER-1171/TER-1232). With only project_id it reads. Fields left out keep their value: enabled (false turns the collector off for the project), idle_hours (X, 2-720), error_hours (Y, 1-720), grace_minutes (the warning before a close, 10-240), max_agent_tabs (1-200, null = no cap at this level), stale_card_hours (2-720, default 24: how long a finished/idle tab whose card is still in doing rests before it is stale) and close_stale_card (default false: true lets the collector close such a stale tab by itself, after the usual warning, keeping its last answer; false only flags it to the health watcher). Answers the project's level, what holds for its tabs (effective; a machine's own level still wins per tab) and which fields changed. In the chat a change is the person's card.",
+    scope: 'terminals', resource: 'projects', action: 'update',
+    input: {
+      project_id: id,
+      enabled: z.boolean().optional(),
+      idle_hours: z.number().int().min(TAB_GC_LIMITS.idle_hours.min).max(TAB_GC_LIMITS.idle_hours.max).optional(),
+      error_hours: z.number().int().min(TAB_GC_LIMITS.error_hours.min).max(TAB_GC_LIMITS.error_hours.max).optional(),
+      grace_minutes: z.number().int().min(TAB_GC_LIMITS.grace_minutes.min).max(TAB_GC_LIMITS.grace_minutes.max).optional(),
+      max_agent_tabs: z.number().int().min(TAB_GC_LIMITS.max_agent_tabs.min).max(TAB_GC_LIMITS.max_agent_tabs.max).nullable().optional(),
+      stale_card_hours: z.number().int().min(TAB_GC_LIMITS.stale_card_hours.min).max(TAB_GC_LIMITS.stale_card_hours.max).optional(),
+      close_stale_card: z.boolean().optional(),
+    },
+    run: (ctx, a) => setTabGc(ctx, a as SetTabGcInput),
   },
   {
     name: 'create_project',
@@ -506,7 +524,7 @@ export const TOOLS: ToolDef[] = [
   {
     name: 'get_project_health',
     description:
-      "The project's open health alerts (TER-1121): stalled work termhub's watcher noticed on its own, oldest first. Each has its signal (pr_ready: a green PR left unmerged, with why it waits; base_red: the base branch red or never finishing; queue_stalled: automatic cards in todo and none started; tab_stuck: a tab working with no event; tab_waiting: a tab waiting on a question, a permission, the folder trust or a login; card_orphan: a card in doing with no tab nor run; run_blocked: a run escalated or blocked with no answer; machine_offline: a machine holding the project's work is offline; delivery_failed: the last merge's deploy or release failed; agent_outdated: a machine's agent below the minimum; epic_zombie: an automatic epic in doing with no card in progress nor PR; done_unmerged: a card in done whose PR is still open; agent_exited: the agent of a tab a card in doing points at, or a watch follows, exited — its terminal is back at the shell), level (needs_you = only the person can act; concierge = you may resolve it), the pt-BR text, a url when there is one, the subject's id (tab, card, run or machine), since when and whether the chat was already woken about it. An alert closes by itself once the sign is gone. waiting lists the cards in the project's \"aguardando\" columns (TER-1134: waiting on a person or a third party, never alerted): ref, title, column, note (the \"O que falta: …\" line of the description, null without one) and since.",
+      "The project's open health alerts (TER-1121): stalled work termhub's watcher noticed on its own, oldest first. Each has its signal (pr_ready: a green PR left unmerged, with why it waits; base_red: the base branch red or never finishing; queue_stalled: automatic cards in todo and none started; tab_stuck: a tab working with no event; tab_waiting: a tab waiting on a question, a permission, the folder trust or a login; card_orphan: a card in doing with no tab nor run; run_blocked: a run escalated or blocked with no answer; machine_offline: a machine holding the project's work is offline; delivery_failed: the last merge's deploy or release failed; agent_outdated: a machine's agent below the minimum; epic_zombie: an automatic epic in doing with no card in progress nor PR; done_unmerged: a card in done whose PR is still open; agent_exited: the agent of a tab a card in doing points at, or a watch follows, exited — its terminal is back at the shell; tab_stale_card: a tab finished or idle for long while its card is still in doing — suggest moving the card to its \"aguardando\" column or to done, or closing the tab, whose last answer the collector keeps), level (needs_you = only the person can act; concierge = you may resolve it), the pt-BR text, a url when there is one, the subject's id (tab, card, run or machine), since when and whether the chat was already woken about it. An alert closes by itself once the sign is gone. waiting lists the cards in the project's \"aguardando\" columns (TER-1134: waiting on a person or a third party, never alerted): ref, title, column, note (the \"O que falta: …\" line of the description, null without one) and since.",
     scope: 'read', resource: 'tasks', action: 'read',
     input: { project_id: id },
     run: (ctx, a) => projectHealth(ctx, (a as { project_id: string }).project_id),

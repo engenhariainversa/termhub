@@ -11,7 +11,7 @@ vi.mock('node:crypto', async (importOriginal) => {
   return { ...actual, randomUUID: () => 'fixed-uuid' };
 });
 
-import { buildPaneForegroundScript, buildScrollScript, shellQuote } from '@termhub/machine-ops';
+import { buildKillSessionTreeScript, buildPaneForegroundScript, buildScrollScript, shellQuote } from '@termhub/machine-ops';
 import { capture, ensure, foreground, kill, list, scroll, sendKey, sendText } from './tmux.js';
 
 beforeEach(() => {
@@ -64,6 +64,17 @@ describe('tmux rpc handlers', () => {
   it('tmux.kill reports killed:false on a non-zero exit (no such session)', async () => {
     run.mockResolvedValue({ code: 1, stdout: '', stderr: "can't find session", timedOut: false });
     await expect(kill({ session: 'th-a' })).resolves.toEqual({ killed: false });
+  });
+
+  it('tmux.kill with tree (TER-1232) runs the kill-tree script and reports what it reaped', async () => {
+    sh.mockResolvedValue({ code: 0, stdout: 'reaped=2\n', stderr: '', timedOut: false });
+    await expect(kill({ session: 'th-a', tree: true })).resolves.toEqual({ killed: true, reaped: 2 });
+    expect(sh).toHaveBeenCalledWith(buildKillSessionTreeScript('th-a', shellQuote('tmux')), { timeoutMs: 15_000 });
+    expect(run).not.toHaveBeenCalled();
+    sh.mockResolvedValue({ code: 1, stdout: 'reaped=0\n', stderr: '', timedOut: false });
+    await expect(kill({ session: 'th-a', tree: true })).resolves.toEqual({ killed: false, reaped: 0 });
+    sh.mockResolvedValue({ code: null, stdout: '', stderr: '', timedOut: true });
+    await expect(kill({ session: 'th-a', tree: true })).rejects.toMatchObject({ code: 'timeout' });
   });
 
   it('tmux.capture uses -S -<lines> and =session, returning stdout as text', async () => {
