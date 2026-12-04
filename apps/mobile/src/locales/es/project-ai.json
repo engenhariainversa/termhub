@@ -22,5 +22,9 @@
   "Salvar": "Guardar",
   "Máquina do concierge": "Máquina del concierge",
   "Automática": "Automática",
-  "O chat do projeto roda nessa máquina, com as contas dela na ordem acima. Offline ou sem conta com limite livre, ele volta para a automática.": "El chat del proyecto corre en esta máquina, con sus cuentas en el orden de arriba. Si está offline o sin cuenta con límite disponible, vuelve a la automática."
+  "O chat do projeto roda nessa máquina, com as contas dela na ordem acima. Offline ou sem conta com limite livre, ele volta para a automática.": "El chat del proyecto corre en esta máquina, con sus cuentas en el orden de arriba. Si está offline o sin cuenta con límite disponible, vuelve a la automática.",
+  "Codex roda sem pedir permissão": "Codex se ejecuta sin pedir permiso",
+  "As abas do Codex abertas pelo termhub neste projeto rodam comandos sem cards de permissão, com escrita só na pasta do projeto. Vale para as abas abertas depois de salvar.": "Las pestañas de Codex que termhub abre en este proyecto ejecutan comandos sin tarjetas de permiso, escribiendo solo dentro de la carpeta del proyecto. Vale para las pestañas abiertas después de guardar.",
+  "O Codex deste projeto passa a rodar comandos sem pedir permissão: sem cards de aprovação, com escrita só na pasta do projeto. Um comando errado roda sem ninguém conferir. Ligar?": "El Codex de este proyecto pasará a ejecutar comandos sin pedir permiso: sin tarjetas de aprobación, escribiendo solo dentro de la carpeta del proyecto. Un comando equivocado se ejecuta sin que nadie lo revise. ¿Activarlo?",
+  "Ligar a opção": "Activarla"
 }

@@ -4,12 +4,14 @@ import { readScreen } from '../control/screen.js';
 import type { ChatAction, InsertApprovedInput, InsertPendingInput } from '../db/repositories/chat-actions.js';
 import type { ChatBlock } from '../db/repositories/chat-blocks.js';
 import { chatBus } from './bus.js';
-import { applyGate } from './gate-runtime.js';
+import { applyGate, applyTabGate, runApprovedTabCard, TAB_GATE_KEY_PREFIX } from './gate-runtime.js';
+import { sendWhatsapp } from '../control/whatsapp.js';
 import { actionClass, whatsappGrantId, WHATSAPP_WITHOUT_CARD_BUDGET, type DefaultAllowKind } from './gate.js';
 import type { WhatsappSettings } from '../db/repositories/whatsapp-settings.js';
 import { type BlockKind } from './open-permissions.js';
 
 vi.mock('../control/screen.js', () => ({ readScreen: vi.fn(async () => ({ text: '$ ', lines: 40, tab_id: 't1', styled: false })) }));
+vi.mock('../control/whatsapp.js', () => ({ sendWhatsapp: vi.fn(async () => ({ sent: true })) }));
 
 const C = 'c1';
 function fakeActions() {
@@ -99,7 +101,12 @@ beforeEach(() => {
       getOrCreateForUser: vi.fn(),
       lastTypedAt: vi.fn(async () => null),
       findUserMessagesForUser: vi.fn(async (ids: string[]) => messages.filter((m) => ids.includes(m.id)).map((m) => ({ ...m, role: 'user' }))),
+      // TER-1231: c1 is the person's chat of project p1, c2 another chat of p1, c9 a chat of p2
+      findLatestActiveForProject: vi.fn(async (p: string) => (p === 'p1' ? { id: C, project_id: 'p1' } : undefined)),
+      getOrCreateForProject: vi.fn(async (_u: string, p: string) => ({ id: `new-${p}`, project_id: p })),
+      findByIdForUser: vi.fn(async (id: string) => ({ c1: { id, project_id: 'p1' }, c2: { id, project_id: 'p1' }, c9: { id, project_id: 'p2' } })[id as 'c1']),
     },
+    users: { findById: vi.fn(async (id: string) => (id === 'u1' ? { id: 'u1', name: 'Pedro', locale: 'pt-BR' } : undefined)) },
     memoryItems: {
       findManyForOwner: vi.fn(async () => []),
       findMessagesBySource: vi.fn(async (ids: string[]) => messages.filter((m) => ids.includes(m.id)).map((m) => ({ id: `mi-${m.id}`, kind: 'message', trust: 'person', source_id: m.id }))),
@@ -211,5 +218,90 @@ describe('set_whatsapp_send_without_card (TER-1228)', () => {
     flagOn = open;
     await expectAsks('set_whatsapp_send_without_card', { own_number: true });
     await expectAsks('set_whatsapp_send_without_card', { own_number: false, others: true });
+  });
+});
+
+describe('send_whatsapp from an agent tab (TER-1231)', () => {
+  const TAB = { id: 'agent', project_id: 'p1' };
+  const tabCall = (args: Record<string, unknown>, where = TAB, automatic = false) =>
+    applyTabGate({ ...ctx, token: { id: 'tabtok', scopes: ['read', 'memory'], gated: false, tab: where } } as unknown as ControlContext, where, { token: { gated: false }, tool: 'send_whatsapp', args, run }, { automatic });
+
+  beforeEach(() => {
+    vi.mocked(sendWhatsapp).mockClear();
+  });
+
+  it('asks on a card born injected in the project chat, naming the tab, and tells the tab not to repeat', async () => {
+    const out = await tabCall({ text: 'build pronto' });
+    expect(out).toMatchObject({ ok: false, code: 'CONFIRMATION_PENDING' });
+    expect((out as { message: string }).message).toContain('do not call again');
+    expect(run).not.toHaveBeenCalled();
+    expect(actions.insertPending).toHaveBeenCalledWith(expect.objectContaining({ conversation_id: C, tool: 'send_whatsapp', injected: true, tab_id: 'agent' }));
+    expect(actions.rows.at(-1)!.idempotency_key!.startsWith(TAB_GATE_KEY_PREFIX)).toBe(true);
+  });
+
+  it('opens the project chat when the person has none', async () => {
+    await tabCall({ text: 'oi' }, { id: 'other', project_id: 'p2' });
+    expect(actions.rows.at(-1)).toMatchObject({ conversation_id: 'new-p2', status: 'pending' });
+  });
+
+  it('the same request again while the card waits asks nothing new', async () => {
+    await tabCall({ text: 'oi' });
+    expect(await tabCall({ text: 'oi' })).toMatchObject({ ok: false, code: 'CONFIRMATION_WAITING' });
+    expect(actions.rows).toHaveLength(1);
+  });
+
+  it('leaves with no card under the standing switch, on the trail with the tab', async () => {
+    whatsapp = settings({ send_own_without_card: true });
+    expect(await tabCall({ text: 'lembrete' })).toEqual({ ok: true, value: { ok: 1 } });
+    expect(actions.rows.at(-1)).toMatchObject({ status: 'executed', grant_id: S, tab_id: 'agent', conversation_id: C });
+  });
+
+  it('takes the person\'s quoted order from any chat of the tab\'s project, never from another project', async () => {
+    messages.push({ id: 'msg1', created_at: now(), conversation_id: 'c2' }, { id: 'msg9', created_at: now(), conversation_id: 'c9' });
+    expect(await tabCall({ text: 'avisa', on_behalf_of: ['message:msg1'] })).toEqual({ ok: true, value: { ok: 1 } });
+    expect(actions.rows.at(-1)).toMatchObject({ grant_id: Q });
+    run.mockClear();
+    expect(await tabCall({ text: 'avisa 2', on_behalf_of: ['message:msg9'] })).toMatchObject({ code: 'CONFIRMATION_PENDING' });
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('shares the hourly brake with the chat', async () => {
+    whatsapp = settings({ send_own_without_card: true });
+    for (let i = 0; i < WHATSAPP_WITHOUT_CARD_BUDGET; i++) expect(await call('send_whatsapp', { text: `m${i}` })).toEqual({ ok: true, value: { ok: 1 } });
+    expect(await tabCall({ text: 'one more' })).toMatchObject({ code: 'CONFIRMATION_PENDING' });
+  });
+
+  it('refuses a tab running automatic work, asking nothing', async () => {
+    expect(await tabCall({ text: 'oi' }, TAB, true)).toMatchObject({ ok: false, code: 'NOT_FOR_AUTOMATION' });
+    expect(actions.rows).toHaveLength(0);
+  });
+
+  it('on approval the server sends it once, as the person; the concierge\'s own cards are left alone', async () => {
+    await tabCall({ text: 'build pronto', group: 'Família' });
+    const row = actions.rows.at(-1)!;
+    Object.assign(row, { status: 'approved', decided_by: 'u1', decided_at: now() });
+    await runApprovedTabCard(ctx.repos, row);
+    expect(sendWhatsapp).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(sendWhatsapp).mock.calls[0]![1]).toEqual({ text: 'build pronto', group: 'Família' });
+    expect(row.status).toBe('executed');
+    // a second hook (the other colour) finds it claimed
+    await runApprovedTabCard(ctx.repos, { ...row, status: 'approved' });
+    expect(sendWhatsapp).toHaveBeenCalledTimes(1);
+
+    await expectAsks('send_whatsapp', { text: 'do concierge' });
+    const own = actions.rows.at(-1)!;
+    Object.assign(own, { status: 'approved', decided_by: 'u1', decided_at: now() });
+    await runApprovedTabCard(ctx.repos, own);
+    expect(sendWhatsapp).toHaveBeenCalledTimes(1);
+    expect(own.status).toBe('approved');
+  });
+
+  it('a failed send closes the card as failed with its code', async () => {
+    vi.mocked(sendWhatsapp).mockRejectedValueOnce(Object.assign(new (await import('../control/context.js')).ControlError('WHATSAPP_DISABLED', 'x')));
+    await tabCall({ text: 'oi' });
+    const row = actions.rows.at(-1)!;
+    Object.assign(row, { status: 'approved', decided_by: 'u1', decided_at: now() });
+    await runApprovedTabCard(ctx.repos, row);
+    expect(row).toMatchObject({ status: 'failed', error_code: 'WHATSAPP_DISABLED' });
   });
 });

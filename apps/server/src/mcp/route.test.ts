@@ -9,6 +9,8 @@ vi.mock('../control/tasks.js', async (orig) => ({ ...(await orig<typeof import('
 vi.mock('../control/agents.js', async (orig) => ({ ...(await orig<typeof import('../control/agents.js')>()), startAgent: vi.fn() }));
 vi.mock('../control/integrations.js', async (orig) => ({ ...(await orig<typeof import('../control/integrations.js')>()), createIntegration: vi.fn() }));
 vi.mock('../control/memory.js', async (orig) => ({ ...(await orig<typeof import('../control/memory.js')>()), searchMemory: vi.fn() }));
+vi.mock('../chat/gate-runtime.js', async (orig) => ({ ...(await orig<typeof import('../chat/gate-runtime.js')>()), applyTabGate: vi.fn(async () => ({ ok: false, code: 'CONFIRMATION_PENDING', message: 'card' })) }));
+vi.mock('../automation/follower.js', async (orig) => ({ ...(await orig<typeof import('../automation/follower.js')>()), tabHasActiveRun: vi.fn(async () => false) }));
 vi.mock('../chat/attachments/read-tool.js', async (orig) => ({ ...(await orig<typeof import('../chat/attachments/read-tool.js')>()), readAttachment: vi.fn() }));
 
 import { canAccess } from '../auth/permissions.js';
@@ -759,6 +761,20 @@ describe('tab token (TER-212)', () => {
     const { app } = build({ token: tabToken(), grants: [...grants, 'notes:update'], tabs });
     const names: string[] = (await rpc(app, { jsonrpc: '2.0', id: 2, method: 'tools/list' })).json().result.tools.map((t: { name: string }) => t.name);
     expect(names.sort()).toEqual(['get_automation_policy', 'record_lesson', 'search_memory', 'share_file']);
+  });
+
+  // TER-1231: the person's WhatsApp, the send always through the gate of the tab's project chat
+  it('lists the WhatsApp tools with the owner\'s integrations grant, and sends only through the tab gate', async () => {
+    const { applyTabGate } = await import('../chat/gate-runtime.js');
+    vi.mocked(applyTabGate).mockClear();
+    const { app } = build({ token: tabToken(), grants: [...grants, 'integrations:read', 'integrations:update'], tabs });
+    const listed = (await rpc(app, { jsonrpc: '2.0', id: 2, method: 'tools/list' })).json().result.tools as { name: string; description: string }[];
+    expect(listed.map((t) => t.name)).toEqual(expect.arrayContaining(['list_whatsapp_groups', 'send_whatsapp']));
+    expect(listed.find((t) => t.name === 'send_whatsapp')!.description).toContain("project's chat");
+    const res = (await rpc(app, call('send_whatsapp', { text: 'build pronto' }))).json().result;
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toBe('card');
+    expect(vi.mocked(applyTabGate)).toHaveBeenCalledWith(expect.anything(), { id: 'tab1', project_id: 'p1' }, expect.objectContaining({ tool: 'send_whatsapp', args: { text: 'build pronto' } }), { automatic: false });
   });
 
   it('refuses report_card from a tab with no automatic run, saying why (F-8)', async () => {

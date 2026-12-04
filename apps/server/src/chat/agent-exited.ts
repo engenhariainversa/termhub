@@ -33,6 +33,11 @@ export const EXITED_RESUME_PROMPT = 'O processo anterior desta sessão foi encer
  * `auto`: the tab runs automatic work (preflight F-12) — the line keeps the run's permission profile and the
  * tab's MCP, and starts with the given message (the server's marked one) instead of EXITED_RESUME_PROMPT.
  */
+/** The project's "Codex roda sem pedir permissão" (TER-1231); off when the setup cannot be read. */
+async function codexAutoApproveOf(repos: Repositories, projectId: string): Promise<boolean> {
+  return (await repos.projectSetup.get(projectId).catch(() => null))?.data?.ai?.codex_auto_approve ?? false;
+}
+
 export async function resumeCommandFor(repos: Repositories, tab: Tab, machine: Machine, auto?: { permission: AgentPermission; prompt: string } | null): Promise<string> {
   const codex = tab.state_tool === 'codex';
   const owned = await repos.aiAccounts.list(machine.owner_id);
@@ -43,7 +48,9 @@ export async function resumeCommandFor(repos: Repositories, tab: Tab, machine: M
   const login = account ?? loginOf(owned, machine.id, codex ? 'chatgpt' : 'claude', null);
   if (login) await guardAccount(repos, undefined, login, { project_id: tab.project_id, path: 'restart', machine_id: machine.id, tab_id: tab.id });
   const sessionId = !codex && tab.agent_session_id && isClaudeSessionId(tab.agent_session_id) ? tab.agent_session_id : null;
-  if (codex || (!sessionId && !auto)) return continueLine(codex ? 'chatgpt' : 'claude', configDir);
+  // TER-1231: a Codex tab comes back in the project's Codex mode, read now
+  if (codex) return continueLine('chatgpt', configDir, null, await codexAutoApproveOf(repos, tab.project_id));
+  if (!sessionId && !auto) return continueLine('claude', configDir);
   const [hasTabMcp, prefs] = await Promise.all([repos.apiTokens.hasLiveForTab(tab.id).catch(() => false), swapPreferences(repos, tab, machine).catch(() => ({ model: undefined }))]);
   const mcpTabId = hasTabMcp ? tab.id : null;
   // an automatic tab comes back with its hard-lock guard, written again first (TER-1005); throws without it
