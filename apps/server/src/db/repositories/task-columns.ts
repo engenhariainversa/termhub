@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../prisma.js';
+import { withBoardChange } from './board-events.js';
 import { newId } from '../../lib/ids.js';
 import { ensureDefaultColumns, lockProject, type Tx } from './task-board.js';
 import { MAX_COLUMNS, TaskRuleError } from './task-rules.js';
@@ -40,16 +41,16 @@ export class TaskColumnsRepository {
   }
 
   async rename(id: string, name: string): Promise<TaskColumn | undefined> {
-    return this.db.$transaction(async (tx) => {
+    return withBoardChange(this.db, () => this.db.$transaction(async (tx) => {
       const col = await this.locked(tx, id);
       if (!col) return undefined;
       return mapTaskColumn(await tx.taskColumn.update({ where: { id }, data: { name } }));
-    });
+    }), (c) => c?.project_id);
   }
 
   /** The column's cards take the new category as their status in the same transaction. */
   async setCategory(id: string, category: ColumnCategory): Promise<TaskColumn | undefined> {
-    return this.db.$transaction(async (tx) => {
+    return withBoardChange(this.db, () => this.db.$transaction(async (tx) => {
       const col = await this.locked(tx, id);
       if (!col) return undefined;
       if (col.category !== category) {
@@ -60,7 +61,7 @@ export class TaskColumnsRepository {
         if (category !== 'doing') await tx.project.updateMany({ where: { id: col.projectId, agentColumnId: id }, data: { agentColumnId: null } });
       }
       return mapTaskColumn(await tx.taskColumn.findUniqueOrThrow({ where: { id } }));
-    });
+    }), (c) => c?.project_id);
   }
 
   /**
@@ -68,7 +69,7 @@ export class TaskColumnsRepository {
    * waiting (where moves by status land); a project whose agent column gets the mark goes back to automatic.
    */
   async setWaiting(id: string, waiting: boolean): Promise<TaskColumn | undefined> {
-    return this.db.$transaction(async (tx) => {
+    return withBoardChange(this.db, () => this.db.$transaction(async (tx) => {
       const col = await this.locked(tx, id);
       if (!col) return undefined;
       if (col.waiting !== waiting) {
@@ -80,7 +81,7 @@ export class TaskColumnsRepository {
         await tx.taskColumn.update({ where: { id }, data: { waiting } });
       }
       return mapTaskColumn(await tx.taskColumn.findUniqueOrThrow({ where: { id } }));
-    });
+    }), (c) => c?.project_id);
   }
 
   /** Moves the column to `position` (clamped) and answers the project's columns in their new order. */
@@ -103,9 +104,11 @@ export class TaskColumnsRepository {
    * category (a waiting one first when the column was waiting, else one that is not). A project that pointed its agent column here falls back to automatic (FK SET NULL).
    */
   async delete(id: string): Promise<{ moved_tasks: number } | undefined> {
-    return this.db.$transaction(async (tx) => {
+    let projectId: string | null = null;
+    return withBoardChange(this.db, () => this.db.$transaction(async (tx) => {
       const col = await this.locked(tx, id);
       if (!col) return undefined;
+      projectId = col.projectId;
       await this.refuseLastOfCategory(tx, col);
       const target = await tx.taskColumn.findFirst({
         where: { projectId: col.projectId, category: col.category, id: { not: id } },
@@ -121,7 +124,7 @@ export class TaskColumnsRepository {
       const rest = await tx.taskColumn.findMany({ where: { projectId: col.projectId }, orderBy: ORDER, select: { id: true, position: true } });
       for (const [i, c] of rest.entries()) if (c.position !== i) await tx.taskColumn.update({ where: { id: c.id }, data: { position: i } });
       return { moved_tasks: cards.length };
-    });
+    }), (r) => (r ? projectId : null));
   }
 
   /** null = automatic (the first `doing` column that is not waiting). A set column must be one of the project's `doing` columns, not a waiting one. */

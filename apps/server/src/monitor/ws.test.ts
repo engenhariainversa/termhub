@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Tab } from '../db/repositories/types.js';
-import { automationFrame, lifecycleFrame, stateFrame } from './ws.js';
+import { automationFrame, boardFrame, lifecycleFrame, stateFrame } from './ws.js';
 
 const tab = { id: 't1', project_id: 'p1', machine_id: 'm1', name: 'Ana', kind: 'terminal' } as Tab;
 
@@ -28,5 +28,12 @@ describe('monitor WS frames', () => {
     expect(automationFrame('u1', e)).toEqual({ type: 'automation', event });
     expect(automationFrame('u2', e)).toBeNull();
     expect(automationFrame(null, e)).toEqual({ type: 'automation', event });
+  });
+
+  it('sends a board change (TER-1233) to the project owner only, with nothing but the project id', () => {
+    expect(boardFrame('u1', { project_id: 'p1', owner_id: 'u1' })).toEqual({ type: 'board', project_id: 'p1' });
+    expect(boardFrame('u1', { project_id: 'p1', owner_id: 'u2' })).toBeNull();
+    expect(boardFrame('u1', { project_id: 'p1', owner_id: null })).toBeNull();
+    expect(boardFrame(null, { project_id: 'p1', owner_id: 'u2' })).toEqual({ type: 'board', project_id: 'p1' });
   });
 });

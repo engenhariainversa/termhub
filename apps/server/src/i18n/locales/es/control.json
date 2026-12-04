@@ -204,5 +204,7 @@
   "As cotas por hora só valem com o modelo \"liberado por padrão\", que não está ligado para esta pessoa. As permissões dela estão em Configurações › Permissões do chat.": "Las cuotas por hora solo valen con el modelo \"liberado por defecto\", que no está activado para esta persona. Sus permisos están en Configuración › Permisos del chat.",
   "A cota deve ser um número inteiro de 0 para cima.": "La cuota debe ser un número entero de 0 en adelante.",
   "A cota de «{{label}}» vai no máximo até {{max}} por hora, o teto de segurança do termhub.": "La cuota de «{{label}}» llega como máximo a {{max}} por hora, el tope de seguridad de termhub.",
-  "Informe own_number, others ou os dois": "Indica own_number, others o los dos"
+  "Informe own_number, others ou os dois": "Indica own_number, others o los dos",
+  "O coletor de worktrees está desligado para você (recurso em teste worktree_gc)": "El recolector de worktrees está desactivado para ti (función en prueba worktree_gc)",
+  "O coletor de worktrees está em teste: só roda com dry_run (recurso worktree_gc_live desligado)": "El recolector de worktrees está en prueba: solo se ejecuta con dry_run (función worktree_gc_live desactivada)"
 }

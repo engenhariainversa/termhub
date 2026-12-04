@@ -4,7 +4,7 @@ import { FILE_LIST_MAX_ENTRIES, FILE_READ_MAX_BYTES, FILE_SHARE_CHUNK_BYTES, FIL
 describe('rpc catalog', () => {
   it('lists the v1 methods', () => {
     expect([...RPC_METHODS].sort()).toEqual([
-      'agent.uninstall', 'agent.update', 'ai.login.cancel', 'ai.login.start', 'ai.login.status', 'ai.login.submit', 'ai.usage', 'ai_memory.rules.sync', 'aimemory.pages', 'aimemory.status', 'claude.linkSession', 'claude.trustFolder', 'docs.read', 'docs.scan', 'file.list', 'file.paste', 'file.read', 'file.share', 'fs.list', 'fs.mkdir', 'git.repos.scan', 'git.worktree.ensure', 'git.worktree.remove', 'hooks.hint', 'hooks.install',
+      'agent.uninstall', 'agent.update', 'ai.login.cancel', 'ai.login.start', 'ai.login.status', 'ai.login.submit', 'ai.usage', 'ai_memory.rules.sync', 'aimemory.pages', 'aimemory.status', 'claude.linkSession', 'claude.trustFolder', 'docs.read', 'docs.scan', 'file.list', 'file.paste', 'file.read', 'file.share', 'fs.list', 'fs.mkdir', 'git.repos.scan', 'git.worktree.ensure', 'git.worktree.inspect', 'git.worktree.remove', 'hooks.hint', 'hooks.install',
       'hooks.status', 'hooks.uninstall', 'hw.probe', 'net.check', 'net.info', 'net.wake', 'secret.read', 'sim.boot', 'sim.list', 'tab.mcp.remove', 'tab.mcp.write', 'tmux.capture', 'tmux.ensure', 'tmux.foreground',
       'tmux.kill', 'tmux.list', 'tmux.scroll', 'tmux.sendKey', 'tmux.sendText', 'tools.detect', 'transcript.read', 'wda.runner.alive', 'wda.runner.start', 'wda.runner.tail',
       'wda.setup.start', 'wda.setup.state',
@@ -58,6 +58,16 @@ describe('rpc catalog', () => {
     const remove = RPC['git.worktree.remove'];
     expect(remove.params.safeParse({ repo_dir: ok.repo_dir, root: ok.root, path: ok.path }).success).toBe(true);
     expect(remove.result.safeParse({ removed: false, dirty: true }).success).toBe(true);
+    expect(remove.params.safeParse({ repo_dir: ok.repo_dir, root: ok.root, path: ok.path, require_pushed: true }).success).toBe(true);
+    expect(remove.result.safeParse({ removed: false, dirty: false, unpushed: true }).success).toBe(true);
+  });
+  it('validates git.worktree.inspect (TER-1230)', () => {
+    const inspect = RPC['git.worktree.inspect'];
+    expect(inspect.params.safeParse({ repo_dir: '~/code/app', root: '~/.termhub/worktrees' }).success).toBe(true);
+    expect(inspect.params.safeParse({ repo_dir: 'code/app', root: '~/.termhub/worktrees' }).success).toBe(false);
+    const wt = { path: '/w/p/TER-1', branch: 'TER-1-x', head: 'a'.repeat(40), locked: false, dirty: false, unpushed: 0, size_kb: 12 };
+    expect(inspect.result.safeParse({ worktrees: [wt, { ...wt, branch: null, dirty: null, unpushed: null, size_kb: null }], truncated: false }).success).toBe(true);
+    expect(inspect.result.safeParse({ worktrees: [{ ...wt, unpushed: -1 }], truncated: false }).success).toBe(false);
   });
   it('validates git.repos.scan: the folder, the depth and the answer', () => {
     const scan = RPC['git.repos.scan'];

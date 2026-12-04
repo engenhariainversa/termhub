@@ -2,7 +2,8 @@ import { sessionEnded } from '@/features/shared/signals';
 import type { MobileApi } from '@/services/api/types';
 import { mmkv } from '@/services/storage';
 import { enrol, setupSession } from '../../../../test/helpers/enrolled-session';
-import { createProgressStore, PROGRESS_POLL_MS } from './createProgressStore';
+import type { TChatEvent } from '@/services/api/contract';
+import { createProgressStore, PROGRESS_LIVE_DEBOUNCE_MS, PROGRESS_POLL_MS } from './createProgressStore';
 
 /** `ctx.store` is the session store; the store under test is `progress`. */
 async function setup(handleApiError?: (err: unknown) => boolean) {
@@ -165,4 +166,48 @@ it('setAuto() keeps the card as it was and says so when the request fails', asyn
   expect(await progress.getState().setAuto(card.id, true)).toBe(false);
   expect(progress.getState().epics[0]!.cards[0]!.auto).toBe(false);
   expect(progress.getState().error).toBe('Não foi possível marcar o card.');
+});
+
+describe('live re-read (TER-1233)', () => {
+  async function liveSetup() {
+    const ctx = setupSession();
+    await enrol(ctx);
+    const listeners = new Set<(e: TChatEvent) => void>();
+    const emit = (e: TChatEvent) => listeners.forEach((fn) => fn(e));
+    const progress = createProgressStore({
+      api: ctx.api,
+      session: () => ctx.store.getState(),
+      events: { subscribe: (fn) => (listeners.add(fn), () => void listeners.delete(fn)) },
+    });
+    return { ...ctx, progress, emit };
+  }
+
+  it('re-reads once per burst of progress_changed frames while the tab is on screen', async () => {
+    const { progress, api, emit } = await liveSetup();
+    const spy = jest.spyOn(api, 'progress');
+    progress.getState().startPolling();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(spy).toHaveBeenCalledTimes(1);
+    emit({ type: 'progress_changed', project_id: 'p1' });
+    emit({ type: 'progress_changed', project_id: 'p2' });
+    await jest.advanceTimersByTimeAsync(PROGRESS_LIVE_DEBOUNCE_MS);
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores the frames while the tab is not on screen, and other chat events', async () => {
+    const { progress, api, emit } = await liveSetup();
+    const spy = jest.spyOn(api, 'progress');
+    emit({ type: 'progress_changed', project_id: 'p1' });
+    await jest.advanceTimersByTimeAsync(PROGRESS_LIVE_DEBOUNCE_MS);
+    expect(spy).not.toHaveBeenCalled();
+    progress.getState().startPolling();
+    await jest.advanceTimersByTimeAsync(0);
+    emit({ type: 'run_started', user_id: 'u', conversation_id: 'c', message_id: 'm' });
+    await jest.advanceTimersByTimeAsync(PROGRESS_LIVE_DEBOUNCE_MS);
+    expect(spy).toHaveBeenCalledTimes(1);
+    emit({ type: 'progress_changed', project_id: 'p1' });
+    progress.getState().stopPolling();
+    await jest.advanceTimersByTimeAsync(PROGRESS_LIVE_DEBOUNCE_MS);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
 });

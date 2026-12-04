@@ -121,3 +121,16 @@ card in the chat unless the person authorized it — their quoted message of the
 opt-in "Envios do chat sem confirmação" switches, TER-1228 —; never in automatic tabs). Off: `/api/whatsapp` answers 404, the tools answer
 `WHATSAPP_OFF` and the dispatcher sends nothing to WhatsApp. Server: `apps/server/src/whatsapp/`. Spec:
 `docs/superpowers/specs/2026-11-23-whatsapp-evolution-design.md`.
+
+## Finished-worktree collector (`worktree_gc`, `worktree_gc_live`, TER-1230)
+
+`worktree_gc` turns the finished-worktree collector on for a person in **test mode**: every 10 min it looks at
+the worktrees of their cards that went to done in the last 48 h, and once a day (07:00 UTC) at every worktree
+under each project's `worktrees_dir`, and records on the card and in the feed what it would remove
+(`worktree_collected`, `mode: dry`) or why a done card's worktree stays (`worktree_gc_kept`). It removes nothing.
+`worktree_gc_live` (with `worktree_gc`) makes it remove for real: only a card in done with its PR merged or
+closed, no open tab in the worktree, nothing uncommitted and no commit outside the remote (the agent checks
+again right before). Branches stay. Machines need agent 0.40.0 (capability `worktree_gc`). `list_worktree_gc_candidates`
+and `run_worktree_gc` answer `WORKTREE_GC_OFF` while `worktree_gc` is off; `run_worktree_gc` with
+`dry_run: false` answers `WORKTREE_GC_NOT_LIVE` while `worktree_gc_live` is off. Server: `monitor/worktree-gc/`.
+Spec: `docs/superpowers/specs/2026-12-04-worktree-gc-design.md`.

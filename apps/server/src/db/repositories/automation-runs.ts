@@ -458,6 +458,11 @@ export class AutomationRunsRepository {
     return rows.map((r) => r.taskId!);
   }
 
+  /** TER-1230: the project's runs that made a worktree and still have a card (the worktree collector maps worktrees with them). */
+  async listWithWorktree(projectId: string): Promise<AutomationRun[]> {
+    return (await this.db.automationRun.findMany({ where: { projectId, worktreePath: { not: null }, taskId: { not: null } }, orderBy: { createdAt: 'asc' } })).map(map);
+  }
+
   /** Every run of the card, in any status. */
   async listByTask(taskId: string): Promise<AutomationRun[]> {
     return (await this.db.automationRun.findMany({ where: { taskId }, orderBy: { createdAt: 'asc' } })).map(map);

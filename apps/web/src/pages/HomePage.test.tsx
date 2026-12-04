@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Machine, Project, ProjectGroup, Tab } from '../lib/types';
+import { LIVE_RELOAD_DEBOUNCE_MS } from '../lib/live-reload';
 
 const state = vi.hoisted(() => ({
   loading: false,
@@ -21,6 +22,8 @@ const state = vi.hoisted(() => ({
   user: { id: 'u1', nickname: null as string | null },
   denied: new Set<string>(),
   refresh: vi.fn(async () => {}),
+  dashboard: vi.fn((): Promise<unknown> => new Promise(() => {})),
+  liveListeners: new Set<(projectId: string | null) => void>(),
 }));
 
 vi.mock('../lib/auth', () => ({
@@ -43,10 +46,16 @@ vi.mock('../lib/data', () => ({
   }),
 }));
 vi.mock('../lib/monitor', () => ({
-  useMonitor: () => ({ openTabs: state.openTabs, openTabsLoaded: state.openTabsLoaded, openTabsFailed: state.openTabsFailed, reload: state.reloadMonitor }),
+  useMonitor: () => ({
+    openTabs: state.openTabs,
+    openTabsLoaded: state.openTabsLoaded,
+    openTabsFailed: state.openTabsFailed,
+    reload: state.reloadMonitor,
+    onLiveChange: (l: (p: string | null) => void) => (state.liveListeners.add(l), () => void state.liveListeners.delete(l)),
+  }),
 }));
 vi.mock('../lib/project-groups', () => ({ useProjectGroups: () => ({ groups: state.groups }) }));
-vi.mock('../lib/api', () => ({ api: { dashboard: () => new Promise(() => {}) } }));
+vi.mock('../lib/api', () => ({ api: { dashboard: () => state.dashboard() } }));
 vi.mock('../components/NeedsYouList', () => ({ NeedsYouList: () => null }));
 vi.mock('../components/ProjectCards', () => ({ ProjectCards: () => null }));
 // the real connection flow (create + enrollment) and project walkthrough, stubbed to what opened them
@@ -97,6 +106,8 @@ function everythingDone() {
 
 beforeEach(() => {
   state.loading = false;
+  state.dashboard.mockReset();
+  state.dashboard.mockImplementation(() => new Promise(() => {}));
   state.machines = [];
   state.projects = [];
   state.openTabs = [];
@@ -233,6 +244,24 @@ describe('HomePage step 3: projects, no open terminal', () => {
 });
 
 describe('HomePage dashboard and next steps', () => {
+  // TER-1233: a card moving or an agent starting in any project re-reads the dashboard without a refresh
+  it('re-reads the dashboard when the monitor says a project changed, once per burst', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      everythingDone();
+      state.dashboard.mockResolvedValue({ items: [] });
+      mount();
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(state.dashboard).toHaveBeenCalledTimes(1);
+      act(() => state.liveListeners.forEach((l) => l('p1')));
+      act(() => state.liveListeners.forEach((l) => l('p2')));
+      await act(() => vi.advanceTimersByTimeAsync(LIVE_RELOAD_DEBOUNCE_MS));
+      expect(state.dashboard).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('shows the dashboard with no step indicator and no card when nothing is missing', () => {
     everythingDone();
     mount();

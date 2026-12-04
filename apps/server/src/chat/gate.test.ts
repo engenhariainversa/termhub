@@ -67,6 +67,10 @@ it('TER-1171: list_gc_candidates and a dry run_gc only read; a real run_gc is th
   expect(actionClass('run_gc', {})).toBe('read');
   expect(actionClass('run_gc', { dry_run: true })).toBe('read');
   expect(actionClass('run_gc', { dry_run: false })).toBe('irreversible');
+  // TER-1230
+  expect(actionClass('list_worktree_gc_candidates', {})).toBe('read');
+  expect(actionClass('run_worktree_gc', {})).toBe('read');
+  expect(actionClass('run_worktree_gc', { dry_run: false })).toBe('irreversible');
 });
 
 it('pause_automation is the brake: self-mediated alone, a write with interrupt (it sends Escape); resume asks', () => {
