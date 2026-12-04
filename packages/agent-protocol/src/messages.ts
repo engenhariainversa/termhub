@@ -117,6 +117,12 @@ export const FILE_SHARE_MIN_AGENT_VERSION = '0.34.0';
 export const CAPABILITY_RUN_HEADLESS = 'run.headless';
 export const RUN_HEADLESS_MIN_AGENT_VERSION = '0.37.0';
 
+/** The agent answers `git.worktree.inspect` and honors `require_pushed` on `git.worktree.remove` (TER-1230,
+ *  the finished-worktree collector). An older agent drops the first and ignores the second, so the server
+ *  sends neither without it. Ships in agent 0.40.0. */
+export const CAPABILITY_WORKTREE_GC = 'worktree_gc';
+export const WORKTREE_GC_MIN_AGENT_VERSION = '0.40.0';
+
 /** The built-in Claude Code tools a run may be given: reading, editing, and the shell. Anything else
  *  (web, subagents, MCP) is never on a run's list. */
 export const RUN_CLAUDE_TOOLS = ['Read', 'Grep', 'Glob', 'Edit', 'Write', 'Bash'] as const;
