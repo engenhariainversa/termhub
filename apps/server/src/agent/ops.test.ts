@@ -88,6 +88,14 @@ describe('agent machine operations use named RPCs', () => {
     expect(execFile).not.toHaveBeenCalled();
   });
 
+  it('killTmuxSession with tree asks the agent to end the pane\'s processes too (TER-1232)', async () => {
+    const machine = agentMachine();
+    const conn = attachFakeConn(machine.id, () => ({ killed: true, reaped: 1 }));
+    expect(await killTmuxSession(machine, 'sess1', { tree: true })).toBe(true);
+    expect(conn.rpc).toHaveBeenCalledWith('tmux.kill', { session: 'sess1', tree: true }, undefined);
+    expect(execFile).not.toHaveBeenCalled();
+  });
+
   it('collectHardware calls hw.probe and parses stdout', async () => {
     const machine = agentMachine();
     const conn = attachFakeConn(machine.id, () => ({ stdout: 'OS:linux\nHOST:box\nNCPU:4\n' }));

@@ -320,6 +320,7 @@ const GC_WHY: Record<string, string> = {
   error: tk('com erro'),
   over_cap: tk('acima do limite de abas da máquina'),
   no_room: tk('máquina sem folga'),
+  card_stale: tk('parada com o card em andamento'),
 };
 
 /** TER-1171: the tab GC's lines. A dry run says nothing was closed. Names, reasons and counts only. */

@@ -495,6 +495,15 @@ describe('closeTab', () => {
     await expect(closeTab(ctxWith(), { tab_id: 't1' })).resolves.toEqual({ tab_id: 't1', killed: true });
   });
 
+  it('TER-1232: an agent tab takes its background processes along (tree); a plain shell only loses its session', async () => {
+    killTmuxSession.mockClear();
+    killTmuxSession.mockResolvedValue(true);
+    await closeTab(ctxWith({ tab: tab({ state_tool: 'claude' }) }), { tab_id: 't1' });
+    expect(killTmuxSession).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'm1' }), expect.any(String), { tree: true });
+    await closeTab(ctxWith({ tab: tab({ state_tool: null }) }), { tab_id: 't1' });
+    expect(killTmuxSession).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'm1' }), expect.any(String), { tree: false });
+  });
+
   it("removes the tab's MCP config dir from the machine, best effort, even when the kill fails", async () => {
     killTmuxSession.mockRejectedValue(new Error('offline'));
     removeTabMcp.mockClear();

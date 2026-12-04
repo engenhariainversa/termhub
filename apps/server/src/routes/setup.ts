@@ -72,6 +72,8 @@ export async function setupRoutes(app: FastifyInstance, repos: Repositories) {
     if (stored.repo_defaults && !sent('repo_defaults')) data.repo_defaults = stored.repo_defaults;
     // Same for ai_memory (TER-1019): a client from before it would turn the option off by leaving it out.
     if (stored.ai_memory && !sent('ai_memory')) data.ai_memory = stored.ai_memory;
+    // And for the tab collector's project level (TER-1232: set_tab_gc writes it; the Setup screen does not show it yet).
+    if (stored.tab_gc && !sent('tab_gc')) data.tab_gc = stored.tab_gc;
     const kept = new Set(data.ticket_sources.map(sourceIdentity));
     const saved = await repos.projectSetup.save(id, data);
     if (stored.automation) await recordSetupChange(repos, id, stored.automation, saved.data.automation, 'web');

@@ -389,7 +389,8 @@ export async function closeTab(ctx: ControlContext, input: { tab_id: string; for
   let killed = false;
   if (tab.tmux_session) {
     try {
-      killed = await killTmuxSession(machine, tab.tmux_session);
+      // TER-1232: an agent tab takes what its agent started in the background along with it
+      killed = await killTmuxSession(machine, tab.tmux_session, { tree: !!tab.state_tool });
     } catch {
       // An unreachable machine must not leave the tab behind; the row goes either way.
       killed = false;

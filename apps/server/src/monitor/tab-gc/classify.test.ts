@@ -33,10 +33,12 @@ const TABLE: Row[] = [
   ['finished', 'done', false, 1, 'keep', 'recent'],
   ['finished', 'todo', false, 30, 'candidate', 'idle'],
   ['finished', 'backlog', false, 30, 'candidate', 'idle'],
-  ['finished', 'doing', false, 300, 'keep', 'card_in_progress'],
+  ['finished', 'doing', false, 23, 'keep', 'card_in_progress'],
+  ['finished', 'doing', false, 300, 'keep', 'card_stale'],
   ['finished', 'done', true, 300, 'keep', 'run_active'],
   ['idle', null, false, 25, 'candidate', 'idle'],
-  ['idle', 'doing', false, 300, 'keep', 'card_in_progress'],
+  ['idle', 'doing', false, 10, 'keep', 'card_in_progress'],
+  ['idle', 'doing', false, 300, 'keep', 'card_stale'],
   ['idle', 'done', true, 300, 'keep', 'run_active'],
   // error: Y = 6 h, card or not
   ['error', null, false, 7, 'candidate', 'error'],
@@ -112,6 +114,35 @@ describe('classifyTab (TER-1171): edge cases', () => {
     expect(classifyTab(facts({ stateAt: ago(1), lastEventAt: ago(1) }), CFG, NOW, pressure).reason).toBe('recent');
     expect(classifyTab(facts({ cardStatus: 'doing', stateAt: ago(10) }), CFG, NOW, pressure).reason).toBe('card_in_progress');
     expect(classifyTab(facts({ state: 'waiting_input', stateAt: ago(10) }), CFG, NOW, pressure).reason).toBe('needs_you');
+  });
+
+  describe('TER-1232: a tab at rest with its card still in doing', () => {
+    const at = (h: number) => ({ stateAt: ago(h), lastEventAt: ago(h) });
+
+    it('is held for stale_card_hours, then flagged as stale but kept', () => {
+      const cfg = { ...CFG, stale_card_hours: 48 };
+      expect(classifyTab(facts({ cardStatus: 'doing', ...at(47) }), cfg, NOW)).toMatchObject({ action: 'keep', reason: 'card_in_progress', rest_ms: 47 * HOUR });
+      expect(classifyTab(facts({ cardStatus: 'doing', ...at(48) }), cfg, NOW)).toMatchObject({ action: 'keep', reason: 'card_stale', rest_ms: 48 * HOUR });
+    });
+
+    it('is collected past stale_card_hours when the project opted in (close_stale_card)', () => {
+      const cfg = { ...CFG, stale_card_hours: 24, close_stale_card: true };
+      expect(classifyTab(facts({ cardStatus: 'doing', ...at(25) }), cfg, NOW)).toMatchObject({ action: 'candidate', reason: 'card_stale' });
+      expect(classifyTab(facts({ cardStatus: 'doing', ...at(5) }), cfg, NOW).reason).toBe('card_in_progress');
+      // never a tab that works, waits on the person or runs an automatic run
+      expect(classifyTab(facts({ cardStatus: 'doing', state: 'waiting_input', ...at(300) }), cfg, NOW).reason).toBe('needs_you');
+      expect(classifyTab(facts({ cardStatus: 'doing', runActive: true, ...at(300) }), cfg, NOW).reason).toBe('run_active');
+      expect(classifyTab(facts({ cardStatus: 'doing', pinned: true, ...at(300) }), cfg, NOW).reason).toBe('pinned');
+    });
+
+    it('a card in an "aguardando" column no longer holds its tab: the idle rule applies', () => {
+      expect(classifyTab(facts({ cardStatus: 'doing', cardWaiting: true, ...at(30) }), CFG, NOW)).toMatchObject({ action: 'candidate', reason: 'idle' });
+      expect(classifyTab(facts({ cardStatus: 'doing', cardWaiting: true, ...at(3) }), CFG, NOW).reason).toBe('recent');
+    });
+
+    it('pressure never collects it before it is stale and opted in', () => {
+      expect(classifyTab(facts({ cardStatus: 'doing', ...at(300) }), CFG, NOW, 'no_room').reason).toBe('card_stale');
+    });
   });
 
   it('restStart is the newest mark', () => {

@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { ChatAction, ChatActionStatus } from '../db/repositories/chat-actions.js';
 import { STANDING_GRANT_KINDS, type StandingGrantKind } from '../db/repositories/chat-standing-grants.js';
 import { hasAutomationPatch } from '../automation/setup-patch.js';
+import { hasTabGcPatch } from '../monitor/tab-gc/config.js';
 
 export { STANDING_GRANT_KINDS, type StandingGrantKind };
 
@@ -212,6 +213,12 @@ export function actionClass(tool: string, args: unknown): ActionClass {
   // for run_worktree_gc, whose real pass removes worktrees
   if (tool === 'run_gc' || tool === 'run_worktree_gc') {
     return (args as { dry_run?: unknown } | undefined)?.dry_run === false ? 'irreversible' : 'read';
+  }
+
+  // TER-1232: the project's tab collector settings. Without a field it only reads; a change (closing more, or
+  // less) is the person's card.
+  if (tool === 'set_tab_gc') {
+    return hasTabGcPatch((args ?? {}) as Record<string, unknown>) ? 'write' : 'read';
   }
 
   // send_key must inspect the key argument: only interrupting keys are irreversible

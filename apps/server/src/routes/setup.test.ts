@@ -212,3 +212,14 @@ describe('setup and the project repositories (TER-1076)', () => {
     expect((await storedLow.app.inject({ method: 'PUT', url: '/projects/p1/setup', payload: { repos: [override] } })).statusCode).toBe(400);
   });
 });
+
+describe('setup PUT and the tab collector level (TER-1232)', () => {
+  it('a client that leaves tab_gc out keeps the stored level; one that sends it changes it', async () => {
+    const a = build([], undefined, undefined, { tab_gc: { close_stale_card: true, stale_card_hours: 12 } });
+    expect((await a.app.inject({ method: 'PUT', url: '/projects/p1/setup', payload: { ticket_sources: [] } })).statusCode).toBe(200);
+    expect((a.save.mock.calls[0][1] as { tab_gc: unknown }).tab_gc).toEqual({ close_stale_card: true, stale_card_hours: 12 });
+    const b = build([], undefined, undefined, { tab_gc: { close_stale_card: true } });
+    await b.app.inject({ method: 'PUT', url: '/projects/p1/setup', payload: { ticket_sources: [], tab_gc: { close_stale_card: false } } });
+    expect((b.save.mock.calls[0][1] as { tab_gc: unknown }).tab_gc).toEqual({ close_stale_card: false });
+  });
+});

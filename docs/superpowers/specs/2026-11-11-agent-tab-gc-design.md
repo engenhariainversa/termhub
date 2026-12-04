@@ -138,3 +138,67 @@ for everyone** and can be turned off per user, project or machine: agent tabs fi
 (error: 6 h) are closed after a 30-minute warning, never while working, waiting on the person, running an
 automatic run, with the card in doing, or pinned. A tab whose tmux session is gone is removed at once.
 Plain shell tabs are never touched.
+
+## Addendum: tabs at rest with their card still in doing (TER-1232)
+
+Found on 2026-12-03: hulk out of memory (3 GB free, 83 tabs). 31 agent tabs had been `finished`/`idle` for
+8 to 560 h, held by rule 8 because their card was still in doing (17 of one project), about 10 GB. Each Claude
+Code tab at rest holds 200–430 MB, plus a ~200 MB `java` child.
+
+**Rule 8 becomes:** `finished`/`idle` with the card in doing (not in an "aguardando" column):
+
+- rest < `stale_card_hours` (default 24, 2–720) → `keep` (`card_in_progress`), as before;
+- rest ≥ `stale_card_hours` → `keep` (`card_stale`), and the health watcher raises **`tab_stale_card`** (light
+  signal, concierge level, 24 h by default, on/off and minutes in the Setup): the concierge reads the last
+  answer and suggests moving the card to its "aguardando" column or to done, or closing the tab (its last
+  answer is kept);
+- with **`close_stale_card: true`** (opt-in, any level, usually the project) → `candidate` (`card_stale`): the
+  usual warning, grace, archive of the last answer and close. A project with it on gets no
+  `tab_stale_card` alert (the collector handles those tabs).
+
+A card in an **"aguardando" column** (category doing, `waiting`) no longer holds its tab: the work waits on a
+person, so the tab follows the idle rule (X).
+
+Never collected under this rule, as everywhere: a tab working, waiting on the person, with an automatic run, or
+pinned. Pressure (`over_cap` / `no_room`) never collects a tab of a card in doing.
+
+`set_tab_gc(project_id, …)` (MCP) reads or changes the project's level: `enabled`, `idle_hours`, `error_hours`,
+`grace_minutes`, `max_agent_tabs`, `stale_card_hours`, `close_stale_card`. In the chat a change is the person's
+card. The Setup PUT now keeps a stored `tab_gc` when a client leaves it out (it used to wipe it).
+
+### Processes left behind by a closed tab
+
+`tmux kill-session` hangs up the pane: the foreground process group goes (the agent and the MCP servers in its
+group — on hulk, the `java` processes are the person's `maestro mcp` server, one per Claude session, in the
+agent's group, and they do die with it). What the agent started in another process group or session (a
+background shell's dev server or mock backend) never gets the hangup and is reparented to init: on hulk a
+`node scripts/measure/mock-backends.js` was still running two days after its tab.
+
+Closing an **agent tab** (one with `state_tool`; the collector's closes, `close_tab`, the tab's ✕) now runs
+`buildKillSessionTreeScript`: one snapshot of the process table, every descendant of the session's pane pids,
+`kill-session`, then SIGTERM to the descendants still alive, ~3 s, SIGKILL to the rest. Same script on agent
+machines (`tmux.kill` with `tree`, agent 0.41.0; an older agent ignores it and only kills the session), local
+and ssh machines. A process that daemonized itself (already a child of init) is not a descendant and stays.
+Plain shell tabs keep closing as before (session only): a person may have left something running on purpose.
+
+### The `java` language server per session
+
+Not termhub's: on hulk it is the `maestro` MCP server declared in the person's user-scope `~/.claude.json`
+(`mcpServers`), so every Claude session on that machine starts one. termhub neither adds nor can safely remove
+it; the person can move it to the project that uses it (`claude mcp add --scope project` there, `claude mcp
+remove --scope user maestro`). Automatic tabs already get a per-tab MCP config (`tabMcp`); filtering a person's
+own MCP servers out of them would change what their agent can do, so it is left to the person.
+
+### Impact on other users
+
+- The stale-card alert (`tab_stale_card`) is on by default for every project, as a light health signal (24 h,
+  can be turned off or delayed in the Setup); it only shows when an agent tab rests for a day with its card in
+  doing.
+- Closing such tabs by themselves is **opt-in** (`close_stale_card`, per project, user or machine), and needs
+  the collector itself (`tab_gc`, `tab_gc_live`).
+- A card moved to an "aguardando" column lets its tab be collected after X (24 h) — with the collector on.
+- Closing an agent tab now ends its background processes too, for everyone, once their machine's agent is
+  0.41.0 (agent machines) or at once (local/ssh). Plain shell tabs are unchanged.
+
+**CLIs covered:** Claude Code ✅ · Codex ✅ (hooks trusted) · Cursor ⚠️ (state from hooks only, no screen check)
+· Gemini ❌ (reports no state, so its tabs are never agent tabs: TER-1124).

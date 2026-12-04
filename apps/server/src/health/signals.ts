@@ -29,7 +29,7 @@ export interface Observation {
 export const PERSON_WAITS: readonly string[] = ['merge_person_card'];
 
 /** Signs that run on every project: a person's own tabs and machines stall too. The rest need automation on. */
-export const LIGHT_SIGNALS: readonly HealthSignal[] = ['tab_stuck', 'tab_waiting', 'machine_offline', 'agent_exited', 'approval_stalled'];
+export const LIGHT_SIGNALS: readonly HealthSignal[] = ['tab_stuck', 'tab_waiting', 'machine_offline', 'agent_exited', 'approval_stalled', 'tab_stale_card'];
 
 export const LEVEL_OF: Record<HealthSignal, HealthLevel> = {
   pr_ready: 'needs_you',
@@ -46,6 +46,7 @@ export const LEVEL_OF: Record<HealthSignal, HealthLevel> = {
   done_unmerged: 'concierge',
   agent_exited: 'concierge',
   approval_stalled: 'concierge',
+  tab_stale_card: 'concierge',
 };
 
 /**
@@ -110,6 +111,8 @@ export interface SnapshotTab {
   card_ref?: string | null;
   /** TER-1168: an open watch of a chat follows it: that watch already wakes the chat about the exit */
   watched?: boolean;
+  /** TER-1232: finished/idle while a card in Fazendo (not in an "aguardando" column) points at it: its ref */
+  stale_card_ref?: string | null;
 }
 
 /** TER-1168: a confirmation card of the chat (a pending `chat_actions` row) nobody has answered. */
@@ -285,6 +288,11 @@ export function observe(s: HealthSnapshot, config: ProjectHealth): Observation[]
     // A run's own tab is its follower's to bring back (AgentExited mid-turn), so it is left out.
     if (tab.agent_gone && !tab.run && (tab.card_ref || tab.watched)) {
       add('agent_exited', tab.id, tab.state_at, { label: tab.name, ref: tab.card_ref ?? null, ...(tab.watched ? { told_elsewhere: 1 } : {}) });
+    }
+    // 13. TER-1232: an agent at rest for long while its card still sits in Fazendo — the card was never moved on,
+    // and the tab holds memory on its machine. A gone agent is agent_exited's (12) to tell.
+    else if (tab.stale_card_ref && (tab.state === 'finished' || tab.state === 'idle')) {
+      add('tab_stale_card', tab.id, tab.state_at, { label: tab.name, ref: tab.stale_card_ref });
     }
   }
 

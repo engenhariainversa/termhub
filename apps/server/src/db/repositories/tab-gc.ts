@@ -24,8 +24,8 @@ export interface GcTab {
   cwd: string | null;
   /** the newest monitor event of the tab */
   last_event_at: string | null;
-  /** the top-level card linked to the tab, if any */
-  task: { id: string; ref_number: number | null; status: TaskStatus } | null;
+  /** the top-level card linked to the tab, if any; `waiting`: it sits in an "aguardando" column (TER-1232) */
+  task: { id: string; ref_number: number | null; status: TaskStatus; waiting: boolean } | null;
   gc_pinned: boolean;
   gc_warned_at: string | null;
   gc_warned_state_at: string | null;
@@ -77,7 +77,7 @@ export class TabGcRepository {
       },
       include: {
         project: { select: { ownerId: true } },
-        tasks: { where: { parentId: null }, select: { id: true, number: true, status: true }, orderBy: { createdAt: 'asc' }, take: 1 },
+        tasks: { where: { parentId: null }, select: { id: true, number: true, status: true, column: { select: { waiting: true } } }, orderBy: { createdAt: 'asc' }, take: 1 },
         events: { orderBy: { createdAt: 'desc' }, take: 1, select: { createdAt: true } },
       },
       orderBy: [{ stateAt: 'asc' }, { createdAt: 'asc' }],
@@ -98,7 +98,7 @@ export class TabGcRepository {
       agent_session_id: r.agentSessionId,
       cwd: r.cwd,
       last_event_at: iso(r.events[0]?.createdAt),
-      task: r.tasks[0] ? { id: r.tasks[0].id, ref_number: r.tasks[0].number ?? null, status: r.tasks[0].status as TaskStatus } : null,
+      task: r.tasks[0] ? { id: r.tasks[0].id, ref_number: r.tasks[0].number ?? null, status: r.tasks[0].status as TaskStatus, waiting: r.tasks[0].column?.waiting ?? false } : null,
       gc_pinned: r.gcPinned,
       gc_warned_at: iso(r.gcWarnedAt),
       gc_warned_state_at: iso(r.gcWarnedStateAt),

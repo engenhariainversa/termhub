@@ -21,6 +21,9 @@ export type GcReason =
   | 'needs_you'
   | 'rate_limited'
   | 'card_in_progress'
+  /** TER-1232: finished/idle past `stale_card_hours` with its card still in doing — flagged, or collected when the
+   *  project opted in (`close_stale_card`) */
+  | 'card_stale'
   | 'recent'
   | 'not_quiet'
   | 'idle'
@@ -46,6 +49,8 @@ export interface GcFacts {
   state: TabState | null;
   /** status of the card linked to the tab; null = no card */
   cardStatus: TaskStatus | null;
+  /** TER-1232: the card sits in an "aguardando" column (waiting on a person or a third party): not in progress */
+  cardWaiting?: boolean;
   /** ms since epoch; null = never */
   stateAt: number | null;
   lastEventAt: number | null;
@@ -75,7 +80,9 @@ export function restStart(f: Pick<GcFacts, 'stateAt' | 'lastEventAt' | 'resetAt'
   return marks.length ? Math.max(...marks) : null;
 }
 
-export function classifyTab(f: GcFacts, cfg: Pick<TabGcConfig, 'idle_hours' | 'error_hours'>, now: number, pressure: GcPressure = null): GcVerdict {
+type ClassifyConfig = Pick<TabGcConfig, 'idle_hours' | 'error_hours'> & Partial<Pick<TabGcConfig, 'stale_card_hours' | 'close_stale_card'>>;
+
+export function classifyTab(f: GcFacts, cfg: ClassifyConfig, now: number, pressure: GcPressure = null): GcVerdict {
   if (!f.agent || f.state === null) return keep('not_agent');
   if (f.pinned) return keep('pinned');
   if (!f.machineReachable) return keep('machine_offline');
@@ -86,10 +93,17 @@ export function classifyTab(f: GcFacts, cfg: Pick<TabGcConfig, 'idle_hours' | 'e
   if (NEEDS_YOU.includes(f.state)) return keep('needs_you');
   if (f.rateLimited) return keep('rate_limited');
   const resting = f.state === 'finished' || f.state === 'idle';
-  if (resting && f.cardStatus === 'doing') return keep('card_in_progress');
   const start = restStart(f);
-  if (start === null) return keep('recent');
-  const rest = Math.max(0, now - start);
+  const rest = start === null ? null : Math.max(0, now - start);
+  // TER-1232: a card in doing holds its tab while the work may go on; past `stale_card_hours` at rest the tab is
+  // stale — flagged (the health watcher's tab_stale_card), or collected when the project opted in. A card moved
+  // to an "aguardando" column is no longer in progress: its tab follows the idle rule.
+  if (resting && f.cardStatus === 'doing' && !f.cardWaiting) {
+    const staleHours = cfg.stale_card_hours ?? 24;
+    if (rest === null || rest < staleHours * HOUR) return keep('card_in_progress', rest);
+    return cfg.close_stale_card ? { action: 'candidate', reason: 'card_stale', rest_ms: rest } : keep('card_stale', rest);
+  }
+  if (rest === null) return keep('recent');
   if (resting && rest >= cfg.idle_hours * HOUR) return { action: 'candidate', reason: 'idle', rest_ms: rest };
   if (f.state === 'error' && rest >= cfg.error_hours * HOUR) return { action: 'candidate', reason: 'error', rest_ms: rest };
   if ((resting || f.state === 'error') && pressure && rest >= PRESSURE_MIN_REST_MS) return { action: 'candidate', reason: pressure, rest_ms: rest };

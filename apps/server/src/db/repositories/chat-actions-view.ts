@@ -215,6 +215,21 @@ function verbPhrase(
       if (args.enabled === false) return `desligar o recurso em teste ${name} na sua conta`;
       return `voltar o recurso em teste ${name} ao valor de todos na sua conta`;
     }
+    case 'set_tab_gc': {
+      // TER-1232: the project's tab collector settings
+      const parts: string[] = [];
+      if (args.close_stale_card === true) parts.push('fechar sozinho as abas paradas com o card ainda em andamento');
+      if (args.close_stale_card === false) parts.push('só avisar das abas paradas com o card em andamento, sem fechá-las');
+      if (typeof args.stale_card_hours === 'number') parts.push(`aba parada com card em andamento conta a partir de ${args.stale_card_hours} h`);
+      if (args.enabled === false) parts.push('desligar o coletor de abas no projeto');
+      if (args.enabled === true) parts.push('ligar o coletor de abas no projeto');
+      if (typeof args.idle_hours === 'number') parts.push(`fechar abas paradas após ${args.idle_hours} h`);
+      if (typeof args.error_hours === 'number') parts.push(`fechar abas com erro após ${args.error_hours} h`);
+      if (typeof args.grace_minutes === 'number') parts.push(`aviso de ${args.grace_minutes} min antes de fechar`);
+      if (args.max_agent_tabs === null) parts.push('sem limite de abas de agente por máquina');
+      if (typeof args.max_agent_tabs === 'number') parts.push(`no máximo ${args.max_agent_tabs} abas de agente por máquina`);
+      return `mudar o coletor de abas do projeto${parts.length ? ` (${parts.join('; ')})` : ''}`;
+    }
     case 'send_key':
       return `enviar a tecla \`${asString(args.key)}\``;
     case 'open_tab':

@@ -159,6 +159,14 @@ export async function buildSnapshot(repos: Repositories, project: Project, owner
   }
 
   const gone = await goneAgents(repos, tabs, tasks);
+  // TER-1232: the card in Fazendo (not waiting) each tab holds; a project whose tab collector closes such tabs
+  // by itself (close_stale_card) needs no alert for them
+  const staleCardOf = new Map<string, string>();
+  if (setup.tab_gc?.close_stale_card !== true) {
+    for (const t of tasks) {
+      if (t.tab_id && t.status === 'doing' && t.parent_id === null && t.type !== 'epic' && !(t.column_id && waitingColumns.has(t.column_id))) staleCardOf.set(t.tab_id, t.ref);
+    }
+  }
   const pending = await pendingCards(repos, project, setup, now);
   const base = automationOn ? baseReadingOf(project.id, now) : null;
   // multi-repo §8: the base of the repository whose reading is the worst, else the one the runs work on
@@ -174,7 +182,7 @@ export async function buildSnapshot(repos: Repositories, project: Project, owner
     queued,
     active_runs: active.length,
     last_run_at: lastRunAt,
-    tabs: tabs.filter((t) => t.kind === 'terminal').map((t) => ({ id: t.id, name: t.name, state: t.state, state_at: date(t.state_at), machine_id: t.machine_id, run: runTabs.has(t.id), ...(gone.get(t.id) ?? {}) })),
+    tabs: tabs.filter((t) => t.kind === 'terminal').map((t) => ({ id: t.id, name: t.name, state: t.state, state_at: date(t.state_at), machine_id: t.machine_id, run: runTabs.has(t.id), ...(gone.get(t.id) ?? {}), ...(staleCardOf.has(t.id) ? { stale_card_ref: staleCardOf.get(t.id) } : {}) })),
     doing,
     runs,
     machines,

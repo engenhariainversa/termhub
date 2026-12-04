@@ -29,6 +29,26 @@ describe('buildSnapshot (TER-1134)', () => {
     expect(s.doing.map((c) => c.ref)).toEqual(['TER-1']);
   });
 
+  // TER-1232
+  it('names the card in Fazendo each terminal tab holds (not one in a waiting column); none when the project closes such tabs itself', async () => {
+    const build = async (setupIn: Record<string, unknown>) => {
+      const repos = {
+        tasks: { listByProject: vi.fn(async () => [{ ...card('1', 'doing'), tab_id: 'tA' }, { ...card('2', 'wait'), tab_id: 'tB' }]) },
+        taskColumns: { list: vi.fn(async () => [{ id: 'doing', category: 'doing', waiting: false }, { id: 'wait', category: 'doing', waiting: true }]) },
+        tabs: { listByProject: vi.fn(async () => [{ id: 'tA', kind: 'terminal', name: 'a', state: 'finished', state_at: '2026-10-26T10:00:00.000Z', machine_id: 'm1' }, { id: 'tB', kind: 'terminal', name: 'b', state: 'finished', state_at: null, machine_id: 'm1' }]) },
+        automationRuns: { activeByProject: vi.fn(async () => []), lastStartedAt: vi.fn(async () => null), latestOfTask: vi.fn(async () => null) },
+        projectMachines: { listByProject: vi.fn(async () => []) },
+        taskPullRequests: { listForHealth: vi.fn(async () => []) },
+        chatActions: { listPendingForHealth: vi.fn(async () => []) },
+      } as unknown as Repositories;
+      return buildSnapshot(repos, { id: 'p1', owner_id: 'u1' } as Project, { id: 'u1', locale: 'pt-BR' } as User, setupSchema.parse(setupIn), new Date('2026-10-27T12:00:00Z'));
+    };
+    const s = await build({});
+    expect(s.tabs.map((t) => [t.id, t.stale_card_ref ?? null])).toEqual([['tA', 'TER-1'], ['tB', null]]);
+    const closing = await build({ tab_gc: { close_stale_card: true } });
+    expect(closing.tabs.every((t) => t.stale_card_ref === undefined)).toBe(true);
+  });
+
   // TER-1150
   it('an automatic epic in Fazendo: alive with a card in Doing or a delivery still followed; a card in Feito with an open PR', async () => {
     const now = new Date('2026-10-28T12:00:00Z');

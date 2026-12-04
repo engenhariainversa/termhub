@@ -1,7 +1,7 @@
 import { execFile, spawn } from 'node:child_process';
 import { config } from '../config.js';
 import type { Machine } from '../db/repositories/types.js';
-import { DETECT_SCRIPT, REMOTE_PATH_PREFIX, assertSessionName, parseDetect } from '@termhub/machine-ops';
+import { DETECT_SCRIPT, REMOTE_PATH_PREFIX, assertSessionName, buildKillSessionTreeScript, parseDetect, shellQuote } from '@termhub/machine-ops';
 import { agentRpc, toHttpError } from '../agent/errors.js';
 import { AgentOfflineError, agents } from '../agent/registry.js';
 
@@ -269,11 +269,21 @@ export function clearTmuxProbeMemo(): void {
   probesInFlight.clear();
 }
 
-export async function killTmuxSession(machine: Machine, session: string): Promise<boolean> {
+/**
+ * Kills a tab's tmux session. `tree` (TER-1232, for agent tabs): also ends what its panes started outside
+ * their foreground process group — background jobs of the agent that the hangup misses and that would
+ * otherwise outlive the tab (`buildKillSessionTreeScript`). An agent older than 0.41.0 only kills the session.
+ */
+export async function killTmuxSession(machine: Machine, session: string, opts: { tree?: boolean } = {}): Promise<boolean> {
   assertSessionName(session);
   if (machine.type === 'agent') {
-    const { killed } = await agentRpc(machine, 'tmux.kill', { session });
+    const { killed } = await agentRpc(machine, 'tmux.kill', opts.tree ? { session, tree: true } : { session });
     return killed;
+  }
+  if (opts.tree) {
+    const local = buildKillSessionTreeScript(session, shellQuote(tmux()));
+    const r = await runOnMachine(machine, { file: 'sh', args: ['-c', local] }, `${REMOTE_PATH_PREFIX}${buildKillSessionTreeScript(session)}`, 15_000);
+    return r.code === 0;
   }
   const r = await runOnMachine(
     machine,

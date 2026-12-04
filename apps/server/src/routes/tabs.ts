@@ -126,7 +126,8 @@ export async function tabRoutes(
     let killed = false;
     if (tab.tmux_session) {
       try {
-        killed = await killTmuxSession(machine, tab.tmux_session);
+        // TER-1232: an agent tab takes what its agent started in the background along with it
+      killed = await killTmuxSession(machine, tab.tmux_session, { tree: !!tab.state_tool });
       } catch {
         killed = false;
       }

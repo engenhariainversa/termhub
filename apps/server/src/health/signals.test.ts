@@ -197,6 +197,27 @@ describe('agent_exited (TER-1168)', () => {
   });
 });
 
+// TER-1232: an agent at rest for long while its card still sits in Fazendo
+describe('tab_stale_card (TER-1232)', () => {
+  const tab = (patch: Partial<HealthSnapshot['tabs'][number]> = {}): HealthSnapshot['tabs'][number] => ({ id: 't1', name: 'faaf', state: 'finished', state_at: ago(30 * 60), machine_id: 'm1', run: false, stale_card_ref: 'FAAF-3', ...patch });
+
+  it('a finished or idle tab of a card in Fazendo alerts the concierge, also without automatic work, after a day by default', () => {
+    const [o] = observe(snap({ automation: false, tabs: [tab()] }), config());
+    expect(o).toMatchObject({ signal: 'tab_stale_card', subject: 't1', level: 'concierge', since: ago(30 * 60), detail: { label: 'faaf', ref: 'FAAF-3' } });
+    expect(signals(snap({ tabs: [tab({ state: 'idle' })] }))).toEqual(['tab_stale_card:t1']);
+    expect(config().signals.tab_stale_card.minutes).toBe(24 * 60);
+  });
+
+  it('nothing for a working or waiting tab, a tab with no card in Fazendo, a gone agent (agent_exited says it), or the signal off', () => {
+    expect(signals(snap({ tabs: [tab({ state: 'working' }), tab({ id: 't2', state: 'waiting_input' })] })).filter((x) => x.startsWith('tab_stale_card'))).toEqual([]);
+    expect(signals(snap({ tabs: [tab({ stale_card_ref: null })] }))).toEqual([]);
+    expect(signals(snap({ tabs: [tab({ state: 'idle', agent_gone: true, card_ref: 'FAAF-3' })] }))).toEqual(['agent_exited:t1']);
+    const off = config();
+    off.signals.tab_stale_card.enabled = false;
+    expect(signals(snap({ tabs: [tab()] }), off)).toEqual([]);
+  });
+});
+
 describe('approval_stalled (TER-1168)', () => {
   const card = { action_id: 'a1', conversation_id: 'c1', tool: 'run_command', summary: 'rodar o comando `gh run view 1`', created_at: ago(15) };
 

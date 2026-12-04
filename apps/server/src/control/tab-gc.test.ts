@@ -16,7 +16,7 @@ vi.mock('../monitor/tab-gc/sweep.js', () => ({ runTabGc: (...a: unknown[]) => ru
 const flags = new Map<string, boolean>();
 vi.mock('../features/flags.js', () => ({ isEnabled: vi.fn(async (flag: string) => flags.get(flag) ?? false) }));
 
-const { listGcCandidates, runGc } = await import('./tab-gc.js');
+const { listGcCandidates, runGc, setTabGc } = await import('./tab-gc.js');
 
 const ctx = () =>
   ({
@@ -52,5 +52,32 @@ describe('tab GC tools (TER-1171)', () => {
     flags.set('tab_gc_live', true);
     await runGc(ctx(), { dry_run: false });
     expect((runTabGc.mock.calls.at(-1)![2] as { mode: string }).mode).toBe('live');
+  });
+});
+
+describe('set_tab_gc (TER-1232)', () => {
+  const build = (stored: unknown) => {
+    const save = vi.fn(async (_p: string, data: unknown) => ({ data }));
+    const c = {
+      repos: { projectSetup: { get: vi.fn(async () => ({ data: { tab_gc: stored } })), save }, tabGc: { userLevel: vi.fn(async () => ({ idle_hours: 48 })) } },
+      scope: { user: { id: 'u1' }, ownerId: 'u1' },
+      scoped: { project: vi.fn(async () => ({ project: { id: 'p1', owner_id: 'u1' } })) },
+    } as unknown as ControlContext;
+    return { c, save };
+  };
+
+  it('reads without fields, and writes nothing', async () => {
+    const { c, save } = build({ stale_card_hours: 12 });
+    const r = await setTabGc(c, { project_id: 'p1' });
+    expect(save).not.toHaveBeenCalled();
+    expect(r).toMatchObject({ changed: [], level: { stale_card_hours: 12 }, effective: { idle_hours: 48, stale_card_hours: 12, close_stale_card: false } });
+  });
+
+  it('merges the fields given into the stored level, works without the tab_gc flag', async () => {
+    flags.clear();
+    const { c, save } = build({ stale_card_hours: 12 });
+    const r = await setTabGc(c, { project_id: 'p1', close_stale_card: true });
+    expect(save).toHaveBeenCalledWith('p1', expect.objectContaining({ tab_gc: { stale_card_hours: 12, close_stale_card: true } }));
+    expect(r).toMatchObject({ changed: ['close_stale_card'], effective: { close_stale_card: true } });
   });
 });

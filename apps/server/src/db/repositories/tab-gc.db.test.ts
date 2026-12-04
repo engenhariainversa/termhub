@@ -54,7 +54,7 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('tab GC repository (TER-11
 
     const rows = await repo.listAgentTabs({ projectId });
     expect(rows.map((r) => r.id)).toEqual([b, a]);
-    expect(rows[1]).toMatchObject({ owner_id: userId, task: { id: card, status: 'done' }, last_event_at: '2026-11-10T13:00:00.000Z', gc_pinned: false, gc_warned_at: null });
+    expect(rows[1]).toMatchObject({ owner_id: userId, task: { id: card, status: 'done', waiting: false }, last_event_at: '2026-11-10T13:00:00.000Z', gc_pinned: false, gc_warned_at: null });
     expect(rows[0]!.task).toBeNull();
     expect(await repo.listAgentTabs({ ownerId: newId() })).toEqual([]);
     expect((await repo.listAgentTabs({ machineId })).length).toBe(2);
