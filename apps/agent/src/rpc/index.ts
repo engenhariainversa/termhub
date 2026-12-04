@@ -79,6 +79,7 @@ export const handlers: Handlers = {
   'transcript.read': transcript.read,
   'git.worktree.ensure': worktree.ensure,
   'git.worktree.remove': worktree.remove,
+  'git.worktree.inspect': worktree.inspect,
   'git.repos.scan': repos.scan,
   'net.check': net.check,
   'net.info': netInfo.info,

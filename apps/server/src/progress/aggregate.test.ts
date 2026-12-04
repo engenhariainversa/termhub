@@ -210,6 +210,15 @@ describe('automatic tabs and the feed', () => {
     expect(feedOf([row('1', 'trust_auto_accepted', { tab_id: 'tab1' })], 'pt-BR')[0].reason_text).toBeNull();
   });
 
+  it('TER-1230: the worktree collector lines name the worktree, the machine, the space freed or why it stays', () => {
+    const line = (kind: 'worktree_collected' | 'worktree_gc_kept', p: Record<string, string | number | null>, locale: 'pt-BR' | 'en' = 'pt-BR') =>
+      feedOf([row('1', kind, { path: '/home/u/.termhub/worktrees/p1/TER-12', machine: 'jarvis', ...p })], locale)[0].reason_text;
+    expect(line('worktree_collected', { mode: 'live', size_kb: 1536 })).toBe('Worktree TER-12 removida em jarvis: liberou 1,5 MB');
+    expect(line('worktree_collected', { mode: 'live', size_kb: 3 * 1024 * 1024 }, 'en')).toBe('Worktree TER-12 removed on jarvis: freed 3 GB');
+    expect(line('worktree_collected', { mode: 'dry', size_kb: null })).toBe('Teste do coletor de worktrees, nada foi removido: a worktree TER-12 em jarvis seria removida');
+    expect(line('worktree_gc_kept', { reason: 'unpushed' })).toBe('Worktree TER-12 mantida em jarvis: tem commits que não estão no remoto');
+  });
+
   it('writes the escalation reason in the reader language, with a fallback for an unknown one', () => {
     const [pt, en, unknown] = [feedOf([row('1', 'escalated', { reason: 'trust_prompt' })], 'pt-BR')[0], feedOf([row('1', 'escalated', { reason: 'trust_prompt' })], 'en')[0], feedOf([row('1', 'escalated', { reason: 'novo' })], 'pt-BR')[0]];
     expect(pt.reason_text).toContain('confiança');

@@ -76,7 +76,13 @@ export type AutomationEventKind =
   // machine, autonomy }), or one summary for a project's first scan ({ first_scan: true, count, names, machine_id,
   // machine }); and a checkout whose folder is gone from a machine ({ full_name, key, machine_id, machine })
   | 'repo_discovered'
-  | 'repo_missing';
+  | 'repo_missing'
+  // TER-1230: the finished-worktree collector removed a card's worktree, or would have in its test mode ({ path,
+  // machine_id, machine, branch, size_kb, reason: null, trigger: card_done | daily | manual, mode: dry | live }),
+  // or kept the worktree of a card in done ({ ...the same, reason: pr_open | no_pr | tab_open | dirty | unpushed |
+  // unknown | locked })
+  | 'worktree_collected'
+  | 'worktree_gc_kept';
 
 /** Flat on purpose: ids, URLs, counts and reasons — never terminal content, transcripts or prompts. */
 export type AutomationEventPayload = Record<string, string | number | boolean | null>;

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RpcFailure } from '../exec.js';
 import { RPC } from '@termhub/agent-protocol';
-import { ENSURE_BUDGET_MS, REMOVE_BUDGET_MS, ensure, parseWorktreeList, remove, scrubCredentials } from './worktree.js';
+import { ENSURE_BUDGET_MS, INSPECT_BUDGET_MS, REMOVE_BUDGET_MS, ensure, inspect, parseWorktreeList, remove, scrubCredentials } from './worktree.js';
 
 // TER-1025: `ensure` marks the worktree trusted in the machine's Claude configs; never the developer's real ones here
 const trustWorktree = vi.hoisted(() => vi.fn(async () => 0));
@@ -210,10 +210,68 @@ describe('git.worktree.remove', () => {
   });
 });
 
+describe('git.worktree.remove with require_pushed (TER-1230)', () => {
+  it('keeps a clean worktree whose HEAD has commits on no remote, and removes it once they are pushed', async () => {
+    const { path: wt } = await ensure(params());
+    writeFileSync(path.join(wt, 'b.txt'), 'b\n');
+    git(wt, 'add', 'b.txt');
+    git(wt, 'commit', '-q', '-m', 'local only');
+    expect(await remove({ repo_dir: repo, root, path: wt, require_pushed: true })).toEqual({ removed: false, dirty: false, unpushed: true });
+    expect(existsSync(wt)).toBe(true);
+    git(wt, 'push', '-q', 'origin', 'TER-1-x');
+    expect(await remove({ repo_dir: repo, root, path: wt, require_pushed: true })).toEqual({ removed: true, dirty: false });
+  });
+
+  it('without require_pushed keeps the old behavior (the automation cleanup)', async () => {
+    const { path: wt } = await ensure(params());
+    writeFileSync(path.join(wt, 'b.txt'), 'b\n');
+    git(wt, 'add', 'b.txt');
+    git(wt, 'commit', '-q', '-m', 'local only');
+    expect(await remove({ repo_dir: repo, root, path: wt })).toEqual({ removed: true, dirty: false });
+  });
+});
+
+describe('git.worktree.inspect (TER-1230)', () => {
+  it('lists the worktrees under root with branch, head, dirty, unpushed and size; never the main one nor one outside root', async () => {
+    const a = await ensure(params());
+    const b = await ensure(params({ path: path.join(root, 'p1', 'TER-2'), branch: 'TER-2-y' }));
+    writeFileSync(path.join(b.path, 'c.txt'), 'c\n');
+    git(b.path, 'add', 'c.txt');
+    git(b.path, 'commit', '-q', '-m', 'local');
+    writeFileSync(path.join(b.path, 'untracked.txt'), 'x');
+    const outside = path.join(tmp, 'elsewhere');
+    git(repo, 'worktree', 'add', '-q', '-b', 'side', outside);
+    git(repo, 'worktree', 'lock', a.path);
+
+    const r = await inspect({ repo_dir: repo, root });
+    expect(r.truncated).toBe(false);
+    const byPath = new Map(r.worktrees.map((w) => [w.path, w]));
+    expect([...byPath.keys()].sort()).toEqual([a.path, b.path].sort());
+    expect(byPath.get(a.path)).toMatchObject({ branch: 'TER-1-x', head: a.head, locked: true, dirty: false, unpushed: 0 });
+    expect(byPath.get(b.path)).toMatchObject({ branch: 'TER-2-y', locked: false, dirty: true, unpushed: 1 });
+    expect(byPath.get(a.path)!.size_kb).toBeGreaterThanOrEqual(0);
+  });
+
+  it('answers an empty list when root does not exist, and refuses root = home', async () => {
+    expect(await inspect({ repo_dir: repo, root })).toEqual({ worktrees: [], truncated: false });
+    expect(existsSync(root)).toBe(false);
+    expect((await failure(inspect({ repo_dir: repo, root: '~' }))).code).toBe('path_outside_root');
+  });
+
+  it('a detached worktree has no branch', async () => {
+    mkdirSync(root, { recursive: true });
+    const wt = path.join(root, 'unblock-TER-9');
+    git(repo, 'worktree', 'add', '-q', '--detach', wt, 'HEAD');
+    const r = await inspect({ repo_dir: repo, root });
+    expect(r.worktrees).toEqual([expect.objectContaining({ path: wt, branch: null, dirty: false, unpushed: 0 })]);
+  });
+});
+
 describe('worktree helpers', () => {
   it('keeps one deadline under the server RPC timeout', () => {
     expect(ENSURE_BUDGET_MS).toBeLessThan(RPC['git.worktree.ensure'].timeoutMs);
     expect(REMOVE_BUDGET_MS).toBeLessThan(RPC['git.worktree.remove'].timeoutMs);
+    expect(INSPECT_BUDGET_MS).toBeLessThan(RPC['git.worktree.inspect'].timeoutMs);
   });
 
   it('scrubs credentials from git output', () => {
@@ -225,13 +283,13 @@ describe('worktree helpers', () => {
   it('parses the -z porcelain list, paths with newlines included', () => {
     const out = 'worktree /r\0HEAD aaa\0branch refs/heads/main\0\0worktree /w/odd\nname\0HEAD bbb\0detached\0\0worktree /w/b\0HEAD ccc\0branch refs/heads/TER-1\0\0';
     expect(parseWorktreeList(out, '\0')).toEqual([
-      { path: '/r', branch: 'main' },
-      { path: '/w/odd\nname', branch: null },
-      { path: '/w/b', branch: 'TER-1' },
+      { path: '/r', branch: 'main', head: 'aaa', locked: false },
+      { path: '/w/odd\nname', branch: null, head: 'bbb', locked: false },
+      { path: '/w/b', branch: 'TER-1', head: 'ccc', locked: false },
     ]);
-    expect(parseWorktreeList('worktree /r\nbranch refs/heads/main\n\nworktree /w\ndetached', '\n')).toEqual([
-      { path: '/r', branch: 'main' },
-      { path: '/w', branch: null },
+    expect(parseWorktreeList('worktree /r\nbranch refs/heads/main\n\nworktree /w\ndetached\nlocked by hand', '\n')).toEqual([
+      { path: '/r', branch: 'main', head: null, locked: false },
+      { path: '/w', branch: null, head: null, locked: true },
     ]);
   });
 });

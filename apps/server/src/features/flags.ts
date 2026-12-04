@@ -71,6 +71,20 @@ export const FEATURE_FLAGS = {
     description: tk('Mostra Configurações → WhatsApp para ligar o seu servidor Evolution API: os avisos do concierge (Precisa de você e Concluído) também chegam no seu WhatsApp, e o chat ganha as ferramentas whatsapp_status e send_whatsapp (com confirmação, salvo quando você autoriza na conversa ou liga o envio sem confirmação na tela). Desligado, a tela e as rotas não existem e nada é enviado.'),
     card: 'TER-1201',
   },
+  /** TER-1230: the finished-worktree collector runs for the person, in test mode (records what it would remove). */
+  worktree_gc: {
+    default: false,
+    title: tk('Coletor de worktrees (teste)'),
+    description: tk('Todo dia, e logo depois que um card vai para Feito, procura as worktrees dos cards concluídos nas pastas dos projetos e registra no card e no feed o que removeria. Não remove nada: é o modo de teste.'),
+    card: 'TER-1230',
+  },
+  /** TER-1230: with `worktree_gc` on, the collector removes the finished worktrees for real. */
+  worktree_gc_live: {
+    default: false,
+    title: tk('Coletor de worktrees: remover de verdade'),
+    description: tk('Com o coletor ligado, remove a worktree de um card em Feito com o PR mesclado ou fechado, sem aba aberta nela, sem mudanças não commitadas e sem commits fora do remoto. O branch fica. Sem esta, o coletor só simula.'),
+    card: 'TER-1230',
+  },
 } as const satisfies Record<string, FlagDefinition>;
 
 export type FeatureFlag = keyof typeof FEATURE_FLAGS;
@@ -114,6 +128,14 @@ export const FEATURE_FLAG_COPY: Record<FeatureFlag, { label: string; description
   whatsapp: {
     label: 'WhatsApp',
     description: 'Configurações → WhatsApp: os avisos do concierge também chegam no seu WhatsApp, pelo seu servidor Evolution API, e o chat ganha whatsapp_status e send_whatsapp (com confirmação, salvo quando você autoriza na conversa ou liga o envio sem confirmação na tela).',
+  },
+  worktree_gc: {
+    label: 'Coletor de worktrees (teste)',
+    description: 'Todo dia, e logo depois que um card vai para Feito, procura as worktrees dos cards concluídos nas pastas dos projetos e registra no card e no feed o que removeria. Não remove nada: é o modo de teste.',
+  },
+  worktree_gc_live: {
+    label: 'Coletor de worktrees: remover de verdade',
+    description: 'Com o coletor ligado, remove a worktree de um card em Feito com o PR mesclado ou fechado, sem aba aberta nela, sem mudanças não commitadas e sem commits fora do remoto. O branch fica. Sem esta, o coletor só simula.',
   },
 };
 

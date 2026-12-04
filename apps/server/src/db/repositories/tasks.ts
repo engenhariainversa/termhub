@@ -201,6 +201,12 @@ export class TasksRepository {
     return rows.map(toTask);
   }
 
+  /** TER-1230: top-level cards that became done at `since` or later (still done), with their project. */
+  async listDoneSince(since: Date): Promise<Array<{ id: string; project_id: string }>> {
+    const rows = await this.db.task.findMany({ where: { parentId: null, status: 'done', doneAt: { gte: since } }, select: { id: true, projectId: true }, take: 500 });
+    return rows.map((r) => ({ id: r.id, project_id: r.projectId }));
+  }
+
   /** Every owner with at least one card — the memory sweeper's per-owner pass (spec 2026-09-26
    *  concierge memory §4): never Prisma outside a repository. */
   async listOwnersWithTasks(): Promise<string[]> {

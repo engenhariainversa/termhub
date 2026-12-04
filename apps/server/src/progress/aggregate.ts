@@ -282,6 +282,8 @@ export const FEED_KINDS = [
   'epic_started', 'epic_done',
   // TER-1071: repositories found in, or gone from, the project's folder (the app's feed skips them until it has a line)
   'repo_discovered', 'repo_missing',
+  // TER-1230: the finished-worktree collector (the app's feed skips them until it has a line)
+  'worktree_collected', 'worktree_gc_kept',
 ] as const satisfies readonly AutomationEvent['kind'][];
 
 /** Why a run was cancelled (`run_cancelled.reason`, follower's UNTAGGED / TAB_CLOSED), as the feed says it. */
@@ -332,6 +334,43 @@ function tabGcTextOf(e: AutomationEvent, p: Record<string, unknown>, locale: Loc
   return p.dry_run === true ? t(locale, 'Teste do coletor de abas, nada foi fechado: {{line}}', { line }) : line;
 }
 
+/** TER-1230: why the worktree collector kept a done card's worktree, as the feed says it. */
+const WT_KEPT_WHY: Record<string, string> = {
+  pr_open: tk('o PR ainda está aberto'),
+  no_pr: tk('o card não tem PR mesclado nem fechado'),
+  tab_open: tk('há uma aba aberta nela'),
+  dirty: tk('tem mudanças não commitadas'),
+  unpushed: tk('tem commits que não estão no remoto'),
+  unknown: tk('não deu para conferir o estado dela'),
+  locked: tk('está travada (git worktree lock)'),
+};
+
+/** KiB as MB or GB, in the reader's locale. */
+export function sizeText(kb: number, locale: Locale): string {
+  const mb = kb / 1024;
+  const fmt = (n: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(n);
+  return mb >= 1024 ? `${fmt(mb / 1024)} GB` : `${fmt(Math.max(mb, 0.1))} MB`;
+}
+
+/** TER-1230: the worktree collector's lines: which worktree, where, the space it freed or why it stays. */
+function worktreeGcTextOf(e: AutomationEvent, p: Record<string, unknown>, locale: Locale): string {
+  const full = str(p.path) ?? '—';
+  const vars = { name: full.slice(full.lastIndexOf('/') + 1) || full, machine: str(p.machine) ?? '—' };
+  if (e.kind === 'worktree_gc_kept') {
+    const why = str(p.reason) && WT_KEPT_WHY[str(p.reason)!] ? t(locale, WT_KEPT_WHY[str(p.reason)!]!) : '—';
+    return t(locale, 'Worktree {{name}} mantida em {{machine}}: {{why}}', { ...vars, why });
+  }
+  const kb = num(p.size_kb);
+  if (p.mode === 'dry') {
+    return kb === null
+      ? t(locale, 'Teste do coletor de worktrees, nada foi removido: a worktree {{name}} em {{machine}} seria removida', vars)
+      : t(locale, 'Teste do coletor de worktrees, nada foi removido: a worktree {{name}} em {{machine}} seria removida ({{size}})', { ...vars, size: sizeText(kb, locale) });
+  }
+  return kb === null
+    ? t(locale, 'Worktree {{name}} removida em {{machine}}', vars)
+    : t(locale, 'Worktree {{name}} removida em {{machine}}: liberou {{size}}', { ...vars, size: sizeText(kb, locale) });
+}
+
 /** TER-1071: discovery's lines. Names and counts only. */
 function repoTextOf(e: AutomationEvent, p: Record<string, unknown>, locale: Locale): string {
   const machine = str(p.machine) ?? '—';
@@ -352,6 +391,7 @@ function reasonTextOf(e: AutomationEvent, p: Record<string, unknown>, locale: Lo
   if (e.kind === 'tab_auto_closed') return tabClosedTextOf(p, locale);
   if (e.kind === 'tab_gc_warned' || e.kind === 'tab_gc_kept' || e.kind === 'tab_collected') return tabGcTextOf(e, p, locale);
   if (e.kind === 'repo_discovered' || e.kind === 'repo_missing') return repoTextOf(e, p, locale);
+  if (e.kind === 'worktree_collected' || e.kind === 'worktree_gc_kept') return worktreeGcTextOf(e, p, locale);
   if (e.kind === 'untagged' && p.via === 'existing_work') return (locale === 'pt-BR' ? null : str(p[`message_${locale}`])) ?? str(p.message);
   // TER-1117: the dialog answered in the project's own folder, outside any run: the line names the tab
   if (e.kind === 'trust_auto_accepted' && p.folder === 'project') return t(locale, 'Aba {{tab}}: pasta do projeto confiada sozinha', { tab: str(p.tab_name) ?? '—' });
