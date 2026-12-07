@@ -40,6 +40,16 @@ export interface User {
   deletion_scheduled_at: string | null;
   /** feature flags resolved for this person (TER-1040); absent on older servers = everything off */
   features?: Partial<Record<FeatureFlagKey, boolean>>;
+  /** TER-1247: the person's organizations and role in each (empty while `organizations` is off). */
+  organizations?: OrgMembership[];
+}
+
+/** TER-1247: a role inside an organization (apps/server/src/orgs/permissions.ts). */
+export type OrgRole = 'admin' | 'approver' | 'collaborator';
+export interface OrgMembership {
+  id: string;
+  name: string;
+  role: OrgRole;
 }
 
 /** Feature flags the server knows (apps/server/src/features/flags.ts, docs/feature-flags.md). */

@@ -83,6 +83,7 @@ import { registerChatWs } from './chat/ws.js';
 import { registerTabChatWs } from './tab-chat/ws.js';
 import { roleRoutes } from './routes/roles.js';
 import { userRoutes } from './routes/users.js';
+import { orgRoutes } from './routes/orgs.js';
 import { uploadRoutes } from './routes/uploads.js';
 import { apiTokenRoutes } from './routes/api-tokens.js';
 import { runsV1Routes } from './routes/runs-v1.js';
@@ -328,6 +329,9 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
       await api.register((a) => cityLinkRoutes(a, { shortLinks }), { prefix: '/auth' });
       // The person's own account: any signed-in person may delete it, no role grant needed.
       await api.register((a) => accountRoutes(a, { auth: authService, deletion, exports: dataExports, repos }), { prefix: '/account' });
+      // Organizations (TER-1247, behind `organizations`): the gate is the membership, so any signed-in person reaches
+      // the plugin; creating one and moving a project in or out declare their own resource (routes/orgs.ts).
+      await api.register((a) => orgRoutes(a, repos, { mailer, access }), { prefix: '/orgs' });
       // Acceptance of the Terms and the Privacy Policy (TER-742): any signed-in person; the versions are the `legal` resource's.
       await api.register((a) => legalRoutes(a, repos), { prefix: '/legal' });
       await guarded('legal', (a) => legalVersionRoutes(a, repos), '/legal/versions');

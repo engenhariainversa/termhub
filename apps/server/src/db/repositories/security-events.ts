@@ -41,6 +41,15 @@ export const SECURITY_EVENT_ACTIONS = [
   'api_run.create',
   'api_run.cancel',
   'chat_action.deny',
+  // TER-1247: organizations
+  'organization.create',
+  'organization.update',
+  'organization.delete',
+  'organization.member_add',
+  'organization.member_role',
+  'organization.member_remove',
+  'organization.project_attach',
+  'organization.project_detach',
 ] as const;
 
 export type SecurityEventAction = (typeof SECURITY_EVENT_ACTIONS)[number];

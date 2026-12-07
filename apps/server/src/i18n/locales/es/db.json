@@ -34,5 +34,12 @@
   "Repositório ainda sem key": "El repositorio aún no tiene key",
   "Repositório {{repo}} não encontrado neste projeto; veja os repositórios no Setup do projeto": "Repositorio {{repo}} no encontrado en este proyecto; mira los repositorios en el Setup del proyecto",
   "O repositório {{repo}} está desligado no Setup do projeto": "El repositorio {{repo}} está desactivado en el Setup del proyecto",
-  "O repositório {{repo}} ainda não tem key: espere a descoberta de repositórios do projeto encontrá-lo numa máquina": "El repositorio {{repo}} aún no tiene key: espera a que el descubrimiento de repositorios del proyecto lo encuentre en una máquina"
+  "O repositório {{repo}} ainda não tem key: espere a descoberta de repositórios do projeto encontrá-lo numa máquina": "El repositorio {{repo}} aún no tiene key: espera a que el descubrimiento de repositorios del proyecto lo encuentre en una máquina",
+  "A organização precisa de pelo menos um admin": "La organización necesita al menos un admin",
+  "Essa pessoa já é membro da organização": "Esta persona ya es miembro de la organización",
+  "Membro não encontrado": "Miembro no encontrado",
+  "O projeto já pertence a outra organização": "El proyecto ya pertenece a otra organización",
+  "Organização não encontrada": "Organización no encontrada",
+  "Projeto não encontrado nesta organização": "Proyecto no encontrado en esta organización",
+  "Tire os projetos da organização antes de apagá-la": "Saca los proyectos de la organización antes de eliminarla"
 }

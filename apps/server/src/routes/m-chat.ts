@@ -19,6 +19,7 @@ import { cancelAutoAnswer } from '../chat/auto-answer.js';
 import { dismissTabSuggestion, sendTabSuggestion } from '../chat/tab-suggestion-send.js';
 import { permissionsOf } from '../auth/permissions.js';
 import { featuresFor } from '../features/flags.js';
+import { organizationsFor } from '../orgs/me.js';
 import type { HostAgents } from '../chat/host.js';
 import { failureLabel, type ChatService } from '../chat/service.js';
 import { mobileSignals } from '../chat/client-origin.js';
@@ -578,6 +579,8 @@ export async function mobileMeRoutes(app: FastifyInstance, repos: Repositories) 
       user: { id: user.id, email: user.email, name: user.name, nickname: user.nickname },
       permissions,
       features,
+      // TER-1247: the person's organizations (empty while `organizations` is off), for the portal (TER-1248).
+      organizations: await organizationsFor(repos, user.id, features.organizations),
       device: toDeviceSelf(device),
       unread_notifications: unread,
     };

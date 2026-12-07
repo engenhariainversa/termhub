@@ -125,5 +125,13 @@
   "Preencha o servidor, a instância e a API key": "Completa el servidor, la instancia y la API key",
   "termhub: mensagem de teste do WhatsApp ✅": "termhub: mensaje de prueba de WhatsApp ✅",
   "Configure o WhatsApp antes de enviar o teste": "Configura WhatsApp antes de enviar la prueba",
-  "Falha ao enviar pelo WhatsApp": "Falló el envío por WhatsApp"
+  "Falha ao enviar pelo WhatsApp": "Falló el envío por WhatsApp",
+  "Sem permissão nesta organização": "Sin permiso en esta organización",
+  "Admin": "Admin",
+  "Aprovador": "Aprobador",
+  "Colaborador": "Colaborador",
+  "Cadastre os domínios de e-mail da organização antes de adicionar colaboradores": "Registra los dominios de correo de la organización antes de agregar colaboradores",
+  "Domínio inválido: use algo como empresa.com.br": "Dominio inválido: usa algo como empresa.com",
+  "Role de membro de organização ausente": "Falta el rol de miembro de organización",
+  "Só e-mails de {{domains}} podem entrar como colaborador": "Solo correos de {{domains}} pueden entrar como colaborador"
 }

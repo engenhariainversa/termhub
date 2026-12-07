@@ -1,0 +1,167 @@
+import Fastify from 'fastify';
+import { describe, expect, it, vi } from 'vitest';
+import type { Repositories } from '../db/repositories/index.js';
+import { OrgRuleError } from '../db/repositories/organizations.js';
+import { invalidatePermissionCache } from '../auth/permissions.js';
+import { applyErrorHandler } from '../lib/errors.js';
+import { orgRoutes } from './orgs.js';
+
+type Role = 'admin' | 'approver' | 'collaborator';
+const acme = { id: 'o1', name: 'Acme', domains: ['acme.com'], created_by: 'me', created_at: '' };
+
+function build(opts: { flag?: boolean; role?: Role | null; grants?: string[]; existing?: { id: string; email: string; name: string; role_id: string } | null; projectOwner?: string } = {}) {
+  invalidatePermissionCache();
+  const app = Fastify();
+  applyErrorHandler(app);
+  const user = { id: 'me', name: 'Ana', email: 'ana@gmail.com', role_id: 'r-me' };
+  app.addHook('preHandler', async (request) => {
+    request.user = user as never;
+    request.scope = { user: user as never, viewAs: { kind: 'self' }, ownerId: 'me', createAs: 'me' };
+  });
+  const organizations = {
+    listForUser: vi.fn(async () => (opts.role ? [{ organization: acme, role: opts.role }] : [])),
+    membership: vi.fn(async () => (opts.role === undefined ? 'admin' : opts.role)),
+    findById: vi.fn(async () => acme),
+    create: vi.fn(async (input: { name: string; domains: string[] }) => ({ ...acme, ...input })),
+    update: vi.fn(async (_id: string, patch: object) => ({ ...acme, ...patch })),
+    delete: vi.fn(async () => {}),
+    members: vi.fn(async () => []),
+    addMember: vi.fn(async () => {}),
+    setRole: vi.fn(async () => {}),
+    removeMember: vi.fn(async () => {}),
+    projects: vi.fn(async () => []),
+    attachProject: vi.fn(async () => {}),
+    detachProject: vi.fn(async () => {}),
+    setSupport: vi.fn(async () => {}),
+  };
+  const created = { id: 'u-new', email: 'bia@acme.com', name: 'bia', role_id: 'role_org_member', locale: null };
+  const users = {
+    findByEmail: vi.fn(async () => opts.existing ?? undefined),
+    findById: vi.fn(async (id: string) => (id === 'u2' ? { id: 'u2', email: 'x@gmail.com', name: 'x' } : { id, email: 'c@acme.com', name: 'c' })),
+    create: vi.fn(async () => created),
+  };
+  const roles = {
+    findByName: vi.fn(async (name: string) => (name === 'ORG_MEMBER' ? { id: 'role_org_member', name, label: 'Membro de organização', is_admin: false } : undefined)),
+    findById: vi.fn(async () => ({ id: 'r-me', is_admin: false })),
+    permissionsOf: vi.fn(async () => (opts.grants ?? []).map((g) => ({ resource: g.split(':')[0], action: g.split(':')[1] }))),
+  };
+  const featureFlags = { overrideFor: vi.fn(async () => null), instanceValue: vi.fn(async () => opts.flag ?? true) };
+  const projects = { findById: vi.fn(async (id: string) => (id === 'p1' ? { id: 'p1', name: 'P1', owner_id: opts.projectOwner ?? 'me' } : undefined)) };
+  const securityEvents = { record: vi.fn(async () => {}) };
+  const mailer = { send: vi.fn(async () => {}) };
+  const access = { add: vi.fn(async () => {}) };
+  const repos = { organizations, users, roles, featureFlags, projects, securityEvents } as unknown as Repositories;
+  app.register((a) => orgRoutes(a, repos, { mailer, access } as never), { prefix: '/orgs' });
+  return { app, organizations, users, mailer };
+}
+
+describe('organization routes', () => {
+  it('answer 404 everywhere while the flag is off, even where a grant is missing', async () => {
+    const { app } = build({ flag: false });
+    expect((await app.inject({ method: 'GET', url: '/orgs' })).statusCode).toBe(404);
+    expect((await app.inject({ method: 'POST', url: '/orgs', payload: { name: 'X' } })).statusCode).toBe(404);
+    expect((await app.inject({ method: 'GET', url: '/orgs/o1/members' })).statusCode).toBe(404);
+  });
+
+  it('lists the person memberships with their role', async () => {
+    const { app } = build({ role: 'collaborator' });
+    const r = await app.inject({ method: 'GET', url: '/orgs' });
+    expect(r.json().organizations).toEqual([{ ...acme, role: 'collaborator' }]);
+  });
+
+  it('creates only with the organizations:create grant, normalising the domains', async () => {
+    expect((await build().app.inject({ method: 'POST', url: '/orgs', payload: { name: 'Acme' } })).statusCode).toBe(403);
+    const { app, organizations } = build({ grants: ['organizations:create'] });
+    expect((await app.inject({ method: 'POST', url: '/orgs', payload: { name: 'Acme', domains: ['nope'] } })).json().code).toBe('ORG_DOMAIN_INVALID');
+    const r = await app.inject({ method: 'POST', url: '/orgs', payload: { name: 'Acme', domains: ['@ACME.com', 'acme.com'] } });
+    expect(r.statusCode).toBe(201);
+    expect(organizations.create).toHaveBeenLastCalledWith({ name: 'Acme', domains: ['acme.com'], createdBy: 'me' });
+    expect(r.json().organization.role).toBe('admin');
+  });
+
+  it('hides an organization from a non-member and forbids what the role lacks', async () => {
+    expect((await build({ role: null }).app.inject({ method: 'GET', url: '/orgs/o1/members' })).statusCode).toBe(404);
+    expect((await build({ role: 'approver' }).app.inject({ method: 'POST', url: '/orgs/o1/members', payload: { email: 'a@acme.com', role: 'collaborator' } })).statusCode).toBe(403);
+    expect((await build({ role: 'collaborator' }).app.inject({ method: 'PATCH', url: '/orgs/o1', payload: { name: 'X' } })).statusCode).toBe(403);
+  });
+
+  it('takes collaborators only from the organization domains, admins and approvers from anywhere', async () => {
+    const { app, organizations } = build({ role: 'admin' });
+    const bad = await app.inject({ method: 'POST', url: '/orgs/o1/members', payload: { email: 'x@gmail.com', role: 'collaborator' } });
+    expect(bad.statusCode).toBe(400);
+    expect(bad.json().code).toBe('ORG_DOMAIN');
+    expect(organizations.addMember).not.toHaveBeenCalled();
+    expect((await app.inject({ method: 'POST', url: '/orgs/o1/members', payload: { email: 'x@gmail.com', role: 'approver' } })).statusCode).toBe(201);
+  });
+
+  it('creates a new person with ORG_MEMBER and sends the invite', async () => {
+    const { app, users, organizations, mailer } = build({ role: 'admin' });
+    const r = await app.inject({ method: 'POST', url: '/orgs/o1/members', payload: { email: 'Bia@acme.com', role: 'collaborator' } });
+    expect(r.statusCode).toBe(201);
+    expect(users.create).toHaveBeenCalledWith(expect.objectContaining({ email: 'bia@acme.com', role_id: 'role_org_member' }));
+    expect(organizations.addMember).toHaveBeenCalledWith('o1', 'u-new', 'collaborator', 'me');
+    expect(r.json()).toMatchObject({ new_account: true, mail: { sent: true } });
+    expect(mailer.send).toHaveBeenCalledWith(expect.objectContaining({ to: 'bia@acme.com' }));
+  });
+
+  it('adds an existing account without touching its instance role', async () => {
+    const existing = { id: 'u9', email: 'caio@acme.com', name: 'Caio', role_id: 'role_authenticated' };
+    const { app, users, organizations } = build({ role: 'admin', existing });
+    const r = await app.inject({ method: 'POST', url: '/orgs/o1/members', payload: { email: 'caio@acme.com', role: 'approver' } });
+    expect(r.statusCode).toBe(201);
+    expect(users.create).not.toHaveBeenCalled();
+    expect(organizations.addMember).toHaveBeenCalledWith('o1', 'u9', 'approver', 'me');
+    expect(r.json().new_account).toBe(false);
+  });
+
+  it('maps the repository rules: an existing member 409, the last admin 409', async () => {
+    const { app, organizations } = build({ role: 'admin', existing: { id: 'u9', email: 'caio@acme.com', name: 'Caio', role_id: 'x' } });
+    organizations.addMember.mockRejectedValueOnce(new OrgRuleError('ORG_MEMBER_EXISTS', 'Essa pessoa já é membro da organização'));
+    expect((await app.inject({ method: 'POST', url: '/orgs/o1/members', payload: { email: 'caio@acme.com', role: 'approver' } })).json().code).toBe('ORG_MEMBER_EXISTS');
+    organizations.removeMember.mockRejectedValueOnce(new OrgRuleError('ORG_LAST_ADMIN', 'A organização precisa de pelo menos um admin'));
+    const r = await app.inject({ method: 'DELETE', url: '/orgs/o1/members/me' });
+    expect(r.statusCode).toBe(409);
+    expect(r.json().code).toBe('ORG_LAST_ADMIN');
+  });
+
+  it('re-checks the domain when a member becomes a collaborator', async () => {
+    const { app, organizations } = build({ role: 'admin' });
+    expect((await app.inject({ method: 'PATCH', url: '/orgs/o1/members/u2', payload: { role: 'collaborator' } })).json().code).toBe('ORG_DOMAIN');
+    expect(organizations.setRole).not.toHaveBeenCalled();
+    expect((await app.inject({ method: 'PATCH', url: '/orgs/o1/members/u3', payload: { role: 'collaborator' } })).statusCode).toBe(200);
+  });
+
+  it('lets any member leave, but only an admin remove someone else', async () => {
+    const { app, organizations } = build({ role: 'collaborator' });
+    expect((await app.inject({ method: 'DELETE', url: '/orgs/o1/members/me' })).statusCode).toBe(204);
+    expect((await app.inject({ method: 'DELETE', url: '/orgs/o1/members/u2' })).statusCode).toBe(403);
+    expect(organizations.removeMember).toHaveBeenCalledTimes(1);
+  });
+
+  it('moves only the person own project in or out, with projects:update', async () => {
+    expect((await build({ role: 'admin' }).app.inject({ method: 'POST', url: '/orgs/o1/projects', payload: { project_id: 'p1' } })).statusCode).toBe(403);
+    const other = build({ role: 'admin', grants: ['projects:update'], projectOwner: 'someone' });
+    expect((await other.app.inject({ method: 'POST', url: '/orgs/o1/projects', payload: { project_id: 'p1' } })).statusCode).toBe(404);
+    const { app, organizations } = build({ role: 'admin', grants: ['projects:update'] });
+    expect((await app.inject({ method: 'POST', url: '/orgs/o1/projects', payload: { project_id: 'p1' } })).statusCode).toBe(204);
+    expect(organizations.attachProject).toHaveBeenCalledWith('o1', 'p1');
+    organizations.attachProject.mockRejectedValueOnce(new OrgRuleError('PROJECT_IN_OTHER_ORG', 'O projeto já pertence a outra organização'));
+    expect((await app.inject({ method: 'POST', url: '/orgs/o1/projects', payload: { project_id: 'p1' } })).statusCode).toBe(409);
+    expect((await app.inject({ method: 'DELETE', url: '/orgs/o1/projects/p1' })).statusCode).toBe(204);
+    expect(organizations.detachProject).toHaveBeenCalledWith('o1', 'p1');
+  });
+
+  it('switches tickets on a project of the organization, 404 outside it', async () => {
+    const { app, organizations } = build({ role: 'admin' });
+    expect((await app.inject({ method: 'PATCH', url: '/orgs/o1/projects/p1', payload: { support_enabled: true } })).statusCode).toBe(200);
+    organizations.setSupport.mockRejectedValueOnce(new OrgRuleError('NOT_FOUND', 'Projeto não encontrado nesta organização'));
+    expect((await app.inject({ method: 'PATCH', url: '/orgs/o1/projects/zz', payload: { support_enabled: true } })).statusCode).toBe(404);
+  });
+
+  it('refuses deleting an organization that still has projects', async () => {
+    const { app, organizations } = build({ role: 'admin' });
+    organizations.delete.mockRejectedValueOnce(new OrgRuleError('ORG_HAS_PROJECTS', 'Tire os projetos da organização antes de apagá-la'));
+    expect((await app.inject({ method: 'DELETE', url: '/orgs/o1' })).json().code).toBe('ORG_HAS_PROJECTS');
+    expect((await app.inject({ method: 'DELETE', url: '/orgs/o1' })).statusCode).toBe(204);
+  });
+});

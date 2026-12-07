@@ -13,6 +13,7 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('AccountDeletionRepository
   let db: PrismaClient;
   let repo: AccountDeletionRepository;
   const legalVersionIds: string[] = [];
+  const orgIds: string[] = [];
 
   beforeAll(() => {
     db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
@@ -22,6 +23,7 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('AccountDeletionRepository
   afterAll(async () => {
     await db?.legalAcceptance.deleteMany({ where: { versionId: { in: legalVersionIds } } });
     await db?.legalDocumentVersion.deleteMany({ where: { id: { in: legalVersionIds } } });
+    await db?.organization.deleteMany({ where: { id: { in: orgIds } } });
     await db?.$disconnect();
   });
 
@@ -102,6 +104,11 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('AccountDeletionRepository
     const groupId = newId();
     await db.projectGroup.create({ data: { id: groupId, userId, name: 'g' } });
     await db.projectGroupItem.create({ data: { groupId, projectId } });
+    // A membership of an organization (TER-1247): cascades with the user; the organization itself stays.
+    const orgId = newId();
+    orgIds.push(orgId);
+    await db.organization.create({ data: { id: orgId, name: `${label} org`, createdBy: userId } });
+    await db.organizationMember.create({ data: { organizationId: orgId, userId, role: 'admin', invitedBy: userId } });
     const deviceId = newId();
     await db.device.create({
       data: { id: deviceId, userId, name: 'iPhone', platform: 'ios', model: '15', osVersion: '18', appVersion: '1', publicKey: '{}', keyThumbprint: `t-${deviceId}`, pinSecretEnc: 'e' },

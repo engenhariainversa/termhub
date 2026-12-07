@@ -40,6 +40,14 @@ export const SECURITY_ACTION_LABELS: Record<string, string> = {
   'api_run.create': tk('Criou uma run pela API'),
   'api_run.cancel': tk('Cancelou uma run da API'),
   'chat_action.deny': tk('Recusou pedidos pendentes do chat pelo MCP'),
+  'organization.create': tk('Criou uma organização'),
+  'organization.update': tk('Alterou uma organização'),
+  'organization.delete': tk('Apagou uma organização'),
+  'organization.member_add': tk('Adicionou um membro a uma organização'),
+  'organization.member_role': tk('Mudou o papel de um membro de uma organização'),
+  'organization.member_remove': tk('Tirou um membro de uma organização'),
+  'organization.project_attach': tk('Colocou um projeto numa organização'),
+  'organization.project_detach': tk('Tirou um projeto de uma organização'),
 };
 
 const GROUP_LABELS: Record<string, string> = {
@@ -55,6 +63,7 @@ const GROUP_LABELS: Record<string, string> = {
   support: tk('Suporte'),
   api_run: tk('Runs da API'),
   chat_action: tk('Pedidos do chat'),
+  organization: tk('Organizações'),
 };
 
 /** A local calendar day (`2026-10-07`) as the instant it starts; `plusDays` 1 gives the exclusive end of the day. */

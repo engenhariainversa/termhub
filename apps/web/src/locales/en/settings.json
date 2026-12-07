@@ -709,5 +709,14 @@
   "Para grupos e contatos": "To groups and contacts",
   "Mensagens que o chat manda em seu nome para outras pessoas. Elas leem como se fossem suas.": "Messages the chat sends on your behalf to other people. They read them as yours.",
   "Envios do chat sem confirmação": "Chat messages without confirmation",
-  "Por padrão, cada mensagem que o chat ou um agente numa aba manda pelo WhatsApp pede a sua confirmação num card no chat. Marcado, o envio sai direto, até 20 por hora; o resto continua pedindo. Cada envio fica registrado na trilha de segurança do chat. Abas automáticas nunca enviam.": "By default, every message the chat or an agent in a tab sends through WhatsApp asks for your confirmation on a card in the chat. Checked, it goes out right away, up to 20 per hour; the rest keep asking. Every send is recorded in the chat's security trail. Automatic tabs never send."
+  "Por padrão, cada mensagem que o chat ou um agente numa aba manda pelo WhatsApp pede a sua confirmação num card no chat. Marcado, o envio sai direto, até 20 por hora; o resto continua pedindo. Cada envio fica registrado na trilha de segurança do chat. Abas automáticas nunca enviam.": "By default, every message the chat or an agent in a tab sends through WhatsApp asks for your confirmation on a card in the chat. Checked, it goes out right away, up to 20 per hour; the rest keep asking. Every send is recorded in the chat's security trail. Automatic tabs never send.",
+  "Criou uma organização": "Created an organization",
+  "Alterou uma organização": "Changed an organization",
+  "Apagou uma organização": "Deleted an organization",
+  "Adicionou um membro a uma organização": "Added a member to an organization",
+  "Mudou o papel de um membro de uma organização": "Changed a member's role in an organization",
+  "Tirou um membro de uma organização": "Removed a member from an organization",
+  "Colocou um projeto numa organização": "Put a project in an organization",
+  "Tirou um projeto de uma organização": "Took a project out of an organization",
+  "Organizações": "Organizations"
 }

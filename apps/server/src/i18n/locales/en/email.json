@@ -54,5 +54,7 @@
   "O arquivo que você pediu, com os dados da sua conta, está pronto.": "The file you asked for, with your account's data, is ready.",
   "Baixe pelo Perfil, com a sua conta aberta, até {{date}}. Depois disso o arquivo é apagado e você pode pedir outro.": "Download it from Profile, signed in to your account, by {{date}}. After that the file is deleted and you can ask for another one.",
   "Se não foi você que pediu, troque sua senha e confira os aparelhos e tokens da conta.": "If it was not you who asked, change your password and check the account's devices and tokens.",
-  "Baixar meus dados": "Download my data"
+  "Baixar meus dados": "Download my data",
+  "{{name}} adicionou você à organização {{org}} como {{role}}.": "{{name}} added you to the organization {{org}} as {{role}}.",
+  "{{name}} adicionou você à organização {{org}} no termhub": "{{name}} added you to the organization {{org}} on termhub"
 }

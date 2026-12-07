@@ -145,6 +145,10 @@ Adding a member by e-mail:
 - Already a member → 409 `ORG_MEMBER_EXISTS`.
 
 Last admin: removing, demoting or the leave of the only admin → 409 `ORG_LAST_ADMIN`.
+Deleting one's own account (TER-720) is never blocked by this: the membership cascades with the account,
+and the organization may be left without an admin. Its projects were the owner's and go with the
+account as before; what is left (an empty organization or one whose projects belong to other members)
+is handled by a follow-up card (instance admin can name a new admin), not by refusing the deletion.
 
 `/auth/me` gains `organizations: [{ id, name, role }]` (empty while the flag is off) so the next cards
 can route a collaborator to the portal. The mobile contract (`meResponse`) gets the same field,
