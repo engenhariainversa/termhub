@@ -6,7 +6,8 @@ import type { Role } from '../db/repositories/roles.js';
 import type { Device } from '../db/repositories/devices.js';
 import { badRequest, conflict, HttpError, notFound } from '../lib/errors.js';
 import type { Mailer } from '../email/mailer.js';
-import { alphaInviteMail, inviteMail } from '../email/templates.js';
+import { alphaInviteMail } from '../email/templates.js';
+import { errMessage, sendInvite, type InviteSideEffects } from '../auth/invite.js';
 import type { Mail } from '../email/mailer.js';
 import type { AccessAllowlist } from '../cloudflare/access.js';
 import type { RevokeInput } from '../mobile/revocation.js';
@@ -47,16 +48,6 @@ export interface UserRouteDeps {
   revoke: ((deviceId: string, input: RevokeInput) => Promise<Device | undefined>) | null;
 }
 
-/** Outcome of the two side effects of an invite; the user row itself is never rolled back. */
-interface InviteSideEffects {
-  access: { configured: boolean; synced: boolean; error?: string };
-  mail: { sent: boolean; error?: string };
-}
-
-function errMessage(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
-}
-
 /** The user-admin view of an account: the public user plus its role and who turned review mode on. */
 function withRoleInfo(u: User, role: Role | undefined) {
   return { ...toPublicUser(u), review_enabled_by: u.review_enabled_by, role_info: role ? { id: role.id, name: role.name, label: role.label, is_admin: role.is_admin } : null };
@@ -64,29 +55,8 @@ function withRoleInfo(u: User, role: Role | undefined) {
 
 /** User administration. Guarded as resource "users" (see app.ts). */
 export async function userRoutes(app: FastifyInstance, repos: Repositories, deps: UserRouteDeps) {
-  /** Allowlist the e-mail and send the invite; failures are reported, not thrown (the user already exists). */
-  async function runInvite(user: User, role: Role, invitedBy: string, log: FastifyBaseLogger, mail?: (accessAllowlisted: boolean) => Mail): Promise<InviteSideEffects> {
-    const out: InviteSideEffects = { access: { configured: !!config.cloudflareAccess, synced: false }, mail: { sent: false } };
-    if (config.cloudflareAccess) {
-      try {
-        await deps.access.add(user.email);
-        out.access.synced = true;
-      } catch (err) {
-        out.access.error = errMessage(err);
-        log.warn({ err, userId: user.id }, 'invite: cloudflare access allowlist failed');
-      }
-    }
-    try {
-      await deps.mailer.send(
-        mail ? mail(out.access.synced) : inviteMail(user.email, { invitedBy, appUrl: config.publicUrl, roleLabel: role.label, accessAllowlisted: out.access.synced }, localeOf(user.locale)),
-      );
-      out.mail.sent = true;
-    } catch (err) {
-      out.mail.error = errMessage(err);
-      log.warn({ err, userId: user.id }, 'invite: e-mail failed');
-    }
-    return out;
-  }
+  const runInvite = (user: User, role: Role, invitedBy: string, log: FastifyBaseLogger, mail?: (accessAllowlisted: boolean) => Mail) =>
+    sendInvite(deps, user, role, invitedBy, log, mail);
 
   app.get('/', async () => {
     const [users, roles] = await Promise.all([repos.users.list(), repos.roles.list()]);
