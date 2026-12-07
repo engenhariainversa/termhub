@@ -1,0 +1,226 @@
+# Organizations: corporate account, members by domain and roles (TER-1247)
+
+Status: part 1 of the epic TER-1234 (corporate environment + support portal with automatic fixes).
+Decisions by Pedro on 2026-12-07 (memory `note:1lbz8gkb6fie`, and the questions answered in the tab
+that wrote this spec). Ships dark behind the `organizations` flag. The cards that build on it —
+TER-1248 (support portal), TER-1249 (ticket pipeline), TER-1250 (ticket dashboard) — are **not**
+implemented here; this spec only lays the base they need.
+
+## Why
+
+A company wants its people to open support tickets for its apps, and those tickets to be fixed by
+agents running on the company's own AI accounts and GitHub, under the company's rules. That needs a
+place for the company in termhub: an organization with members, roles and its own projects and
+accounts, next to (never instead of) the personal workspace every user has today.
+
+## Decisions
+
+| Question | Decision |
+| --- | --- |
+| Roles | `admin` (members, projects, accounts, rules), `approver` (approves tickets, TER-1250), `collaborator` (only the portal and their own tickets, TER-1248). |
+| Who works in the org's projects (board, terminals, machines) | **One owner, the org as a layer.** A project, machine, AI account or integration keeps its single `owner_id`. The organization adds membership, roles, which projects belong to it and accept tickets, and the exclusivity of accounts. Other admins manage members and rules on the org's screens but do not see the owner's terminals. The `owner_id` scope (`auth/scope.ts`) does not change. |
+| E-mail domain | Only **collaborators** must have an address in one of the org's domains. Admins and approvers may use any address (a consultant, a supplier). |
+| Moving a project between organizations | Out for now. Only personal ↔ org, by the project's owner, who must be an admin of that org. |
+| Billing | Later. |
+
+## A person with a personal account and several organizations
+
+This is the normal case, not an edge: Pedro keeps his personal projects and administers one or more
+client organizations at the same time.
+
+- A user has **one** personal workspace (rows they own with `organization_id` null, exactly as today)
+  and **any number of memberships**, each with its own role. Being admin of A and collaborator of B
+  is fine; the role is per organization.
+- Instance roles (`roles`, the permission matrix) and organization roles are independent. Joining an
+  org never changes a person's instance role, and an instance admin is not an admin of every org.
+- **Isolation between organizations** (every check below is by organization id, never by role name):
+  - a member of A never sees anything of B: org routes answer 404 for an org the person is not a
+    member of, like a row that does not exist;
+  - a ticket (TER-1248) can only target a project of its own organization that accepts tickets;
+  - an AI account or integration exclusive to org A never runs in a project of org B, nor in a
+    personal project (§Exclusivity);
+  - the chat memory never carries a decision or note across that line (§Memory).
+- **Screens:** the org's screens (members, domains, projects, and later rules and the ticket
+  dashboard) carry an **organization selector** listing the person's memberships. The personal
+  workspace (home, project list) keeps showing everything the person owns, grouped: personal projects
+  first, then one group per organization.
+
+## Data model
+
+All additive; every new column is nullable or has a default, so the previous release keeps working
+during the blue/green window.
+
+```prisma
+enum OrganizationRole { admin approver collaborator }
+
+model Organization {
+  id        String   @id
+  name      String
+  /// Lowercase e-mail domains collaborators must belong to (exact match on the part after "@").
+  domains   String[] @default([])
+  createdBy String?  @map("created_by")   // user, SetNull
+  createdAt DateTime @default(now()) @map("created_at")
+  members   OrganizationMember[]
+  projects  Project[]
+  aiAccounts AiAccount[]
+  integrations Integration[]
+  @@map("organizations")
+}
+
+model OrganizationMember {
+  organizationId String           @map("organization_id")   // Cascade
+  userId         String           @map("user_id")           // Cascade
+  role           OrganizationRole
+  invitedBy      String?          @map("invited_by")        // SetNull
+  createdAt      DateTime         @default(now()) @map("created_at")
+  @@id([organizationId, userId])
+  @@index([userId])
+  @@map("organization_members")
+}
+```
+
+- `projects.organization_id` (nullable, FK SetNull) — null = personal. `projects.support_enabled`
+  (boolean, default false) — the project accepts tickets from the org's portal; only meaningful while
+  `organization_id` is set, and cleared when the project leaves the org.
+- `ai_accounts.exclusive_organization_id` (nullable, FK SetNull).
+- `integrations.organization_id` (nullable, FK SetNull) — the integration may only serve the org's
+  projects.
+- A system role `ORG_MEMBER` (`is_system`, not admin, **no grants**), seeded by the migration: the
+  instance role of a person who exists only because an organization invited them. With no grants they
+  see nothing of the main app; the portal and the dashboard are reached through org membership
+  (TER-1248/1250).
+
+Deleting an organization is allowed only when it has no projects (the admin moves them back to
+personal first); memberships cascade, exclusive accounts and integrations go back to "any project of
+the owner" (SetNull), and the change is written to the security trail.
+
+## Organization rules (server)
+
+New module `apps/server/src/orgs/`:
+
+- `permissions.ts`: `orgCan(role, action)` over a fixed map — `manage_members`, `manage_projects`,
+  `manage_accounts`, `manage_rules` (admin); `approve_tickets` (admin, approver); `open_tickets`
+  (every role). Handlers ask `orgCan`, never compare role names.
+- `scope.ts`: `orgScoped(repos, user).org(id, action?)` loads the org and the person's membership;
+  not a member (or no `action` grant) → 404 / 403 the same way `scoped()` does for rows. Instance
+  admins in "view as" do **not** get org access by it; support goes through "view as" the member.
+- `domains.ts`: normalise (`lowercase`, trim, no `@`, valid hostname), and `emailInDomains(email, org)`.
+
+Repositories (`db/repositories/organizations.ts`): create, rename, set domains, delete, list for a
+user (with role), members (list, add, set role, remove), and the project/account/integration links.
+Every structural change (members, roles) runs in one transaction that locks the org row, so two
+admins cannot remove each other and leave it without one.
+
+### Routes (`/api/orgs`, behind `requireFeature('organizations')`)
+
+The gate of these routes is the membership, not the instance matrix: a collaborator invited with
+`ORG_MEMBER` has no grants and must still reach their organization. So the plugin is registered like
+`/account` and `/legal` (any signed-in person), and the two routes that act on instance-owned things
+declare their resource explicitly in `config`: `POST /orgs` → `organizations:create`, attaching or
+detaching a project → `projects:update` (on top of `scoped().project`, the owner check).
+
+| Route | Who | What |
+| --- | --- | --- |
+| `GET /orgs` | anyone signed in | the person's memberships `[{ id, name, role, domains }]` |
+| `POST /orgs` | instance grant `organizations:create` (admins bypass) | create; the creator becomes `admin` |
+| `PATCH /orgs/:id` | `manage_rules` | name, domains |
+| `DELETE /orgs/:id` | `manage_rules` | only without projects (409 `ORG_HAS_PROJECTS`) |
+| `GET /orgs/:id/members` | `manage_members` | members with name, e-mail, role, invited/last login |
+| `POST /orgs/:id/members` | `manage_members` | `{ email, role }`; see below |
+| `PATCH /orgs/:id/members/:userId` | `manage_members` | change role |
+| `DELETE /orgs/:id/members/:userId` | `manage_members`, or the member leaving | remove |
+| `GET /orgs/:id/projects` | `manage_projects` | the org's projects (name, key, owner, `support_enabled`) |
+| `POST /orgs/:id/projects` | `manage_projects` **and** owner of the project | attach a personal project (`scoped().project`); a project already in another org → 409 `PROJECT_IN_OTHER_ORG` |
+| `PATCH /orgs/:id/projects/:projectId` | `manage_projects` | `support_enabled` |
+| `DELETE /orgs/:id/projects/:projectId` | `manage_projects` **and** owner | back to personal; clears `support_enabled` |
+
+Adding a member by e-mail:
+- `collaborator` whose domain is not one of the org's → 400 `ORG_DOMAIN` ("Só e-mails de
+  {{domains}} podem entrar como colaborador"). Changing a member's role to `collaborator` applies the
+  same check. An org without domains cannot have collaborators yet.
+- The e-mail has an account → membership only (their instance role is untouched) + a notification
+  e-mail "Você entrou na organização X".
+- No account → the user is created with `ORG_MEMBER`, then the existing invite side effects run
+  (Cloudflare Access allowlist + invite e-mail), extracted from `routes/users.ts` into a shared helper.
+- Already a member → 409 `ORG_MEMBER_EXISTS`.
+
+Last admin: removing, demoting or the leave of the only admin → 409 `ORG_LAST_ADMIN`.
+
+`/auth/me` gains `organizations: [{ id, name, role }]` (empty while the flag is off) so the next cards
+can route a collaborator to the portal. The mobile contract (`meResponse`) gets the same field,
+defaulted to `[]`.
+
+The instance resource catalog gets `organizations` ("Organizações"); no role is granted it by the
+migration, so only instance admins can create organizations until an admin grants `create` to a role.
+
+## Exclusivity (AI accounts and integrations)
+
+`usableIn(account, project)` (`ai/exclusive.ts`) becomes `usableIn(account, project: { id,
+organization_id } | null)`:
+
+- `exclusive_project` set → only that project (unchanged);
+- else `exclusive_organization` set → only a project whose `organization_id` is that org (never a
+  personal project, never `null`, i.e. never the account-wide chat);
+- else → anywhere, as today.
+
+An account is exclusive to a project **or** to an organization, never both: setting one clears the
+other. Making an account org-exclusive requires being its owner and `manage_accounts` in that org.
+Every caller of `usableIn` (start_agent, account swap, automation placement, chat host, project setup,
+runs routing, chat fallbacks) passes the project row it already has; the audit event
+(`account_exclusive_blocked` / `_changed`) gains `organization_id`. The MCP tool
+`set_ai_account_exclusive` gains `organization_id` (exactly one of the two, or both null to clear).
+
+Integrations: `integrationUsableIn(integration, project)` with the same rule. Saving a project's setup
+refuses an integration of another org (400, same message family). The runtime readers that load an
+integration by id from a setup (`setup/tickets-sync.ts`, `repos/discovery.ts`, `automation/merge.ts`,
+`ci/sync.ts`, `control/tickets.ts`, `control/integrations.ts`) check it too, so an integration made
+org-exclusive after the setup was saved stops being used instead of leaking.
+
+**CLIs covered:** Claude Code ✅ · Codex ✅ · Cursor ✅ · Gemini ✅ — the rule is on the account row,
+whatever its provider, and every path that picks an account goes through `usableIn`.
+
+## Memory
+
+`search_memory` and the concierge's automatic answers read other projects of the person when a project
+has little history (TER-1169, `otherProjectsReach`). That reach is held to the **same organization
+group**: a personal project reads only the person's other personal projects; a project of org A reads
+only the person's other projects of org A. Concretely, `otherProjectsReach` returns the allowed project
+ids (`projects.listIdsForOwnerInOrg(ownerId, organization_id | null)`) and the decision and note
+queries filter by them. User-scoped notes recorded in a project follow the same line; notes and
+decisions with no project stay global, as today. Lessons (verified or not) follow it too.
+
+## Web
+
+- Configurações → **Organizações** (behind the flag): the organization selector, then tabs Geral
+  (name, domains, delete), Membros (add by e-mail + role, change role, remove, leave), Projetos (attach
+  one of my projects, `support_enabled` switch, detach). "Criar organização" for those with the grant.
+- AI accounts and integrations: the exclusivity control becomes "Nenhuma / Projeto / Organização".
+- Project list (home and sidebar): grouped — personal, then one group per organization — only while
+  the person has at least one membership; otherwise unchanged.
+- All copy through `t()` with pt-BR keys and en/es entries; the new folders go into `GUARDED`.
+
+Mobile: no organization management in the app in this card. `/me` carries the memberships so TER-1248
+can decide what the app shows to a collaborator.
+
+## Delivery
+
+Stacked PRs, each green on its own:
+
+1. Spec, plan, schema + migration, repositories, `orgs/` rules, `/api/orgs` routes, `/auth/me` field, flag.
+2. Exclusivity of AI accounts and integrations (server + MCP).
+3. Memory held to the organization group.
+4. Web: Organizações screens, exclusivity selectors, grouped project list, i18n.
+
+## Impact on other users
+
+None while `organizations` is off (the default): no route answers, no screen shows, the new columns are
+null and every existing project, account and integration behaves exactly as today. With the flag on, a
+person with no membership sees only the "Organizações" entry (if granted `create`); the memory change
+only narrows the cross-project reach for projects that belong to an organization, and personal
+projects keep reading each other. Opt-in at the instance (or per person, through the flag override).
+
+## Out of scope
+
+Billing; DNS verification of domains (a domain never grants membership by itself, an admin always adds
+the person); several people operating the org's terminals (the "admins share the workspace" option);
+moving a project between organizations; the portal, the pipeline and the dashboard (TER-1248/1249/1250).
