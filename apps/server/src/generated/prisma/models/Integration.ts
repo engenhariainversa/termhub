@@ -30,6 +30,7 @@ export type IntegrationMinAggregateOutputType = {
   name: string | null
   secret: string | null
   ownerId: string | null
+  organizationId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -40,6 +41,7 @@ export type IntegrationMaxAggregateOutputType = {
   name: string | null
   secret: string | null
   ownerId: string | null
+  organizationId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -51,6 +53,7 @@ export type IntegrationCountAggregateOutputType = {
   config: number
   secret: number
   ownerId: number
+  organizationId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -63,6 +66,7 @@ export type IntegrationMinAggregateInputType = {
   name?: true
   secret?: true
   ownerId?: true
+  organizationId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -73,6 +77,7 @@ export type IntegrationMaxAggregateInputType = {
   name?: true
   secret?: true
   ownerId?: true
+  organizationId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -84,6 +89,7 @@ export type IntegrationCountAggregateInputType = {
   config?: true
   secret?: true
   ownerId?: true
+  organizationId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -168,6 +174,7 @@ export type IntegrationGroupByOutputType = {
   config: runtime.JsonValue
   secret: string
   ownerId: string | null
+  organizationId: string | null
   createdAt: Date
   updatedAt: Date
   _count: IntegrationCountAggregateOutputType | null
@@ -200,9 +207,11 @@ export type IntegrationWhereInput = {
   config?: Prisma.JsonFilter<"Integration">
   secret?: Prisma.StringFilter<"Integration"> | string
   ownerId?: Prisma.StringNullableFilter<"Integration"> | string | null
+  organizationId?: Prisma.StringNullableFilter<"Integration"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Integration"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Integration"> | Date | string
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
 }
 
 export type IntegrationOrderByWithRelationInput = {
@@ -212,9 +221,11 @@ export type IntegrationOrderByWithRelationInput = {
   config?: Prisma.SortOrder
   secret?: Prisma.SortOrder
   ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   owner?: Prisma.UserOrderByWithRelationInput
+  organization?: Prisma.OrganizationOrderByWithRelationInput
 }
 
 export type IntegrationWhereUniqueInput = Prisma.AtLeast<{
@@ -227,9 +238,11 @@ export type IntegrationWhereUniqueInput = Prisma.AtLeast<{
   config?: Prisma.JsonFilter<"Integration">
   secret?: Prisma.StringFilter<"Integration"> | string
   ownerId?: Prisma.StringNullableFilter<"Integration"> | string | null
+  organizationId?: Prisma.StringNullableFilter<"Integration"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Integration"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Integration"> | Date | string
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
 }, "id">
 
 export type IntegrationOrderByWithAggregationInput = {
@@ -239,6 +252,7 @@ export type IntegrationOrderByWithAggregationInput = {
   config?: Prisma.SortOrder
   secret?: Prisma.SortOrder
   ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.IntegrationCountOrderByAggregateInput
@@ -256,6 +270,7 @@ export type IntegrationScalarWhereWithAggregatesInput = {
   config?: Prisma.JsonWithAggregatesFilter<"Integration">
   secret?: Prisma.StringWithAggregatesFilter<"Integration"> | string
   ownerId?: Prisma.StringNullableWithAggregatesFilter<"Integration"> | string | null
+  organizationId?: Prisma.StringNullableWithAggregatesFilter<"Integration"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Integration"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Integration"> | Date | string
 }
@@ -269,6 +284,7 @@ export type IntegrationCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   owner?: Prisma.UserCreateNestedOneWithoutIntegrationsInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutIntegrationsInput
 }
 
 export type IntegrationUncheckedCreateInput = {
@@ -278,6 +294,7 @@ export type IntegrationUncheckedCreateInput = {
   config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   secret: string
   ownerId?: string | null
+  organizationId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -291,6 +308,7 @@ export type IntegrationUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneWithoutIntegrationsNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutIntegrationsNestedInput
 }
 
 export type IntegrationUncheckedUpdateInput = {
@@ -300,6 +318,7 @@ export type IntegrationUncheckedUpdateInput = {
   config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   secret?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -311,6 +330,7 @@ export type IntegrationCreateManyInput = {
   config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   secret: string
   ownerId?: string | null
+  organizationId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -332,6 +352,7 @@ export type IntegrationUncheckedUpdateManyInput = {
   config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   secret?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -353,6 +374,7 @@ export type IntegrationCountOrderByAggregateInput = {
   config?: Prisma.SortOrder
   secret?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -363,6 +385,7 @@ export type IntegrationMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   secret?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -373,6 +396,7 @@ export type IntegrationMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   secret?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -419,6 +443,48 @@ export type IntegrationUncheckedUpdateManyWithoutOwnerNestedInput = {
   deleteMany?: Prisma.IntegrationScalarWhereInput | Prisma.IntegrationScalarWhereInput[]
 }
 
+export type IntegrationCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.IntegrationCreateWithoutOrganizationInput, Prisma.IntegrationUncheckedCreateWithoutOrganizationInput> | Prisma.IntegrationCreateWithoutOrganizationInput[] | Prisma.IntegrationUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.IntegrationCreateOrConnectWithoutOrganizationInput | Prisma.IntegrationCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.IntegrationCreateManyOrganizationInputEnvelope
+  connect?: Prisma.IntegrationWhereUniqueInput | Prisma.IntegrationWhereUniqueInput[]
+}
+
+export type IntegrationUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.IntegrationCreateWithoutOrganizationInput, Prisma.IntegrationUncheckedCreateWithoutOrganizationInput> | Prisma.IntegrationCreateWithoutOrganizationInput[] | Prisma.IntegrationUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.IntegrationCreateOrConnectWithoutOrganizationInput | Prisma.IntegrationCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.IntegrationCreateManyOrganizationInputEnvelope
+  connect?: Prisma.IntegrationWhereUniqueInput | Prisma.IntegrationWhereUniqueInput[]
+}
+
+export type IntegrationUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.IntegrationCreateWithoutOrganizationInput, Prisma.IntegrationUncheckedCreateWithoutOrganizationInput> | Prisma.IntegrationCreateWithoutOrganizationInput[] | Prisma.IntegrationUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.IntegrationCreateOrConnectWithoutOrganizationInput | Prisma.IntegrationCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.IntegrationUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.IntegrationUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.IntegrationCreateManyOrganizationInputEnvelope
+  set?: Prisma.IntegrationWhereUniqueInput | Prisma.IntegrationWhereUniqueInput[]
+  disconnect?: Prisma.IntegrationWhereUniqueInput | Prisma.IntegrationWhereUniqueInput[]
+  delete?: Prisma.IntegrationWhereUniqueInput | Prisma.IntegrationWhereUniqueInput[]
+  connect?: Prisma.IntegrationWhereUniqueInput | Prisma.IntegrationWhereUniqueInput[]
+  update?: Prisma.IntegrationUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.IntegrationUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.IntegrationUpdateManyWithWhereWithoutOrganizationInput | Prisma.IntegrationUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.IntegrationScalarWhereInput | Prisma.IntegrationScalarWhereInput[]
+}
+
+export type IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.IntegrationCreateWithoutOrganizationInput, Prisma.IntegrationUncheckedCreateWithoutOrganizationInput> | Prisma.IntegrationCreateWithoutOrganizationInput[] | Prisma.IntegrationUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.IntegrationCreateOrConnectWithoutOrganizationInput | Prisma.IntegrationCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.IntegrationUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.IntegrationUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.IntegrationCreateManyOrganizationInputEnvelope
+  set?: Prisma.IntegrationWhereUniqueInput | Prisma.IntegrationWhereUniqueInput[]
+  disconnect?: Prisma.IntegrationWhereUniqueInput | Prisma.IntegrationWhereUniqueInput[]
+  delete?: Prisma.IntegrationWhereUniqueInput | Prisma.IntegrationWhereUniqueInput[]
+  connect?: Prisma.IntegrationWhereUniqueInput | Prisma.IntegrationWhereUniqueInput[]
+  update?: Prisma.IntegrationUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.IntegrationUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.IntegrationUpdateManyWithWhereWithoutOrganizationInput | Prisma.IntegrationUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.IntegrationScalarWhereInput | Prisma.IntegrationScalarWhereInput[]
+}
+
 export type IntegrationCreateWithoutOwnerInput = {
   id: string
   provider: $Enums.IntegrationProvider
@@ -427,6 +493,7 @@ export type IntegrationCreateWithoutOwnerInput = {
   secret: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  organization?: Prisma.OrganizationCreateNestedOneWithoutIntegrationsInput
 }
 
 export type IntegrationUncheckedCreateWithoutOwnerInput = {
@@ -435,6 +502,7 @@ export type IntegrationUncheckedCreateWithoutOwnerInput = {
   name: string
   config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   secret: string
+  organizationId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -475,8 +543,57 @@ export type IntegrationScalarWhereInput = {
   config?: Prisma.JsonFilter<"Integration">
   secret?: Prisma.StringFilter<"Integration"> | string
   ownerId?: Prisma.StringNullableFilter<"Integration"> | string | null
+  organizationId?: Prisma.StringNullableFilter<"Integration"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Integration"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Integration"> | Date | string
+}
+
+export type IntegrationCreateWithoutOrganizationInput = {
+  id: string
+  provider: $Enums.IntegrationProvider
+  name: string
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  secret: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner?: Prisma.UserCreateNestedOneWithoutIntegrationsInput
+}
+
+export type IntegrationUncheckedCreateWithoutOrganizationInput = {
+  id: string
+  provider: $Enums.IntegrationProvider
+  name: string
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  secret: string
+  ownerId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type IntegrationCreateOrConnectWithoutOrganizationInput = {
+  where: Prisma.IntegrationWhereUniqueInput
+  create: Prisma.XOR<Prisma.IntegrationCreateWithoutOrganizationInput, Prisma.IntegrationUncheckedCreateWithoutOrganizationInput>
+}
+
+export type IntegrationCreateManyOrganizationInputEnvelope = {
+  data: Prisma.IntegrationCreateManyOrganizationInput | Prisma.IntegrationCreateManyOrganizationInput[]
+  skipDuplicates?: boolean
+}
+
+export type IntegrationUpsertWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.IntegrationWhereUniqueInput
+  update: Prisma.XOR<Prisma.IntegrationUpdateWithoutOrganizationInput, Prisma.IntegrationUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.IntegrationCreateWithoutOrganizationInput, Prisma.IntegrationUncheckedCreateWithoutOrganizationInput>
+}
+
+export type IntegrationUpdateWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.IntegrationWhereUniqueInput
+  data: Prisma.XOR<Prisma.IntegrationUpdateWithoutOrganizationInput, Prisma.IntegrationUncheckedUpdateWithoutOrganizationInput>
+}
+
+export type IntegrationUpdateManyWithWhereWithoutOrganizationInput = {
+  where: Prisma.IntegrationScalarWhereInput
+  data: Prisma.XOR<Prisma.IntegrationUpdateManyMutationInput, Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationInput>
 }
 
 export type IntegrationCreateManyOwnerInput = {
@@ -485,6 +602,7 @@ export type IntegrationCreateManyOwnerInput = {
   name: string
   config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   secret: string
+  organizationId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -497,6 +615,7 @@ export type IntegrationUpdateWithoutOwnerInput = {
   secret?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneWithoutIntegrationsNestedInput
 }
 
 export type IntegrationUncheckedUpdateWithoutOwnerInput = {
@@ -505,6 +624,7 @@ export type IntegrationUncheckedUpdateWithoutOwnerInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   secret?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -515,6 +635,51 @@ export type IntegrationUncheckedUpdateManyWithoutOwnerInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   secret?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type IntegrationCreateManyOrganizationInput = {
+  id: string
+  provider: $Enums.IntegrationProvider
+  name: string
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  secret: string
+  ownerId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type IntegrationUpdateWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumIntegrationProviderFieldUpdateOperationsInput | $Enums.IntegrationProvider
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  secret?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneWithoutIntegrationsNestedInput
+}
+
+export type IntegrationUncheckedUpdateWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumIntegrationProviderFieldUpdateOperationsInput | $Enums.IntegrationProvider
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  secret?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type IntegrationUncheckedUpdateManyWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumIntegrationProviderFieldUpdateOperationsInput | $Enums.IntegrationProvider
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  secret?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -528,9 +693,11 @@ export type IntegrationSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   config?: boolean
   secret?: boolean
   ownerId?: boolean
+  organizationId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.Integration$ownerArgs<ExtArgs>
+  organization?: boolean | Prisma.Integration$organizationArgs<ExtArgs>
 }, ExtArgs["result"]["integration"]>
 
 export type IntegrationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -540,9 +707,11 @@ export type IntegrationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   config?: boolean
   secret?: boolean
   ownerId?: boolean
+  organizationId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.Integration$ownerArgs<ExtArgs>
+  organization?: boolean | Prisma.Integration$organizationArgs<ExtArgs>
 }, ExtArgs["result"]["integration"]>
 
 export type IntegrationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -552,9 +721,11 @@ export type IntegrationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   config?: boolean
   secret?: boolean
   ownerId?: boolean
+  organizationId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.Integration$ownerArgs<ExtArgs>
+  organization?: boolean | Prisma.Integration$organizationArgs<ExtArgs>
 }, ExtArgs["result"]["integration"]>
 
 export type IntegrationSelectScalar = {
@@ -564,25 +735,30 @@ export type IntegrationSelectScalar = {
   config?: boolean
   secret?: boolean
   ownerId?: boolean
+  organizationId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type IntegrationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "provider" | "name" | "config" | "secret" | "ownerId" | "createdAt" | "updatedAt", ExtArgs["result"]["integration"]>
+export type IntegrationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "provider" | "name" | "config" | "secret" | "ownerId" | "organizationId" | "createdAt" | "updatedAt", ExtArgs["result"]["integration"]>
 export type IntegrationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.Integration$ownerArgs<ExtArgs>
+  organization?: boolean | Prisma.Integration$organizationArgs<ExtArgs>
 }
 export type IntegrationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.Integration$ownerArgs<ExtArgs>
+  organization?: boolean | Prisma.Integration$organizationArgs<ExtArgs>
 }
 export type IntegrationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.Integration$ownerArgs<ExtArgs>
+  organization?: boolean | Prisma.Integration$organizationArgs<ExtArgs>
 }
 
 export type $IntegrationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Integration"
   objects: {
     owner: Prisma.$UserPayload<ExtArgs> | null
+    organization: Prisma.$OrganizationPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -597,6 +773,10 @@ export type $IntegrationPayload<ExtArgs extends runtime.Types.Extensions.Interna
      * Owner (credentials are personal); same scoping rules as machines.
      */
     ownerId: string | null
+    /**
+     * TER-1247: an integration of an organization serves only that organization's projects. null = any project of the owner.
+     */
+    organizationId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["integration"]>
@@ -994,6 +1174,7 @@ readonly fields: IntegrationFieldRefs;
 export interface Prisma__IntegrationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   owner<T extends Prisma.Integration$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Integration$ownerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  organization<T extends Prisma.Integration$organizationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Integration$organizationArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1029,6 +1210,7 @@ export interface IntegrationFieldRefs {
   readonly config: Prisma.FieldRef<"Integration", 'Json'>
   readonly secret: Prisma.FieldRef<"Integration", 'String'>
   readonly ownerId: Prisma.FieldRef<"Integration", 'String'>
+  readonly organizationId: Prisma.FieldRef<"Integration", 'String'>
   readonly createdAt: Prisma.FieldRef<"Integration", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Integration", 'DateTime'>
 }
@@ -1448,6 +1630,25 @@ export type Integration$ownerArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * Integration.organization
+ */
+export type Integration$organizationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Organization
+   */
+  select?: Prisma.OrganizationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Organization
+   */
+  omit?: Prisma.OrganizationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationInclude<ExtArgs> | null
+  where?: Prisma.OrganizationWhereInput
 }
 
 /**

@@ -37,6 +37,7 @@ export type AiAccountMinAggregateOutputType = {
   loginExpiryWarnedAt: Date | null
   loginWarningDismissedAt: Date | null
   createdAt: Date | null
+  exclusiveOrganizationId: string | null
 }
 
 export type AiAccountMaxAggregateOutputType = {
@@ -50,6 +51,7 @@ export type AiAccountMaxAggregateOutputType = {
   loginExpiryWarnedAt: Date | null
   loginWarningDismissedAt: Date | null
   createdAt: Date | null
+  exclusiveOrganizationId: string | null
 }
 
 export type AiAccountCountAggregateOutputType = {
@@ -63,6 +65,7 @@ export type AiAccountCountAggregateOutputType = {
   loginExpiryWarnedAt: number
   loginWarningDismissedAt: number
   createdAt: number
+  exclusiveOrganizationId: number
   _all: number
 }
 
@@ -78,6 +81,7 @@ export type AiAccountMinAggregateInputType = {
   loginExpiryWarnedAt?: true
   loginWarningDismissedAt?: true
   createdAt?: true
+  exclusiveOrganizationId?: true
 }
 
 export type AiAccountMaxAggregateInputType = {
@@ -91,6 +95,7 @@ export type AiAccountMaxAggregateInputType = {
   loginExpiryWarnedAt?: true
   loginWarningDismissedAt?: true
   createdAt?: true
+  exclusiveOrganizationId?: true
 }
 
 export type AiAccountCountAggregateInputType = {
@@ -104,6 +109,7 @@ export type AiAccountCountAggregateInputType = {
   loginExpiryWarnedAt?: true
   loginWarningDismissedAt?: true
   createdAt?: true
+  exclusiveOrganizationId?: true
   _all?: true
 }
 
@@ -190,6 +196,7 @@ export type AiAccountGroupByOutputType = {
   loginExpiryWarnedAt: Date | null
   loginWarningDismissedAt: Date | null
   createdAt: Date
+  exclusiveOrganizationId: string | null
   _count: AiAccountCountAggregateOutputType | null
   _min: AiAccountMinAggregateOutputType | null
   _max: AiAccountMaxAggregateOutputType | null
@@ -224,8 +231,10 @@ export type AiAccountWhereInput = {
   loginExpiryWarnedAt?: Prisma.DateTimeNullableFilter<"AiAccount"> | Date | string | null
   loginWarningDismissedAt?: Prisma.DateTimeNullableFilter<"AiAccount"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AiAccount"> | Date | string
+  exclusiveOrganizationId?: Prisma.StringNullableFilter<"AiAccount"> | string | null
   machine?: Prisma.XOR<Prisma.MachineScalarRelationFilter, Prisma.MachineWhereInput>
   exclusiveProject?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
+  exclusiveOrganization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   chatConversations?: Prisma.ChatConversationListRelationFilter
   tabs?: Prisma.TabListRelationFilter
   exhaustion?: Prisma.XOR<Prisma.AiAccountExhaustionNullableScalarRelationFilter, Prisma.AiAccountExhaustionWhereInput> | null
@@ -243,8 +252,10 @@ export type AiAccountOrderByWithRelationInput = {
   loginExpiryWarnedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   loginWarningDismissedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  exclusiveOrganizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   machine?: Prisma.MachineOrderByWithRelationInput
   exclusiveProject?: Prisma.ProjectOrderByWithRelationInput
+  exclusiveOrganization?: Prisma.OrganizationOrderByWithRelationInput
   chatConversations?: Prisma.ChatConversationOrderByRelationAggregateInput
   tabs?: Prisma.TabOrderByRelationAggregateInput
   exhaustion?: Prisma.AiAccountExhaustionOrderByWithRelationInput
@@ -265,8 +276,10 @@ export type AiAccountWhereUniqueInput = Prisma.AtLeast<{
   loginExpiryWarnedAt?: Prisma.DateTimeNullableFilter<"AiAccount"> | Date | string | null
   loginWarningDismissedAt?: Prisma.DateTimeNullableFilter<"AiAccount"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AiAccount"> | Date | string
+  exclusiveOrganizationId?: Prisma.StringNullableFilter<"AiAccount"> | string | null
   machine?: Prisma.XOR<Prisma.MachineScalarRelationFilter, Prisma.MachineWhereInput>
   exclusiveProject?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
+  exclusiveOrganization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   chatConversations?: Prisma.ChatConversationListRelationFilter
   tabs?: Prisma.TabListRelationFilter
   exhaustion?: Prisma.XOR<Prisma.AiAccountExhaustionNullableScalarRelationFilter, Prisma.AiAccountExhaustionWhereInput> | null
@@ -284,6 +297,7 @@ export type AiAccountOrderByWithAggregationInput = {
   loginExpiryWarnedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   loginWarningDismissedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  exclusiveOrganizationId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.AiAccountCountOrderByAggregateInput
   _max?: Prisma.AiAccountMaxOrderByAggregateInput
   _min?: Prisma.AiAccountMinOrderByAggregateInput
@@ -303,6 +317,7 @@ export type AiAccountScalarWhereWithAggregatesInput = {
   loginExpiryWarnedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AiAccount"> | Date | string | null
   loginWarningDismissedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AiAccount"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AiAccount"> | Date | string
+  exclusiveOrganizationId?: Prisma.StringNullableWithAggregatesFilter<"AiAccount"> | string | null
 }
 
 export type AiAccountCreateInput = {
@@ -316,6 +331,7 @@ export type AiAccountCreateInput = {
   createdAt?: Date | string
   machine: Prisma.MachineCreateNestedOneWithoutAiAccountsInput
   exclusiveProject?: Prisma.ProjectCreateNestedOneWithoutExclusiveAiAccountsInput
+  exclusiveOrganization?: Prisma.OrganizationCreateNestedOneWithoutAiAccountsInput
   chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutAiAccountInput
   tabs?: Prisma.TabCreateNestedManyWithoutAiAccountInput
   exhaustion?: Prisma.AiAccountExhaustionCreateNestedOneWithoutAccountInput
@@ -333,6 +349,7 @@ export type AiAccountUncheckedCreateInput = {
   loginExpiryWarnedAt?: Date | string | null
   loginWarningDismissedAt?: Date | string | null
   createdAt?: Date | string
+  exclusiveOrganizationId?: string | null
   chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutAiAccountInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutAiAccountInput
   exhaustion?: Prisma.AiAccountExhaustionUncheckedCreateNestedOneWithoutAccountInput
@@ -350,6 +367,7 @@ export type AiAccountUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   machine?: Prisma.MachineUpdateOneRequiredWithoutAiAccountsNestedInput
   exclusiveProject?: Prisma.ProjectUpdateOneWithoutExclusiveAiAccountsNestedInput
+  exclusiveOrganization?: Prisma.OrganizationUpdateOneWithoutAiAccountsNestedInput
   chatConversations?: Prisma.ChatConversationUpdateManyWithoutAiAccountNestedInput
   tabs?: Prisma.TabUpdateManyWithoutAiAccountNestedInput
   exhaustion?: Prisma.AiAccountExhaustionUpdateOneWithoutAccountNestedInput
@@ -367,6 +385,7 @@ export type AiAccountUncheckedUpdateInput = {
   loginExpiryWarnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   loginWarningDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exclusiveOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutAiAccountNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutAiAccountNestedInput
   exhaustion?: Prisma.AiAccountExhaustionUncheckedUpdateOneWithoutAccountNestedInput
@@ -384,6 +403,7 @@ export type AiAccountCreateManyInput = {
   loginExpiryWarnedAt?: Date | string | null
   loginWarningDismissedAt?: Date | string | null
   createdAt?: Date | string
+  exclusiveOrganizationId?: string | null
 }
 
 export type AiAccountUpdateManyMutationInput = {
@@ -408,6 +428,7 @@ export type AiAccountUncheckedUpdateManyInput = {
   loginExpiryWarnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   loginWarningDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exclusiveOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AiAccountListRelationFilter = {
@@ -441,6 +462,7 @@ export type AiAccountCountOrderByAggregateInput = {
   loginExpiryWarnedAt?: Prisma.SortOrder
   loginWarningDismissedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  exclusiveOrganizationId?: Prisma.SortOrder
 }
 
 export type AiAccountMaxOrderByAggregateInput = {
@@ -454,6 +476,7 @@ export type AiAccountMaxOrderByAggregateInput = {
   loginExpiryWarnedAt?: Prisma.SortOrder
   loginWarningDismissedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  exclusiveOrganizationId?: Prisma.SortOrder
 }
 
 export type AiAccountMinOrderByAggregateInput = {
@@ -467,6 +490,7 @@ export type AiAccountMinOrderByAggregateInput = {
   loginExpiryWarnedAt?: Prisma.SortOrder
   loginWarningDismissedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  exclusiveOrganizationId?: Prisma.SortOrder
 }
 
 export type AiAccountCreateNestedManyWithoutMachineInput = {
@@ -619,6 +643,48 @@ export type AiAccountUpdateOneWithoutChatConversationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AiAccountUpdateToOneWithWhereWithoutChatConversationsInput, Prisma.AiAccountUpdateWithoutChatConversationsInput>, Prisma.AiAccountUncheckedUpdateWithoutChatConversationsInput>
 }
 
+export type AiAccountCreateNestedManyWithoutExclusiveOrganizationInput = {
+  create?: Prisma.XOR<Prisma.AiAccountCreateWithoutExclusiveOrganizationInput, Prisma.AiAccountUncheckedCreateWithoutExclusiveOrganizationInput> | Prisma.AiAccountCreateWithoutExclusiveOrganizationInput[] | Prisma.AiAccountUncheckedCreateWithoutExclusiveOrganizationInput[]
+  connectOrCreate?: Prisma.AiAccountCreateOrConnectWithoutExclusiveOrganizationInput | Prisma.AiAccountCreateOrConnectWithoutExclusiveOrganizationInput[]
+  createMany?: Prisma.AiAccountCreateManyExclusiveOrganizationInputEnvelope
+  connect?: Prisma.AiAccountWhereUniqueInput | Prisma.AiAccountWhereUniqueInput[]
+}
+
+export type AiAccountUncheckedCreateNestedManyWithoutExclusiveOrganizationInput = {
+  create?: Prisma.XOR<Prisma.AiAccountCreateWithoutExclusiveOrganizationInput, Prisma.AiAccountUncheckedCreateWithoutExclusiveOrganizationInput> | Prisma.AiAccountCreateWithoutExclusiveOrganizationInput[] | Prisma.AiAccountUncheckedCreateWithoutExclusiveOrganizationInput[]
+  connectOrCreate?: Prisma.AiAccountCreateOrConnectWithoutExclusiveOrganizationInput | Prisma.AiAccountCreateOrConnectWithoutExclusiveOrganizationInput[]
+  createMany?: Prisma.AiAccountCreateManyExclusiveOrganizationInputEnvelope
+  connect?: Prisma.AiAccountWhereUniqueInput | Prisma.AiAccountWhereUniqueInput[]
+}
+
+export type AiAccountUpdateManyWithoutExclusiveOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.AiAccountCreateWithoutExclusiveOrganizationInput, Prisma.AiAccountUncheckedCreateWithoutExclusiveOrganizationInput> | Prisma.AiAccountCreateWithoutExclusiveOrganizationInput[] | Prisma.AiAccountUncheckedCreateWithoutExclusiveOrganizationInput[]
+  connectOrCreate?: Prisma.AiAccountCreateOrConnectWithoutExclusiveOrganizationInput | Prisma.AiAccountCreateOrConnectWithoutExclusiveOrganizationInput[]
+  upsert?: Prisma.AiAccountUpsertWithWhereUniqueWithoutExclusiveOrganizationInput | Prisma.AiAccountUpsertWithWhereUniqueWithoutExclusiveOrganizationInput[]
+  createMany?: Prisma.AiAccountCreateManyExclusiveOrganizationInputEnvelope
+  set?: Prisma.AiAccountWhereUniqueInput | Prisma.AiAccountWhereUniqueInput[]
+  disconnect?: Prisma.AiAccountWhereUniqueInput | Prisma.AiAccountWhereUniqueInput[]
+  delete?: Prisma.AiAccountWhereUniqueInput | Prisma.AiAccountWhereUniqueInput[]
+  connect?: Prisma.AiAccountWhereUniqueInput | Prisma.AiAccountWhereUniqueInput[]
+  update?: Prisma.AiAccountUpdateWithWhereUniqueWithoutExclusiveOrganizationInput | Prisma.AiAccountUpdateWithWhereUniqueWithoutExclusiveOrganizationInput[]
+  updateMany?: Prisma.AiAccountUpdateManyWithWhereWithoutExclusiveOrganizationInput | Prisma.AiAccountUpdateManyWithWhereWithoutExclusiveOrganizationInput[]
+  deleteMany?: Prisma.AiAccountScalarWhereInput | Prisma.AiAccountScalarWhereInput[]
+}
+
+export type AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.AiAccountCreateWithoutExclusiveOrganizationInput, Prisma.AiAccountUncheckedCreateWithoutExclusiveOrganizationInput> | Prisma.AiAccountCreateWithoutExclusiveOrganizationInput[] | Prisma.AiAccountUncheckedCreateWithoutExclusiveOrganizationInput[]
+  connectOrCreate?: Prisma.AiAccountCreateOrConnectWithoutExclusiveOrganizationInput | Prisma.AiAccountCreateOrConnectWithoutExclusiveOrganizationInput[]
+  upsert?: Prisma.AiAccountUpsertWithWhereUniqueWithoutExclusiveOrganizationInput | Prisma.AiAccountUpsertWithWhereUniqueWithoutExclusiveOrganizationInput[]
+  createMany?: Prisma.AiAccountCreateManyExclusiveOrganizationInputEnvelope
+  set?: Prisma.AiAccountWhereUniqueInput | Prisma.AiAccountWhereUniqueInput[]
+  disconnect?: Prisma.AiAccountWhereUniqueInput | Prisma.AiAccountWhereUniqueInput[]
+  delete?: Prisma.AiAccountWhereUniqueInput | Prisma.AiAccountWhereUniqueInput[]
+  connect?: Prisma.AiAccountWhereUniqueInput | Prisma.AiAccountWhereUniqueInput[]
+  update?: Prisma.AiAccountUpdateWithWhereUniqueWithoutExclusiveOrganizationInput | Prisma.AiAccountUpdateWithWhereUniqueWithoutExclusiveOrganizationInput[]
+  updateMany?: Prisma.AiAccountUpdateManyWithWhereWithoutExclusiveOrganizationInput | Prisma.AiAccountUpdateManyWithWhereWithoutExclusiveOrganizationInput[]
+  deleteMany?: Prisma.AiAccountScalarWhereInput | Prisma.AiAccountScalarWhereInput[]
+}
+
 export type AiAccountCreateWithoutMachineInput = {
   id: string
   provider: $Enums.AiProvider
@@ -629,6 +695,7 @@ export type AiAccountCreateWithoutMachineInput = {
   loginWarningDismissedAt?: Date | string | null
   createdAt?: Date | string
   exclusiveProject?: Prisma.ProjectCreateNestedOneWithoutExclusiveAiAccountsInput
+  exclusiveOrganization?: Prisma.OrganizationCreateNestedOneWithoutAiAccountsInput
   chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutAiAccountInput
   tabs?: Prisma.TabCreateNestedManyWithoutAiAccountInput
   exhaustion?: Prisma.AiAccountExhaustionCreateNestedOneWithoutAccountInput
@@ -645,6 +712,7 @@ export type AiAccountUncheckedCreateWithoutMachineInput = {
   loginExpiryWarnedAt?: Date | string | null
   loginWarningDismissedAt?: Date | string | null
   createdAt?: Date | string
+  exclusiveOrganizationId?: string | null
   chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutAiAccountInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutAiAccountInput
   exhaustion?: Prisma.AiAccountExhaustionUncheckedCreateNestedOneWithoutAccountInput
@@ -691,6 +759,7 @@ export type AiAccountScalarWhereInput = {
   loginExpiryWarnedAt?: Prisma.DateTimeNullableFilter<"AiAccount"> | Date | string | null
   loginWarningDismissedAt?: Prisma.DateTimeNullableFilter<"AiAccount"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AiAccount"> | Date | string
+  exclusiveOrganizationId?: Prisma.StringNullableFilter<"AiAccount"> | string | null
 }
 
 export type AiAccountCreateWithoutExclusiveProjectInput = {
@@ -703,6 +772,7 @@ export type AiAccountCreateWithoutExclusiveProjectInput = {
   loginWarningDismissedAt?: Date | string | null
   createdAt?: Date | string
   machine: Prisma.MachineCreateNestedOneWithoutAiAccountsInput
+  exclusiveOrganization?: Prisma.OrganizationCreateNestedOneWithoutAiAccountsInput
   chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutAiAccountInput
   tabs?: Prisma.TabCreateNestedManyWithoutAiAccountInput
   exhaustion?: Prisma.AiAccountExhaustionCreateNestedOneWithoutAccountInput
@@ -719,6 +789,7 @@ export type AiAccountUncheckedCreateWithoutExclusiveProjectInput = {
   loginExpiryWarnedAt?: Date | string | null
   loginWarningDismissedAt?: Date | string | null
   createdAt?: Date | string
+  exclusiveOrganizationId?: string | null
   chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutAiAccountInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutAiAccountInput
   exhaustion?: Prisma.AiAccountExhaustionUncheckedCreateNestedOneWithoutAccountInput
@@ -762,6 +833,7 @@ export type AiAccountCreateWithoutTabsInput = {
   createdAt?: Date | string
   machine: Prisma.MachineCreateNestedOneWithoutAiAccountsInput
   exclusiveProject?: Prisma.ProjectCreateNestedOneWithoutExclusiveAiAccountsInput
+  exclusiveOrganization?: Prisma.OrganizationCreateNestedOneWithoutAiAccountsInput
   chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutAiAccountInput
   exhaustion?: Prisma.AiAccountExhaustionCreateNestedOneWithoutAccountInput
   apiRuns?: Prisma.ApiRunCreateNestedManyWithoutAccountInput
@@ -778,6 +850,7 @@ export type AiAccountUncheckedCreateWithoutTabsInput = {
   loginExpiryWarnedAt?: Date | string | null
   loginWarningDismissedAt?: Date | string | null
   createdAt?: Date | string
+  exclusiveOrganizationId?: string | null
   chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutAiAccountInput
   exhaustion?: Prisma.AiAccountExhaustionUncheckedCreateNestedOneWithoutAccountInput
   apiRuns?: Prisma.ApiRunUncheckedCreateNestedManyWithoutAccountInput
@@ -810,6 +883,7 @@ export type AiAccountUpdateWithoutTabsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   machine?: Prisma.MachineUpdateOneRequiredWithoutAiAccountsNestedInput
   exclusiveProject?: Prisma.ProjectUpdateOneWithoutExclusiveAiAccountsNestedInput
+  exclusiveOrganization?: Prisma.OrganizationUpdateOneWithoutAiAccountsNestedInput
   chatConversations?: Prisma.ChatConversationUpdateManyWithoutAiAccountNestedInput
   exhaustion?: Prisma.AiAccountExhaustionUpdateOneWithoutAccountNestedInput
   apiRuns?: Prisma.ApiRunUpdateManyWithoutAccountNestedInput
@@ -826,6 +900,7 @@ export type AiAccountUncheckedUpdateWithoutTabsInput = {
   loginExpiryWarnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   loginWarningDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exclusiveOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutAiAccountNestedInput
   exhaustion?: Prisma.AiAccountExhaustionUncheckedUpdateOneWithoutAccountNestedInput
   apiRuns?: Prisma.ApiRunUncheckedUpdateManyWithoutAccountNestedInput
@@ -842,6 +917,7 @@ export type AiAccountCreateWithoutExhaustionInput = {
   createdAt?: Date | string
   machine: Prisma.MachineCreateNestedOneWithoutAiAccountsInput
   exclusiveProject?: Prisma.ProjectCreateNestedOneWithoutExclusiveAiAccountsInput
+  exclusiveOrganization?: Prisma.OrganizationCreateNestedOneWithoutAiAccountsInput
   chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutAiAccountInput
   tabs?: Prisma.TabCreateNestedManyWithoutAiAccountInput
   apiRuns?: Prisma.ApiRunCreateNestedManyWithoutAccountInput
@@ -858,6 +934,7 @@ export type AiAccountUncheckedCreateWithoutExhaustionInput = {
   loginExpiryWarnedAt?: Date | string | null
   loginWarningDismissedAt?: Date | string | null
   createdAt?: Date | string
+  exclusiveOrganizationId?: string | null
   chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutAiAccountInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutAiAccountInput
   apiRuns?: Prisma.ApiRunUncheckedCreateNestedManyWithoutAccountInput
@@ -890,6 +967,7 @@ export type AiAccountUpdateWithoutExhaustionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   machine?: Prisma.MachineUpdateOneRequiredWithoutAiAccountsNestedInput
   exclusiveProject?: Prisma.ProjectUpdateOneWithoutExclusiveAiAccountsNestedInput
+  exclusiveOrganization?: Prisma.OrganizationUpdateOneWithoutAiAccountsNestedInput
   chatConversations?: Prisma.ChatConversationUpdateManyWithoutAiAccountNestedInput
   tabs?: Prisma.TabUpdateManyWithoutAiAccountNestedInput
   apiRuns?: Prisma.ApiRunUpdateManyWithoutAccountNestedInput
@@ -906,6 +984,7 @@ export type AiAccountUncheckedUpdateWithoutExhaustionInput = {
   loginExpiryWarnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   loginWarningDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exclusiveOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutAiAccountNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutAiAccountNestedInput
   apiRuns?: Prisma.ApiRunUncheckedUpdateManyWithoutAccountNestedInput
@@ -922,6 +1001,7 @@ export type AiAccountCreateWithoutApiRunsInput = {
   createdAt?: Date | string
   machine: Prisma.MachineCreateNestedOneWithoutAiAccountsInput
   exclusiveProject?: Prisma.ProjectCreateNestedOneWithoutExclusiveAiAccountsInput
+  exclusiveOrganization?: Prisma.OrganizationCreateNestedOneWithoutAiAccountsInput
   chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutAiAccountInput
   tabs?: Prisma.TabCreateNestedManyWithoutAiAccountInput
   exhaustion?: Prisma.AiAccountExhaustionCreateNestedOneWithoutAccountInput
@@ -938,6 +1018,7 @@ export type AiAccountUncheckedCreateWithoutApiRunsInput = {
   loginExpiryWarnedAt?: Date | string | null
   loginWarningDismissedAt?: Date | string | null
   createdAt?: Date | string
+  exclusiveOrganizationId?: string | null
   chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutAiAccountInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutAiAccountInput
   exhaustion?: Prisma.AiAccountExhaustionUncheckedCreateNestedOneWithoutAccountInput
@@ -970,6 +1051,7 @@ export type AiAccountUpdateWithoutApiRunsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   machine?: Prisma.MachineUpdateOneRequiredWithoutAiAccountsNestedInput
   exclusiveProject?: Prisma.ProjectUpdateOneWithoutExclusiveAiAccountsNestedInput
+  exclusiveOrganization?: Prisma.OrganizationUpdateOneWithoutAiAccountsNestedInput
   chatConversations?: Prisma.ChatConversationUpdateManyWithoutAiAccountNestedInput
   tabs?: Prisma.TabUpdateManyWithoutAiAccountNestedInput
   exhaustion?: Prisma.AiAccountExhaustionUpdateOneWithoutAccountNestedInput
@@ -986,6 +1068,7 @@ export type AiAccountUncheckedUpdateWithoutApiRunsInput = {
   loginExpiryWarnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   loginWarningDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exclusiveOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutAiAccountNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutAiAccountNestedInput
   exhaustion?: Prisma.AiAccountExhaustionUncheckedUpdateOneWithoutAccountNestedInput
@@ -1002,6 +1085,7 @@ export type AiAccountCreateWithoutChatConversationsInput = {
   createdAt?: Date | string
   machine: Prisma.MachineCreateNestedOneWithoutAiAccountsInput
   exclusiveProject?: Prisma.ProjectCreateNestedOneWithoutExclusiveAiAccountsInput
+  exclusiveOrganization?: Prisma.OrganizationCreateNestedOneWithoutAiAccountsInput
   tabs?: Prisma.TabCreateNestedManyWithoutAiAccountInput
   exhaustion?: Prisma.AiAccountExhaustionCreateNestedOneWithoutAccountInput
   apiRuns?: Prisma.ApiRunCreateNestedManyWithoutAccountInput
@@ -1018,6 +1102,7 @@ export type AiAccountUncheckedCreateWithoutChatConversationsInput = {
   loginExpiryWarnedAt?: Date | string | null
   loginWarningDismissedAt?: Date | string | null
   createdAt?: Date | string
+  exclusiveOrganizationId?: string | null
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutAiAccountInput
   exhaustion?: Prisma.AiAccountExhaustionUncheckedCreateNestedOneWithoutAccountInput
   apiRuns?: Prisma.ApiRunUncheckedCreateNestedManyWithoutAccountInput
@@ -1050,6 +1135,7 @@ export type AiAccountUpdateWithoutChatConversationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   machine?: Prisma.MachineUpdateOneRequiredWithoutAiAccountsNestedInput
   exclusiveProject?: Prisma.ProjectUpdateOneWithoutExclusiveAiAccountsNestedInput
+  exclusiveOrganization?: Prisma.OrganizationUpdateOneWithoutAiAccountsNestedInput
   tabs?: Prisma.TabUpdateManyWithoutAiAccountNestedInput
   exhaustion?: Prisma.AiAccountExhaustionUpdateOneWithoutAccountNestedInput
   apiRuns?: Prisma.ApiRunUpdateManyWithoutAccountNestedInput
@@ -1066,9 +1152,70 @@ export type AiAccountUncheckedUpdateWithoutChatConversationsInput = {
   loginExpiryWarnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   loginWarningDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exclusiveOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tabs?: Prisma.TabUncheckedUpdateManyWithoutAiAccountNestedInput
   exhaustion?: Prisma.AiAccountExhaustionUncheckedUpdateOneWithoutAccountNestedInput
   apiRuns?: Prisma.ApiRunUncheckedUpdateManyWithoutAccountNestedInput
+}
+
+export type AiAccountCreateWithoutExclusiveOrganizationInput = {
+  id: string
+  provider: $Enums.AiProvider
+  label: string
+  configDir?: string | null
+  loginExpiresAt?: Date | string | null
+  loginExpiryWarnedAt?: Date | string | null
+  loginWarningDismissedAt?: Date | string | null
+  createdAt?: Date | string
+  machine: Prisma.MachineCreateNestedOneWithoutAiAccountsInput
+  exclusiveProject?: Prisma.ProjectCreateNestedOneWithoutExclusiveAiAccountsInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutAiAccountInput
+  tabs?: Prisma.TabCreateNestedManyWithoutAiAccountInput
+  exhaustion?: Prisma.AiAccountExhaustionCreateNestedOneWithoutAccountInput
+  apiRuns?: Prisma.ApiRunCreateNestedManyWithoutAccountInput
+}
+
+export type AiAccountUncheckedCreateWithoutExclusiveOrganizationInput = {
+  id: string
+  provider: $Enums.AiProvider
+  label: string
+  machineId: string
+  configDir?: string | null
+  exclusiveProjectId?: string | null
+  loginExpiresAt?: Date | string | null
+  loginExpiryWarnedAt?: Date | string | null
+  loginWarningDismissedAt?: Date | string | null
+  createdAt?: Date | string
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutAiAccountInput
+  tabs?: Prisma.TabUncheckedCreateNestedManyWithoutAiAccountInput
+  exhaustion?: Prisma.AiAccountExhaustionUncheckedCreateNestedOneWithoutAccountInput
+  apiRuns?: Prisma.ApiRunUncheckedCreateNestedManyWithoutAccountInput
+}
+
+export type AiAccountCreateOrConnectWithoutExclusiveOrganizationInput = {
+  where: Prisma.AiAccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AiAccountCreateWithoutExclusiveOrganizationInput, Prisma.AiAccountUncheckedCreateWithoutExclusiveOrganizationInput>
+}
+
+export type AiAccountCreateManyExclusiveOrganizationInputEnvelope = {
+  data: Prisma.AiAccountCreateManyExclusiveOrganizationInput | Prisma.AiAccountCreateManyExclusiveOrganizationInput[]
+  skipDuplicates?: boolean
+}
+
+export type AiAccountUpsertWithWhereUniqueWithoutExclusiveOrganizationInput = {
+  where: Prisma.AiAccountWhereUniqueInput
+  update: Prisma.XOR<Prisma.AiAccountUpdateWithoutExclusiveOrganizationInput, Prisma.AiAccountUncheckedUpdateWithoutExclusiveOrganizationInput>
+  create: Prisma.XOR<Prisma.AiAccountCreateWithoutExclusiveOrganizationInput, Prisma.AiAccountUncheckedCreateWithoutExclusiveOrganizationInput>
+}
+
+export type AiAccountUpdateWithWhereUniqueWithoutExclusiveOrganizationInput = {
+  where: Prisma.AiAccountWhereUniqueInput
+  data: Prisma.XOR<Prisma.AiAccountUpdateWithoutExclusiveOrganizationInput, Prisma.AiAccountUncheckedUpdateWithoutExclusiveOrganizationInput>
+}
+
+export type AiAccountUpdateManyWithWhereWithoutExclusiveOrganizationInput = {
+  where: Prisma.AiAccountScalarWhereInput
+  data: Prisma.XOR<Prisma.AiAccountUpdateManyMutationInput, Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationInput>
 }
 
 export type AiAccountCreateManyMachineInput = {
@@ -1081,6 +1228,7 @@ export type AiAccountCreateManyMachineInput = {
   loginExpiryWarnedAt?: Date | string | null
   loginWarningDismissedAt?: Date | string | null
   createdAt?: Date | string
+  exclusiveOrganizationId?: string | null
 }
 
 export type AiAccountUpdateWithoutMachineInput = {
@@ -1093,6 +1241,7 @@ export type AiAccountUpdateWithoutMachineInput = {
   loginWarningDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   exclusiveProject?: Prisma.ProjectUpdateOneWithoutExclusiveAiAccountsNestedInput
+  exclusiveOrganization?: Prisma.OrganizationUpdateOneWithoutAiAccountsNestedInput
   chatConversations?: Prisma.ChatConversationUpdateManyWithoutAiAccountNestedInput
   tabs?: Prisma.TabUpdateManyWithoutAiAccountNestedInput
   exhaustion?: Prisma.AiAccountExhaustionUpdateOneWithoutAccountNestedInput
@@ -1109,6 +1258,7 @@ export type AiAccountUncheckedUpdateWithoutMachineInput = {
   loginExpiryWarnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   loginWarningDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exclusiveOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutAiAccountNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutAiAccountNestedInput
   exhaustion?: Prisma.AiAccountExhaustionUncheckedUpdateOneWithoutAccountNestedInput
@@ -1125,6 +1275,7 @@ export type AiAccountUncheckedUpdateManyWithoutMachineInput = {
   loginExpiryWarnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   loginWarningDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exclusiveOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AiAccountCreateManyExclusiveProjectInput = {
@@ -1137,6 +1288,7 @@ export type AiAccountCreateManyExclusiveProjectInput = {
   loginExpiryWarnedAt?: Date | string | null
   loginWarningDismissedAt?: Date | string | null
   createdAt?: Date | string
+  exclusiveOrganizationId?: string | null
 }
 
 export type AiAccountUpdateWithoutExclusiveProjectInput = {
@@ -1149,6 +1301,7 @@ export type AiAccountUpdateWithoutExclusiveProjectInput = {
   loginWarningDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   machine?: Prisma.MachineUpdateOneRequiredWithoutAiAccountsNestedInput
+  exclusiveOrganization?: Prisma.OrganizationUpdateOneWithoutAiAccountsNestedInput
   chatConversations?: Prisma.ChatConversationUpdateManyWithoutAiAccountNestedInput
   tabs?: Prisma.TabUpdateManyWithoutAiAccountNestedInput
   exhaustion?: Prisma.AiAccountExhaustionUpdateOneWithoutAccountNestedInput
@@ -1165,6 +1318,7 @@ export type AiAccountUncheckedUpdateWithoutExclusiveProjectInput = {
   loginExpiryWarnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   loginWarningDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exclusiveOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutAiAccountNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutAiAccountNestedInput
   exhaustion?: Prisma.AiAccountExhaustionUncheckedUpdateOneWithoutAccountNestedInput
@@ -1177,6 +1331,67 @@ export type AiAccountUncheckedUpdateManyWithoutExclusiveProjectInput = {
   label?: Prisma.StringFieldUpdateOperationsInput | string
   machineId?: Prisma.StringFieldUpdateOperationsInput | string
   configDir?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  loginExpiryWarnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  loginWarningDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  exclusiveOrganizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type AiAccountCreateManyExclusiveOrganizationInput = {
+  id: string
+  provider: $Enums.AiProvider
+  label: string
+  machineId: string
+  configDir?: string | null
+  exclusiveProjectId?: string | null
+  loginExpiresAt?: Date | string | null
+  loginExpiryWarnedAt?: Date | string | null
+  loginWarningDismissedAt?: Date | string | null
+  createdAt?: Date | string
+}
+
+export type AiAccountUpdateWithoutExclusiveOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumAiProviderFieldUpdateOperationsInput | $Enums.AiProvider
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  configDir?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  loginExpiryWarnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  loginWarningDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  machine?: Prisma.MachineUpdateOneRequiredWithoutAiAccountsNestedInput
+  exclusiveProject?: Prisma.ProjectUpdateOneWithoutExclusiveAiAccountsNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutAiAccountNestedInput
+  tabs?: Prisma.TabUpdateManyWithoutAiAccountNestedInput
+  exhaustion?: Prisma.AiAccountExhaustionUpdateOneWithoutAccountNestedInput
+  apiRuns?: Prisma.ApiRunUpdateManyWithoutAccountNestedInput
+}
+
+export type AiAccountUncheckedUpdateWithoutExclusiveOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumAiProviderFieldUpdateOperationsInput | $Enums.AiProvider
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  machineId?: Prisma.StringFieldUpdateOperationsInput | string
+  configDir?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exclusiveProjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loginExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  loginExpiryWarnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  loginWarningDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutAiAccountNestedInput
+  tabs?: Prisma.TabUncheckedUpdateManyWithoutAiAccountNestedInput
+  exhaustion?: Prisma.AiAccountExhaustionUncheckedUpdateOneWithoutAccountNestedInput
+  apiRuns?: Prisma.ApiRunUncheckedUpdateManyWithoutAccountNestedInput
+}
+
+export type AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumAiProviderFieldUpdateOperationsInput | $Enums.AiProvider
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  machineId?: Prisma.StringFieldUpdateOperationsInput | string
+  configDir?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exclusiveProjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loginExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   loginExpiryWarnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   loginWarningDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1243,8 +1458,10 @@ export type AiAccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   loginExpiryWarnedAt?: boolean
   loginWarningDismissedAt?: boolean
   createdAt?: boolean
+  exclusiveOrganizationId?: boolean
   machine?: boolean | Prisma.MachineDefaultArgs<ExtArgs>
   exclusiveProject?: boolean | Prisma.AiAccount$exclusiveProjectArgs<ExtArgs>
+  exclusiveOrganization?: boolean | Prisma.AiAccount$exclusiveOrganizationArgs<ExtArgs>
   chatConversations?: boolean | Prisma.AiAccount$chatConversationsArgs<ExtArgs>
   tabs?: boolean | Prisma.AiAccount$tabsArgs<ExtArgs>
   exhaustion?: boolean | Prisma.AiAccount$exhaustionArgs<ExtArgs>
@@ -1263,8 +1480,10 @@ export type AiAccountSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   loginExpiryWarnedAt?: boolean
   loginWarningDismissedAt?: boolean
   createdAt?: boolean
+  exclusiveOrganizationId?: boolean
   machine?: boolean | Prisma.MachineDefaultArgs<ExtArgs>
   exclusiveProject?: boolean | Prisma.AiAccount$exclusiveProjectArgs<ExtArgs>
+  exclusiveOrganization?: boolean | Prisma.AiAccount$exclusiveOrganizationArgs<ExtArgs>
 }, ExtArgs["result"]["aiAccount"]>
 
 export type AiAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1278,8 +1497,10 @@ export type AiAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   loginExpiryWarnedAt?: boolean
   loginWarningDismissedAt?: boolean
   createdAt?: boolean
+  exclusiveOrganizationId?: boolean
   machine?: boolean | Prisma.MachineDefaultArgs<ExtArgs>
   exclusiveProject?: boolean | Prisma.AiAccount$exclusiveProjectArgs<ExtArgs>
+  exclusiveOrganization?: boolean | Prisma.AiAccount$exclusiveOrganizationArgs<ExtArgs>
 }, ExtArgs["result"]["aiAccount"]>
 
 export type AiAccountSelectScalar = {
@@ -1293,12 +1514,14 @@ export type AiAccountSelectScalar = {
   loginExpiryWarnedAt?: boolean
   loginWarningDismissedAt?: boolean
   createdAt?: boolean
+  exclusiveOrganizationId?: boolean
 }
 
-export type AiAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "provider" | "label" | "machineId" | "configDir" | "exclusiveProjectId" | "loginExpiresAt" | "loginExpiryWarnedAt" | "loginWarningDismissedAt" | "createdAt", ExtArgs["result"]["aiAccount"]>
+export type AiAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "provider" | "label" | "machineId" | "configDir" | "exclusiveProjectId" | "loginExpiresAt" | "loginExpiryWarnedAt" | "loginWarningDismissedAt" | "createdAt" | "exclusiveOrganizationId", ExtArgs["result"]["aiAccount"]>
 export type AiAccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   machine?: boolean | Prisma.MachineDefaultArgs<ExtArgs>
   exclusiveProject?: boolean | Prisma.AiAccount$exclusiveProjectArgs<ExtArgs>
+  exclusiveOrganization?: boolean | Prisma.AiAccount$exclusiveOrganizationArgs<ExtArgs>
   chatConversations?: boolean | Prisma.AiAccount$chatConversationsArgs<ExtArgs>
   tabs?: boolean | Prisma.AiAccount$tabsArgs<ExtArgs>
   exhaustion?: boolean | Prisma.AiAccount$exhaustionArgs<ExtArgs>
@@ -1308,10 +1531,12 @@ export type AiAccountInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type AiAccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   machine?: boolean | Prisma.MachineDefaultArgs<ExtArgs>
   exclusiveProject?: boolean | Prisma.AiAccount$exclusiveProjectArgs<ExtArgs>
+  exclusiveOrganization?: boolean | Prisma.AiAccount$exclusiveOrganizationArgs<ExtArgs>
 }
 export type AiAccountIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   machine?: boolean | Prisma.MachineDefaultArgs<ExtArgs>
   exclusiveProject?: boolean | Prisma.AiAccount$exclusiveProjectArgs<ExtArgs>
+  exclusiveOrganization?: boolean | Prisma.AiAccount$exclusiveOrganizationArgs<ExtArgs>
 }
 
 export type $AiAccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1319,6 +1544,7 @@ export type $AiAccountPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   objects: {
     machine: Prisma.$MachinePayload<ExtArgs>
     exclusiveProject: Prisma.$ProjectPayload<ExtArgs> | null
+    exclusiveOrganization: Prisma.$OrganizationPayload<ExtArgs> | null
     /**
      * Conversations running on this account; deleting the account nulls the column.
      */
@@ -1362,6 +1588,11 @@ export type $AiAccountPayload<ExtArgs extends runtime.Types.Extensions.InternalA
      */
     loginWarningDismissedAt: Date | null
     createdAt: Date
+    /**
+     * TER-1247: the only organization whose projects this account may run in (never a personal project nor
+     * the account-wide chat). Exclusive to a project or to an organization, never both. Deleting the org clears it.
+     */
+    exclusiveOrganizationId: string | null
   }, ExtArgs["result"]["aiAccount"]>
   composites: {}
 }
@@ -1758,6 +1989,7 @@ export interface Prisma__AiAccountClient<T, Null = never, ExtArgs extends runtim
   readonly [Symbol.toStringTag]: "PrismaPromise"
   machine<T extends Prisma.MachineDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MachineDefaultArgs<ExtArgs>>): Prisma.Prisma__MachineClient<runtime.Types.Result.GetResult<Prisma.$MachinePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   exclusiveProject<T extends Prisma.AiAccount$exclusiveProjectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiAccount$exclusiveProjectArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  exclusiveOrganization<T extends Prisma.AiAccount$exclusiveOrganizationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiAccount$exclusiveOrganizationArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   chatConversations<T extends Prisma.AiAccount$chatConversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiAccount$chatConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tabs<T extends Prisma.AiAccount$tabsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiAccount$tabsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TabPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   exhaustion<T extends Prisma.AiAccount$exhaustionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AiAccount$exhaustionArgs<ExtArgs>>): Prisma.Prisma__AiAccountExhaustionClient<runtime.Types.Result.GetResult<Prisma.$AiAccountExhaustionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -1801,6 +2033,7 @@ export interface AiAccountFieldRefs {
   readonly loginExpiryWarnedAt: Prisma.FieldRef<"AiAccount", 'DateTime'>
   readonly loginWarningDismissedAt: Prisma.FieldRef<"AiAccount", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"AiAccount", 'DateTime'>
+  readonly exclusiveOrganizationId: Prisma.FieldRef<"AiAccount", 'String'>
 }
     
 
@@ -2218,6 +2451,25 @@ export type AiAccount$exclusiveProjectArgs<ExtArgs extends runtime.Types.Extensi
    */
   include?: Prisma.ProjectInclude<ExtArgs> | null
   where?: Prisma.ProjectWhereInput
+}
+
+/**
+ * AiAccount.exclusiveOrganization
+ */
+export type AiAccount$exclusiveOrganizationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Organization
+   */
+  select?: Prisma.OrganizationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Organization
+   */
+  omit?: Prisma.OrganizationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationInclude<ExtArgs> | null
+  where?: Prisma.OrganizationWhereInput
 }
 
 /**

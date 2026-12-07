@@ -134,6 +134,10 @@ model User {
   locale                  String?
   automationSummaries     AutomationSummary[]
   featureFlagOverrides    FeatureFlagOverride[]
+  /// TER-1247: the organizations this person belongs to, one row per membership.
+  organizationMemberships OrganizationMember[]     @relation("OrganizationMemberUser")
+  organizationsCreated    Organization[]           @relation("OrganizationCreator")
+  organizationInvites     OrganizationMember[]     @relation("OrganizationMemberInviter")
   dataExports             DataExport[]
   legalAcceptances        LegalAcceptance[]
 
@@ -365,8 +369,15 @@ model Project {
   aiMemoryPages       AiMemoryPage[]
   /// Stalled work the health watcher saw (TER-1121)
   healthAlerts        ProjectHealthAlert[]
+  /// TER-1247: the organization this project belongs to; null = personal (the owner's own, as before).
+  organizationId      String?             @map("organization_id")
+  organization        Organization?       @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  /// TER-1247: the project accepts tickets from its organization's support portal. Only meaningful while
+  /// `organizationId` is set; cleared when the project leaves the organization.
+  supportEnabled      Boolean             @default(false) @map("support_enabled")
 
   @@index([ownerId])
+  @@index([organizationId])
   @@map("projects")
 }
 
@@ -957,10 +968,14 @@ model Integration {
   /// Owner (credentials are personal); same scoping rules as machines.
   ownerId   String?             @map("owner_id")
   owner     User?               @relation("IntegrationOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  /// TER-1247: an integration of an organization serves only that organization's projects. null = any project of the owner.
+  organizationId String?        @map("organization_id")
+  organization   Organization?  @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   createdAt DateTime            @default(now()) @map("created_at")
   updatedAt DateTime            @default(now()) @updatedAt @map("updated_at")
 
   @@index([ownerId])
+  @@index([organizationId])
   @@map("integrations")
 }
 
@@ -1035,6 +1050,10 @@ model AiAccount {
   createdAt          DateTime             @default(now()) @map("created_at")
   machine            Machine              @relation(fields: [machineId], references: [id], onDelete: Cascade)
   exclusiveProject   Project?             @relation(fields: [exclusiveProjectId], references: [id], onDelete: SetNull)
+  /// TER-1247: the only organization whose projects this account may run in (never a personal project nor
+  /// the account-wide chat). Exclusive to a project or to an organization, never both. Deleting the org clears it.
+  exclusiveOrganizationId String?       @map("exclusive_organization_id")
+  exclusiveOrganization   Organization? @relation(fields: [exclusiveOrganizationId], references: [id], onDelete: SetNull)
   /// Conversations running on this account; deleting the account nulls the column.
   chatConversations  ChatConversation[]
   tabs               Tab[]
@@ -1045,6 +1064,7 @@ model AiAccount {
 
   @@index([machineId])
   @@index([exclusiveProjectId])
+  @@index([exclusiveOrganizationId])
   @@map("ai_accounts")
 }
 
@@ -2406,4 +2426,44 @@ model FeatureFlagOverride {
   @@id([flag, userId])
   @@index([userId])
   @@map("feature_flag_overrides")
+}
+
+/// TER-1247: a member's role in an organization (orgs/permissions.ts maps it to what they can do).
+enum OrganizationRole {
+  admin
+  approver
+  collaborator
+}
+
+/// TER-1247: a company's account. A layer over the per-owner scope: projects, AI accounts and integrations keep
+/// their owner and point here to belong to the organization (spec 2026-12-07-organizations-design.md).
+model Organization {
+  id           String               @id
+  name         String
+  /// Lowercase e-mail domains collaborators must belong to (exact match on the part after "@").
+  domains      String[]             @default([])
+  createdBy    String?              @map("created_by")
+  creator      User?                @relation("OrganizationCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  createdAt    DateTime             @default(now()) @map("created_at")
+  members      OrganizationMember[]
+  projects     Project[]
+  aiAccounts   AiAccount[]
+  integrations Integration[]
+
+  @@map("organizations")
+}
+
+model OrganizationMember {
+  organizationId String           @map("organization_id")
+  userId         String           @map("user_id")
+  role           OrganizationRole
+  invitedBy      String?          @map("invited_by")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User             @relation("OrganizationMemberUser", fields: [userId], references: [id], onDelete: Cascade)
+  inviter        User?            @relation("OrganizationMemberInviter", fields: [invitedBy], references: [id], onDelete: SetNull)
+
+  @@id([organizationId, userId])
+  @@index([userId])
+  @@map("organization_members")
 }

@@ -48,6 +48,8 @@ export type ProjectMinAggregateOutputType = {
   automationPausedAt: Date | null
   aiMemoryLessons: boolean | null
   createdAt: Date | null
+  organizationId: string | null
+  supportEnabled: boolean | null
 }
 
 export type ProjectMaxAggregateOutputType = {
@@ -64,6 +66,8 @@ export type ProjectMaxAggregateOutputType = {
   automationPausedAt: Date | null
   aiMemoryLessons: boolean | null
   createdAt: Date | null
+  organizationId: string | null
+  supportEnabled: boolean | null
 }
 
 export type ProjectCountAggregateOutputType = {
@@ -80,6 +84,8 @@ export type ProjectCountAggregateOutputType = {
   automationPausedAt: number
   aiMemoryLessons: number
   createdAt: number
+  organizationId: number
+  supportEnabled: number
   _all: number
 }
 
@@ -106,6 +112,8 @@ export type ProjectMinAggregateInputType = {
   automationPausedAt?: true
   aiMemoryLessons?: true
   createdAt?: true
+  organizationId?: true
+  supportEnabled?: true
 }
 
 export type ProjectMaxAggregateInputType = {
@@ -122,6 +130,8 @@ export type ProjectMaxAggregateInputType = {
   automationPausedAt?: true
   aiMemoryLessons?: true
   createdAt?: true
+  organizationId?: true
+  supportEnabled?: true
 }
 
 export type ProjectCountAggregateInputType = {
@@ -138,6 +148,8 @@ export type ProjectCountAggregateInputType = {
   automationPausedAt?: true
   aiMemoryLessons?: true
   createdAt?: true
+  organizationId?: true
+  supportEnabled?: true
   _all?: true
 }
 
@@ -241,6 +253,8 @@ export type ProjectGroupByOutputType = {
   automationPausedAt: Date | null
   aiMemoryLessons: boolean
   createdAt: Date
+  organizationId: string | null
+  supportEnabled: boolean
   _count: ProjectCountAggregateOutputType | null
   _avg: ProjectAvgAggregateOutputType | null
   _sum: ProjectSumAggregateOutputType | null
@@ -280,6 +294,8 @@ export type ProjectWhereInput = {
   automationPausedAt?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   aiMemoryLessons?: Prisma.BoolFilter<"Project"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
+  organizationId?: Prisma.StringNullableFilter<"Project"> | string | null
+  supportEnabled?: Prisma.BoolFilter<"Project"> | boolean
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   machines?: Prisma.ProjectMachineListRelationFilter
   tabs?: Prisma.TabListRelationFilter
@@ -311,6 +327,7 @@ export type ProjectWhereInput = {
   exclusiveAiAccounts?: Prisma.AiAccountListRelationFilter
   aiMemoryPages?: Prisma.AiMemoryPageListRelationFilter
   healthAlerts?: Prisma.ProjectHealthAlertListRelationFilter
+  organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
 }
 
 export type ProjectOrderByWithRelationInput = {
@@ -327,6 +344,8 @@ export type ProjectOrderByWithRelationInput = {
   automationPausedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   aiMemoryLessons?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportEnabled?: Prisma.SortOrder
   owner?: Prisma.UserOrderByWithRelationInput
   machines?: Prisma.ProjectMachineOrderByRelationAggregateInput
   tabs?: Prisma.TabOrderByRelationAggregateInput
@@ -358,6 +377,7 @@ export type ProjectOrderByWithRelationInput = {
   exclusiveAiAccounts?: Prisma.AiAccountOrderByRelationAggregateInput
   aiMemoryPages?: Prisma.AiMemoryPageOrderByRelationAggregateInput
   healthAlerts?: Prisma.ProjectHealthAlertOrderByRelationAggregateInput
+  organization?: Prisma.OrganizationOrderByWithRelationInput
 }
 
 export type ProjectWhereUniqueInput = Prisma.AtLeast<{
@@ -377,6 +397,8 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   automationPausedAt?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   aiMemoryLessons?: Prisma.BoolFilter<"Project"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
+  organizationId?: Prisma.StringNullableFilter<"Project"> | string | null
+  supportEnabled?: Prisma.BoolFilter<"Project"> | boolean
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   machines?: Prisma.ProjectMachineListRelationFilter
   tabs?: Prisma.TabListRelationFilter
@@ -408,6 +430,7 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   exclusiveAiAccounts?: Prisma.AiAccountListRelationFilter
   aiMemoryPages?: Prisma.AiMemoryPageListRelationFilter
   healthAlerts?: Prisma.ProjectHealthAlertListRelationFilter
+  organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
 }, "id" | "key">
 
 export type ProjectOrderByWithAggregationInput = {
@@ -424,6 +447,8 @@ export type ProjectOrderByWithAggregationInput = {
   automationPausedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   aiMemoryLessons?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportEnabled?: Prisma.SortOrder
   _count?: Prisma.ProjectCountOrderByAggregateInput
   _avg?: Prisma.ProjectAvgOrderByAggregateInput
   _max?: Prisma.ProjectMaxOrderByAggregateInput
@@ -448,6 +473,8 @@ export type ProjectScalarWhereWithAggregatesInput = {
   automationPausedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Project"> | Date | string | null
   aiMemoryLessons?: Prisma.BoolWithAggregatesFilter<"Project"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Project"> | Date | string
+  organizationId?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
+  supportEnabled?: Prisma.BoolWithAggregatesFilter<"Project"> | boolean
 }
 
 export type ProjectCreateInput = {
@@ -462,6 +489,7 @@ export type ProjectCreateInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -493,6 +521,7 @@ export type ProjectCreateInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateInput = {
@@ -509,6 +538,8 @@ export type ProjectUncheckedCreateInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -552,6 +583,7 @@ export type ProjectUpdateInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -583,6 +615,7 @@ export type ProjectUpdateInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateInput = {
@@ -599,6 +632,8 @@ export type ProjectUncheckedUpdateInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -644,6 +679,8 @@ export type ProjectCreateManyInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
 }
 
 export type ProjectUpdateManyMutationInput = {
@@ -658,6 +695,7 @@ export type ProjectUpdateManyMutationInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ProjectUncheckedUpdateManyInput = {
@@ -674,6 +712,8 @@ export type ProjectUncheckedUpdateManyInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ProjectListRelationFilter = {
@@ -700,6 +740,8 @@ export type ProjectCountOrderByAggregateInput = {
   automationPausedAt?: Prisma.SortOrder
   aiMemoryLessons?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  supportEnabled?: Prisma.SortOrder
 }
 
 export type ProjectAvgOrderByAggregateInput = {
@@ -720,6 +762,8 @@ export type ProjectMaxOrderByAggregateInput = {
   automationPausedAt?: Prisma.SortOrder
   aiMemoryLessons?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  supportEnabled?: Prisma.SortOrder
 }
 
 export type ProjectMinOrderByAggregateInput = {
@@ -736,6 +780,8 @@ export type ProjectMinOrderByAggregateInput = {
   automationPausedAt?: Prisma.SortOrder
   aiMemoryLessons?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  supportEnabled?: Prisma.SortOrder
 }
 
 export type ProjectSumOrderByAggregateInput = {
@@ -1264,6 +1310,48 @@ export type ProjectUpdateOneRequiredWithoutHealthAlertsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutHealthAlertsInput, Prisma.ProjectUpdateWithoutHealthAlertsInput>, Prisma.ProjectUncheckedUpdateWithoutHealthAlertsInput>
 }
 
+export type ProjectCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutOrganizationInput, Prisma.ProjectUncheckedCreateWithoutOrganizationInput> | Prisma.ProjectCreateWithoutOrganizationInput[] | Prisma.ProjectUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutOrganizationInput | Prisma.ProjectCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ProjectCreateManyOrganizationInputEnvelope
+  connect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+}
+
+export type ProjectUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutOrganizationInput, Prisma.ProjectUncheckedCreateWithoutOrganizationInput> | Prisma.ProjectCreateWithoutOrganizationInput[] | Prisma.ProjectUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutOrganizationInput | Prisma.ProjectCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ProjectCreateManyOrganizationInputEnvelope
+  connect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+}
+
+export type ProjectUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutOrganizationInput, Prisma.ProjectUncheckedCreateWithoutOrganizationInput> | Prisma.ProjectCreateWithoutOrganizationInput[] | Prisma.ProjectUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutOrganizationInput | Prisma.ProjectCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ProjectUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ProjectUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ProjectCreateManyOrganizationInputEnvelope
+  set?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  disconnect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  delete?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  connect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  update?: Prisma.ProjectUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ProjectUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ProjectUpdateManyWithWhereWithoutOrganizationInput | Prisma.ProjectUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.ProjectScalarWhereInput | Prisma.ProjectScalarWhereInput[]
+}
+
+export type ProjectUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutOrganizationInput, Prisma.ProjectUncheckedCreateWithoutOrganizationInput> | Prisma.ProjectCreateWithoutOrganizationInput[] | Prisma.ProjectUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutOrganizationInput | Prisma.ProjectCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ProjectUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ProjectUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ProjectCreateManyOrganizationInputEnvelope
+  set?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  disconnect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  delete?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  connect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  update?: Prisma.ProjectUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ProjectUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ProjectUpdateManyWithWhereWithoutOrganizationInput | Prisma.ProjectUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.ProjectScalarWhereInput | Prisma.ProjectScalarWhereInput[]
+}
+
 export type ProjectCreateWithoutOwnerInput = {
   id: string
   key: string
@@ -1276,6 +1364,7 @@ export type ProjectCreateWithoutOwnerInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
@@ -1306,6 +1395,7 @@ export type ProjectCreateWithoutOwnerInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutOwnerInput = {
@@ -1321,6 +1411,8 @@ export type ProjectUncheckedCreateWithoutOwnerInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -1395,6 +1487,8 @@ export type ProjectScalarWhereInput = {
   automationPausedAt?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   aiMemoryLessons?: Prisma.BoolFilter<"Project"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
+  organizationId?: Prisma.StringNullableFilter<"Project"> | string | null
+  supportEnabled?: Prisma.BoolFilter<"Project"> | boolean
 }
 
 export type ProjectCreateWithoutMachinesInput = {
@@ -1409,6 +1503,7 @@ export type ProjectCreateWithoutMachinesInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
@@ -1439,6 +1534,7 @@ export type ProjectCreateWithoutMachinesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutMachinesInput = {
@@ -1455,6 +1551,8 @@ export type ProjectUncheckedCreateWithoutMachinesInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
   note?: Prisma.NoteUncheckedCreateNestedOneWithoutProjectInput
@@ -1513,6 +1611,7 @@ export type ProjectUpdateWithoutMachinesInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
@@ -1543,6 +1642,7 @@ export type ProjectUpdateWithoutMachinesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutMachinesInput = {
@@ -1559,6 +1659,8 @@ export type ProjectUncheckedUpdateWithoutMachinesInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
   note?: Prisma.NoteUncheckedUpdateOneWithoutProjectNestedInput
@@ -1601,6 +1703,7 @@ export type ProjectCreateWithoutRepositoriesInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -1631,6 +1734,7 @@ export type ProjectCreateWithoutRepositoriesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutRepositoriesInput = {
@@ -1647,6 +1751,8 @@ export type ProjectUncheckedCreateWithoutRepositoriesInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -1705,6 +1811,7 @@ export type ProjectUpdateWithoutRepositoriesInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -1735,6 +1842,7 @@ export type ProjectUpdateWithoutRepositoriesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutRepositoriesInput = {
@@ -1751,6 +1859,8 @@ export type ProjectUncheckedUpdateWithoutRepositoriesInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -1793,6 +1903,7 @@ export type ProjectCreateWithoutTabsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
@@ -1823,6 +1934,7 @@ export type ProjectCreateWithoutTabsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutTabsInput = {
@@ -1839,6 +1951,8 @@ export type ProjectUncheckedCreateWithoutTabsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
   note?: Prisma.NoteUncheckedCreateNestedOneWithoutProjectInput
@@ -1897,6 +2011,7 @@ export type ProjectUpdateWithoutTabsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
@@ -1927,6 +2042,7 @@ export type ProjectUpdateWithoutTabsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTabsInput = {
@@ -1943,6 +2059,8 @@ export type ProjectUncheckedUpdateWithoutTabsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
   note?: Prisma.NoteUncheckedUpdateOneWithoutProjectNestedInput
@@ -1985,6 +2103,7 @@ export type ProjectCreateWithoutTicketsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -2015,6 +2134,7 @@ export type ProjectCreateWithoutTicketsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutTicketsInput = {
@@ -2031,6 +2151,8 @@ export type ProjectUncheckedCreateWithoutTicketsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -2089,6 +2211,7 @@ export type ProjectUpdateWithoutTicketsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -2119,6 +2242,7 @@ export type ProjectUpdateWithoutTicketsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTicketsInput = {
@@ -2135,6 +2259,8 @@ export type ProjectUncheckedUpdateWithoutTicketsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -2177,6 +2303,7 @@ export type ProjectCreateWithoutColumnsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -2207,6 +2334,7 @@ export type ProjectCreateWithoutColumnsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutColumnsInput = {
@@ -2223,6 +2351,8 @@ export type ProjectUncheckedCreateWithoutColumnsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -2270,6 +2400,7 @@ export type ProjectCreateWithoutAgentColumnInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -2300,6 +2431,7 @@ export type ProjectCreateWithoutAgentColumnInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutAgentColumnInput = {
@@ -2315,6 +2447,8 @@ export type ProjectUncheckedCreateWithoutAgentColumnInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -2379,6 +2513,7 @@ export type ProjectUpdateWithoutColumnsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -2409,6 +2544,7 @@ export type ProjectUpdateWithoutColumnsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutColumnsInput = {
@@ -2425,6 +2561,8 @@ export type ProjectUncheckedUpdateWithoutColumnsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -2483,6 +2621,7 @@ export type ProjectCreateWithoutTasksInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -2513,6 +2652,7 @@ export type ProjectCreateWithoutTasksInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutTasksInput = {
@@ -2529,6 +2669,8 @@ export type ProjectUncheckedCreateWithoutTasksInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   note?: Prisma.NoteUncheckedCreateNestedOneWithoutProjectInput
@@ -2587,6 +2729,7 @@ export type ProjectUpdateWithoutTasksInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -2617,6 +2760,7 @@ export type ProjectUpdateWithoutTasksInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTasksInput = {
@@ -2633,6 +2777,8 @@ export type ProjectUncheckedUpdateWithoutTasksInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   note?: Prisma.NoteUncheckedUpdateOneWithoutProjectNestedInput
@@ -2675,6 +2821,7 @@ export type ProjectCreateWithoutPullRequestsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -2705,6 +2852,7 @@ export type ProjectCreateWithoutPullRequestsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutPullRequestsInput = {
@@ -2721,6 +2869,8 @@ export type ProjectUncheckedCreateWithoutPullRequestsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -2779,6 +2929,7 @@ export type ProjectUpdateWithoutPullRequestsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -2809,6 +2960,7 @@ export type ProjectUpdateWithoutPullRequestsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutPullRequestsInput = {
@@ -2825,6 +2977,8 @@ export type ProjectUncheckedUpdateWithoutPullRequestsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -2867,6 +3021,7 @@ export type ProjectCreateWithoutAutomationEventsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -2897,6 +3052,7 @@ export type ProjectCreateWithoutAutomationEventsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutAutomationEventsInput = {
@@ -2913,6 +3069,8 @@ export type ProjectUncheckedCreateWithoutAutomationEventsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -2971,6 +3129,7 @@ export type ProjectUpdateWithoutAutomationEventsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -3001,6 +3160,7 @@ export type ProjectUpdateWithoutAutomationEventsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutAutomationEventsInput = {
@@ -3017,6 +3177,8 @@ export type ProjectUncheckedUpdateWithoutAutomationEventsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -3059,6 +3221,7 @@ export type ProjectCreateWithoutTabGcArchiveInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -3089,6 +3252,7 @@ export type ProjectCreateWithoutTabGcArchiveInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutTabGcArchiveInput = {
@@ -3105,6 +3269,8 @@ export type ProjectUncheckedCreateWithoutTabGcArchiveInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -3163,6 +3329,7 @@ export type ProjectUpdateWithoutTabGcArchiveInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -3193,6 +3360,7 @@ export type ProjectUpdateWithoutTabGcArchiveInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTabGcArchiveInput = {
@@ -3209,6 +3377,8 @@ export type ProjectUncheckedUpdateWithoutTabGcArchiveInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -3251,6 +3421,7 @@ export type ProjectCreateWithoutAutomationRunsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -3281,6 +3452,7 @@ export type ProjectCreateWithoutAutomationRunsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutAutomationRunsInput = {
@@ -3297,6 +3469,8 @@ export type ProjectUncheckedCreateWithoutAutomationRunsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -3355,6 +3529,7 @@ export type ProjectUpdateWithoutAutomationRunsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -3385,6 +3560,7 @@ export type ProjectUpdateWithoutAutomationRunsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutAutomationRunsInput = {
@@ -3401,6 +3577,8 @@ export type ProjectUncheckedUpdateWithoutAutomationRunsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -3443,6 +3621,7 @@ export type ProjectCreateWithoutTabUsageDaysInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -3473,6 +3652,7 @@ export type ProjectCreateWithoutTabUsageDaysInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutTabUsageDaysInput = {
@@ -3489,6 +3669,8 @@ export type ProjectUncheckedCreateWithoutTabUsageDaysInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -3547,6 +3729,7 @@ export type ProjectUpdateWithoutTabUsageDaysInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -3577,6 +3760,7 @@ export type ProjectUpdateWithoutTabUsageDaysInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTabUsageDaysInput = {
@@ -3593,6 +3777,8 @@ export type ProjectUncheckedUpdateWithoutTabUsageDaysInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -3635,6 +3821,7 @@ export type ProjectCreateWithoutAiMemoryPagesInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -3665,6 +3852,7 @@ export type ProjectCreateWithoutAiMemoryPagesInput = {
   tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutProjectInput
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutAiMemoryPagesInput = {
@@ -3681,6 +3869,8 @@ export type ProjectUncheckedCreateWithoutAiMemoryPagesInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -3739,6 +3929,7 @@ export type ProjectUpdateWithoutAiMemoryPagesInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -3769,6 +3960,7 @@ export type ProjectUpdateWithoutAiMemoryPagesInput = {
   tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutProjectNestedInput
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutAiMemoryPagesInput = {
@@ -3785,6 +3977,8 @@ export type ProjectUncheckedUpdateWithoutAiMemoryPagesInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -3827,6 +4021,7 @@ export type ProjectCreateWithoutNoteInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -3857,6 +4052,7 @@ export type ProjectCreateWithoutNoteInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutNoteInput = {
@@ -3873,6 +4069,8 @@ export type ProjectUncheckedCreateWithoutNoteInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -3931,6 +4129,7 @@ export type ProjectUpdateWithoutNoteInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -3961,6 +4160,7 @@ export type ProjectUpdateWithoutNoteInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutNoteInput = {
@@ -3977,6 +4177,8 @@ export type ProjectUncheckedUpdateWithoutNoteInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -4019,6 +4221,7 @@ export type ProjectCreateWithoutSetupInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -4049,6 +4252,7 @@ export type ProjectCreateWithoutSetupInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutSetupInput = {
@@ -4065,6 +4269,8 @@ export type ProjectUncheckedCreateWithoutSetupInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -4123,6 +4329,7 @@ export type ProjectUpdateWithoutSetupInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -4153,6 +4360,7 @@ export type ProjectUpdateWithoutSetupInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutSetupInput = {
@@ -4169,6 +4377,8 @@ export type ProjectUncheckedUpdateWithoutSetupInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -4211,6 +4421,7 @@ export type ProjectCreateWithoutExclusiveAiAccountsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -4241,6 +4452,7 @@ export type ProjectCreateWithoutExclusiveAiAccountsInput = {
   tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutExclusiveAiAccountsInput = {
@@ -4257,6 +4469,8 @@ export type ProjectUncheckedCreateWithoutExclusiveAiAccountsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -4315,6 +4529,7 @@ export type ProjectUpdateWithoutExclusiveAiAccountsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -4345,6 +4560,7 @@ export type ProjectUpdateWithoutExclusiveAiAccountsInput = {
   tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutExclusiveAiAccountsInput = {
@@ -4361,6 +4577,8 @@ export type ProjectUncheckedUpdateWithoutExclusiveAiAccountsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -4403,6 +4621,7 @@ export type ProjectCreateWithoutApiRunsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -4433,6 +4652,7 @@ export type ProjectCreateWithoutApiRunsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutApiRunsInput = {
@@ -4449,6 +4669,8 @@ export type ProjectUncheckedCreateWithoutApiRunsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -4507,6 +4729,7 @@ export type ProjectUpdateWithoutApiRunsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -4537,6 +4760,7 @@ export type ProjectUpdateWithoutApiRunsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutApiRunsInput = {
@@ -4553,6 +4777,8 @@ export type ProjectUncheckedUpdateWithoutApiRunsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -4595,6 +4821,7 @@ export type ProjectCreateWithoutChatConversationsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -4625,6 +4852,7 @@ export type ProjectCreateWithoutChatConversationsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutChatConversationsInput = {
@@ -4641,6 +4869,8 @@ export type ProjectUncheckedCreateWithoutChatConversationsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -4699,6 +4929,7 @@ export type ProjectUpdateWithoutChatConversationsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -4729,6 +4960,7 @@ export type ProjectUpdateWithoutChatConversationsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutChatConversationsInput = {
@@ -4745,6 +4977,8 @@ export type ProjectUncheckedUpdateWithoutChatConversationsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -4787,6 +5021,7 @@ export type ProjectCreateWithoutStandingGrantsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -4817,6 +5052,7 @@ export type ProjectCreateWithoutStandingGrantsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutStandingGrantsInput = {
@@ -4833,6 +5069,8 @@ export type ProjectUncheckedCreateWithoutStandingGrantsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -4891,6 +5129,7 @@ export type ProjectUpdateWithoutStandingGrantsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -4921,6 +5160,7 @@ export type ProjectUpdateWithoutStandingGrantsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutStandingGrantsInput = {
@@ -4937,6 +5177,8 @@ export type ProjectUncheckedUpdateWithoutStandingGrantsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -4979,6 +5221,7 @@ export type ProjectCreateWithoutChatBlocksInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -5009,6 +5252,7 @@ export type ProjectCreateWithoutChatBlocksInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutChatBlocksInput = {
@@ -5025,6 +5269,8 @@ export type ProjectUncheckedCreateWithoutChatBlocksInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -5083,6 +5329,7 @@ export type ProjectUpdateWithoutChatBlocksInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -5113,6 +5360,7 @@ export type ProjectUpdateWithoutChatBlocksInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutChatBlocksInput = {
@@ -5129,6 +5377,8 @@ export type ProjectUncheckedUpdateWithoutChatBlocksInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -5171,6 +5421,7 @@ export type ProjectCreateWithoutChatCommandRulesInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -5201,6 +5452,7 @@ export type ProjectCreateWithoutChatCommandRulesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutChatCommandRulesInput = {
@@ -5217,6 +5469,8 @@ export type ProjectUncheckedCreateWithoutChatCommandRulesInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -5275,6 +5529,7 @@ export type ProjectUpdateWithoutChatCommandRulesInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -5305,6 +5560,7 @@ export type ProjectUpdateWithoutChatCommandRulesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutChatCommandRulesInput = {
@@ -5321,6 +5577,8 @@ export type ProjectUncheckedUpdateWithoutChatCommandRulesInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -5363,6 +5621,7 @@ export type ProjectCreateWithoutChatWatchesInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -5393,6 +5652,7 @@ export type ProjectCreateWithoutChatWatchesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutChatWatchesInput = {
@@ -5409,6 +5669,8 @@ export type ProjectUncheckedCreateWithoutChatWatchesInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -5467,6 +5729,7 @@ export type ProjectUpdateWithoutChatWatchesInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -5497,6 +5760,7 @@ export type ProjectUpdateWithoutChatWatchesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutChatWatchesInput = {
@@ -5513,6 +5777,8 @@ export type ProjectUncheckedUpdateWithoutChatWatchesInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -5555,6 +5821,7 @@ export type ProjectCreateWithoutTabLimitNoticesInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -5585,6 +5852,7 @@ export type ProjectCreateWithoutTabLimitNoticesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutTabLimitNoticesInput = {
@@ -5601,6 +5869,8 @@ export type ProjectUncheckedCreateWithoutTabLimitNoticesInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -5659,6 +5929,7 @@ export type ProjectUpdateWithoutTabLimitNoticesInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -5689,6 +5960,7 @@ export type ProjectUpdateWithoutTabLimitNoticesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTabLimitNoticesInput = {
@@ -5705,6 +5977,8 @@ export type ProjectUncheckedUpdateWithoutTabLimitNoticesInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -5747,6 +6021,7 @@ export type ProjectCreateWithoutTabQuestionsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -5777,6 +6052,7 @@ export type ProjectCreateWithoutTabQuestionsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutTabQuestionsInput = {
@@ -5793,6 +6069,8 @@ export type ProjectUncheckedCreateWithoutTabQuestionsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -5851,6 +6129,7 @@ export type ProjectUpdateWithoutTabQuestionsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -5881,6 +6160,7 @@ export type ProjectUpdateWithoutTabQuestionsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTabQuestionsInput = {
@@ -5897,6 +6177,8 @@ export type ProjectUncheckedUpdateWithoutTabQuestionsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -5939,6 +6221,7 @@ export type ProjectCreateWithoutChatDecisionsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -5969,6 +6252,7 @@ export type ProjectCreateWithoutChatDecisionsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutChatDecisionsInput = {
@@ -5985,6 +6269,8 @@ export type ProjectUncheckedCreateWithoutChatDecisionsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -6043,6 +6329,7 @@ export type ProjectUpdateWithoutChatDecisionsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -6073,6 +6360,7 @@ export type ProjectUpdateWithoutChatDecisionsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutChatDecisionsInput = {
@@ -6089,6 +6377,8 @@ export type ProjectUncheckedUpdateWithoutChatDecisionsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -6131,6 +6421,7 @@ export type ProjectCreateWithoutMemoryItemsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -6161,6 +6452,7 @@ export type ProjectCreateWithoutMemoryItemsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutMemoryItemsInput = {
@@ -6177,6 +6469,8 @@ export type ProjectUncheckedCreateWithoutMemoryItemsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -6235,6 +6529,7 @@ export type ProjectUpdateWithoutMemoryItemsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -6265,6 +6560,7 @@ export type ProjectUpdateWithoutMemoryItemsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutMemoryItemsInput = {
@@ -6281,6 +6577,8 @@ export type ProjectUncheckedUpdateWithoutMemoryItemsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -6323,6 +6621,7 @@ export type ProjectCreateWithoutMemoryWriteQueueInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -6353,6 +6652,7 @@ export type ProjectCreateWithoutMemoryWriteQueueInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutMemoryWriteQueueInput = {
@@ -6369,6 +6669,8 @@ export type ProjectUncheckedCreateWithoutMemoryWriteQueueInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -6427,6 +6729,7 @@ export type ProjectUpdateWithoutMemoryWriteQueueInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -6457,6 +6760,7 @@ export type ProjectUpdateWithoutMemoryWriteQueueInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutMemoryWriteQueueInput = {
@@ -6473,6 +6777,8 @@ export type ProjectUncheckedUpdateWithoutMemoryWriteQueueInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -6515,6 +6821,7 @@ export type ProjectCreateWithoutMemoryRulesInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -6545,6 +6852,7 @@ export type ProjectCreateWithoutMemoryRulesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutMemoryRulesInput = {
@@ -6561,6 +6869,8 @@ export type ProjectUncheckedCreateWithoutMemoryRulesInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -6619,6 +6929,7 @@ export type ProjectUpdateWithoutMemoryRulesInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -6649,6 +6960,7 @@ export type ProjectUpdateWithoutMemoryRulesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutMemoryRulesInput = {
@@ -6665,6 +6977,8 @@ export type ProjectUncheckedUpdateWithoutMemoryRulesInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -6707,6 +7021,7 @@ export type ProjectCreateWithoutGroupItemsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -6737,6 +7052,7 @@ export type ProjectCreateWithoutGroupItemsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutGroupItemsInput = {
@@ -6753,6 +7069,8 @@ export type ProjectUncheckedCreateWithoutGroupItemsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -6811,6 +7129,7 @@ export type ProjectUpdateWithoutGroupItemsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -6841,6 +7160,7 @@ export type ProjectUpdateWithoutGroupItemsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutGroupItemsInput = {
@@ -6857,6 +7177,8 @@ export type ProjectUncheckedUpdateWithoutGroupItemsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -6899,6 +7221,7 @@ export type ProjectCreateWithoutHealthAlertsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  supportEnabled?: boolean
   owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
   machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
@@ -6929,6 +7252,7 @@ export type ProjectCreateWithoutHealthAlertsInput = {
   tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutProjectInput
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
 }
 
 export type ProjectUncheckedCreateWithoutHealthAlertsInput = {
@@ -6945,6 +7269,8 @@ export type ProjectUncheckedCreateWithoutHealthAlertsInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
   machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
   tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -7003,6 +7329,7 @@ export type ProjectUpdateWithoutHealthAlertsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -7033,6 +7360,7 @@ export type ProjectUpdateWithoutHealthAlertsInput = {
   tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutProjectNestedInput
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutHealthAlertsInput = {
@@ -7049,6 +7377,8 @@ export type ProjectUncheckedUpdateWithoutHealthAlertsInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -7079,6 +7409,124 @@ export type ProjectUncheckedUpdateWithoutHealthAlertsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
 }
 
+export type ProjectCreateWithoutOrganizationInput = {
+  id: string
+  key: string
+  nextTaskNumber?: number
+  name: string
+  status?: $Enums.ProjectStatus
+  description?: string | null
+  isPublic?: boolean
+  lastTerminalAt?: Date | string | null
+  automationPausedAt?: Date | string | null
+  aiMemoryLessons?: boolean
+  createdAt?: Date | string
+  supportEnabled?: boolean
+  owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
+  machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
+  tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  note?: Prisma.NoteCreateNestedOneWithoutProjectInput
+  setup?: Prisma.ProjectSetupCreateNestedOneWithoutProjectInput
+  repositories?: Prisma.ProjectRepositoryCreateNestedManyWithoutProjectInput
+  tickets?: Prisma.TicketCreateNestedManyWithoutProjectInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutProjectInput
+  tabQuestions?: Prisma.TabQuestionCreateNestedManyWithoutProjectInput
+  tabLimitNotices?: Prisma.TabLimitNoticeCreateNestedManyWithoutProjectInput
+  chatDecisions?: Prisma.ChatDecisionCreateNestedManyWithoutProjectInput
+  groupItems?: Prisma.ProjectGroupItemCreateNestedManyWithoutProjectInput
+  memoryItems?: Prisma.MemoryItemCreateNestedManyWithoutProjectInput
+  memoryRules?: Prisma.MemoryRuleCreateNestedManyWithoutProjectInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueCreateNestedManyWithoutProjectInput
+  apiRuns?: Prisma.ApiRunCreateNestedManyWithoutProjectInput
+  agentColumn?: Prisma.TaskColumnCreateNestedOneWithoutAgentForInput
+  columns?: Prisma.TaskColumnCreateNestedManyWithoutProjectInput
+  pullRequests?: Prisma.TaskPullRequestCreateNestedManyWithoutProjectInput
+  standingGrants?: Prisma.ChatStandingGrantCreateNestedManyWithoutProjectInput
+  chatCommandRules?: Prisma.ChatCommandRuleCreateNestedManyWithoutProjectInput
+  chatBlocks?: Prisma.ChatBlockCreateNestedManyWithoutProjectInput
+  chatWatches?: Prisma.ChatWatchCreateNestedManyWithoutProjectInput
+  automationEvents?: Prisma.AutomationEventCreateNestedManyWithoutProjectInput
+  tabGcArchive?: Prisma.TabGcArchiveCreateNestedManyWithoutProjectInput
+  automationRuns?: Prisma.AutomationRunCreateNestedManyWithoutProjectInput
+  tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutProjectInput
+  exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
+  aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
+  healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutOrganizationInput = {
+  id: string
+  ownerId?: string | null
+  key: string
+  nextTaskNumber?: number
+  name: string
+  status?: $Enums.ProjectStatus
+  description?: string | null
+  isPublic?: boolean
+  agentColumnId?: string | null
+  lastTerminalAt?: Date | string | null
+  automationPausedAt?: Date | string | null
+  aiMemoryLessons?: boolean
+  createdAt?: Date | string
+  supportEnabled?: boolean
+  machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
+  tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  note?: Prisma.NoteUncheckedCreateNestedOneWithoutProjectInput
+  setup?: Prisma.ProjectSetupUncheckedCreateNestedOneWithoutProjectInput
+  repositories?: Prisma.ProjectRepositoryUncheckedCreateNestedManyWithoutProjectInput
+  tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutProjectInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutProjectInput
+  tabQuestions?: Prisma.TabQuestionUncheckedCreateNestedManyWithoutProjectInput
+  tabLimitNotices?: Prisma.TabLimitNoticeUncheckedCreateNestedManyWithoutProjectInput
+  chatDecisions?: Prisma.ChatDecisionUncheckedCreateNestedManyWithoutProjectInput
+  groupItems?: Prisma.ProjectGroupItemUncheckedCreateNestedManyWithoutProjectInput
+  memoryItems?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutProjectInput
+  memoryRules?: Prisma.MemoryRuleUncheckedCreateNestedManyWithoutProjectInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueUncheckedCreateNestedManyWithoutProjectInput
+  apiRuns?: Prisma.ApiRunUncheckedCreateNestedManyWithoutProjectInput
+  columns?: Prisma.TaskColumnUncheckedCreateNestedManyWithoutProjectInput
+  pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutProjectInput
+  standingGrants?: Prisma.ChatStandingGrantUncheckedCreateNestedManyWithoutProjectInput
+  chatCommandRules?: Prisma.ChatCommandRuleUncheckedCreateNestedManyWithoutProjectInput
+  chatBlocks?: Prisma.ChatBlockUncheckedCreateNestedManyWithoutProjectInput
+  chatWatches?: Prisma.ChatWatchUncheckedCreateNestedManyWithoutProjectInput
+  automationEvents?: Prisma.AutomationEventUncheckedCreateNestedManyWithoutProjectInput
+  tabGcArchive?: Prisma.TabGcArchiveUncheckedCreateNestedManyWithoutProjectInput
+  automationRuns?: Prisma.AutomationRunUncheckedCreateNestedManyWithoutProjectInput
+  tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutProjectInput
+  exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
+  aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
+  healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutOrganizationInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutOrganizationInput, Prisma.ProjectUncheckedCreateWithoutOrganizationInput>
+}
+
+export type ProjectCreateManyOrganizationInputEnvelope = {
+  data: Prisma.ProjectCreateManyOrganizationInput | Prisma.ProjectCreateManyOrganizationInput[]
+  skipDuplicates?: boolean
+}
+
+export type ProjectUpsertWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutOrganizationInput, Prisma.ProjectUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutOrganizationInput, Prisma.ProjectUncheckedCreateWithoutOrganizationInput>
+}
+
+export type ProjectUpdateWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutOrganizationInput, Prisma.ProjectUncheckedUpdateWithoutOrganizationInput>
+}
+
+export type ProjectUpdateManyWithWhereWithoutOrganizationInput = {
+  where: Prisma.ProjectScalarWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateManyMutationInput, Prisma.ProjectUncheckedUpdateManyWithoutOrganizationInput>
+}
+
 export type ProjectCreateManyOwnerInput = {
   id: string
   key: string
@@ -7092,6 +7540,8 @@ export type ProjectCreateManyOwnerInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
 }
 
 export type ProjectUpdateWithoutOwnerInput = {
@@ -7106,6 +7556,7 @@ export type ProjectUpdateWithoutOwnerInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
@@ -7136,6 +7587,7 @@ export type ProjectUpdateWithoutOwnerInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutOwnerInput = {
@@ -7151,6 +7603,8 @@ export type ProjectUncheckedUpdateWithoutOwnerInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -7195,6 +7649,8 @@ export type ProjectUncheckedUpdateManyWithoutOwnerInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ProjectCreateManyAgentColumnInput = {
@@ -7210,6 +7666,8 @@ export type ProjectCreateManyAgentColumnInput = {
   automationPausedAt?: Date | string | null
   aiMemoryLessons?: boolean
   createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
 }
 
 export type ProjectUpdateWithoutAgentColumnInput = {
@@ -7224,6 +7682,7 @@ export type ProjectUpdateWithoutAgentColumnInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
   machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
@@ -7254,6 +7713,7 @@ export type ProjectUpdateWithoutAgentColumnInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutAgentColumnInput = {
@@ -7269,6 +7729,8 @@ export type ProjectUncheckedUpdateWithoutAgentColumnInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
   tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -7313,6 +7775,134 @@ export type ProjectUncheckedUpdateManyWithoutAgentColumnInput = {
   automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+}
+
+export type ProjectCreateManyOrganizationInput = {
+  id: string
+  ownerId?: string | null
+  key: string
+  nextTaskNumber?: number
+  name: string
+  status?: $Enums.ProjectStatus
+  description?: string | null
+  isPublic?: boolean
+  agentColumnId?: string | null
+  lastTerminalAt?: Date | string | null
+  automationPausedAt?: Date | string | null
+  aiMemoryLessons?: boolean
+  createdAt?: Date | string
+  supportEnabled?: boolean
+}
+
+export type ProjectUpdateWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  nextTaskNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastTerminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
+  machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
+  tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  note?: Prisma.NoteUpdateOneWithoutProjectNestedInput
+  setup?: Prisma.ProjectSetupUpdateOneWithoutProjectNestedInput
+  repositories?: Prisma.ProjectRepositoryUpdateManyWithoutProjectNestedInput
+  tickets?: Prisma.TicketUpdateManyWithoutProjectNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutProjectNestedInput
+  tabQuestions?: Prisma.TabQuestionUpdateManyWithoutProjectNestedInput
+  tabLimitNotices?: Prisma.TabLimitNoticeUpdateManyWithoutProjectNestedInput
+  chatDecisions?: Prisma.ChatDecisionUpdateManyWithoutProjectNestedInput
+  groupItems?: Prisma.ProjectGroupItemUpdateManyWithoutProjectNestedInput
+  memoryItems?: Prisma.MemoryItemUpdateManyWithoutProjectNestedInput
+  memoryRules?: Prisma.MemoryRuleUpdateManyWithoutProjectNestedInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueUpdateManyWithoutProjectNestedInput
+  apiRuns?: Prisma.ApiRunUpdateManyWithoutProjectNestedInput
+  agentColumn?: Prisma.TaskColumnUpdateOneWithoutAgentForNestedInput
+  columns?: Prisma.TaskColumnUpdateManyWithoutProjectNestedInput
+  pullRequests?: Prisma.TaskPullRequestUpdateManyWithoutProjectNestedInput
+  standingGrants?: Prisma.ChatStandingGrantUpdateManyWithoutProjectNestedInput
+  chatCommandRules?: Prisma.ChatCommandRuleUpdateManyWithoutProjectNestedInput
+  chatBlocks?: Prisma.ChatBlockUpdateManyWithoutProjectNestedInput
+  chatWatches?: Prisma.ChatWatchUpdateManyWithoutProjectNestedInput
+  automationEvents?: Prisma.AutomationEventUpdateManyWithoutProjectNestedInput
+  tabGcArchive?: Prisma.TabGcArchiveUpdateManyWithoutProjectNestedInput
+  automationRuns?: Prisma.AutomationRunUpdateManyWithoutProjectNestedInput
+  tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutProjectNestedInput
+  exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
+  aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
+  healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  nextTaskNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  agentColumnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastTerminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
+  tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  note?: Prisma.NoteUncheckedUpdateOneWithoutProjectNestedInput
+  setup?: Prisma.ProjectSetupUncheckedUpdateOneWithoutProjectNestedInput
+  repositories?: Prisma.ProjectRepositoryUncheckedUpdateManyWithoutProjectNestedInput
+  tickets?: Prisma.TicketUncheckedUpdateManyWithoutProjectNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutProjectNestedInput
+  tabQuestions?: Prisma.TabQuestionUncheckedUpdateManyWithoutProjectNestedInput
+  tabLimitNotices?: Prisma.TabLimitNoticeUncheckedUpdateManyWithoutProjectNestedInput
+  chatDecisions?: Prisma.ChatDecisionUncheckedUpdateManyWithoutProjectNestedInput
+  groupItems?: Prisma.ProjectGroupItemUncheckedUpdateManyWithoutProjectNestedInput
+  memoryItems?: Prisma.MemoryItemUncheckedUpdateManyWithoutProjectNestedInput
+  memoryRules?: Prisma.MemoryRuleUncheckedUpdateManyWithoutProjectNestedInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueUncheckedUpdateManyWithoutProjectNestedInput
+  apiRuns?: Prisma.ApiRunUncheckedUpdateManyWithoutProjectNestedInput
+  columns?: Prisma.TaskColumnUncheckedUpdateManyWithoutProjectNestedInput
+  pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutProjectNestedInput
+  standingGrants?: Prisma.ChatStandingGrantUncheckedUpdateManyWithoutProjectNestedInput
+  chatCommandRules?: Prisma.ChatCommandRuleUncheckedUpdateManyWithoutProjectNestedInput
+  chatBlocks?: Prisma.ChatBlockUncheckedUpdateManyWithoutProjectNestedInput
+  chatWatches?: Prisma.ChatWatchUncheckedUpdateManyWithoutProjectNestedInput
+  automationEvents?: Prisma.AutomationEventUncheckedUpdateManyWithoutProjectNestedInput
+  tabGcArchive?: Prisma.TabGcArchiveUncheckedUpdateManyWithoutProjectNestedInput
+  automationRuns?: Prisma.AutomationRunUncheckedUpdateManyWithoutProjectNestedInput
+  tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutProjectNestedInput
+  exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
+  aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
+  healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateManyWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  nextTaskNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  agentColumnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastTerminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -7594,6 +8184,8 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   automationPausedAt?: boolean
   aiMemoryLessons?: boolean
   createdAt?: boolean
+  organizationId?: boolean
+  supportEnabled?: boolean
   owner?: boolean | Prisma.Project$ownerArgs<ExtArgs>
   machines?: boolean | Prisma.Project$machinesArgs<ExtArgs>
   tabs?: boolean | Prisma.Project$tabsArgs<ExtArgs>
@@ -7625,6 +8217,7 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   exclusiveAiAccounts?: boolean | Prisma.Project$exclusiveAiAccountsArgs<ExtArgs>
   aiMemoryPages?: boolean | Prisma.Project$aiMemoryPagesArgs<ExtArgs>
   healthAlerts?: boolean | Prisma.Project$healthAlertsArgs<ExtArgs>
+  organization?: boolean | Prisma.Project$organizationArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
@@ -7642,8 +8235,11 @@ export type ProjectSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   automationPausedAt?: boolean
   aiMemoryLessons?: boolean
   createdAt?: boolean
+  organizationId?: boolean
+  supportEnabled?: boolean
   owner?: boolean | Prisma.Project$ownerArgs<ExtArgs>
   agentColumn?: boolean | Prisma.Project$agentColumnArgs<ExtArgs>
+  organization?: boolean | Prisma.Project$organizationArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
 export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -7660,8 +8256,11 @@ export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   automationPausedAt?: boolean
   aiMemoryLessons?: boolean
   createdAt?: boolean
+  organizationId?: boolean
+  supportEnabled?: boolean
   owner?: boolean | Prisma.Project$ownerArgs<ExtArgs>
   agentColumn?: boolean | Prisma.Project$agentColumnArgs<ExtArgs>
+  organization?: boolean | Prisma.Project$organizationArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
 export type ProjectSelectScalar = {
@@ -7678,9 +8277,11 @@ export type ProjectSelectScalar = {
   automationPausedAt?: boolean
   aiMemoryLessons?: boolean
   createdAt?: boolean
+  organizationId?: boolean
+  supportEnabled?: boolean
 }
 
-export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ownerId" | "key" | "nextTaskNumber" | "name" | "status" | "description" | "isPublic" | "agentColumnId" | "lastTerminalAt" | "automationPausedAt" | "aiMemoryLessons" | "createdAt", ExtArgs["result"]["project"]>
+export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ownerId" | "key" | "nextTaskNumber" | "name" | "status" | "description" | "isPublic" | "agentColumnId" | "lastTerminalAt" | "automationPausedAt" | "aiMemoryLessons" | "createdAt" | "organizationId" | "supportEnabled", ExtArgs["result"]["project"]>
 export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.Project$ownerArgs<ExtArgs>
   machines?: boolean | Prisma.Project$machinesArgs<ExtArgs>
@@ -7713,15 +8314,18 @@ export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   exclusiveAiAccounts?: boolean | Prisma.Project$exclusiveAiAccountsArgs<ExtArgs>
   aiMemoryPages?: boolean | Prisma.Project$aiMemoryPagesArgs<ExtArgs>
   healthAlerts?: boolean | Prisma.Project$healthAlertsArgs<ExtArgs>
+  organization?: boolean | Prisma.Project$organizationArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.Project$ownerArgs<ExtArgs>
   agentColumn?: boolean | Prisma.Project$agentColumnArgs<ExtArgs>
+  organization?: boolean | Prisma.Project$organizationArgs<ExtArgs>
 }
 export type ProjectIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.Project$ownerArgs<ExtArgs>
   agentColumn?: boolean | Prisma.Project$agentColumnArgs<ExtArgs>
+  organization?: boolean | Prisma.Project$organizationArgs<ExtArgs>
 }
 
 export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -7773,6 +8377,7 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      * Stalled work the health watcher saw (TER-1121)
      */
     healthAlerts: Prisma.$ProjectHealthAlertPayload<ExtArgs>[]
+    organization: Prisma.$OrganizationPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -7812,6 +8417,15 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      */
     aiMemoryLessons: boolean
     createdAt: Date
+    /**
+     * TER-1247: the organization this project belongs to; null = personal (the owner's own, as before).
+     */
+    organizationId: string | null
+    /**
+     * TER-1247: the project accepts tickets from its organization's support portal. Only meaningful while
+     * `organizationId` is set; cleared when the project leaves the organization.
+     */
+    supportEnabled: boolean
   }, ExtArgs["result"]["project"]>
   composites: {}
 }
@@ -8237,6 +8851,7 @@ export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.
   exclusiveAiAccounts<T extends Prisma.Project$exclusiveAiAccountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$exclusiveAiAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiMemoryPages<T extends Prisma.Project$aiMemoryPagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$aiMemoryPagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiMemoryPagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   healthAlerts<T extends Prisma.Project$healthAlertsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$healthAlertsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectHealthAlertPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  organization<T extends Prisma.Project$organizationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$organizationArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -8279,6 +8894,8 @@ export interface ProjectFieldRefs {
   readonly automationPausedAt: Prisma.FieldRef<"Project", 'DateTime'>
   readonly aiMemoryLessons: Prisma.FieldRef<"Project", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Project", 'DateTime'>
+  readonly organizationId: Prisma.FieldRef<"Project", 'String'>
+  readonly supportEnabled: Prisma.FieldRef<"Project", 'Boolean'>
 }
     
 
@@ -9401,6 +10018,25 @@ export type Project$healthAlertsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.ProjectHealthAlertScalarFieldEnum | Prisma.ProjectHealthAlertScalarFieldEnum[]
+}
+
+/**
+ * Project.organization
+ */
+export type Project$organizationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Organization
+   */
+  select?: Prisma.OrganizationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Organization
+   */
+  omit?: Prisma.OrganizationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationInclude<ExtArgs> | null
+  where?: Prisma.OrganizationWhereInput
 }
 
 /**

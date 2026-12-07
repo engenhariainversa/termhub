@@ -593,3 +593,14 @@ export type FeatureFlag = Prisma.FeatureFlagModel
  * instance-wide value for that person only.
  */
 export type FeatureFlagOverride = Prisma.FeatureFlagOverrideModel
+/**
+ * Model Organization
+ * TER-1247: a company's account. A layer over the per-owner scope: projects, AI accounts and integrations keep
+ * their owner and point here to belong to the organization (spec 2026-12-07-organizations-design.md).
+ */
+export type Organization = Prisma.OrganizationModel
+/**
+ * Model OrganizationMember
+ * 
+ */
+export type OrganizationMember = Prisma.OrganizationMemberModel

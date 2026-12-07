@@ -134,7 +134,9 @@ export const ModelName = {
   ViewAsAudit: 'ViewAsAudit',
   SecurityEvent: 'SecurityEvent',
   FeatureFlag: 'FeatureFlag',
-  FeatureFlagOverride: 'FeatureFlagOverride'
+  FeatureFlagOverride: 'FeatureFlagOverride',
+  Organization: 'Organization',
+  OrganizationMember: 'OrganizationMember'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -318,7 +320,9 @@ export const ProjectScalarFieldEnum = {
   lastTerminalAt: 'lastTerminalAt',
   automationPausedAt: 'automationPausedAt',
   aiMemoryLessons: 'aiMemoryLessons',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  organizationId: 'organizationId',
+  supportEnabled: 'supportEnabled'
 } as const
 
 export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
@@ -664,6 +668,7 @@ export const IntegrationScalarFieldEnum = {
   config: 'config',
   secret: 'secret',
   ownerId: 'ownerId',
+  organizationId: 'organizationId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -712,7 +717,8 @@ export const AiAccountScalarFieldEnum = {
   loginExpiresAt: 'loginExpiresAt',
   loginExpiryWarnedAt: 'loginExpiryWarnedAt',
   loginWarningDismissedAt: 'loginWarningDismissedAt',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  exclusiveOrganizationId: 'exclusiveOrganizationId'
 } as const
 
 export type AiAccountScalarFieldEnum = (typeof AiAccountScalarFieldEnum)[keyof typeof AiAccountScalarFieldEnum]
@@ -1579,6 +1585,28 @@ export const FeatureFlagOverrideScalarFieldEnum = {
 } as const
 
 export type FeatureFlagOverrideScalarFieldEnum = (typeof FeatureFlagOverrideScalarFieldEnum)[keyof typeof FeatureFlagOverrideScalarFieldEnum]
+
+
+export const OrganizationScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  domains: 'domains',
+  createdBy: 'createdBy',
+  createdAt: 'createdAt'
+} as const
+
+export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
+
+
+export const OrganizationMemberScalarFieldEnum = {
+  organizationId: 'organizationId',
+  userId: 'userId',
+  role: 'role',
+  invitedBy: 'invitedBy',
+  createdAt: 'createdAt'
+} as const
+
+export type OrganizationMemberScalarFieldEnum = (typeof OrganizationMemberScalarFieldEnum)[keyof typeof OrganizationMemberScalarFieldEnum]
 
 
 export const SortOrder = {

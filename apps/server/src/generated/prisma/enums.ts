@@ -111,3 +111,12 @@ export const AiProvider = {
 } as const
 
 export type AiProvider = (typeof AiProvider)[keyof typeof AiProvider]
+
+
+export const OrganizationRole = {
+  admin: 'admin',
+  approver: 'approver',
+  collaborator: 'collaborator'
+} as const
+
+export type OrganizationRole = (typeof OrganizationRole)[keyof typeof OrganizationRole]
