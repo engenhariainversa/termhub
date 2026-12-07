@@ -34,6 +34,7 @@ import { aiAccountRoutes } from './routes/ai-accounts.js';
 import { aiLoginRoutes } from './routes/ai-login.js';
 import { startAiLoginChecks } from './ai/login-checks.js';
 import { waitlistRoutes } from './routes/waitlist.js';
+import { contactRoutes } from './routes/contact.js';
 import { publicCityRoutes } from './routes/public-city.js';
 import { cityLinkRoutes } from './routes/city-link.js';
 import { ShortLinkService } from './public/short-link.js';
@@ -374,6 +375,8 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
       // "Refazer login" of an account (TER-1047); the app registers the same plugin.
       await guarded('ai_accounts', (a) => aiLoginRoutes(a, repos), '/ai-accounts');
       await guarded('waitlist', (a) => waitlistRoutes(a, repos), '/waitlist');
+      // The landing's /enterprise contact form (TER-1268): public POST, the stored messages under the same grant as the waitlist.
+      await guarded('waitlist', (a) => contactRoutes(a, repos, { mailer, to: config.email.contactTo }), '/contact');
       await guarded('roles', (a) => roleRoutes(a, repos), '/roles');
       await guarded('users', (a) => userRoutes(a, repos, { mailer, access, deletion, revoke: mobile ? (id, input) => revokeDevice({ repos, sockets: mobile.sockets, mailer, log: fastify.log }, id, input) : null }), '/users');
       await guarded('uploads', (a) => uploadRoutes(a, repos), '/uploads');

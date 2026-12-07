@@ -225,6 +225,7 @@ A Política foi escrita como **deve ficar**. Ela só pode ser publicada quando e
 | Analytics | GA4/Firebase: web e landing só com consentimento; app com `screen_view` liberado por padrão e medição de anúncios (ATT) com consentimento | `apps/web/src/lib/analytics.ts`; `apps/landing/src/analytics.ts`; `apps/mobile/firebase.json` |
 | OTA | servidor xprem (`ota.engenhariainversa.com.br`) | `apps/mobile/app.config.js:9-38` |
 | Lista de espera | nome, e-mail (só Gmail), telefone, LinkedIn, GitHub | `apps/server/src/routes/waitlist.ts:20-27`; `schema.prisma:586-609` |
+| Contato para empresas (TER-1268) | nome, e-mail, empresa, tamanho do time, mensagem, idioma; 12 meses | `apps/server/src/routes/contact.ts`; `apps/server/src/retention/purge.ts` |
 | Tokens de API | hash; eventos guardados por 30 dias | `apps/server/src/auth/api-tokens.ts:14` |
 | Hosts externos do servidor | Google OAuth, GitHub, Linear, Jira, `api.anthropic.com`, `chatgpt.com`, `cloudcode-pa.googleapis.com`, `exp.host`, `api.cloudflare.com`, `api.typetoaccess.it`, `registry.npmjs.org`, SMTP | `docs/security-and-network.md:242`; `apps/server/src/public/typetoaccess.ts:9-34` |
 | Cobrança | nada implementado | — |

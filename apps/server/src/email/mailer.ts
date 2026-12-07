@@ -6,6 +6,8 @@ export interface Mail {
   subject: string;
   html: string;
   text: string;
+  /** Reply-To header, e.g. the sender of a contact form message */
+  replyTo?: string;
 }
 
 export interface Mailer {

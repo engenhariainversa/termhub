@@ -328,7 +328,7 @@ export function deletionDateLabel(at: Date, locale: Locale = DEFAULT_LOCALE): st
 function noticeMail(locale: Locale, to: string, subject: string, paragraphs: string[], button?: { label: string; url: string }): Mail {
   const text = `${subject}\n\n${paragraphs.join('\n\n')}${button ? `\n\n${button.label}: ${button.url}` : ''}`;
   const rows = paragraphs
-    .map((p) => `<tr><td style="padding:0 32px 12px;text-align:center;font-size:13px;color:#9aa1b1;line-height:1.6;">${esc(p)}</td></tr>`)
+    .map((p) => `<tr><td style="padding:0 32px 12px;text-align:center;font-size:13px;color:#9aa1b1;line-height:1.6;white-space:pre-line;">${esc(p)}</td></tr>`)
     .join('\n        ');
   const cta = button
     ? `<tr><td style="padding:8px 32px 8px;text-align:center;">
@@ -413,6 +413,28 @@ export function deletionLinkMail(to: string, opts: { link: string; ttlMinutes: n
     ],
     { label: t(locale, 'Confirmar exclusão'), url: opts.link },
   );
+}
+
+// ---------- enterprise contact form (TER-1268) ----------
+
+/** A message from the landing's /enterprise contact form, sent to the instance's contact address. Reply-To is the sender. */
+export function contactRequestMail(
+  to: string,
+  opts: { name: string; email: string; company: string; teamSize: string; message: string; locale: string },
+  locale: Locale = DEFAULT_LOCALE,
+): Mail {
+  const mail = noticeMail(
+    locale,
+    to,
+    t(locale, 'Novo contato do termhub para empresas: {{company}}', { company: opts.company }),
+    [
+      t(locale, '{{name}} ({{email}}) escreveu pela página termhub.dev/enterprise.', { name: opts.name, email: opts.email }),
+      t(locale, 'Empresa: {{company}} · Tamanho do time: {{size}} · Idioma: {{lang}}', { company: opts.company, size: opts.teamSize, lang: opts.locale }),
+      opts.message,
+      t(locale, 'Responda este e-mail para falar com {{name}}. O pedido fica gravado no servidor.', { name: opts.name }),
+    ],
+  );
+  return { ...mail, replyTo: opts.email };
 }
 
 // ---------- terms and privacy policy changes (TER-742) ----------

@@ -30,6 +30,7 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('purgeRetention (Postgres)
     await db.project.delete({ where: { id: projectId } }); // cascades the tab
     await db.machine.delete({ where: { id: machineId } });
     await db.waitlistEntry.deleteMany({ where: { email: { endsWith: `@${projectId.toLowerCase()}.test` } } });
+    await db.contactRequest.deleteMany({ where: { email: { endsWith: `@${projectId.toLowerCase()}.test` } } });
     await db.$disconnect();
   });
 
@@ -72,5 +73,23 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('purgeRetention (Postgres)
 
     const left = await db.waitlistEntry.findMany({ where: { id: { in: rows.map((r) => r.id) } }, select: { firstName: true } });
     expect(left.map((r) => r.firstName).sort()).toEqual(['convidado-recente', 'recente']);
+  });
+  it('drops contact requests 12 months after they arrived', async () => {
+    const request = (name: string, createdAt: Date) => ({
+      id: newId(),
+      name,
+      email: `${name}@${projectId.toLowerCase()}.test`,
+      company: 'Empresa',
+      teamSize: '11-50',
+      message: 'oi',
+      createdAt,
+    });
+    const rows = [request('antigo', ago(366)), request('recente', ago(364))];
+    await db.contactRequest.createMany({ data: rows });
+
+    await purgeRetention(repos, now);
+
+    const left = await db.contactRequest.findMany({ where: { id: { in: rows.map((r) => r.id) } }, select: { name: true } });
+    expect(left.map((r) => r.name)).toEqual(['recente']);
   });
 });

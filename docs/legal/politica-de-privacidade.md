@@ -131,6 +131,7 @@ Tickets apagados na origem também são apagados no termhub, na sincronização 
 | Dado | Para quê | Base legal |
 |---|---|---|
 | Nome, sobrenome, e-mail, telefone, LinkedIn e GitHub (estes dois opcionais) e idioma, enviados no formulário da lista de espera | convidar você para o Serviço e para a comunidade | consentimento (I) ou procedimentos preliminares a contrato (V) [definir] |
+| Nome, e-mail, empresa, tamanho do time, mensagem e idioma, enviados no formulário de contato da página para empresas | responder ao seu contato e apresentar o termhub para a sua empresa | procedimentos preliminares a contrato (V) ou legítimo interesse (IX) [definir] |
 | Dados de navegação, com consentimento (seção 9) | medir o uso do site | consentimento (I) |
 
 ### 3.9 Registros técnicos (logs) e segurança
@@ -228,6 +229,7 @@ Essas transferências são feitas para executar o contrato com você ou a seu pe
 | Registros de acesso (logs) | 6 meses (Marco Civil, art. 15) |
 | Registro de acesso de administradores a uma conta ("ver como") | 1 ano após o fim do acesso |
 | Lista de espera | 12 meses depois da inscrição ou, se você foi convidado, 12 meses depois do último convite; ou até você pedir a exclusão |
+| Contatos do formulário para empresas | 12 meses depois do envio, ou até você pedir a exclusão |
 | Dados de cobrança e fiscais | pelo prazo da legislação fiscal (em geral, 5 anos) |
 
 > Nota: vários desses prazos ainda não estão implementados. Ver a seção "Lacunas no produto".

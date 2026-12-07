@@ -215,6 +215,12 @@ export type AiAccount = Prisma.AiAccountModel
  */
 export type WaitlistEntry = Prisma.WaitlistEntryModel
 /**
+ * Model ContactRequest
+ * Contact form of the landing's /enterprise page (TER-1268): stored, then e-mailed to the instance's
+ * contact address. Purged 12 months after it arrived (retention/purge.ts) or when the sender's account is deleted.
+ */
+export type ContactRequest = Prisma.ContactRequestModel
+/**
  * Model Upload
  * A file pasted/dropped on a terminal and written to ~/.cache/termhub/paste/ on the machine.
  * Attribution only (who sent what, when): the file itself lives on the machine and may be gone

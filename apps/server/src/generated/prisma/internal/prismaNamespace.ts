@@ -431,6 +431,7 @@ export const ModelName = {
   ProjectSetup: 'ProjectSetup',
   AiAccount: 'AiAccount',
   WaitlistEntry: 'WaitlistEntry',
+  ContactRequest: 'ContactRequest',
   Upload: 'Upload',
   ApiToken: 'ApiToken',
   ApiTokenEvent: 'ApiTokenEvent',
@@ -498,7 +499,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "role" | "permission" | "session" | "loginCode" | "accountDeletionLink" | "loginAttempt" | "machine" | "project" | "projectMachine" | "projectRepository" | "projectRepositoryCheckout" | "tab" | "tabEvent" | "tabLastAnswer" | "machineHook" | "ticket" | "taskColumn" | "task" | "taskPullRequest" | "automationEvent" | "tabGcArchive" | "automationRun" | "automationRunRepo" | "tabUsage" | "tabUsageDay" | "aiMemoryPage" | "aiAccountExhaustion" | "note" | "integration" | "whatsappSettings" | "projectSetup" | "aiAccount" | "waitlistEntry" | "upload" | "apiToken" | "apiTokenEvent" | "apiRun" | "apiRunEvent" | "chatConversation" | "chatMessage" | "chatAttachment" | "chatAction" | "chatSubagent" | "chatLiveRun" | "chatGrant" | "chatProjectGrant" | "chatStandingGrant" | "chatFileGrant" | "chatDefaultRestriction" | "chatOpenQuota" | "chatBlock" | "chatCommandRule" | "chatWatch" | "chatWatchFire" | "conciergeNotice" | "tabLimitNotice" | "tabQuestion" | "chatAutoSample" | "chatFocus" | "chatDecision" | "memoryItem" | "memoryWriteQueue" | "memoryRule" | "instanceSecret" | "projectGroup" | "projectGroupItem" | "deviceRequest" | "device" | "deviceToken" | "deviceChallenge" | "accessLog" | "deviceEvent" | "pushTicket" | "userNotification" | "automationSummary" | "projectHealthAlert" | "legalDocumentVersion" | "legalAcceptance" | "dataExport" | "viewAsAudit" | "securityEvent" | "featureFlag" | "featureFlagOverride" | "organization" | "organizationMember"
+    modelProps: "user" | "role" | "permission" | "session" | "loginCode" | "accountDeletionLink" | "loginAttempt" | "machine" | "project" | "projectMachine" | "projectRepository" | "projectRepositoryCheckout" | "tab" | "tabEvent" | "tabLastAnswer" | "machineHook" | "ticket" | "taskColumn" | "task" | "taskPullRequest" | "automationEvent" | "tabGcArchive" | "automationRun" | "automationRunRepo" | "tabUsage" | "tabUsageDay" | "aiMemoryPage" | "aiAccountExhaustion" | "note" | "integration" | "whatsappSettings" | "projectSetup" | "aiAccount" | "waitlistEntry" | "contactRequest" | "upload" | "apiToken" | "apiTokenEvent" | "apiRun" | "apiRunEvent" | "chatConversation" | "chatMessage" | "chatAttachment" | "chatAction" | "chatSubagent" | "chatLiveRun" | "chatGrant" | "chatProjectGrant" | "chatStandingGrant" | "chatFileGrant" | "chatDefaultRestriction" | "chatOpenQuota" | "chatBlock" | "chatCommandRule" | "chatWatch" | "chatWatchFire" | "conciergeNotice" | "tabLimitNotice" | "tabQuestion" | "chatAutoSample" | "chatFocus" | "chatDecision" | "memoryItem" | "memoryWriteQueue" | "memoryRule" | "instanceSecret" | "projectGroup" | "projectGroupItem" | "deviceRequest" | "device" | "deviceToken" | "deviceChallenge" | "accessLog" | "deviceEvent" | "pushTicket" | "userNotification" | "automationSummary" | "projectHealthAlert" | "legalDocumentVersion" | "legalAcceptance" | "dataExport" | "viewAsAudit" | "securityEvent" | "featureFlag" | "featureFlagOverride" | "organization" | "organizationMember"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3015,6 +3016,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.WaitlistEntryCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.WaitlistEntryCountAggregateOutputType> | number
+        }
+      }
+    }
+    ContactRequest: {
+      payload: Prisma.$ContactRequestPayload<ExtArgs>
+      fields: Prisma.ContactRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ContactRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ContactRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.ContactRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ContactRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactRequestPayload>
+        }
+        findMany: {
+          args: Prisma.ContactRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactRequestPayload>[]
+        }
+        create: {
+          args: Prisma.ContactRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactRequestPayload>
+        }
+        createMany: {
+          args: Prisma.ContactRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ContactRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.ContactRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactRequestPayload>
+        }
+        update: {
+          args: Prisma.ContactRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.ContactRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ContactRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ContactRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.ContactRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ContactRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.ContactRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateContactRequest>
+        }
+        groupBy: {
+          args: Prisma.ContactRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContactRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ContactRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ContactRequestCountAggregateOutputType> | number
         }
       }
     }
@@ -7494,6 +7569,22 @@ export const WaitlistEntryScalarFieldEnum = {
 export type WaitlistEntryScalarFieldEnum = (typeof WaitlistEntryScalarFieldEnum)[keyof typeof WaitlistEntryScalarFieldEnum]
 
 
+export const ContactRequestScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  company: 'company',
+  teamSize: 'teamSize',
+  message: 'message',
+  locale: 'locale',
+  source: 'source',
+  notifiedAt: 'notifiedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ContactRequestScalarFieldEnum = (typeof ContactRequestScalarFieldEnum)[keyof typeof ContactRequestScalarFieldEnum]
+
+
 export const UploadScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -8856,6 +8947,7 @@ export type GlobalOmitConfig = {
   projectSetup?: Prisma.ProjectSetupOmit
   aiAccount?: Prisma.AiAccountOmit
   waitlistEntry?: Prisma.WaitlistEntryOmit
+  contactRequest?: Prisma.ContactRequestOmit
   upload?: Prisma.UploadOmit
   apiToken?: Prisma.ApiTokenOmit
   apiTokenEvent?: Prisma.ApiTokenEventOmit

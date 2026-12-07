@@ -85,6 +85,7 @@ export const ModelName = {
   ProjectSetup: 'ProjectSetup',
   AiAccount: 'AiAccount',
   WaitlistEntry: 'WaitlistEntry',
+  ContactRequest: 'ContactRequest',
   Upload: 'Upload',
   ApiToken: 'ApiToken',
   ApiTokenEvent: 'ApiTokenEvent',
@@ -742,6 +743,22 @@ export const WaitlistEntryScalarFieldEnum = {
 } as const
 
 export type WaitlistEntryScalarFieldEnum = (typeof WaitlistEntryScalarFieldEnum)[keyof typeof WaitlistEntryScalarFieldEnum]
+
+
+export const ContactRequestScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  company: 'company',
+  teamSize: 'teamSize',
+  message: 'message',
+  locale: 'locale',
+  source: 'source',
+  notifiedAt: 'notifiedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ContactRequestScalarFieldEnum = (typeof ContactRequestScalarFieldEnum)[keyof typeof ContactRequestScalarFieldEnum]
 
 
 export const UploadScalarFieldEnum = {

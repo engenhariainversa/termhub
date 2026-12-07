@@ -1094,6 +1094,29 @@ model WaitlistEntry {
   @@map("waitlist_entries")
 }
 
+/// Contact form of the landing's /enterprise page (TER-1268): stored, then e-mailed to the instance's
+/// contact address. Purged 12 months after it arrived (retention/purge.ts) or when the sender's account is deleted.
+model ContactRequest {
+  id        String   @id
+  name      String
+  email     String
+  company   String
+  /// "1-10" | "11-50" | "51-200" | "201-1000" | "1000+"
+  teamSize  String   @map("team_size")
+  message   String
+  /// "pt" | "en" | "es": language the form was filled in
+  locale    String   @default("pt")
+  /// which page sent it, e.g. "enterprise"
+  source    String   @default("enterprise")
+  /// when the notice e-mail went out; null = not sent (no SMTP, or the send failed)
+  notifiedAt DateTime? @map("notified_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([email])
+  @@map("contact_requests")
+}
+
 /// A file pasted/dropped on a terminal and written to ~/.cache/termhub/paste/ on the machine.
 /// Attribution only (who sent what, when): the file itself lives on the machine and may be gone
 /// (7-day cleanup, manual rm) — Settings → Arquivos reconciles rows with the directory listing.

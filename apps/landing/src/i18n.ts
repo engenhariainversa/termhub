@@ -35,7 +35,7 @@ const pt = {
     title: 'termhub — os terminais das suas máquinas, no navegador',
     description: 'Terminais de todas as suas máquinas no navegador, organizados por máquina, projeto e tab. Cada tab é uma sessão tmux persistente. Self-hosted e open source (MIT).',
   },
-  nav: { features: 'Recursos', agents: 'Agentes', how: 'Como funciona', compare: 'Comparar', cloud: 'Cloud', faq: 'FAQ', security: 'Segurança', github: 'GitHub', app: 'Entrar no app' },
+  nav: { features: 'Recursos', agents: 'Agentes', how: 'Como funciona', compare: 'Comparar', cloud: 'Cloud', faq: 'FAQ', security: 'Segurança', enterprise: 'Empresas', github: 'GitHub', app: 'Entrar no app' },
   hero: {
     badge: 'self-hosted · open source · MIT',
     title_a: 'Os terminais das suas máquinas, ',
@@ -202,7 +202,7 @@ const pt = {
     decline: 'Recusar',
   },
   lang_switch: { label: 'Idioma' },
-  footer: { docs: 'Documentação', security: 'Segurança', brand: 'Marca', terms: 'Termos', privacy: 'Privacidade', deleteAccount: 'Excluir conta', coffee: '☕ Buy me a coffee', cookies: 'Cookies', made: 'feito em Goiânia' },
+  footer: { docs: 'Documentação', enterprise: 'Para empresas', security: 'Segurança', brand: 'Marca', terms: 'Termos', privacy: 'Privacidade', deleteAccount: 'Excluir conta', coffee: '☕ Buy me a coffee', cookies: 'Cookies', made: 'feito em Goiânia' },
   // /termos/ and /privacidade/ — the documents themselves are Portuguese only (apps/landing/legal/)
   legal: {
     back: 'Início',
@@ -480,7 +480,7 @@ const en: typeof pt = {
     title: 'termhub — your machines’ terminals, in the browser',
     description: 'Every machine’s terminal in your browser, organized by machine, project and tab. Each tab is a persistent tmux session. Self-hosted and open source (MIT).',
   },
-  nav: { features: 'Features', agents: 'Agents', how: 'How it works', compare: 'Compare', cloud: 'Cloud', faq: 'FAQ', security: 'Security', github: 'GitHub', app: 'Open the app' },
+  nav: { features: 'Features', agents: 'Agents', how: 'How it works', compare: 'Compare', cloud: 'Cloud', faq: 'FAQ', security: 'Security', enterprise: 'Companies', github: 'GitHub', app: 'Open the app' },
   hero: {
     badge: 'self-hosted · open source · MIT',
     title_a: 'Your machines’ terminals, ',
@@ -647,7 +647,7 @@ const en: typeof pt = {
     decline: 'Decline',
   },
   lang_switch: { label: 'Language' },
-  footer: { docs: 'Documentation', security: 'Security', brand: 'Brand', terms: 'Terms', privacy: 'Privacy', deleteAccount: 'Delete account', coffee: '☕ Buy me a coffee', cookies: 'Cookies', made: 'made in Goiânia' },
+  footer: { docs: 'Documentation', enterprise: 'For companies', security: 'Security', brand: 'Brand', terms: 'Terms', privacy: 'Privacy', deleteAccount: 'Delete account', coffee: '☕ Buy me a coffee', cookies: 'Cookies', made: 'made in Goiânia' },
   legal: {
     back: 'Home',
     termos: {
@@ -919,7 +919,7 @@ const es: typeof pt = {
     title: 'termhub — las terminales de tus máquinas, en el navegador',
     description: 'Las terminales de todas tus máquinas en el navegador, organizadas por máquina, proyecto y pestaña. Cada pestaña es una sesión tmux persistente. Self-hosted y open source (MIT).',
   },
-  nav: { features: 'Funciones', agents: 'Agentes', how: 'Cómo funciona', compare: 'Comparar', cloud: 'Cloud', faq: 'FAQ', security: 'Seguridad', github: 'GitHub', app: 'Abrir la app' },
+  nav: { features: 'Funciones', agents: 'Agentes', how: 'Cómo funciona', compare: 'Comparar', cloud: 'Cloud', faq: 'FAQ', security: 'Seguridad', enterprise: 'Empresas', github: 'GitHub', app: 'Abrir la app' },
   hero: {
     badge: 'self-hosted · open source · MIT',
     title_a: 'Las terminales de tus máquinas, ',
@@ -1086,7 +1086,7 @@ const es: typeof pt = {
     decline: 'Rechazar',
   },
   lang_switch: { label: 'Idioma' },
-  footer: { docs: 'Documentación', security: 'Seguridad', brand: 'Marca', terms: 'Términos', privacy: 'Privacidad', deleteAccount: 'Eliminar cuenta', coffee: '☕ Buy me a coffee', cookies: 'Cookies', made: 'hecho en Goiânia' },
+  footer: { docs: 'Documentación', enterprise: 'Para empresas', security: 'Seguridad', brand: 'Marca', terms: 'Términos', privacy: 'Privacidad', deleteAccount: 'Eliminar cuenta', coffee: '☕ Buy me a coffee', cookies: 'Cookies', made: 'hecho en Goiânia' },
   legal: {
     back: 'Inicio',
     termos: {

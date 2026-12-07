@@ -21,7 +21,7 @@ export const ANALYTICS_ENABLED: boolean =
   !env.DEV &&
   Boolean(env.VITE_FIREBASE_MEASUREMENT_ID && env.VITE_FIREBASE_API_KEY && env.VITE_FIREBASE_APP_ID && env.VITE_FIREBASE_PROJECT_ID);
 
-export type AnalyticsEvent = 'cta_click' | 'waitlist_submit' | 'lang_switch';
+export type AnalyticsEvent = 'cta_click' | 'waitlist_submit' | 'enterprise_contact_submit' | 'lang_switch';
 
 /** Set on the first `initAnalytics` call, so a second call never initialises twice. */
 let pending: Promise<Analytics | null> | null = null;
