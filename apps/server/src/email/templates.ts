@@ -173,6 +173,48 @@ export function inviteMail(
   return { to, subject, html, text };
 }
 
+/**
+ * TER-1247: someone was added to an organization. `newAccount`: the account was created by this invite (the
+ * sign-in hint and the Cloudflare Access note apply); otherwise the person already uses termhub.
+ */
+export function orgInviteMail(
+  to: string,
+  opts: { invitedBy: string; orgName: string; roleLabel: string; appUrl: string; newAccount: boolean; accessAllowlisted: boolean },
+  locale: Locale = DEFAULT_LOCALE,
+): Mail {
+  const subject = t(locale, '{{name}} adicionou você à organização {{org}} no termhub', { name: opts.invitedBy, org: opts.orgName });
+  const added = t(locale, '{{name}} adicionou você à organização {{org}} como {{role}}.');
+  const howTo = t(locale, 'Entre com sua conta Google usando este mesmo e-mail, ou peça um código de acesso na tela de login.');
+  const allowlisted = t(locale, 'Seu e-mail já foi liberado no Cloudflare Access; use-o na tela de identificação que aparece antes do app.');
+  const ignore = t(locale, 'Se você não esperava este convite, ignore este e-mail.');
+  const notes = [opts.newAccount ? howTo : null, opts.newAccount && opts.accessAllowlisted ? allowlisted : null].filter((n): n is string => !!n);
+  const text = `${fill(added, { name: opts.invitedBy, org: opts.orgName, role: opts.roleLabel })}\n\n${t(locale, 'Acesse: {{url}}', { url: opts.appUrl })}${notes.map((n) => `\n\n${n}`).join('')}\n\n${ignore}`;
+  const html = `<!DOCTYPE html>
+<html lang="${locale}">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#0f1115;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0f1115;">
+    <tr><td align="center" style="padding:40px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#161920;border:1px solid #2a2f3a;border-radius:14px;">
+        <tr><td style="padding:28px 32px 4px;text-align:center;font-size:18px;font-weight:700;color:#e6e8ee;"><span style="color:#4f8cff;">&#9646;</span> termhub</td></tr>
+        <tr><td style="padding:12px 32px 8px;text-align:center;font-size:14px;color:#e6e8ee;line-height:1.6;">
+          ${fill(esc(added), { name: `<strong>${esc(opts.invitedBy)}</strong>`, org: `<strong>${esc(opts.orgName)}</strong>`, role: `<strong>${esc(opts.roleLabel)}</strong>` })}
+        </td></tr>
+        <tr><td style="padding:12px 32px 20px;text-align:center;">
+          <a href="${esc(opts.appUrl)}" style="display:inline-block;background:#4f8cff;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 24px;border-radius:10px;">${esc(t(locale, 'Acessar o termhub'))}</a>
+        </td></tr>
+        ${notes.map((n) => `<tr><td style="padding:0 32px 8px;text-align:center;font-size:13px;color:#9aa1b1;line-height:1.6;">${esc(n)}</td></tr>`).join('')}
+        <tr><td style="padding:16px 32px 28px;text-align:center;font-size:12px;color:#6b7280;line-height:1.6;">
+          Link: <a href="${esc(opts.appUrl)}" style="color:#4f8cff;">${esc(opts.appUrl)}</a><br/>${esc(ignore)}
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+  return { to, subject, html, text };
+}
+
 /** Links the landing's footer shows; mirrored at the bottom of the alpha e-mail. */
 const REPO_URL = 'https://github.com/engenhariainversa/termhub';
 const COFFEE_URL = 'https://buymeacoffee.com/pedrogoiania';

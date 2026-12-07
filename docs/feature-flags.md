@@ -134,3 +134,13 @@ again right before). Branches stay. Machines need agent 0.40.0 (capability `work
 and `run_worktree_gc` answer `WORKTREE_GC_OFF` while `worktree_gc` is off; `run_worktree_gc` with
 `dry_run: false` answers `WORKTREE_GC_NOT_LIVE` while `worktree_gc_live` is off. Server: `monitor/worktree-gc/`.
 Spec: `docs/superpowers/specs/2026-12-04-worktree-gc-design.md`.
+
+## Organizations (`organizations`, TER-1247)
+
+`organizations` turns on the corporate layer (epic TER-1234, spec
+`docs/superpowers/specs/2026-12-07-organizations-design.md`): `/api/orgs` (create, members by domain with
+the roles admin / approver / collaborator, projects that belong to the organization and accept tickets),
+the `organizations` list on `/auth/me` and the mobile `/me`, and Configurações → Organizações. Off, every
+`/api/orgs` route answers 404 (even where a grant is missing), `organizations` is `[]` and nothing else
+changes: the new columns stay null for every existing project, account and integration. Creating an
+organization also needs the instance grant `organizations:create` (admins only by default).

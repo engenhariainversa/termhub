@@ -6,6 +6,7 @@ import { config } from '../config.js';
 import { toPublicUser, type Session, type User } from '../db/repositories/types.js';
 import { isAdmin, permissionsOf } from './permissions.js';
 import { featuresFor } from '../features/flags.js';
+import { organizationsFor } from '../orgs/me.js';
 import { VIEW_AS_ALL, VIEW_AS_COOKIE, type Scope } from './scope.js';
 import { HttpError, badRequest, forbidden, notFound, unauthorized, sendError } from '../lib/errors.js';
 import type { AuthContext } from './middleware.js';
@@ -103,12 +104,15 @@ export async function authRoutes(app: FastifyInstance, ctx: AuthContext, opts: {
   /** Public user + role summary + flat permission list: what the client needs to gate its UI. */
   const withRole = async (u: User) => {
     const role = u.role_id ? await ctx.repos.roles.findById(u.role_id) : undefined;
+    const features = await featuresFor({ repos: ctx.repos, userId: u.id });
     return {
       ...toPublicUser(u),
       role_info: role ? { id: role.id, name: role.name, label: role.label, is_admin: role.is_admin } : null,
       permissions: await permissionsOf(ctx.repos, u),
       // Feature flags resolved for this person (TER-1040): the web hides what is still off.
-      features: await featuresFor({ repos: ctx.repos, userId: u.id }),
+      features,
+      // TER-1247: the person's organizations and role in each (empty while `organizations` is off).
+      organizations: await organizationsFor(ctx.repos, u.id, features.organizations),
     };
   };
 

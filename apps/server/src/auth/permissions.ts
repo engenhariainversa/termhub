@@ -25,6 +25,9 @@ export const RESOURCES = [
   { key: 'feature_flags', label: 'Recursos em teste' },
   // The personal runs API (TER-1176, behind `runs_api`): the person's own API runs in Progresso.
   { key: 'runs', label: 'Runs da API' },
+  // TER-1247 (behind `organizations`): only `create` matters — what happens inside an organization is ruled by
+  // the member's role there (orgs/permissions.ts), not by this matrix. No role is granted it: admins only by default.
+  { key: 'organizations', label: 'Organizações' },
 ] as const;
 export type Resource = (typeof RESOURCES)[number]['key'];
 // 'write' is used only by the `terminals` resource: acting inside a terminal or simulator — typing over

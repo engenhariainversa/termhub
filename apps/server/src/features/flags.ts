@@ -85,6 +85,13 @@ export const FEATURE_FLAGS = {
     description: tk('Com o coletor ligado, remove a worktree de um card em Feito com o PR mesclado ou fechado, sem aba aberta nela, sem mudanças não commitadas e sem commits fora do remoto. O branch fica. Sem esta, o coletor só simula.'),
     card: 'TER-1230',
   },
+  /** TER-1247: organizations (members by domain, roles, org projects, accounts exclusive to the org). */
+  organizations: {
+    default: false,
+    title: tk('Organizações'),
+    description: tk('Mostra Configurações → Organizações: criar uma organização, convidar membros (colaboradores só dos domínios dela) com papéis de admin, aprovador e colaborador, colocar projetos nela e deixar contas de IA e integrações exclusivas dos projetos dela. Desligado, as rotas não existem e nada muda.'),
+    card: 'TER-1247',
+  },
 } as const satisfies Record<string, FlagDefinition>;
 
 export type FeatureFlag = keyof typeof FEATURE_FLAGS;
@@ -136,6 +143,10 @@ export const FEATURE_FLAG_COPY: Record<FeatureFlag, { label: string; description
   worktree_gc_live: {
     label: 'Coletor de worktrees: remover de verdade',
     description: 'Com o coletor ligado, remove a worktree de um card em Feito com o PR mesclado ou fechado, sem aba aberta nela, sem mudanças não commitadas e sem commits fora do remoto. O branch fica. Sem esta, o coletor só simula.',
+  },
+  organizations: {
+    label: 'Organizações',
+    description: 'Configurações → Organizações: criar uma organização, convidar membros (colaboradores só dos domínios dela) com papéis de admin, aprovador e colaborador, colocar projetos nela e deixar contas de IA e integrações exclusivas dos projetos dela.',
   },
 };
 

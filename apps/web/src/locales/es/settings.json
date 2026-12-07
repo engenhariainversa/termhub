@@ -709,5 +709,14 @@
   "Para grupos e contatos": "A grupos y contactos",
   "Mensagens que o chat manda em seu nome para outras pessoas. Elas leem como se fossem suas.": "Mensajes que el chat envía en tu nombre a otras personas. Las leen como tuyas.",
   "Envios do chat sem confirmação": "Envíos del chat sin confirmación",
-  "Por padrão, cada mensagem que o chat ou um agente numa aba manda pelo WhatsApp pede a sua confirmação num card no chat. Marcado, o envio sai direto, até 20 por hora; o resto continua pedindo. Cada envio fica registrado na trilha de segurança do chat. Abas automáticas nunca enviam.": "Por defecto, cada mensaje que el chat o un agente en una pestaña envía por WhatsApp pide tu confirmación en una tarjeta en el chat. Marcado, el envío sale directo, hasta 20 por hora; el resto sigue pidiendo. Cada envío queda registrado en el registro de seguridad del chat. Las pestañas automáticas nunca envían."
+  "Por padrão, cada mensagem que o chat ou um agente numa aba manda pelo WhatsApp pede a sua confirmação num card no chat. Marcado, o envio sai direto, até 20 por hora; o resto continua pedindo. Cada envio fica registrado na trilha de segurança do chat. Abas automáticas nunca enviam.": "Por defecto, cada mensaje que el chat o un agente en una pestaña envía por WhatsApp pide tu confirmación en una tarjeta en el chat. Marcado, el envío sale directo, hasta 20 por hora; el resto sigue pidiendo. Cada envío queda registrado en el registro de seguridad del chat. Las pestañas automáticas nunca envían.",
+  "Criou uma organização": "Creó una organización",
+  "Alterou uma organização": "Cambió una organización",
+  "Apagou uma organização": "Eliminó una organización",
+  "Adicionou um membro a uma organização": "Agregó un miembro a una organización",
+  "Mudou o papel de um membro de uma organização": "Cambió el rol de un miembro de una organización",
+  "Tirou um membro de uma organização": "Quitó a un miembro de una organización",
+  "Colocou um projeto numa organização": "Puso un proyecto en una organización",
+  "Tirou um projeto de uma organização": "Sacó un proyecto de una organización",
+  "Organizações": "Organizaciones"
 }

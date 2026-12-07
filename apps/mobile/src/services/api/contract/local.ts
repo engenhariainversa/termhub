@@ -189,6 +189,9 @@ export const meResponse = z.object({
   /** Feature flags resolved for this person (TER-1040, docs/feature-flags.md). Defaulted: an older
    * server never sends them, and a flag it does not send is off. */
   features: z.object({ subscriptions: z.boolean().default(false) }).default({}),
+  /** TER-1247: the person's organizations and role in each; empty while the server's `organizations` flag is
+   * off, and defaulted for an older server. The portal (TER-1248) reads it. */
+  organizations: z.array(z.object({ id: z.string(), name: z.string(), role: z.enum(['admin', 'approver', 'collaborator']) })).default([]),
   device: deviceSelf,
 });
 

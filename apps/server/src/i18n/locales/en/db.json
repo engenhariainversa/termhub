@@ -34,5 +34,12 @@
   "Repositório ainda sem key": "Repository has no key yet",
   "Repositório {{repo}} não encontrado neste projeto; veja os repositórios no Setup do projeto": "Repository {{repo}} not found in this project; see the repositories in the project's Setup",
   "O repositório {{repo}} está desligado no Setup do projeto": "Repository {{repo}} is turned off in the project's Setup",
-  "O repositório {{repo}} ainda não tem key: espere a descoberta de repositórios do projeto encontrá-lo numa máquina": "Repository {{repo}} has no key yet: wait for the project's repository discovery to find it on a machine"
+  "O repositório {{repo}} ainda não tem key: espere a descoberta de repositórios do projeto encontrá-lo numa máquina": "Repository {{repo}} has no key yet: wait for the project's repository discovery to find it on a machine",
+  "A organização precisa de pelo menos um admin": "The organization needs at least one admin",
+  "Essa pessoa já é membro da organização": "This person is already a member of the organization",
+  "Membro não encontrado": "Member not found",
+  "O projeto já pertence a outra organização": "The project already belongs to another organization",
+  "Organização não encontrada": "Organization not found",
+  "Projeto não encontrado nesta organização": "Project not found in this organization",
+  "Tire os projetos da organização antes de apagá-la": "Move the projects out of the organization before deleting it"
 }

@@ -40,10 +40,20 @@ export interface User {
   deletion_scheduled_at: string | null;
   /** feature flags resolved for this person (TER-1040); absent on older servers = everything off */
   features?: Partial<Record<FeatureFlagKey, boolean>>;
+  /** TER-1247: the person's organizations and role in each (empty while `organizations` is off). */
+  organizations?: OrgMembership[];
+}
+
+/** TER-1247: a role inside an organization (apps/server/src/orgs/permissions.ts). */
+export type OrgRole = 'admin' | 'approver' | 'collaborator';
+export interface OrgMembership {
+  id: string;
+  name: string;
+  role: OrgRole;
 }
 
 /** Feature flags the server knows (apps/server/src/features/flags.ts, docs/feature-flags.md). */
-export type FeatureFlagKey = 'subscriptions' | 'chat_open_permissions' | 'tab_gc' | 'tab_gc_live' | 'sequential_epics' | 'runs_api' | 'whatsapp' | 'worktree_gc' | 'worktree_gc_live';
+export type FeatureFlagKey = 'subscriptions' | 'chat_open_permissions' | 'tab_gc' | 'tab_gc_live' | 'sequential_epics' | 'runs_api' | 'whatsapp' | 'worktree_gc' | 'worktree_gc_live' | 'organizations';
 
 /** One person's own value for a flag (Configurações → Recursos em teste). */
 export interface FeatureFlagOverride {

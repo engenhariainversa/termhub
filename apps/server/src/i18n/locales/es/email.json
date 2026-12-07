@@ -54,5 +54,7 @@
   "O que muda: {{summary}}": "Qué cambia: {{summary}}",
   "Leia a nova versão: {{url}}": "Lee la nueva versión: {{url}}",
   "A partir dessa data, vamos pedir que você leia e aceite a nova versão no seu próximo acesso. Se preferir, já pode aceitar antes pelo termhub.": "A partir de esa fecha, te pediremos que leas y aceptes la nueva versión en tu próximo acceso. Si lo prefieres, ya puedes aceptarla antes en termhub.",
-  "Ler a nova versão": "Leer la nueva versión"
+  "Ler a nova versão": "Leer la nueva versión",
+  "{{name}} adicionou você à organização {{org}} como {{role}}.": "{{name}} te agregó a la organización {{org}} como {{role}}.",
+  "{{name}} adicionou você à organização {{org}} no termhub": "{{name}} te agregó a la organización {{org}} en termhub"
 }

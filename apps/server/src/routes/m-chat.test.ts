@@ -220,6 +220,7 @@ function build(opts: {
     },
     roles: { findById: vi.fn(async () => undefined), permissionsOf: vi.fn(async () => []) },
     featureFlags: { instanceValue: vi.fn(async () => null), overrideFor: vi.fn(async (_flag: string, userId: string) => (opts.testers?.includes(userId) ? true : null)) },
+    organizations: { listForUser: vi.fn(async () => [{ organization: { id: 'o1', name: 'Acme', domains: [], created_by: null, created_at: '' }, role: 'collaborator' }]) },
   };
   const app = Fastify();
   applyErrorHandler(app);
@@ -1585,7 +1586,8 @@ describe('GET /me', () => {
     expect(res.json()).toEqual({
       user: { id: 'u1', email: 'ana@example.com', name: 'Ana', nickname: 'ana' },
       permissions: [],
-      features: { subscriptions: false, chat_open_permissions: false, tab_gc: false, tab_gc_live: false, sequential_epics: false, runs_api: false, whatsapp: false, worktree_gc: false, worktree_gc_live: false },
+      features: { subscriptions: false, chat_open_permissions: false, tab_gc: false, tab_gc_live: false, sequential_epics: false, runs_api: false, whatsapp: false, worktree_gc: false, worktree_gc_live: false, organizations: false },
+      organizations: [],
       device: { id: 'd1', name: 'iPhone de Ana', platform: 'ios', model: 'iPhone 15', created_at: '2026-09-19T00:00:00.000Z', last_seen_at: '2026-09-20T00:00:00.000Z' },
       unread_notifications: 3,
     });
@@ -1596,7 +1598,12 @@ describe('GET /me', () => {
 
   it('carries the subscriptions flag on for a tester (TER-1040)', async () => {
     const { app } = build({ testers: ['u1'] });
-    expect((await app.inject({ method: 'GET', url: '/me' })).json().features).toEqual({ subscriptions: true, chat_open_permissions: true, tab_gc: true, tab_gc_live: true, sequential_epics: true, runs_api: true, whatsapp: true, worktree_gc: true, worktree_gc_live: true });
+    expect((await app.inject({ method: 'GET', url: '/me' })).json().features).toEqual({ subscriptions: true, chat_open_permissions: true, tab_gc: true, tab_gc_live: true, sequential_epics: true, runs_api: true, whatsapp: true, worktree_gc: true, worktree_gc_live: true, organizations: true });
+  });
+
+  it('carries the person organizations once the flag is on (TER-1247)', async () => {
+    const { app } = build({ testers: ['u1'] });
+    expect((await app.inject({ method: 'GET', url: '/me' })).json().organizations).toEqual([{ id: 'o1', name: 'Acme', role: 'collaborator' }]);
   });
 });
 

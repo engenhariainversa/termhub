@@ -13,6 +13,7 @@ import { TaskColumnsRepository } from './task-columns.js';
 import { ProgressRepository } from './progress.js';
 import { NotesRepository } from './notes.js';
 import { IntegrationsRepository } from './integrations.js';
+import { OrganizationsRepository } from './organizations.js';
 import { WhatsappSettingsRepository } from './whatsapp-settings.js';
 import { ProjectSetupRepository } from './project-setup.js';
 import { TicketsRepository } from './tickets.js';
@@ -89,6 +90,7 @@ export interface Repositories {
   progress: ProgressRepository;
   notes: NotesRepository;
   integrations: IntegrationsRepository;
+  organizations: OrganizationsRepository;
   whatsapp: WhatsappSettingsRepository;
   projectSetup: ProjectSetupRepository;
   tickets: TicketsRepository;
@@ -170,6 +172,7 @@ export function createRepositories(db: PrismaClient): Repositories {
     progress: new ProgressRepository(db),
     notes: new NotesRepository(db),
     integrations: new IntegrationsRepository(db),
+    organizations: new OrganizationsRepository(db),
     whatsapp: new WhatsappSettingsRepository(db),
     projectSetup: new ProjectSetupRepository(db),
     tickets: new TicketsRepository(db),
