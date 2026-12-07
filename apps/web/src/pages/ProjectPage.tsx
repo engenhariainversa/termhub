@@ -16,6 +16,7 @@ import { FullScreenMessage } from '../components/Layout';
 import { PageHeader } from '../components/PageHeader';
 import { PauseAutomationButton } from '../components/PauseAutomationButton';
 import { useChatScope } from '../lib/project-chat';
+import { useDocumentTitle } from '../lib/document-title';
 import { ChatToggleButton } from '../components/chat/ChatToggleButton';
 
 export type ProjectSection = 'terminals' | 'tasks' | 'backlog' | 'progress' | 'tickets' | 'notes' | 'files' | 'settings';
@@ -41,6 +42,7 @@ export function ProjectPage() {
   // Says which project's window is on screen, so the docked chat shows this project's chat (spec
   // 2026-09-26 project chat dock §4.4). Only for a project that exists: "não encontrado" has no chat.
   useChatScope(project?.id ?? null);
+  useDocumentTitle(project?.name);
 
   // the list is read when the app opens: a project made since (another tab, the phone, an agent)
   // is not in it yet, so an id it lacks is asked for once more before the page says it is not there
