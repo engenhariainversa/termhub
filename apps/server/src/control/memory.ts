@@ -28,6 +28,7 @@ import { msg, tk } from '../i18n/index.js';
 import type { MemoryStatus } from '../memory/status.js';
 import { recordEvent } from '../automation/events.js';
 import { answerWhy, roundScore } from '../automation/why.js';
+import { sameOrgGroup } from '../orgs/memory.js';
 import type { TabQuestion } from '../db/repositories/tab-questions.js';
 
 export interface MemoryResult {
@@ -264,7 +265,8 @@ export async function searchMemory(
   const place: DecisionPlace = { projectId: a.project_id, conversationId: ctx.token?.chat_conversation_id ?? null };
   // With little history, the concierge also reads decisions scoped to the other projects (marked
   // holds_here: false below); a tab's decisions stay held to its project (TER-212 D3).
-  const decisionPlace: DecisionPlace = reach?.thin && !tab ? { ...place, projectId: undefined } : place;
+  // TER-1247: reaching the other projects, still only those of this project's organization group
+  const decisionPlace: DecisionPlace & { group?: string } = reach?.thin && !tab ? { ...place, projectId: undefined, group: a.project_id } : place;
   const includeExpired = a.include_expired ?? false;
   const includeInactive = a.include_inactive === true;
   const includeSuperseded = a.include_superseded === true;
@@ -836,6 +838,11 @@ export async function answerTabQuestionTool(
   checkSourcesHold(sources, place, new Date(), await ctx.repos.users.chatCrossProjectMemory(userId));
   // A source scoped to another project (TER-1169) only ever backs a suggestion.
   const notHere = new Set(sources.filter((s) => otherProjectScoped(s, place)).map((s) => s.ref));
+  // Nor one recorded in a project of another organization group, whatever its scope (TER-1247).
+  for (const s of sources) {
+    const projectId = s.kind === 'decision' ? s.decision.project_id : s.kind === 'note' ? s.item.project_id : null;
+    if (projectId && !(await sameOrgGroup(ctx.repos, row.project_id, [{ project_id: projectId }]))) notHere.add(s.ref);
+  }
   // The search stays account-wide (a decision from another project can be the right one), but the model
   // is told which cited decisions and notes were recorded in another project, so it can weigh them
   // (TER-1006, TER-1169).

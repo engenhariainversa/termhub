@@ -195,8 +195,21 @@ const scopeFilter = (place: DecisionPlace) =>
   Prisma.sql` AND ${holdsAtSql({ scope: Prisma.raw('d.scope'), projectId: Prisma.raw('d.project_id'), conversationId: Prisma.raw('d.conversation_id'), expiresAt: Prisma.raw('d.expires_at') }, place, true)}`;
 
 /** Where a search reads decisions (TER-1014): `place`, and which statuses count besides the current
- *  ones (expired, replaced or every one: TER-1014, TER-1015, TER-1013). */
-export interface DecisionSearchPlace extends DecisionPlace, StatusSearch {}
+ *  ones (expired, replaced or every one: TER-1014, TER-1015, TER-1013). `group` (TER-1247) is the project
+ *  whose organization group bounds a search that reaches other projects (its own `projectId` dropped). */
+export interface DecisionSearchPlace extends DecisionPlace, StatusSearch {
+  group?: string;
+}
+
+/**
+ * TER-1247: a search anchored in a project never reads a decision of a project in another organization group
+ * (a personal project reads only personal ones, a project of org A only org A's), whatever its scope. A
+ * decision with no project stays global. Needs the `p` join on the decision's project.
+ */
+const groupFilter = (anchor: string | null | undefined) =>
+  anchor
+    ? Prisma.sql` AND (d.project_id IS NULL OR p.organization_id IS NOT DISTINCT FROM (SELECT g.organization_id FROM "projects" g WHERE g.id = ${anchor}))`
+    : Prisma.empty;
 
 /** Escapes a person's search text for a LIKE/ILIKE pattern: `%`/`_` are wildcards and `\` is the
  *  escape character itself, so all three must be escaped before wrapping in `%…%`. */
@@ -281,7 +294,7 @@ export class ChatDecisionsRepository {
     const rows = await this.db.$queryRaw<(RawRow & { similarity: number | string })[]>`
       SELECT ${DECISION_SELECT}, 1 - (d.embedding <=> ${v}::vector) AS similarity
       FROM "chat_decisions" d LEFT JOIN "projects" p ON p.id = d.project_id
-      WHERE d.user_id = ${userId} AND d.trust = 'person' AND d.embedding IS NOT NULL AND d.multi_select = ${opts.multiSelect} AND d.embed_model = ${opts.embedModel}${scopeFilter(opts.place)}
+      WHERE d.user_id = ${userId} AND d.trust = 'person' AND d.embedding IS NOT NULL AND d.multi_select = ${opts.multiSelect} AND d.embed_model = ${opts.embedModel}${scopeFilter(opts.place)}${groupFilter(opts.place.projectId)}
         AND ${currentSql('d')}
       ORDER BY d.embedding <=> ${v}::vector
       LIMIT ${opts.k}`;
@@ -300,7 +313,7 @@ export class ChatDecisionsRepository {
     const rows = await this.db.$queryRaw<(RawRow & { similarity: number | string })[]>`
       SELECT ${DECISION_SELECT}, 1 - (d.embedding <=> ${v}::vector) AS similarity
       FROM "chat_decisions" d LEFT JOIN "projects" p ON p.id = d.project_id
-      WHERE d.user_id = ${userId} AND d.embedding IS NOT NULL AND d.embed_model = ${embedModel}${projectFilter(projectId)}${scopeFilter(place)}${statusFilter(place)}
+      WHERE d.user_id = ${userId} AND d.embedding IS NOT NULL AND d.embed_model = ${embedModel}${projectFilter(projectId)}${scopeFilter(place)}${statusFilter(place)}${groupFilter(place.projectId ?? place.group)}
       ORDER BY d.embedding <=> ${v}::vector
       LIMIT ${k}`;
     return rows.map((r) => ({ ...mapRaw(r), similarity: Number(r.similarity) }));
@@ -334,7 +347,7 @@ export class ChatDecisionsRepository {
       WITH q AS (SELECT websearch_to_tsquery('simple', ${query}) AS tsq)
       SELECT ${DECISION_SELECT}
       FROM "chat_decisions" d CROSS JOIN q LEFT JOIN "projects" p ON p.id = d.project_id
-      WHERE d.user_id = ${userId}${projectFilter(projectId)}${scopeFilter(place)}${statusFilter(place)}
+      WHERE d.user_id = ${userId}${projectFilter(projectId)}${scopeFilter(place)}${statusFilter(place)}${groupFilter(place.projectId ?? place.group)}
         AND numnode(q.tsq) > 0
         AND to_tsvector('simple', d.header || ' ' || d.question || ' ' || ${answerTextExpr}) @@ q.tsq
       ORDER BY ts_rank(to_tsvector('simple', d.header || ' ' || d.question || ' ' || ${answerTextExpr}), q.tsq) DESC, d.created_at DESC
@@ -447,11 +460,14 @@ export class ChatDecisionsRepository {
       AND (d.tab_question_id IS NULL OR e.tab_question_id IS NULL OR e.tab_question_id <> d.tab_question_id)`;
     // What `nearest` keeps as a precedent, as of `d`: the person's own answer (TER-1006), in scope for
     // `d`'s project and conversation (TER-1014) and not yet errada, substituída or expired when `d` was
-    // asked (TER-1013) — a mark put on it later did not stop it from being suggested then.
+    // asked (TER-1013) — a mark put on it later did not stop it from being suggested then. Never one of a
+    // project in another organization group (TER-1247).
     const precedent = Prisma.sql`e.trust = 'person'
       AND (e.scope = 'user' OR (e.scope = 'project' AND e.project_id = d.project_id) OR (e.scope = 'conversation' AND e.conversation_id = d.conversation_id))
       AND (e.wrong_at IS NULL OR e.wrong_at > d.created_at) AND (e.superseded_at IS NULL OR e.superseded_at > d.created_at)
-      AND (e.expires_at IS NULL OR e.expires_at > d.created_at)`;
+      AND (e.expires_at IS NULL OR e.expires_at > d.created_at)
+      AND (d.project_id IS NULL OR e.project_id IS NULL
+        OR (SELECT g.organization_id FROM "projects" g WHERE g.id = e.project_id) IS NOT DISTINCT FROM (SELECT g.organization_id FROM "projects" g WHERE g.id = d.project_id))`;
     const [replay, scope] = await Promise.all([
       this.db.$queryRaw<{ id: string; neighbour_id: string; similarity: number | string }[]>`
         SELECT d.id, n.id AS neighbour_id, n.similarity

@@ -194,6 +194,14 @@ ids (`projects.listIdsForOwnerInOrg(ownerId, organization_id | null)`) and the d
 queries filter by them. User-scoped notes recorded in a project follow the same line; notes and
 decisions with no project stay global, as today. Lessons (verified or not) follow it too.
 
+As built (PR 3), the line is drawn in SQL against the anchoring project, not with an id list, so it holds
+on every read anchored in a project and not only when the reach is on: `search_memory` (items and
+decisions, the thin reach through `group`), a project's rules (`currentNotes`), the precedents a card is
+suggested from (`nearest`), and the calibration replay. The concierge's `answer_tab_question` and the
+automatic answer re-check the cited precedents in JS (`orgs/memory.ts` `sameOrgGroup`): one from another
+group only ever backs a suggestion (`other_project`), never `auto`. The account-wide chat, with no
+project, still reads everything of the person.
+
 ## Web
 
 - Configurações → **Organizações** (behind the flag): the organization selector, then tabs Geral
