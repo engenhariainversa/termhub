@@ -6,7 +6,8 @@ import { recordEvent } from '../automation/events.js';
 import { postAutomationLine } from '../automation/chat-line.js';
 import type { Repositories } from '../db/repositories/index.js';
 import type { DiscoveredCheckoutInput } from '../db/repositories/project-repositories.js';
-import type { Machine, ProjectMachine, ProjectRepository, RepoStatus } from '../db/repositories/types.js';
+import type { Machine, Project, ProjectMachine, ProjectRepository, RepoStatus } from '../db/repositories/types.js';
+import { integrationUsableIn } from '../orgs/integrations.js';
 import { t, type Locale } from '../i18n/index.js';
 import { failure } from '../integrations/github-ci.js';
 import { effectiveRepos } from '../setup/repos.js';
@@ -151,13 +152,15 @@ function checkoutOf(r: RpcResult<'git.repos.scan'>['repos'][number], cwd: string
  * the project's (`setup.repo`); it must be a GitHub integration of the project's owner, as the CI sync asks.
  * With no such integration, or when GitHub cannot say, the status stays as it is.
  */
-async function checkAccess(repos: Repositories, deps: DiscoveryDeps, ownerId: string | null, setup: ProjectSetupData, rows: ProjectRepository[], createdIds: Set<string>): Promise<void> {
+async function checkAccess(repos: Repositories, deps: DiscoveryDeps, project: Project | undefined, setup: ProjectSetupData, rows: ProjectRepository[], createdIds: Set<string>): Promise<void> {
+  const ownerId = project?.owner_id ?? null;
   const list = effectiveRepos(setup, rows);
   const tokens = new Map<string, string | null>();
   const tokenOf = async (integrationId: string): Promise<string | null> => {
     if (!tokens.has(integrationId)) {
       const integration = await repos.integrations.findById(integrationId);
-      const allowed = !!integration && integration.provider === 'github' && ownerId !== null && integration.owner_id === ownerId;
+      // TER-1247: an organization's integration reads only that organization's repositories
+      const allowed = !!integration && integration.provider === 'github' && ownerId !== null && integration.owner_id === ownerId && integrationUsableIn(integration, project ?? null);
       tokens.set(integrationId, allowed ? ((await repos.integrations.getSecret(integrationId)) ?? null) : null);
     }
     return tokens.get(integrationId) ?? null;
@@ -210,7 +213,7 @@ async function runScan(repos: Repositories, deps: DiscoveryDeps, link: ProjectMa
 
   const project = await repos.projects.findById(projectId);
   const createdIds = new Set(created.map((r) => r.id));
-  await checkAccess(repos, deps, project?.owner_id ?? null, setup, repositories, createdIds);
+  await checkAccess(repos, deps, project, setup, repositories, createdIds);
   const at = new Date(deps.now());
   finishedAt.set(linkKey(projectId, machine.id), at.toISOString());
 

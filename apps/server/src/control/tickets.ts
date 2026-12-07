@@ -6,6 +6,7 @@ import { sourceIdentity } from '../setup/schema.js';
 import { lastSync, syncProjectTickets, ticketRepoKeys, type SyncResult } from '../setup/tickets-sync.js';
 import type { ControlContext } from './context.js';
 import { cardUrl, taskOut, type TaskOut } from './tasks.js';
+import { integrationExclusiveError, integrationUsableIn } from '../orgs/integrations.js';
 import { msg } from '../i18n/index.js';
 
 // Same rule as inventory's normalizeName, kept local: inventory imports this module (find → resolveTickets).
@@ -181,7 +182,7 @@ export async function importTickets(ctx: ControlContext, input: { project_id: st
 
 /** The provider API id from the sync key: "linear:<uuid>", "jira:<KEY>", "github:<owner/repo>#<n>". */
 export async function pushTicketStatus(ctx: ControlContext, input: { task_id: string }) {
-  const { task } = await ctx.scoped.task(input.task_id);
+  const { task, project } = await ctx.scoped.task(input.task_id);
   const link = readTicketLink(task.external_ref);
   if (!link) throw new HttpError(400, 'Este card não está ligado a um ticket externo', 'NOT_LINKED');
   const sources = (await ctx.repos.projectSetup.get(task.project_id)).data.ticket_sources;
@@ -190,6 +191,8 @@ export async function pushTicketStatus(ctx: ControlContext, input: { task_id: st
     sources.find((s) => s.provider === link.provider && s.scope === link.scope);
   if (!source) throw new HttpError(400, msg('A fonte de {{key}} não está mais no setup do projeto', { key: link.key }), 'SOURCE_NOT_FOUND');
   const integration = await ctx.scoped.integration(source.integration_id);
+  // TER-1247: an organization's integration serves only that organization's projects
+  if (!integrationUsableIn(integration, project)) throw integrationExclusiveError(integration);
   const secret = await ctx.repos.integrations.getSecret(source.integration_id);
   if (!secret) throw new HttpError(400, 'Integração sem credencial', 'SOURCE_NOT_FOUND');
   let state: string;

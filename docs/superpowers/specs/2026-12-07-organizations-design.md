@@ -180,8 +180,9 @@ integration by id from a setup (`setup/tickets-sync.ts`, `repos/discovery.ts`, `
 `ci/sync.ts`, `control/tickets.ts`, `control/integrations.ts`) check it too, so an integration made
 org-exclusive after the setup was saved stops being used instead of leaking.
 
-**CLIs covered:** Claude Code ✅ · Codex ✅ · Cursor ✅ · Gemini ✅ — the rule is on the account row,
-whatever its provider, and every path that picks an account goes through `usableIn`.
+**CLIs covered:** Claude Code ✅ · Codex ✅ · Cursor — (no account type, TER-1125) · Gemini ⚠️ (the rule
+holds on its account row, but a Gemini account never starts an agent, TER-1124). The rule is on the account
+row, whatever its provider, and every path that picks an account goes through `usableIn`.
 
 ## Memory
 

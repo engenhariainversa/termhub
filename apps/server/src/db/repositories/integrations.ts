@@ -10,16 +10,19 @@ export interface Integration {
   name: string;
   config: Record<string, unknown>;
   owner_id: string | null;
+  /** TER-1247: the organization whose projects alone may use it; null = any project of the owner. */
+  organization_id: string | null;
   created_at: string;
   updated_at: string;
 }
 
-const map = (i: { id: string; provider: IntegrationProvider; name: string; config: unknown; ownerId: string | null; createdAt: Date; updatedAt: Date }): Integration => ({
+const map = (i: { id: string; provider: IntegrationProvider; name: string; config: unknown; ownerId: string | null; organizationId?: string | null; createdAt: Date; updatedAt: Date }): Integration => ({
   id: i.id,
   provider: i.provider,
   name: i.name,
   config: (i.config ?? {}) as Record<string, unknown>,
   owner_id: i.ownerId,
+  organization_id: i.organizationId ?? null,
   created_at: i.createdAt.toISOString(),
   updated_at: i.updatedAt.toISOString(),
 });
@@ -50,13 +53,14 @@ export class IntegrationsRepository {
     return map(i);
   }
 
-  async update(id: string, patch: { name?: string; config?: Record<string, unknown>; secret?: string }): Promise<Integration | undefined> {
+  async update(id: string, patch: { name?: string; config?: Record<string, unknown>; secret?: string; organization_id?: string | null }): Promise<Integration | undefined> {
     const i = await this.db.integration.update({
       where: { id },
       data: {
         ...(patch.name !== undefined ? { name: patch.name } : {}),
         ...(patch.config !== undefined ? { config: patch.config as object } : {}),
         ...(patch.secret ? { secret: encryptSecret(patch.secret) } : {}),
+        ...(patch.organization_id !== undefined ? { organizationId: patch.organization_id } : {}),
       },
     });
     return map(i);

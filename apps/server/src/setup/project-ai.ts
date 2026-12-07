@@ -20,6 +20,8 @@ export interface ProjectAiOption {
   default: boolean;
   /** TER-990: the project the account is exclusive to; another project's Setup shows it disabled */
   exclusive_project: { id: string; name: string } | null;
+  /** TER-1247: the organization the account is exclusive to; a project outside it shows it disabled */
+  exclusive_organization: { id: string; name: string } | null;
 }
 
 export interface ProjectAiView {
@@ -44,7 +46,7 @@ async function options(repos: Repositories, scope: ProjectAiScope, projectId: st
   return machines.flatMap(({ machine }) =>
     accounts
       .filter((a) => a.machine_id === machine.id)
-      .flatMap((a) => (isAgentProvider(a.provider) ? [{ id: a.id, label: a.label, provider: a.provider, machine_id: machine.id, machine_name: machine.name, default: a.config_dir === null, exclusive_project: a.exclusive_project }] : [])),
+      .flatMap((a) => (isAgentProvider(a.provider) ? [{ id: a.id, label: a.label, provider: a.provider, machine_id: machine.id, machine_name: machine.name, default: a.config_dir === null, exclusive_project: a.exclusive_project, exclusive_organization: a.exclusive_organization }] : [])),
   );
 }
 
@@ -74,11 +76,12 @@ export async function saveProjectAi(repos: Repositories, scope: ProjectAiScope, 
     const { machines } = await s.projectMachines(projectId);
     if (!machines.some(({ machine }) => machine.id === ai.chat_machine_id)) throw badRequest(msg('A máquina do concierge precisa estar ligada ao projeto'));
   }
+  const { project } = await s.project(projectId);
   const before = new Set(current.data.ai.accounts);
   const dropped = new Set<string>();
   for (const id of ai.accounts) {
     const option = available.find((o) => o.id === id);
-    if (option && !usableIn(option, projectId)) {
+    if (option && !usableIn(option, project)) {
       if (before.has(id)) {
         dropped.add(id);
         continue;

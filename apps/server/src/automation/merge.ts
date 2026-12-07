@@ -34,6 +34,7 @@ import { repoPrCi } from './pr-ci.js';
 import { deliveryPending, runBranchOf } from './release.js';
 import { epicDied } from './epic-lifecycle.js';
 import { activeEntries, entryFor, loadRepoEntries, type RepoEntry } from './repo-entry.js';
+import { integrationServes } from '../orgs/integrations.js';
 import { notePushOnlyWorkflows, pushOnlyKnown, pushOnlyOf } from './unlisted-workflows.js';
 
 /** The chat card's tool: a merge above the project's level waits for the person (spec D7). */
@@ -174,6 +175,8 @@ export async function githubAccess(
   if (!entry?.full_name || !integrationId) return null;
   const integration = await repos.integrations.findById(integrationId);
   if (!integration || integration.provider !== 'github' || project.owner_id === null || integration.owner_id !== project.owner_id) return null;
+  // TER-1247: an organization's integration serves only that organization's projects
+  if (!(await integrationServes(repos, integration, project))) return null;
   const token = await repos.integrations.getSecret(integration.id);
   return token ? { token, repo: entry.full_name } : null;
 }

@@ -7,6 +7,7 @@ import { encryptionAvailable } from '../lib/crypto.js';
 import { getProvider } from '../integrations/index.js';
 import { checkPublicUrl } from '../integrations/public-url.js';
 import { audit } from '../auth/audit.js';
+import { setIntegrationOrganization } from '../orgs/integrations.js';
 
 const idParam = z.object({ id: z.string().min(1).max(64) });
 const providerEnum = z.enum(['github', 'linear', 'jira']);
@@ -20,6 +21,8 @@ const createBody = z.object({
   secret: z.string().min(1).max(4096),
 });
 const patchBody = z.object({
+  /** TER-1247: exclusive to an organization (null frees it); behind `organizations`. */
+  organization_id: z.string().min(1).max(64).nullable().optional(),
   name: z.string().trim().min(1).max(80).optional(),
   config: configSchema.optional(),
   secret: z.string().min(1).max(4096).optional(),
@@ -60,8 +63,12 @@ export async function integrationRoutes(app: FastifyInstance, repos: Repositorie
   app.patch('/:id', async (request) => {
     const { id } = idParam.parse(request.params);
     const current = await scoped(repos, request).integration(id);
-    const body = patchBody.parse(request.body);
+    const { organization_id, ...body } = patchBody.parse(request.body);
     await assertJiraBaseUrl(current.provider, body.config);
+    if (organization_id !== undefined && organization_id !== current.organization_id) {
+      await setIntegrationOrganization(repos, request.user!, current, organization_id);
+      await audit(repos, request, 'organization.integration', { target: { type: 'integration', id, label: current.name }, meta: { from: current.organization_id, to: organization_id } });
+    }
     return { integration: await repos.integrations.update(id, body) };
   });
 

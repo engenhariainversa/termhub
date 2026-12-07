@@ -32,7 +32,7 @@ function build(saved: unknown[], ai?: unknown, automation?: unknown, more: Recor
   const save = vi.fn(async (_p: string, data: unknown) => ({ data }));
   const repos = {
     projects: { findById: vi.fn(async () => ({ id: 'p1', owner_id: 'u1' })) },
-    integrations: { findById: vi.fn(async (id: string) => ({ id, owner_id: id === 'foreign' ? 'u2' : 'u1', provider: 'github', config: {} })) },
+    integrations: { findById: vi.fn(async (id: string) => ({ id, name: id, owner_id: id === 'foreign' ? 'u2' : 'u1', provider: 'github', config: {}, organization_id: id === 'acme' ? 'oA' : null })) },
     machines: { findById: vi.fn() },
     projectSetup: {
       get: vi.fn(async () => ({ data: { ticket_sources: saved, ...(ai ? { ai } : {}), ...(automation ? { automation } : {}), ...more } })),
@@ -55,6 +55,14 @@ describe('setup routes', () => {
     const res = await app.inject({ method: 'PUT', url: '/projects/p1/setup', payload: { ticket_sources: [src('a/b')] } });
     expect(res.statusCode).toBe(200);
     expect(pruneSource).toHaveBeenCalledExactlyOnceWith('p1', { integration_id: 'g', scope: 'a/c' });
+  });
+
+  it('refuses an organization integration on a project outside it (TER-1247)', async () => {
+    const { app, save } = build([]);
+    const res = await app.inject({ method: 'PUT', url: '/projects/p1/setup', payload: { ticket_sources: [{ ...src('a/b'), integration_id: 'acme' }] } });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().code).toBe('INTEGRATION_EXCLUSIVE');
+    expect(save).not.toHaveBeenCalled();
   });
 
   it('refuses a duplicate source', async () => {

@@ -5,6 +5,7 @@ import { sourceIdentity, type TicketSource } from './schema.js';
 import { tk } from '../i18n/index.js';
 import { isMultiRepo } from './repo-keys.js';
 import type { EffectiveRepo } from './repos.js';
+import { integrationServes } from '../orgs/integrations.js';
 import { sameRepo } from './schema.js';
 
 export interface SourceSyncResult {
@@ -66,6 +67,8 @@ export async function syncSource(repos: Repositories, projectId: string, source:
   const secret = await repos.integrations.getSecret(source.integration_id);
   if (!integration || !secret) return { ...base, error: tk('Integração de tickets não encontrada') };
   if (integration.provider !== source.provider) return { ...base, error: tk('Provedor da fonte não bate com a integração') };
+  // TER-1247: an organization's integration serves only that organization's projects
+  if (!(await integrationServes(repos, integration, projectId))) return { ...base, error: tk('A integração é de uma organização e só serve para os projetos dela') };
 
   let page;
   try {

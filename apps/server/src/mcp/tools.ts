@@ -167,7 +167,7 @@ export const TOOLS: ToolDef[] = [
   {
     name: 'list_ai_accounts',
     description:
-      "List the AI CLI accounts (Claude, Codex, Gemini, Antigravity) logged in on your machines: id, provider, label, machine, default and exclusive_project. default: true is the machine's own login for that CLI (the one it uses with no config dir override); false is another login kept on the same machine. exclusive_project ({ id, name }, or null) is the only project the account may run in — show it as \"Exclusiva: <name>\"; start_agent, swaps, restarts and the chat refuse it anywhere else. login_expires_at (ISO date, or null when unknown) is when the CLI's login on the machine expires, as Claude Code's own startup notice told (Claude only; precise to the day; null for Codex and the others, and for a login not close to expiring); expires_soon: true means it ends within the person's warning window (3 days by default) — tell the person and offer start_ai_login for that account, before its agents stop on \"Please run /login\".",
+      "List the AI CLI accounts (Claude, Codex, Gemini, Antigravity) logged in on your machines: id, provider, label, machine, default, exclusive_project and exclusive_organization. default: true is the machine's own login for that CLI (the one it uses with no config dir override); false is another login kept on the same machine. exclusive_project ({ id, name }, or null) is the only project the account may run in — show it as \"Exclusiva: <name>\"; start_agent, swaps, restarts and the chat refuse it anywhere else. login_expires_at (ISO date, or null when unknown) is when the CLI's login on the machine expires, as Claude Code's own startup notice told (Claude only; precise to the day; null for Codex and the others, and for a login not close to expiring); expires_soon: true means it ends within the person's warning window (3 days by default) — tell the person and offer start_ai_login for that account, before its agents stop on \"Please run /login\".",
     scope: 'read', resource: 'ai_accounts', action: 'read',
     input: { machine_id: id.optional() },
     run: (ctx, a) => listAiAccounts(ctx, a as { machine_id?: string }),
@@ -175,10 +175,10 @@ export const TOOLS: ToolDef[] = [
   {
     name: 'set_ai_account_exclusive',
     description:
-      "Make an AI account exclusive to one project (project_id), or free it again (project_id: null). An exclusive account (a client's or a company's login) runs only in that project: start_agent, the project Setup, account swaps, automatic work, restarts and the chat refuse it in any other, and the machine's default login marked exclusive is no fallback elsewhere. Needs confirm: true; without it the answer says what would change and nothing happens. Every change is written to the project's automation events. Agent tabs cannot call it.",
+      "Make an AI account exclusive to one project (project_id) or to one organization (organization_id: only that organization's projects, never a personal project nor the account-wide chat; you must be an admin of it and own the account; needs the organizations feature), or free it again (both null). One or the other, never both: setting one clears the other. An exclusive account (a client's or a company's login) runs only there: start_agent, the project Setup, account swaps, automatic work, restarts and the chat refuse it anywhere else, and the machine's default login marked exclusive is no fallback elsewhere. Needs confirm: true; without it the answer says what would change and nothing happens. Every change is written to the automation events of the projects it touches. Agent tabs cannot call it.",
     scope: 'terminals', resource: 'ai_accounts', action: 'update',
-    input: { account_id: id, project_id: id.nullable(), confirm: z.boolean().optional() },
-    run: (ctx, a) => setAccountExclusive(ctx, a as { account_id: string; project_id: string | null; confirm?: boolean }, ctx.token?.gated ? 'chat' : 'mcp'),
+    input: { account_id: id, project_id: id.nullable().optional(), organization_id: id.nullable().optional(), confirm: z.boolean().optional() },
+    run: (ctx, a) => setAccountExclusive(ctx, a as { account_id: string; project_id?: string | null; organization_id?: string | null; confirm?: boolean }, ctx.token?.gated ? 'chat' : 'mcp'),
   },
   {
     name: 'get_project_ai_setup',

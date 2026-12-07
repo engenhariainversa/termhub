@@ -50,6 +50,7 @@ export const SECURITY_EVENT_ACTIONS = [
   'organization.member_remove',
   'organization.project_attach',
   'organization.project_detach',
+  'organization.integration',
 ] as const;
 
 export type SecurityEventAction = (typeof SECURITY_EVENT_ACTIONS)[number];

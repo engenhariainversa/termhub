@@ -2,7 +2,7 @@ import { isClaudeModelAlias } from '@termhub/mobile-api';
 import type { Repositories } from '../db/repositories/index.js';
 import type { AiAccount, AiProvider } from '../db/repositories/types.js';
 import type { ProjectAi } from '../setup/schema.js';
-import { usableIn } from './exclusive.js';
+import { projectRef, usableIn, type ProjectRef } from './exclusive.js';
 
 export type { ProjectAi };
 
@@ -15,13 +15,14 @@ export const isAgentProvider = (p: AiProvider): p is AgentProvider => (AGENT_PRO
  * The project's accounts on one machine, in priority order (spec §4): ids that no longer name one of
  * `accounts` (deleted, or out of the owner's scope) are skipped, as are accounts of other machines, of
  * another provider when one is asked for, of a provider no agent can be started with, and accounts
- * exclusive to another project (TER-990) — `projectId` is the project `ai` belongs to.
+ * exclusive to another project (TER-990) or to an organization the project is not in (TER-1247) — `project`
+ * is the project `ai` belongs to.
  */
-export function accountsOn(projectId: string, ai: ProjectAi, accounts: AiAccount[], machineId: string, provider?: AgentProvider): AiAccount[] {
+export function accountsOn(project: ProjectRef, ai: ProjectAi, accounts: AiAccount[], machineId: string, provider?: AgentProvider): AiAccount[] {
   const byId = new Map(accounts.map((a) => [a.id, a]));
   return ai.accounts
     .map((id) => byId.get(id))
-    .filter((a): a is AiAccount => !!a && a.machine_id === machineId && isAgentProvider(a.provider) && (provider === undefined || a.provider === provider) && usableIn(a, projectId));
+    .filter((a): a is AiAccount => !!a && a.machine_id === machineId && isAgentProvider(a.provider) && (provider === undefined || a.provider === provider) && usableIn(a, project));
 }
 
 /** The project's default model for that CLI; null = let the CLI decide (no flag). */
@@ -48,12 +49,13 @@ export async function loadProjectAi(repos: Pick<Repositories, 'projectSetup' | '
  * did before. `ai` comes along for the model, which is the project's whatever the machine.
  */
 export async function projectAccountsOn(
-  repos: Pick<Repositories, 'projectSetup' | 'aiAccounts' | 'projectMachines'>,
-  projectId: string,
+  repos: Pick<Repositories, 'projectSetup' | 'aiAccounts' | 'projectMachines'> & Partial<Pick<Repositories, 'projects'>>,
+  project: ProjectRef | string,
   ownerId: string | null,
   machineId: string,
   provider?: AgentProvider,
 ): Promise<{ ai: ProjectAi; listed: AiAccount[] }> {
-  const [{ ai, accounts }, link] = await Promise.all([loadProjectAi(repos, projectId, ownerId), repos.projectMachines.find(projectId, machineId)]);
-  return { ai, listed: link ? accountsOn(projectId, ai, accounts, machineId, provider) : [] };
+  const ref = (await projectRef(repos, project))!;
+  const [{ ai, accounts }, link] = await Promise.all([loadProjectAi(repos, ref.id, ownerId), repos.projectMachines.find(ref.id, machineId)]);
+  return { ai, listed: link ? accountsOn(ref, ai, accounts, machineId, provider) : [] };
 }

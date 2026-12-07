@@ -53,6 +53,8 @@ export interface ProjectAiAccountView {
   /** the machine's own login (no config dir override) */
   default: boolean;
   exclusive_project: { id: string; name: string } | null;
+  /** TER-1247: the organization the account is exclusive to */
+  exclusive_organization: { id: string; name: string } | null;
   /** false: listed but skipped by every path (exclusive to another project, machine unlinked or gone) */
   usable: boolean;
   /** Claude: the project chat leaves the account aside until then, after it met its limit */
@@ -129,7 +131,8 @@ export async function getProjectAiSetup(ctx: ControlContext, input: { project_id
         machine: { id: a.machine_id, name: machine?.name ?? '', online: machine ? agents.capabilities(machine.id) !== null : false },
         default: a.config_dir === null,
         exclusive_project: a.exclusive_project,
-        usable: offered.has(a.id) && usableIn(a, project.id),
+        exclusive_organization: a.exclusive_organization,
+        usable: offered.has(a.id) && usableIn(a, project),
         limited_until: a.provider === 'claude' ? limitedUntilOf(a.id) : null,
         usage: usageView(await getAccountUsage(a, machine)),
       };

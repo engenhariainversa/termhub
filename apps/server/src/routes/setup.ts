@@ -11,6 +11,8 @@ import { forgetSync } from '../setup/tickets-sync.js';
 import { recordSetupChange } from '../automation/setup-tools.js';
 import { nudgeAiMemoryRules } from '../memory/ai-memory-sync.js';
 import { listProjectRepos, scanProjectRepos } from '../control/repos.js';
+import { integrationExclusiveError, integrationUsableIn } from '../orgs/integrations.js';
+import type { Integration } from '../db/repositories/integrations.js';
 import { scanOnSetupOpen } from '../repos/discovery.js';
 
 const idParam = z.object({ id: z.string().min(1).max(64) });
@@ -40,7 +42,7 @@ export async function setupRoutes(app: FastifyInstance, repos: Repositories) {
 
   app.put('/:id/setup', async (request) => {
     const { id } = idParam.parse(request.params);
-    await scoped(repos, request).project(id);
+    const { project } = await scoped(repos, request).project(id);
     const stored = (await repos.projectSetup.get(id)).data;
     const sent = (key: string) => typeof request.body === 'object' && request.body !== null && key in request.body;
     // Overrides are checked against the project's level; with no automation block in the body, that is the stored one.
@@ -53,14 +55,23 @@ export async function setupRoutes(app: FastifyInstance, repos: Repositories) {
     // A setup form left open in the web app from before the deploy sends `tickets` only: keep that source.
     const data = withSourcesFromLegacy(request.body, parsed.data);
     const s = scoped(repos, request);
-    const exists = (p: Promise<unknown>) => p.then(() => true, () => false);
+    const found = (id: string) => s.integration(id).catch(() => null);
+    // TER-1247: an organization's integration is named only by that organization's projects
+    const usable = (integration: Integration) => {
+      if (!integrationUsableIn(integration, project)) throw integrationExclusiveError(integration);
+    };
     for (const source of data.ticket_sources) {
-      if (!(await exists(s.integration(source.integration_id)))) throw badRequest('Integração de tickets inexistente');
+      const integration = await found(source.integration_id);
+      if (!integration) throw badRequest('Integração de tickets inexistente');
+      usable(integration);
     }
     for (const integrationId of new Set([data.repo?.integration_id, data.repo_defaults.integration_id, ...data.repos.map((r) => r.integration_id)])) {
-      if (integrationId && !(await exists(s.integration(integrationId)))) throw badRequest('Integração do repositório inexistente');
+      if (!integrationId) continue;
+      const integration = await found(integrationId);
+      if (!integration) throw badRequest('Integração do repositório inexistente');
+      usable(integration);
     }
-    if (data.runner.machine_id && !(await exists(s.machine(data.runner.machine_id)))) throw badRequest('Máquina do runner inexistente');
+    if (data.runner.machine_id && !(await s.machine(data.runner.machine_id).then(() => true, () => false))) throw badRequest('Máquina do runner inexistente');
     const before = stored.ticket_sources;
     // The ai block has its own endpoint (TER-589): a form loaded before it, or before the phone's edit, keeps it.
     if (stored.ai) data.ai = stored.ai;
