@@ -12,6 +12,7 @@ import { filePreviewHref, linkifyMdPaths, MD_PATH_ATTR } from '../../lib/md-path
 import { splitSettled } from '../../lib/markdown-split';
 import { limitRepeatSentence, limitSentence, swapSentence, unusableSentence } from '../../lib/chat-notice';
 import { isReplyable } from '../../lib/chat-reply';
+import { messageTime } from '../../lib/chat-day';
 import type { ChatErrorCode, ChatMessage } from '../../lib/types';
 import { ChatMessageMenu, ChatMoreButton, keepsNativeMenu, type MenuPoint } from './ChatMessageMenu';
 import { ChatReplyButton } from './ChatReplyButton';
@@ -257,6 +258,8 @@ export const ChatTurn = memo(function ChatTurn({ message, streaming, tools, wait
   const menu = menuAt ? <ChatMessageMenu message={message} onReply={replyable ? () => onReply?.(message) : undefined} at={menuAt} onClose={closeMenu} /> : null;
   // The ring is always there, transparent until a quote scrolls here: showing it must not move the row.
   const ring = highlighted ? 'ring-2 ring-accent/60' : 'ring-2 ring-transparent';
+  // When it was written (TER-1267), on the reader's clock: small and dim, under the words.
+  const time = messageTime(message.created_at);
 
   if (message.role === 'user') {
     const attachments = message.attachments ?? [];
@@ -276,6 +279,11 @@ export const ChatTurn = memo(function ChatTurn({ message, streaming, tools, wait
             </div>
           )}
           {attachments.length > 0 && <MessageAttachments attachments={attachments} />}
+          {time && (
+            <time dateTime={message.created_at} className="mt-0.5 block text-right text-[10px] leading-none text-fg-dim">
+              {time}
+            </time>
+          )}
         </div>
         {menu}
       </li>
@@ -322,8 +330,13 @@ export const ChatTurn = memo(function ChatTurn({ message, streaming, tools, wait
           ))}
         </div>
       )}
-      {(reply || more) && (
+      {(reply || more || (time && !waiting)) && (
         <div className="mt-1 flex items-center gap-1">
+          {time && !waiting && (
+            <time dateTime={message.created_at} className="mr-1 text-[10px] text-fg-dim">
+              {time}
+            </time>
+          )}
           {reply}
           {more}
         </div>

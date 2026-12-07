@@ -634,3 +634,22 @@ describe('ChatTurn: Markdown paths (TER-941)', () => {
     expect(screen.getByRole('link', { name: '/tmp/a.md' }).getAttribute('href')).toBe('/files?file=%2Ftmp%2Fa.md');
   });
 });
+
+// TER-1267: when each message was written, small under its words, on the reader's clock.
+describe('ChatTurn time', () => {
+  const at = new Date(2026, 11, 7, 9, 5).toISOString();
+
+  it('shows the time under an answer and inside the person\'s bubble', () => {
+    const { container, unmount } = render(<ChatTurn message={answer({ text: 'oi!', created_at: at })} waiting={false} failed={false} />);
+    expect(container.querySelector('time')?.textContent).toBe('09:05');
+    expect(container.querySelector('time')?.getAttribute('datetime')).toBe(at);
+    unmount();
+    render(<ChatTurn message={answer({ role: 'user', text: 'olá', created_at: at })} waiting={false} failed={false} />);
+    expect(screen.getByText('09:05')).toBeTruthy();
+  });
+
+  it('leaves it out while the answer is still "pensando…"', () => {
+    const { container } = render(<ChatTurn message={answer({ text: '', created_at: at })} waiting failed={false} />);
+    expect(container.querySelector('time')).toBeNull();
+  });
+});

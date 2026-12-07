@@ -23,6 +23,8 @@ import { ContextMeter } from './context-meter';
 import { useCompactControl } from '../viewmodel/useCompactControl';
 import { HostLine } from './host-line';
 import { MessageBubble } from './message-bubble';
+import { DayLine } from './day-line';
+import { dayStarts } from '../model/day';
 import { MessageMenu } from './message-menu';
 import { PendingBar } from './pending-bar';
 import { SwipeToReply } from './swipe-to-reply';
@@ -121,7 +123,7 @@ const MessageRow = memo(function MessageRow({
     }
     return false;
   });
-  const bubble = <MessageBubble message={message} streamed={streamed} started={started} onRetry={onRetry} onOpenReply={onOpenReply} highlighted={highlighted} fileContext={fileContext} limitRepeat={limitRepeat} />;
+  const bubble = <MessageBubble message={message} streamed={streamed} started={started} onRetry={onRetry} onOpenReply={onOpenReply} highlighted={highlighted} fileContext={fileContext} limitRepeat={limitRepeat} showTime />;
   // Only a row the server has, with something in it, can be answered (TER-447). The wrapper stays either
   // way: a sent row becoming the server's, or an answer getting its text, is not remounted (TER-1001).
   // A touch held on it opens its menu (TER-1090).
@@ -383,8 +385,8 @@ export function ConversationView({ routeId, embedded = false, jumpTo }: { routeI
     ),
     [onReplyCard, answeringQuestionIds, questionErrors, onAnswer, loadTabQuestionScreen, onForget, onCancelAutoAnswer, onDismissQuestion],
   );
-  const renderItem = useCallback(
-    ({ item }: { item: ChatEntry }) =>
+  const renderEntry = useCallback(
+    (item: ChatEntry) =>
       item.kind === 'tab_suggestion' ? (
         <TabSuggestionCard
           suggestion={item.suggestion}
@@ -439,6 +441,25 @@ export function ConversationView({ routeId, embedded = false, jumpTo }: { routeI
       renderQuestion,
       revokingId,
     ],
+  );
+  // TER-1267: the day's line above the first entry of each day. `entries` is newest first (the list is
+  // inverted), so the days are read oldest first; the line sits inside the entry's own row, above it.
+  const dayStartKeys = useMemo(() => {
+    const oldest = entries.slice().reverse();
+    return new Set([...dayStarts(oldest.map((e) => e.at))].map((i) => entryKey(oldest[i]!)));
+  }, [entries]);
+  const renderItem = useCallback(
+    ({ item }: { item: ChatEntry }) => {
+      const node = renderEntry(item);
+      if (!dayStartKeys.has(entryKey(item))) return node;
+      return (
+        <View className="gap-3">
+          <DayLine at={item.at} />
+          {node}
+        </View>
+      );
+    },
+    [renderEntry, dayStartKeys],
   );
   const extra = useMemo(
     () => ({ decidingId, grantIndex, projectGrantIndex, standingGrantIndex, revokingId, answeringQuestionIds, questionErrors, busySuggestionIds, suggestionErrors, busyLimitIds, limitErrors, highlightId }),

@@ -7,6 +7,7 @@ import { useTranslation } from '@/i18n';
 import type { SchemeName } from '@/theme/tokens';
 import { AppText, Button, useSchemeName } from '@/ui';
 import { failureSentence } from '../model/copy';
+import { messageTime } from '../model/day';
 import { limitRepeatSentence, limitSentence, swapSentence, unusableSentence } from '../model/notice';
 import { splitSettled } from '../model/markdown-split';
 import type { ChatMessage } from '../model/types';
@@ -34,6 +35,8 @@ type Props = {
   fileContext?: { projectId?: string | null; tabId?: string | null };
   /** The answer before this one stopped on the same usage limit: the line is said in short (TER-1144). */
   limitRepeat?: boolean;
+  /** Show when it was written, small and dim under the words (TER-1267): the concierge's thread does. */
+  showTime?: boolean;
 };
 
 /** A tap on a link of the answer: a Markdown path opens its preview; an http(s) URL, the system's browser. */
@@ -54,7 +57,7 @@ const SettledMarkdown = memo(function SettledMarkdown({ text, scheme, onLink }: 
  * row's props: a delta re-renders only the bubble it streams into, and inside it only the tail after
  * the last blank line is re-parsed (`splitSettled`); the settled prefix keeps its parsed tree. When
  * the final text lands the whole body renders once — the same markdown, so nothing reflows. */
-export const MessageBubble = memo(function MessageBubble({ message, streamed, started, onRetry, onOpenReply, highlighted = false, fileContext, limitRepeat = false }: Props) {
+export const MessageBubble = memo(function MessageBubble({ message, streamed, started, onRetry, onOpenReply, highlighted = false, fileContext, limitRepeat = false, showTime = false }: Props) {
   const { t } = useTranslation();
   const scheme = useSchemeName();
   const projectId = fileContext?.projectId ?? null;
@@ -70,6 +73,8 @@ export const MessageBubble = memo(function MessageBubble({ message, streamed, st
     },
     [linking, projectId, tabId],
   );
+
+  const time = showTime ? messageTime(message.created_at) : '';
 
   if (message.role === 'user') {
     // Dimmed while the server has not accepted it; with the reason and a retry once it refused. What
@@ -92,6 +97,10 @@ export const MessageBubble = memo(function MessageBubble({ message, streamed, st
             <Text className="text-sm text-app-danger">{message.local_error ?? t('Não foi possível enviar.')}</Text>
             <Button label={t('Tentar de novo')} variant="ghost" onPress={() => onRetry?.(message.id)} />
           </View>
+        ) : time && !message.local ? (
+          <Text testID="message-time" className="text-[11px] text-app-muted">
+            {time}
+          </Text>
         ) : null}
       </View>
     );
@@ -120,6 +129,11 @@ export const MessageBubble = memo(function MessageBubble({ message, streamed, st
         <AppText variant="muted">{t('pensando…')}</AppText>
       ) : !body ? (
         <Text className="text-sm text-app-danger">{failureSentence(null)}</Text>
+      ) : null}
+      {time && body ? (
+        <Text testID="message-time" className="text-[11px] text-app-muted">
+          {time}
+        </Text>
       ) : null}
     </View>
   );

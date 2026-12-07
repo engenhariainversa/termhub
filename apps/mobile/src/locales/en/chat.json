@@ -204,5 +204,7 @@
   "Ainda no mesmo limite de uso.": "Still at the same usage limit.",
   "Aprovada no auto mode: passou pela trava dura e pelos seus bloqueios": "Approved in auto mode: it passed the hard lock and your blocks",
   "{{who}} teve a assinatura recusada; a conta \"{{to}}\" assumiu esta resposta e o chat segue nela.": "{{who}} had its subscription refused; the account \"{{to}}\" took over this answer and the chat stays on it.",
-  "{{who}} não está logada; a conta \"{{to}}\" assumiu esta resposta e o chat segue nela.": "{{who}} is not signed in; the account \"{{to}}\" took over this answer and the chat stays on it."
+  "{{who}} não está logada; a conta \"{{to}}\" assumiu esta resposta e o chat segue nela.": "{{who}} is not signed in; the account \"{{to}}\" took over this answer and the chat stays on it.",
+  "Hoje": "Today",
+  "Ontem": "Yesterday"
 }

@@ -92,3 +92,22 @@ describe('MessageBubble attachments', () => {
     expect(screen.queryByText(/parou no meio/)).toBeNull();
   });
 });
+
+// TER-1267: the concierge's thread shows when each message was written; other threads do not.
+describe('MessageBubble time', () => {
+  const at = new Date(2026, 11, 7, 9, 5).toISOString();
+
+  it('shows the time under an answer and under a sent message, only when asked', async () => {
+    await render(<MessageBubble message={answer({ text: 'oi!', created_at: at })} streamed={undefined} started showTime />);
+    expect(screen.getByTestId('message-time').props.children).toBe('09:05');
+    await render(<MessageBubble message={answer({ role: 'user', text: 'olá', created_at: at })} streamed={undefined} started={false} showTime />);
+    expect(screen.getByTestId('message-time').props.children).toBe('09:05');
+    await render(<MessageBubble message={answer({ text: 'oi!', created_at: at })} streamed={undefined} started />);
+    expect(screen.queryByTestId('message-time')).toBeNull();
+  });
+
+  it('leaves it out while a sent message is still on its way', async () => {
+    await render(<MessageBubble message={answer({ role: 'user', text: 'olá', created_at: at, local: 'sending' })} streamed={undefined} started={false} showTime />);
+    expect(screen.queryByTestId('message-time')).toBeNull();
+  });
+});
