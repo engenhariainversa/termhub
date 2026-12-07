@@ -206,5 +206,13 @@
   "A cota de «{{label}}» vai no máximo até {{max}} por hora, o teto de segurança do termhub.": "La cuota de «{{label}}» llega como máximo a {{max}} por hora, el tope de seguridad de termhub.",
   "Informe own_number, others ou os dois": "Indica own_number, others o los dos",
   "O coletor de worktrees está desligado para você (recurso em teste worktree_gc)": "El recolector de worktrees está desactivado para ti (función en prueba worktree_gc)",
-  "O coletor de worktrees está em teste: só roda com dry_run (recurso worktree_gc_live desligado)": "El recolector de worktrees está en prueba: solo se ejecuta con dry_run (función worktree_gc_live desactivada)"
+  "O coletor de worktrees está em teste: só roda com dry_run (recurso worktree_gc_live desligado)": "El recolector de worktrees está en prueba: solo se ejecuta con dry_run (función worktree_gc_live desactivada)",
+  "Conta exclusiva da organização {{organization}}: \"{{account}}\" só roda em projetos dela": "Cuenta exclusiva de la organización {{organization}}: \"{{account}}\" solo corre en sus proyectos",
+  "Escolha um projeto ou uma organização, não os dois": "Elige un proyecto o una organización, no ambos",
+  "Isso deixa a conta \"{{account}}\" exclusiva da organização {{organization}}: só os projetos dela poderão usá-la; repita com confirm: true para confirmar": "Esto deja la cuenta \"{{account}}\" exclusiva de la organización {{organization}}: solo sus proyectos podrán usarla; repite con confirm: true para confirmar",
+  "Isso libera a conta \"{{account}}\", hoje exclusiva da organização {{organization}}, para qualquer projeto; repita com confirm: true para confirmar": "Esto libera la cuenta \"{{account}}\", hoy exclusiva de la organización {{organization}}, para cualquier proyecto; repite con confirm: true para confirmar",
+  "Só quem é dono da conta \"{{account}}\" a deixa exclusiva de uma organização": "Solo el dueño de la cuenta \"{{account}}\" puede dejarla exclusiva de una organización",
+  "A integração {{integration}} é de uma organização e só serve para os projetos dela": "La integración {{integration}} es de una organización y solo sirve para sus proyectos",
+  "Só quem é dono da integração {{integration}} a deixa exclusiva de uma organização": "Solo el dueño de la integración {{integration}} puede dejarla exclusiva de una organización",
+  "A integração é de uma organização e só serve para os projetos dela": "La integración es de una organización y solo sirve para sus proyectos"
 }

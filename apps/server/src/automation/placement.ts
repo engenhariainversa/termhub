@@ -143,13 +143,13 @@ export async function placeRun(deps: PlacementDeps, project: Project, setup: Pro
   // equals the project's order decides. A preference only: when it is the one account left, it is used.
   const soon = (a: AiAccount) => (expiresSoon(a.login_expires_at, deps.now()) ? 1 : 0);
   const candidates = ready
-    .flatMap(({ machine }) => accountsOn(project.id, ai, listed, machine.id, 'claude'))
+    .flatMap(({ machine }) => accountsOn(project, ai, listed, machine.id, 'claude'))
     .sort((x, y) => soon(x) - soon(y) || ai.accounts.indexOf(x.id) - ai.accounts.indexOf(y.id));
   const left = (account: AiAccount, why: AccountVerdict, peak?: number) =>
     detail.accounts.push({ id: account.id, label: account.label, machine: nameOf.get(account.machine_id) ?? account.machine_id, why, ...(peak === undefined ? {} : { peak }) });
   const inList = new Set(candidates.map((a) => a.id));
   // TER-990: an account exclusive to another project is never a candidate, listed in the Setup or not
-  for (const a of listed) if (a.provider === 'claude' && nameOf.has(a.machine_id) && !inList.has(a.id)) left(a, usableIn(a, project.id) ? 'not_listed' : 'exclusive');
+  for (const a of listed) if (a.provider === 'claude' && nameOf.has(a.machine_id) && !inList.has(a.id)) left(a, usableIn(a, project) ? 'not_listed' : 'exclusive');
   let taken = false;
   let crowded = false;
   const roomOf = new Map<string, Promise<RoomReading | boolean>>();

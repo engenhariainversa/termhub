@@ -1,6 +1,6 @@
 import { CAPABILITY_CLAUDE } from '@termhub/agent-protocol';
 import { loadProjectAi, projectAccountsOn } from '../ai/project-accounts.js';
-import { loginOf, usableIn } from '../ai/exclusive.js';
+import { loginOf, projectRef, usableIn } from '../ai/exclusive.js';
 import type { Repositories } from '../db/repositories/index.js';
 import type { AiAccount, Machine, User } from '../db/repositories/types.js';
 import { HttpError } from '../lib/errors.js';
@@ -274,19 +274,19 @@ export function machineReady(agents: Pick<HostAgents, 'capabilities'>, machineId
  * not the user's, and accounts exclusive to another project are left out.
  */
 export async function projectChatAccounts(
-  repos: Pick<Repositories, 'aiAccounts' | 'projectSetup' | 'projectMachines'>,
+  repos: Pick<Repositories, 'aiAccounts' | 'projectSetup' | 'projectMachines'> & Partial<Pick<Repositories, 'projects'>>,
   userId: string,
   projectId: string,
   machines: Machine[],
 ): Promise<{ accounts: { account: AiAccount; machine: Machine }[]; model: string | null; chatMachineId: string | null }> {
-  const [{ ai, accounts }, links] = await Promise.all([loadProjectAi(repos, projectId, userId), repos.projectMachines.listByProject(projectId)]);
+  const [{ ai, accounts }, links, project] = await Promise.all([loadProjectAi(repos, projectId, userId), repos.projectMachines.listByProject(projectId), projectRef(repos, projectId)]);
   const linked = new Set(links.map((l) => l.machine_id));
   const byId = new Map(accounts.map((a) => [a.id, a]));
   const listed: { account: AiAccount; machine: Machine }[] = [];
   for (const id of ai.accounts) {
     const account = byId.get(id);
     const machine = account && machines.find((m) => m.id === account.machine_id && m.type === 'agent');
-    if (account && machine && account.provider === 'claude' && linked.has(machine.id) && usableIn(account, projectId)) listed.push({ account, machine });
+    if (account && machine && account.provider === 'claude' && linked.has(machine.id) && usableIn(account, project)) listed.push({ account, machine });
   }
   return { accounts: listed, model: ai.models.claude, chatMachineId: ai.chat_machine_id && linked.has(ai.chat_machine_id) ? ai.chat_machine_id : null };
 }
@@ -402,9 +402,14 @@ export function hostFailure(problem: HostProblem): HttpError {
  * default login), when it is exclusive to a project other than the conversation's (`null`: the
  * account-wide chat, which no exclusive account serves). null when the run may go on.
  */
-export async function exclusiveConflict(repos: Pick<Repositories, 'aiAccounts'>, user: Pick<User, 'id'>, host: Extract<HostChoice, { kind: 'ready' }>, projectId: string | null): Promise<AiAccount | null> {
+export async function exclusiveConflict(
+  repos: Pick<Repositories, 'aiAccounts'> & Partial<Pick<Repositories, 'projects'>>,
+  user: Pick<User, 'id'>,
+  host: Extract<HostChoice, { kind: 'ready' }>,
+  projectId: string | null,
+): Promise<AiAccount | null> {
   // the host is one of the user's own machines (`resolveHost`), so their accounts are the machine's
   const accounts = await repos.aiAccounts.list(user.id);
   const login = loginOf(accounts, host.machine.id, 'claude', host.account.kind === 'chosen' ? host.account.id : null);
-  return login && !usableIn(login, projectId) ? login : null;
+  return login && !usableIn(login, await projectRef(repos, projectId)) ? login : null;
 }

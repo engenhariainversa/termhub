@@ -302,7 +302,7 @@ function build(lines: string[] | (() => AsyncIterable<string>), opts: { chatActi
     tabQuestions,
     tabs: { findByIdsForOwner: ownedBy(tab) },
     tasks: { findByIdsForOwner: vi.fn(async () => []) },
-    projects: { findByIdsForOwner: ownedBy(project), list: vi.fn(async (f: { owner?: string | null } = {}) => projectRows.filter((r) => !f.owner || r.owner_id === f.owner)) },
+    projects: { findById: vi.fn(async (id: string) => projectRows.find((r) => r.id === id)), findByIdsForOwner: ownedBy(project), list: vi.fn(async (f: { owner?: string | null } = {}) => projectRows.filter((r) => !f.owner || r.owner_id === f.owner)) },
     projectMachines: {
       listByProject: vi.fn(async (): Promise<{ machine_id: string; cwd: string }[]> => [{ machine_id: 'm1', cwd: '/srv/app' }]),
       find: vi.fn(async (_p: string, m: string) => (m === 'm1' ? { machine_id: 'm1', cwd: '/srv/app' } : undefined)),

@@ -3,7 +3,7 @@ import { isClaudeSessionId } from '@termhub/machine-ops';
 import { swapPreferences } from '../control/account-swap.js';
 import { continueLine, installRunGuard, resumeLine, type AgentPermission } from '../control/agents.js';
 import type { Repositories } from '../db/repositories/index.js';
-import { guardAccount, loginOf } from '../ai/exclusive.js';
+import { guardAccount, projectRef, loginOf } from '../ai/exclusive.js';
 import type { Machine, Tab } from '../db/repositories/types.js';
 import { followerWillRestart } from '../automation/restart.js';
 import { runPermission } from '../automation/permission.js';
@@ -46,7 +46,7 @@ export async function resumeCommandFor(repos: Repositories, tab: Tab, machine: M
   // TER-990: the login the line resumes on (the tab's account, else the machine's default one) must be
   // usable in the tab's project — an exclusive account is never brought back elsewhere.
   const login = account ?? loginOf(owned, machine.id, codex ? 'chatgpt' : 'claude', null);
-  if (login) await guardAccount(repos, undefined, login, { project_id: tab.project_id, path: 'restart', machine_id: machine.id, tab_id: tab.id });
+  if (login) await guardAccount(repos, undefined, login, { project: await projectRef(repos, tab.project_id), path: 'restart', machine_id: machine.id, tab_id: tab.id });
   const sessionId = !codex && tab.agent_session_id && isClaudeSessionId(tab.agent_session_id) ? tab.agent_session_id : null;
   // TER-1231: a Codex tab comes back in the project's Codex mode, read now
   if (codex) return continueLine('chatgpt', configDir, null, await codexAutoApproveOf(repos, tab.project_id));

@@ -13,7 +13,7 @@ import { installRunGuard, RESUME_PROMPT, resumeLine } from './agents.js';
 import { activeRunPermission } from '../automation/permission.js';
 import { serverMessage } from '../automation/marker.js';
 import { projectAccountsOn } from '../ai/project-accounts.js';
-import { guardAccount, usableIn } from '../ai/exclusive.js';
+import { guardAccount, projectRef, usableIn } from '../ai/exclusive.js';
 import { notifyLimitInChat } from '../chat/tab-limits.js';
 import { ControlError } from './context.js';
 import { offline } from './screen.js';
@@ -173,10 +173,11 @@ export async function swapAccount(
       if (chosen.provider !== 'claude') throw new ControlError('PROVIDER_UNSUPPORTED', 'Só contas do Claude podem assumir esta sessão');
       if (chosen.id === tab.ai_account_id) throw new ControlError('SAME_ACCOUNT', 'Esta aba já roda nessa conta');
       // TER-990: never onto an account exclusive to another project, even picked by hand
-      await guardAccount(repos, log, chosen, { project_id: tab.project_id, path: 'account_swap', machine_id: machine.id, tab_id: tab.id });
+      await guardAccount(repos, log, chosen, { project: await projectRef(repos, tab.project_id), path: 'account_swap', machine_id: machine.id, tab_id: tab.id });
       pool = [chosen];
     } else {
-      pool = here.filter((a) => a.id !== tab.ai_account_id && usableIn(a, tab.project_id));
+      const project = await projectRef(repos, tab.project_id);
+      pool = here.filter((a) => a.id !== tab.ai_account_id && usableIn(a, project));
     }
     // The project's order and model (TER-589). An account the person picked is taken as is, listed or not.
     const prefs = await swapPreferences(repos, tab, machine);

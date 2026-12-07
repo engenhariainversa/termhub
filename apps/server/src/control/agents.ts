@@ -5,7 +5,7 @@ import { config } from '../config.js';
 import { MODEL_RE, type ProjectAi } from '../setup/schema.js';
 import { getAccountUsage } from '../ai/index.js';
 import { accountsOn, isAgentProvider, isAlias, loadProjectAi, modelFor, type AgentProvider } from '../ai/project-accounts.js';
-import { guardAccount, usableIn } from '../ai/exclusive.js';
+import { guardAccount, usableIn, type ProjectRef } from '../ai/exclusive.js';
 import { peakUtilization, SWAP_MAX_UTILIZATION } from './account-swap.js';
 import type { AiAccount, AiProvider, Machine, Project, Tab, Task } from '../db/repositories/types.js';
 import { HttpError, localizedOf } from '../lib/errors.js';
@@ -461,7 +461,7 @@ async function placeAgent(
   ctx: ControlContext,
   input: { project_id: string; machine_id?: string; account_id?: string },
 ): Promise<{ project: Project; machine: Machine; account: AiAccount; ai: ProjectAi; aiMemory: ProjectAiMemory; note: string | null }> {
-  await ctx.scoped.project(input.project_id);
+  const { project: target } = await ctx.scoped.project(input.project_id);
   const { ai, ai_memory: aiMemory } = (await ctx.repos.projectSetup.get(input.project_id)).data;
   const listed = input.account_id === undefined || input.machine_id === undefined ? await ctx.repos.aiAccounts.list(ctx.scope.ownerId) : [];
 
@@ -471,7 +471,7 @@ async function placeAgent(
   } catch (e) {
     if (!(e instanceof HttpError) || e.code !== 'MACHINE_REQUIRED' || input.account_id !== undefined || ai.accounts.length === 0) throw e;
     const { project, machines } = await ctx.scoped.projectMachines(input.project_id);
-    const onLinked = machines.flatMap(({ machine }) => accountsOn(input.project_id, ai, listed, machine.id)).sort((x, y) => ai.accounts.indexOf(x.id) - ai.accounts.indexOf(y.id));
+    const onLinked = machines.flatMap(({ machine }) => accountsOn(target, ai, listed, machine.id)).sort((x, y) => ai.accounts.indexOf(x.id) - ai.accounts.indexOf(y.id));
     const machineOf = (a: AiAccount) => machines.find((m) => m.machine.id === a.machine_id)!.machine;
     const pick = (await firstWithRoom(onLinked, machineOf)) ?? onLinked[0];
     if (!pick) throw e;
@@ -482,12 +482,12 @@ async function placeAgent(
   if (input.account_id !== undefined) {
     const account = await accountOnMachine(ctx, input.account_id, machine);
     // TER-990: an account exclusive to another project never starts here, however it was named
-    await guardAccount(ctx.repos, ctx.log, account, { project_id: project.id, path: 'start_agent', machine_id: machine.id });
+    await guardAccount(ctx.repos, ctx.log, account, { project, path: 'start_agent', machine_id: machine.id });
     return { project, machine, account, ai, aiMemory, note: null };
   }
-  const candidates = accountsOn(input.project_id, ai, listed, machine.id);
+  const candidates = accountsOn(project, ai, listed, machine.id);
   if (candidates.length === 0) {
-    const here = listed.filter((a) => a.machine_id === machine.id && usableIn(a, project.id));
+    const here = listed.filter((a) => a.machine_id === machine.id && usableIn(a, project));
     const list = here.length ? here.map((a) => `${a.label} (${a.provider}, ${a.id})`).join(', ') : 'nenhuma';
     throw new ControlError('ACCOUNT_REQUIRED', msg('Escolha a conta (account_id): o projeto não tem contas configuradas em {{machine}}. Contas lá: {{list}}', { machine: machine.name, list }));
   }
@@ -751,11 +751,11 @@ export interface TabAgentChoice {
  * The CLI a project's agents start with (TER-1104): the provider of the first account of its list (on any
  * machine) that can still run in it. null = no list, or none of it left: the project names no CLI.
  */
-function projectProvider(projectId: string, ai: ProjectAi, accounts: AiAccount[]): AgentProvider | null {
+function projectProvider(project: ProjectRef, ai: ProjectAi, accounts: AiAccount[]): AgentProvider | null {
   const byId = new Map(accounts.map((a) => [a.id, a]));
   for (const id of ai.accounts) {
     const a = byId.get(id);
-    if (a && isAgentProvider(a.provider) && usableIn(a, projectId)) return a.provider;
+    if (a && isAgentProvider(a.provider) && usableIn(a, project)) return a.provider;
   }
   return null;
 }
@@ -772,9 +772,9 @@ function projectProvider(projectId: string, ai: ProjectAi, accounts: AiAccount[]
  */
 export async function tabAgentOptions(ctx: ControlContext, project: Project, machine: Machine): Promise<{ choices: TabAgentChoice[]; suggested: string | null; provider: AgentProvider | null }> {
   const { ai, accounts } = await loadProjectAi(ctx.repos, project.id, ctx.scope.ownerId);
-  const here = accounts.filter((a) => a.machine_id === machine.id && isAgentProvider(a.provider) && usableIn(a, project.id) && machine.capabilities.includes(launcher(a.provider).binary));
-  const provider = projectProvider(project.id, ai, accounts);
-  const listed = provider ? accountsOn(project.id, ai, here, machine.id, provider) : [];
+  const here = accounts.filter((a) => a.machine_id === machine.id && isAgentProvider(a.provider) && usableIn(a, project) && machine.capabilities.includes(launcher(a.provider).binary));
+  const provider = projectProvider(project, ai, accounts);
+  const listed = provider ? accountsOn(project, ai, here, machine.id, provider) : [];
   const sameCli = provider ? here.filter((a) => a.provider === provider) : here;
   const ordered = [...new Set([...listed, ...sameCli, ...here])];
   const choices = ordered.map((a) => ({ account_id: a.id, label: a.label, provider: a.provider, model: modelFor(ai, a.provider) }));

@@ -10,7 +10,11 @@ import { ControlError, controlContextForRequest } from '../control/context.js';
 
 const idParam = z.object({ id: z.string().min(1).max(64) });
 /** TER-990: the only project the account may run in; null clears it. */
-const exclusiveBody = z.object({ exclusive_project_id: z.string().min(1).max(64).nullable().optional() });
+const exclusiveBody = z.object({
+  exclusive_project_id: z.string().min(1).max(64).nullable().optional(),
+  /** TER-1247: exclusive to an organization instead (behind `organizations`). */
+  exclusive_organization_id: z.string().min(1).max(64).nullable().optional(),
+});
 const usageQuery = z.object({ refresh: z.coerce.boolean().optional() });
 
 const accountBody = z.object({
@@ -37,17 +41,17 @@ export async function aiAccountRoutes(app: FastifyInstance, repos: Repositories)
     const s = scoped(repos, request);
     await s.aiAccount(id);
     const patch = accountBody.omit({ provider: true }).partial().parse(request.body);
-    const { exclusive_project_id } = exclusiveBody.parse(request.body);
+    const { exclusive_project_id, exclusive_organization_id } = exclusiveBody.parse(request.body);
     if (patch.machine_id) {
       await s.machine(patch.machine_id).catch(() => {
         throw badRequest('Machine does not exist');
       });
     }
-    if (exclusive_project_id !== undefined) {
+    if (exclusive_project_id !== undefined || exclusive_organization_id !== undefined) {
       const ctx = { ...controlContextForRequest(repos, request), log: request.log };
-      await setAccountExclusive(ctx, { account_id: id, project_id: exclusive_project_id }, 'web').catch((e: unknown) => {
+      await setAccountExclusive(ctx, { account_id: id, project_id: exclusive_project_id ?? null, organization_id: exclusive_organization_id ?? null }, 'web').catch((e: unknown) => {
         if (!(e instanceof ControlError)) throw e;
-        throw e.code === 'NOT_FOUND' ? notFound(e.localized) : e.code === 'FORBIDDEN' ? forbidden(e.localized) : conflict(e.localized);
+        throw e.code === 'NOT_FOUND' ? notFound(e.localized) : e.code === 'FORBIDDEN' ? forbidden(e.localized) : e.code === 'BAD_REQUEST' ? badRequest(e.localized) : conflict(e.localized);
       });
     }
     forgetAccountUsage(id);

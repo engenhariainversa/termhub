@@ -1,5 +1,5 @@
 import { CAPABILITY_RUN_HEADLESS } from '@termhub/agent-protocol';
-import { usableIn } from '../ai/exclusive.js';
+import { projectRef, usableIn } from '../ai/exclusive.js';
 import { getAccountUsage } from '../ai/index.js';
 import { expiresSoon } from '../ai/login-expiry.js';
 import { loadProjectAi, type ProjectAi } from '../ai/project-accounts.js';
@@ -61,7 +61,7 @@ export interface RouteInput {
 }
 
 export interface RoutingDeps {
-  repos: Pick<Repositories, 'projectSetup' | 'aiAccounts' | 'aiAccountExhaustions' | 'machines' | 'projectMachines'>;
+  repos: Pick<Repositories, 'projectSetup' | 'aiAccounts' | 'aiAccountExhaustions' | 'machines' | 'projectMachines'> & Partial<Pick<Repositories, 'projects'>>;
   agents: { isOnline(machineId: string): boolean; capabilities(machineId: string): string[] | null };
   /** The account's fullest usage window, 0..100; null when unknown (kept in place). */
   usage?: (account: AiAccount, machine: Machine, model: string | null) => Promise<number | null>;
@@ -82,11 +82,12 @@ export async function accountPeak(account: AiAccount, machine: Machine, model: s
 export async function routeRun(deps: RoutingDeps, input: RouteInput): Promise<RouteResult> {
   const now = deps.now?.() ?? new Date();
   const usage = deps.usage ?? accountPeak;
-  const [{ ai, accounts }, links, exhausted] = await Promise.all([
+  const [{ ai, accounts }, links, exhausted, project] = await Promise.all([
     // Owner-scoped: only accounts on the person's own machines, whatever their role.
     loadProjectAi(deps.repos, input.projectId, input.userId),
     deps.repos.projectMachines.listByProject(input.projectId),
     deps.repos.aiAccountExhaustions.activeIds(now),
+    projectRef(deps.repos, input.projectId),
   ]);
   const cwdOf = new Map(links.map((l) => [l.machine_id, l.cwd]));
   const byId = new Map(accounts.map((a) => [a.id, a]));
@@ -111,7 +112,7 @@ export async function routeRun(deps: RoutingDeps, input: RouteInput): Promise<Ro
     if (input.machine && machine && machine.id !== input.machine && machine.name !== input.machine) continue;
     if (input.machine && !machine) continue;
     const skip = (reason: SkipReason) => skipped.push({ account: account.label, machine: machine?.name ?? null, reason });
-    if (!usableIn(account, input.projectId)) {
+    if (!usableIn(account, project)) {
       skip('exclusive');
       continue;
     }

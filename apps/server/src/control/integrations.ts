@@ -5,6 +5,7 @@ import { encryptionAvailable } from '../lib/crypto.js';
 import type { EffectiveRepo } from '../setup/repos.js';
 import { repoSchema, setupInputSchema, type ProjectSetupData } from '../setup/schema.js';
 import { ControlError, type ControlContext } from './context.js';
+import { integrationExclusiveError, integrationUsableIn } from '../orgs/integrations.js';
 import { msg } from '../i18n/index.js';
 
 /** The config keys that may leave the server: who the integration logs in as, and Jira's site (spec D7). */
@@ -110,6 +111,7 @@ export async function setProjectRepo(
 ): Promise<{ project_id: string; repo: RepoBlock; integration: IntegrationOut; updated_at: string | null }> {
   const { project } = await ctx.scoped.project(input.project_id);
   const integration = await ctx.scoped.integration(input.integration_id);
+  if (!integrationUsableIn(integration, project)) throw new ControlError('INTEGRATION_EXCLUSIVE', integrationExclusiveError(integration).localized);
   if (integration.provider !== 'github' || project.owner_id === null || integration.owner_id !== project.owner_id) {
     throw new ControlError(
       'INTEGRATION_NOT_ALLOWED',

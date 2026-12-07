@@ -3,7 +3,7 @@ import { getAccountUsage, type AiAccountUsage } from '../ai/index.js';
 import { peakUtilization, rankCandidates, SWAP_MAX_UTILIZATION } from '../control/account-swap.js';
 import { isLimited, isUnusable, markUnusable, projectChatAccounts } from './host.js';
 import { projectAccountsOn } from '../ai/project-accounts.js';
-import { usableIn } from '../ai/exclusive.js';
+import { projectRef, usableIn } from '../ai/exclusive.js';
 import type { Repositories } from '../db/repositories/index.js';
 import type { AiAccount, Machine } from '../db/repositories/types.js';
 
@@ -28,7 +28,7 @@ async function otherAccounts(repos: Pick<Repositories, 'aiAccounts'>, machine: M
  * `projectId` is for TER-589, which orders a configured project's chat by the project's own priority.
  */
 export async function fallbackCandidates(
-  repos: Pick<Repositories, 'aiAccounts'> & Partial<Pick<Repositories, 'projectSetup' | 'projectMachines'>>,
+  repos: Pick<Repositories, 'aiAccounts'> & Partial<Pick<Repositories, 'projectSetup' | 'projectMachines' | 'projects'>>,
   machine: Machine,
   currentAccountId: string | null,
   tried: ReadonlySet<string>,
@@ -36,12 +36,13 @@ export async function fallbackCandidates(
   model: string | null = null,
 ): Promise<AiAccount[]> {
   // TER-990: an account exclusive to another project (or to any project, for the account-wide chat) never takes over
-  const pool = (await otherAccounts(repos, machine, currentAccountId)).filter((a) => !tried.has(a.id) && usableIn(a, projectId));
+  const project = await projectRef(repos, projectId);
+  const pool = (await otherAccounts(repos, machine, currentAccountId)).filter((a) => !tried.has(a.id) && usableIn(a, project));
   // A project that lists Claude accounts on this machine keeps its chat on them, in its order
   // (TER-589, spec 2026-09-30 project AI accounts §7.1); any other chat ranks by room, as before.
   let priority: string[] | undefined;
   if (projectId !== null && repos.projectSetup && repos.projectMachines) {
-    const { listed } = await projectAccountsOn({ ...repos, projectSetup: repos.projectSetup, projectMachines: repos.projectMachines }, projectId, machine.owner_id, machine.id, 'claude');
+    const { listed } = await projectAccountsOn({ ...repos, projectSetup: repos.projectSetup, projectMachines: repos.projectMachines }, project ?? projectId, machine.owner_id, machine.id, 'claude');
     if (listed.length > 0) priority = listed.map((a) => a.id);
   }
   const usage = new Map<string, AiAccountUsage>();
@@ -111,7 +112,7 @@ export async function pickProjectElsewhere(
  * exhausted accounts).
  */
 export async function pickFallback(
-  repos: Pick<Repositories, 'aiAccounts'> & Partial<Pick<Repositories, 'projectSetup' | 'projectMachines'>>,
+  repos: Pick<Repositories, 'aiAccounts'> & Partial<Pick<Repositories, 'projectSetup' | 'projectMachines' | 'projects'>>,
   input: { machine: Machine; currentAccountId: string | null; tried: Set<string>; projectId: string | null; sessionDir: string | null; sessionId: string | null; model?: string | null },
 ): Promise<FallbackPick | null> {
   const candidates = await fallbackCandidates(repos, input.machine, input.currentAccountId, input.tried, input.projectId, input.model ?? null);
@@ -140,7 +141,7 @@ export async function pickFallback(
  * needed: the failing login was spending nobody's quota.
  */
 export async function pickUsable(
-  repos: Pick<Repositories, 'aiAccounts' | 'machines'> & Partial<Pick<Repositories, 'projectSetup' | 'projectMachines'>>,
+  repos: Pick<Repositories, 'aiAccounts' | 'machines'> & Partial<Pick<Repositories, 'projectSetup' | 'projectMachines' | 'projects'>>,
   input: { userId: string; projectId: string | null; machine: Machine; currentAccountId: string | null; tried: Set<string>; ready: (machine: Machine) => boolean; sessionDir: string | null; sessionId: string | null },
 ): Promise<FallbackPick | null> {
   const [machines, owned] = await Promise.all([repos.machines.list(input.userId), repos.aiAccounts.list(input.userId)]);
@@ -155,9 +156,10 @@ export async function pickUsable(
   }
   if (pool.length === 0) {
     const agents = machines.filter((m) => m.type === 'agent');
+    const project = await projectRef(repos, input.projectId);
     for (const account of owned) {
       const machine = agents.find((m) => m.id === account.machine_id);
-      if (machine && account.provider === 'claude' && usableIn(account, input.projectId)) pool.push({ account, machine });
+      if (machine && account.provider === 'claude' && usableIn(account, project)) pool.push({ account, machine });
     }
     pool.sort((a, b) => Number(b.machine.id === input.machine.id) - Number(a.machine.id === input.machine.id));
   }

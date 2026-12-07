@@ -206,5 +206,13 @@
   "A cota de «{{label}}» vai no máximo até {{max}} por hora, o teto de segurança do termhub.": "The quota for “{{label}}” goes up to {{max}} per hour at most, termhub's safety ceiling.",
   "Informe own_number, others ou os dois": "Give own_number, others or both",
   "O coletor de worktrees está desligado para você (recurso em teste worktree_gc)": "The worktree collector is off for you (worktree_gc feature in test)",
-  "O coletor de worktrees está em teste: só roda com dry_run (recurso worktree_gc_live desligado)": "The worktree collector is in test: it only runs with dry_run (worktree_gc_live feature off)"
+  "O coletor de worktrees está em teste: só roda com dry_run (recurso worktree_gc_live desligado)": "The worktree collector is in test: it only runs with dry_run (worktree_gc_live feature off)",
+  "Conta exclusiva da organização {{organization}}: \"{{account}}\" só roda em projetos dela": "Account exclusive to the organization {{organization}}: \"{{account}}\" runs only in its projects",
+  "Escolha um projeto ou uma organização, não os dois": "Choose a project or an organization, not both",
+  "Isso deixa a conta \"{{account}}\" exclusiva da organização {{organization}}: só os projetos dela poderão usá-la; repita com confirm: true para confirmar": "This makes the account \"{{account}}\" exclusive to the organization {{organization}}: only its projects will be able to use it; repeat with confirm: true to confirm",
+  "Isso libera a conta \"{{account}}\", hoje exclusiva da organização {{organization}}, para qualquer projeto; repita com confirm: true para confirmar": "This frees the account \"{{account}}\", now exclusive to the organization {{organization}}, for any project; repeat with confirm: true to confirm",
+  "Só quem é dono da conta \"{{account}}\" a deixa exclusiva de uma organização": "Only the owner of the account \"{{account}}\" can make it exclusive to an organization",
+  "A integração {{integration}} é de uma organização e só serve para os projetos dela": "The integration {{integration}} belongs to an organization and serves only its projects",
+  "Só quem é dono da integração {{integration}} a deixa exclusiva de uma organização": "Only the owner of the integration {{integration}} can make it exclusive to an organization",
+  "A integração é de uma organização e só serve para os projetos dela": "The integration belongs to an organization and serves only its projects"
 }

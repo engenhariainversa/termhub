@@ -9,13 +9,15 @@ export interface AiAccountInput {
   config_dir?: string | null;
   /** TER-990: the only project the account may run in; null clears it. */
   exclusive_project_id?: string | null;
+  /** TER-1247: the only organization whose projects the account may run in; null clears it. */
+  exclusive_organization_id?: string | null;
 }
 
 /** An expiry date this much later than the known one belongs to a login redone since. */
 const LOGIN_RENEWED_MS = 24 * 60 * 60_000;
 
-/** Every read carries the exclusive project's name: the errors and badges name it (TER-990). */
-const include = { exclusiveProject: { select: { id: true, name: true } } } as const;
+/** Every read carries the exclusive project's (TER-990) and organization's (TER-1247) name: the errors and badges name them. */
+const include = { exclusiveProject: { select: { id: true, name: true } }, exclusiveOrganization: { select: { id: true, name: true } } } as const;
 
 export class AiAccountsRepository {
   constructor(private db: PrismaClient) {}
@@ -48,6 +50,7 @@ export class AiAccountsRepository {
         machineId: patch.machine_id ?? current.machine_id,
         configDir: patch.config_dir === undefined ? current.config_dir : patch.config_dir,
         ...(patch.exclusive_project_id === undefined ? {} : { exclusiveProjectId: patch.exclusive_project_id }),
+        ...(patch.exclusive_organization_id === undefined ? {} : { exclusiveOrganizationId: patch.exclusive_organization_id }),
       },
       include,
     });

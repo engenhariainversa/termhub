@@ -586,6 +586,8 @@ export interface AiAccount {
   config_dir: string | null;
   /** TER-990: the only project this account may run in; null = any project of the owner. */
   exclusive_project: { id: string; name: string } | null;
+  /** TER-1247: the only organization whose projects this account may run in; null = no such limit. Never set together with `exclusive_project`. */
+  exclusive_organization: { id: string; name: string } | null;
   /** TER-1079: when the CLI's login expires, as its own notice told; null = unknown. */
   login_expires_at: string | null;
   /** TER-1212: when the person dismissed the "login expired" banner; null = not dismissed. */
@@ -603,6 +605,7 @@ export function mapAiAccount(a: {
   loginWarningDismissedAt?: Date | null;
   createdAt: Date;
   exclusiveProject?: { id: string; name: string } | null;
+  exclusiveOrganization?: { id: string; name: string } | null;
 }): AiAccount {
   return {
     id: a.id,
@@ -611,6 +614,7 @@ export function mapAiAccount(a: {
     machine_id: a.machineId,
     config_dir: a.configDir,
     exclusive_project: a.exclusiveProject ? { id: a.exclusiveProject.id, name: a.exclusiveProject.name } : null,
+    exclusive_organization: a.exclusiveOrganization ? { id: a.exclusiveOrganization.id, name: a.exclusiveOrganization.name } : null,
     login_expires_at: a.loginExpiresAt?.toISOString() ?? null,
     login_warning_dismissed_at: a.loginWarningDismissedAt?.toISOString() ?? null,
     created_at: a.createdAt.toISOString(),
