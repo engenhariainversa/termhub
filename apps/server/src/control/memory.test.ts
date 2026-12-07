@@ -378,8 +378,8 @@ describe('searchMemory across the person\'s projects (TER-1169)', () => {
     expect(calls.countPersonForProject).toHaveBeenCalledWith('u1', 'p1');
     expect(calls.countProjectNotes).toHaveBeenCalledWith('u1', 'p1');
     expect(calls.itemTextSearch).toHaveBeenCalledWith(expect.objectContaining({ projectId: 'p1', otherProjects: { notes: true, lessons: 'all' } }), 'x', expect.anything());
-    // decisions are read wherever they were recorded, not only where they hold
-    expect(calls.decisionTextSearch).toHaveBeenCalledWith('u1', 'x', expect.anything(), undefined, place(undefined));
+    // decisions are read wherever they were recorded, not only where they hold — but only in p1's organization group (TER-1247)
+    expect(calls.decisionTextSearch).toHaveBeenCalledWith('u1', 'x', expect.anything(), undefined, { ...place(undefined), group: 'p1' });
   });
 
   it('a project with history keeps its own notes and decisions, and reads only verified lessons elsewhere', async () => {
@@ -1031,6 +1031,8 @@ function ctxForAnswer(setup: AnswerSetup = {}) {
   );
   const findManyForOwner = vi.fn(async (ids: string[], ownerId: string) => items.filter((it) => ids.includes(it.id) && it.owner_id === ownerId));
   const repos = {
+    // TER-1247: p-org belongs to an organization, every other project is personal
+    projects: { findById: vi.fn(async (id: string) => ({ id, organization_id: id === 'p-org' ? 'o1' : null })) },
     tabQuestions: { findByIdForUser, setAutoAnswer, setSuggestion },
     users: { chatAutodecide, chatCrossProjectMemory: vi.fn(async () => setup.crossProject ?? true), chatAutoThresholds: vi.fn(async () => ({ high: setup.pinned?.high ?? null, low: setup.pinned?.low ?? null, calibration: null })) },
     chatDecisions: { findManyForUser, similarityTo },
@@ -1256,6 +1258,13 @@ describe('answerTabQuestionTool', () => {
     const r = await callTool(ctx, yes);
     expect(r).toMatchObject({ mode: 'auto', other_project_sources: ['decision:d1'] });
     expect(calls.setAutoAnswer).toHaveBeenCalledTimes(1);
+  });
+
+  it('a decision scoped "user" in a project of another organization only suggests (TER-1247)', async () => {
+    const { ctx, calls } = ctxForAnswer({ decisions: [pastDecision({ id: 'd1', scope: 'user', project_id: 'p-org' })] });
+    const r = await callTool(ctx, yes);
+    expect(r).toMatchObject({ mode: 'suggest', downgraded_because: 'other_project', other_project_sources: ['decision:d1'] });
+    expect(calls.setAutoAnswer).not.toHaveBeenCalled();
   });
 
   it('downgrades with only a doc/note/task source (no_person_precedent); source.question is the item title', async () => {

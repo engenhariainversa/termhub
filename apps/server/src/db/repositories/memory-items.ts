@@ -215,18 +215,30 @@ const NOT_HIDDEN = Prisma.sql`(m.hidden_hash IS NULL OR m.hidden_hash <> ${MARK_
 const VERIFIED = Prisma.sql`(m.verified_at IS NOT NULL AND m.verified_hash = ${MARK_HASH_SQL})`;
 
 /**
+ * TER-1247: a row read from a project `anchor` comes from no project, or from a project of the same
+ * organization group (personal with personal, org A with org A), whatever its scope. Needs the `p` join on
+ * the row's project. No anchor, no limit.
+ */
+const sameGroupSql = (anchor: string | null | undefined): Prisma.Sql =>
+  anchor
+    ? Prisma.sql`(m.project_id IS NULL OR p.organization_id IS NOT DISTINCT FROM (SELECT g.organization_id FROM "projects" g WHERE g.id = ${anchor}))`
+    : Prisma.sql`TRUE`;
+
+/**
  * Which projects a search reads (TER-1169): every one without `projectId`; with it, that project's
  * rows, the notes scoped `user` of any project (they hold everywhere: TER-1014), and what
  * `otherProjects` adds from the owner's other projects.
  */
 function projectSql(filter: MemoryFilter): Prisma.Sql {
-  if (!filter.projectId) return Prisma.sql`TRUE`;
+  // TER-1247: anchored in a project (the search's, or the place's), never a row of another organization group
+  const group = sameGroupSql(filter.projectId ?? filter.place?.projectId);
+  if (!filter.projectId) return group;
   const parts = [Prisma.sql`m.project_id = ${filter.projectId}`, Prisma.sql`(m.kind = 'note' AND ${SCOPE_SQL} = 'user')`];
   const other = filter.otherProjects;
   if (other?.notes) parts.push(Prisma.sql`m.kind = 'note'`);
   if (other?.lessons === 'all') parts.push(Prisma.sql`m.kind = 'lesson'`);
   else if (other?.lessons === 'verified') parts.push(Prisma.sql`(m.kind = 'lesson' AND ${VERIFIED})`);
-  return Prisma.sql`(${Prisma.join(parts, ' OR ')})`;
+  return Prisma.sql`(${Prisma.join(parts, ' OR ')}) AND ${group}`;
 }
 /** TER-1013: only current rows, unless the search asked for every status. */
 const statusFilter = (f: MemoryFilter) => statusSearchSql('m', f);
@@ -582,6 +594,7 @@ export class MemoryItemsRepository {
       FROM "memory_items" m LEFT JOIN "projects" p ON p.id = m.project_id
       WHERE m.owner_id = ${ownerId} AND m.kind = 'note' AND m.chunk_index = 0
         AND (m.project_id = ${projectId} OR ${SCOPE_SQL} = 'user')
+        AND ${sameGroupSql(projectId)}
         AND ${CURRENT_NOTE}
       ORDER BY m.created_at DESC, m.id DESC
       LIMIT ${limit}`;

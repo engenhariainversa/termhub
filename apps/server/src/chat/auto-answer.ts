@@ -17,6 +17,7 @@ import { labelKey, mapAnswer, mapNoteAnswer, sameAnswer, suggestionRef } from '.
 import { failureLabel } from './service.js';
 import { answerTabQuestion, codeOf, isQuestionRow } from './tab-question-answer.js';
 import { checkChoiceAnswer, type ChoiceAnswer, type ChoicePayload } from './tab-question-payload.js';
+import { sameOrgGroup } from '../orgs/memory.js';
 import { publishTabQuestions, type TabQuestionEventType } from './tab-questions.js';
 
 type Log = Pick<FastifyBaseLogger, 'info' | 'warn'>;
@@ -229,6 +230,8 @@ export async function maybeScheduleRepeat(repos: Repositories, row: TabQuestion,
   // TER-1014: a precedent that expired or does not hold on this card's project/conversation is none.
   const place = { projectId: row.project_id, conversationId: row.conversation_id };
   if ([...decisions, ...notes].some((p) => !holdsAt(p, place, now))) return null;
+  // TER-1247: never a precedent from a project of another organization group
+  if (!(await sameOrgGroup(repos, row.project_id, [...decisions, ...notes]))) return null;
   const backed = payload.questions.every((item, i) => {
     const ref = refs[i]!;
     const a = answer.answers[i]!;
@@ -340,7 +343,7 @@ export async function sendDueAutoAnswers(repos: Repositories, log: Log, deps: { 
       if (precedents.some((d) => d.superseded_at) || noteRows.some((n) => n.superseded_at)) throw new HttpError(409, 'A decisão usada foi substituída', 'PRECEDENT_SUPERSEDED');
       // TER-1014: a precedent that expired during the countdown (or never held here) sends nothing.
       const place = { projectId: claimed.project_id, conversationId: claimed.conversation_id };
-      if ([...precedents, ...noteRows].some((p) => !holdsAt(p, place, now))) {
+      if ([...precedents, ...noteRows].some((p) => !holdsAt(p, place, now)) || !(await sameOrgGroup(repos, claimed.project_id, [...precedents, ...noteRows]))) {
         throw new HttpError(409, 'A decisão usada expirou ou não vale aqui', 'PRECEDENT_EXPIRED');
       }
       const stopped = deps.woken ? await deps.woken.before(claimed, auto) : null;
