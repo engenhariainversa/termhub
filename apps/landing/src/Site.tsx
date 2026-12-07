@@ -7,7 +7,7 @@ import { DICT, HTML_LANG, LANG_KEY, LANG_NAMES, LANGS, LangContext, OG_LOCALE, d
 /**
  * What every page of termhub.dev shares: the language switch, analytics and
  * the cookie banner (`Site`), plus the header and footer chrome. The home
- * page and the adjacent ones (/brand/, /security/, /excluir-conta/, /termos/, /privacidade/) are separate
+ * page and the adjacent ones (/brand/, /security/, /enterprise/, /excluir-conta/, /termos/, /privacidade/) are separate
  * Vite entries, so each mounts its own tree inside a `Site`.
  */
 
@@ -82,6 +82,7 @@ export function SiteFooter() {
         <span>{LEGAL_ENTITY}</span>
         <a href={REPO_URL} className="hover-tint tap px-1.5 py-0.5 hover:text-frost">GitHub</a>
         <a href={`${REPO_URL}/blob/main/README.md`} className="hover-tint tap px-1.5 py-0.5 hover:text-frost">{t.footer.docs}</a>
+        <a href="/enterprise/" className="hover-tint tap px-1.5 py-0.5 hover:text-frost">{t.footer.enterprise}</a>
         <a href="/security/" className="hover-tint tap px-1.5 py-0.5 hover:text-frost">{t.footer.security}</a>
         <a href="/brand/" className="hover-tint tap px-1.5 py-0.5 hover:text-frost">{t.footer.brand}</a>
         <a href="/termos/" className="hover-tint tap px-1.5 py-0.5 hover:text-frost">{t.footer.terms}</a>

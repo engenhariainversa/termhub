@@ -56,5 +56,9 @@
   "A partir dessa data, vamos pedir que você leia e aceite a nova versão no seu próximo acesso. Se preferir, já pode aceitar antes pelo termhub.": "A partir de esa fecha, te pediremos que leas y aceptes la nueva versión en tu próximo acceso. Si lo prefieres, ya puedes aceptarla antes en termhub.",
   "Ler a nova versão": "Leer la nueva versión",
   "{{name}} adicionou você à organização {{org}} como {{role}}.": "{{name}} te agregó a la organización {{org}} como {{role}}.",
-  "{{name}} adicionou você à organização {{org}} no termhub": "{{name}} te agregó a la organización {{org}} en termhub"
+  "{{name}} adicionou você à organização {{org}} no termhub": "{{name}} te agregó a la organización {{org}} en termhub",
+  "Novo contato do termhub para empresas: {{company}}": "Nuevo contacto de termhub para empresas: {{company}}",
+  "{{name}} ({{email}}) escreveu pela página termhub.dev/enterprise.": "{{name}} ({{email}}) escribió desde la página termhub.dev/enterprise.",
+  "Empresa: {{company}} · Tamanho do time: {{size}} · Idioma: {{lang}}": "Empresa: {{company}} · Tamaño del equipo: {{size}} · Idioma: {{lang}}",
+  "Responda este e-mail para falar com {{name}}. O pedido fica gravado no servidor.": "Responde este correo para hablar con {{name}}. La solicitud queda guardada en el servidor."
 }

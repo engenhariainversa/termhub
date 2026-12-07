@@ -19,6 +19,7 @@ import { ProjectSetupRepository } from './project-setup.js';
 import { TicketsRepository } from './tickets.js';
 import { AiAccountsRepository } from './ai-accounts.js';
 import { WaitlistRepository } from './waitlist.js';
+import { ContactRequestsRepository } from './contact-requests.js';
 import { RolesRepository } from './roles.js';
 import { MachineHooksRepository } from './machine-hooks.js';
 import { UploadsRepository } from './uploads.js';
@@ -97,6 +98,7 @@ export interface Repositories {
   aiAccounts: AiAccountsRepository;
   machineHooks: MachineHooksRepository;
   waitlist: WaitlistRepository;
+  contactRequests: ContactRequestsRepository;
   roles: RolesRepository;
   uploads: UploadsRepository;
   apiTokens: ApiTokensRepository;
@@ -179,6 +181,7 @@ export function createRepositories(db: PrismaClient): Repositories {
     aiAccounts: new AiAccountsRepository(db),
     machineHooks: new MachineHooksRepository(db),
     waitlist: new WaitlistRepository(db),
+    contactRequests: new ContactRequestsRepository(db),
     roles: new RolesRepository(db),
     uploads: new UploadsRepository(db),
     apiTokens: new ApiTokensRepository(db),
@@ -242,6 +245,7 @@ export type { Integration, IntegrationProvider } from './integrations.js';
 export type { ProjectSetup } from './project-setup.js';
 export type { DiscoveredCheckoutInput } from './project-repositories.js';
 export type { WaitlistEntry } from './waitlist.js';
+export type { ContactRequest } from './contact-requests.js';
 export type { Role, PermissionGrant } from './roles.js';
 export type { Upload } from './uploads.js';
 export type { FeatureFlagRow, FeatureFlagOverride } from './feature-flags.js';

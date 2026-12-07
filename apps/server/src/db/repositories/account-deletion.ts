@@ -109,6 +109,7 @@ export class AccountDeletionRepository {
         await tx.loginCode.deleteMany({ where: { email } });
         await tx.loginAttempt.deleteMany({ where: { key: `email:${email}` } });
         await tx.waitlistEntry.deleteMany({ where: { email } });
+        await tx.contactRequest.deleteMany({ where: { email } });
         await tx.accountDeletionLink.deleteMany({ where: { email } });
         // The rest cascades from the user row: sessions, API tokens, chat (conversations, messages,
         // actions, attachments, live runs, grants), memory, decisions, groups, devices, notifications, daily automation summaries,

@@ -56,5 +56,9 @@
   "Se não foi você que pediu, troque sua senha e confira os aparelhos e tokens da conta.": "If it was not you who asked, change your password and check the account's devices and tokens.",
   "Baixar meus dados": "Download my data",
   "{{name}} adicionou você à organização {{org}} como {{role}}.": "{{name}} added you to the organization {{org}} as {{role}}.",
-  "{{name}} adicionou você à organização {{org}} no termhub": "{{name}} added you to the organization {{org}} on termhub"
+  "{{name}} adicionou você à organização {{org}} no termhub": "{{name}} added you to the organization {{org}} on termhub",
+  "Novo contato do termhub para empresas: {{company}}": "New termhub for teams contact: {{company}}",
+  "{{name}} ({{email}}) escreveu pela página termhub.dev/enterprise.": "{{name}} ({{email}}) wrote through the termhub.dev/enterprise page.",
+  "Empresa: {{company}} · Tamanho do time: {{size}} · Idioma: {{lang}}": "Company: {{company}} · Team size: {{size}} · Language: {{lang}}",
+  "Responda este e-mail para falar com {{name}}. O pedido fica gravado no servidor.": "Reply to this e-mail to talk to {{name}}. The request is stored on the server."
 }

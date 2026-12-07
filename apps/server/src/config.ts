@@ -141,6 +141,8 @@ const envSchema = z.object({
   SMTP_PROXY: z.string().url().optional(),
   EMAIL_DEV_CONSOLE: z.enum(['true', 'false']).default('false'),
   EMAIL_FROM: z.string().default('termhub <termhub@localhost>'),
+  /** Where the landing's /enterprise contact form is e-mailed (TER-1268), comma-separated. Unset = the instance's first admin. */
+  CONTACT_EMAIL_TO: z.string().optional(),
   LOGIN_CODE_TTL_MINUTES: z.coerce.number().int().positive().default(10),
 
   /** Minutes a Claude tab may wait on its own background work with no hook event before the monitor reads it as done (TER-1053); 0 = never. */
@@ -309,6 +311,7 @@ export const config = {
       : null,
     devConsole: env.EMAIL_DEV_CONSOLE === 'true',
     from: env.EMAIL_FROM,
+    contactTo: (env.CONTACT_EMAIL_TO ?? '').split(',').map((e) => e.trim()).filter(Boolean),
   },
   seedLocalMachine: env.SEED_LOCAL_MACHINE === 'true',
   encryptionKey: env.ENCRYPTION_KEY ?? null,
