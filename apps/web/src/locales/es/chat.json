@@ -707,5 +707,7 @@
   "{{who}} teve a assinatura recusada; a conta \"{{to}}\" assumiu esta resposta e o chat segue nela.": "{{who}} tuvo la suscripción rechazada; la cuenta \"{{to}}\" tomó esta respuesta y el chat sigue en ella.",
   "{{who}} não está logada; a conta \"{{to}}\" assumiu esta resposta e o chat segue nela.": "{{who}} no tiene la sesión iniciada; la cuenta \"{{to}}\" tomó esta respuesta y el chat sigue en ella.",
   "Conta do Claude do chat (em qualquer máquina sua)": "Cuenta de Claude del chat (en cualquiera de tus máquinas)",
-  "Ou só a máquina, com o login padrão dela": "O solo la máquina, con su inicio de sesión predeterminado"
+  "Ou só a máquina, com o login padrão dela": "O solo la máquina, con su inicio de sesión predeterminado",
+  "Hoje": "Hoy",
+  "Ontem": "Ayer"
 }

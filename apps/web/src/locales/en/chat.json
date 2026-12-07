@@ -707,5 +707,7 @@
   "{{who}} teve a assinatura recusada; a conta \"{{to}}\" assumiu esta resposta e o chat segue nela.": "{{who}} had its subscription refused; the account \"{{to}}\" took over this answer and the chat stays on it.",
   "{{who}} não está logada; a conta \"{{to}}\" assumiu esta resposta e o chat segue nela.": "{{who}} is not signed in; the account \"{{to}}\" took over this answer and the chat stays on it.",
   "Conta do Claude do chat (em qualquer máquina sua)": "The chat's Claude account (on any of your machines)",
-  "Ou só a máquina, com o login padrão dela": "Or just the machine, with its default login"
+  "Ou só a máquina, com o login padrão dela": "Or just the machine, with its default login",
+  "Hoje": "Today",
+  "Ontem": "Yesterday"
 }

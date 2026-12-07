@@ -14,6 +14,8 @@ import { ChatSubagents } from './ChatSubagents';
 import { ChatThread } from './ChatThread';
 import { ChatWatches } from './ChatWatches';
 import { ChatTurn } from './ChatTurn';
+import { ChatDayLine } from './ChatDayLine';
+import { dayKey, dayStarts } from '../../lib/chat-day';
 import { TabQuestionCard } from './TabQuestionCard';
 import { TabSuggestionCard } from './TabSuggestionCard';
 import { TabLimitCard } from './TabLimitCard';
@@ -27,7 +29,7 @@ import { useChatLive } from '../../lib/chat-live';
 import { droppedRows, mergeMessage, mergeThread } from '../../lib/chat-merge';
 import { replyTargetOf, replyTargetOfAction, replyTargetOfQuestion, type ReplyTarget } from '../../lib/chat-reply';
 import { sameLimit } from '../../lib/chat-notice';
-import { chatTimeline, groupPendingActions, groupSettledActions, groupSettledQuestions } from '../../lib/chat-timeline';
+import { chatTimeline, groupPendingActions, groupSettledActions, groupSettledQuestions, type ChatEntry } from '../../lib/chat-timeline';
 import { ChatQuestionTrail } from './ChatQuestionTrail';
 import { activeGrantsLabel } from './grant-list-text';
 import { isGrantActive } from './grant-time';
@@ -1136,6 +1138,56 @@ export function ChatPanel({ projectId }: { projectId: string | null }) {
 
   const activeGrantCount = grants.filter((g) => isGrantActive(g)).length + projectGrants.filter((g) => isGrantActive(g)).length + standingGrants.length;
 
+  /** One entry of the thread: a message, a card or a fold of cards. */
+  const renderEntry = (entry: ChatEntry) => {
+    if (entry.kind === 'action_group') {
+      return <ChatActionGroup key={`g:${entry.actions[0]!.id}`} actions={entry.actions} deciding={batchDeciding} onDecide={onDecideBatch} onShowSeparately={onShowSeparately} />;
+    }
+    if (entry.kind === 'tab_limit') {
+      const l = entry.limit;
+      return <TabLimitCard key={`l:${l.id}`} limit={l} busy={busyLimitId === l.id} error={limitErrors[l.id]} onAnswer={onAnswerLimit} />;
+    }
+    if (entry.kind === 'tab_suggestion') {
+      const s = entry.suggestion;
+      return <TabSuggestionRow key={`s:${s.id}`} suggestion={s} busy={busySuggestionId === s.id} error={suggestionErrors[s.id]} onSend={sendSuggestion} onDismiss={dismissSuggestion} />;
+    }
+    if (entry.kind === 'tab_question') return renderQuestion(entry.question);
+    if (entry.kind === 'question_trail') return <ChatQuestionTrail key={`q:${entry.questions[0]!.id}`} questions={entry.questions} renderQuestion={renderQuestion} />;
+    if (entry.kind === 'action_trail') return <ChatActionTrail key={`t:${entry.actions[0]!.id}`} actions={entry.actions} renderAction={renderAction} initiallyOpen={entry.actions.some((a) => queuedNotes[a.id] !== undefined)} />;
+    if (entry.kind === 'action') return renderAction(entry.action);
+    const m = entry.message;
+    const row = fold.get(m.id);
+    // TER-1144: an answer stopped on the same limit as the answer before it says so in short
+    const limitRepeat = m.error_code === 'USAGE_LIMIT' && sameLimit(m.notice, previousAnswer(m.id)?.notice) && previousAnswer(m.id)?.error_code === 'USAGE_LIMIT';
+    const streaming = row?.text || undefined;
+    // An assistant row with no text and no error is either an answer still being written or a
+    // leftover from a run that died with the process. It counts as live when this page knows
+    // its run has started (`row.started`) or, while a send is in flight, when it is the newest
+    // row; any other empty row is a failed one.
+    const empty = m.role === 'assistant' && !m.text && !streaming && !m.error_code;
+    // Started rows show "pensando…" wherever they are: with queued or injected turns several
+    // answers can be pending at once (spec 2026-09-26 concierge always free).
+    const waiting = empty && (row?.started === true || (sending && m.id === lastMessageId));
+    return (
+      <ChatTurn
+        key={m.id}
+        message={m}
+        streaming={streaming}
+        tools={row?.tools}
+        waiting={waiting}
+        failed={Boolean(m.error_code) || (empty && !waiting)}
+        onOpenReply={openReply}
+        onReply={startReply}
+        highlighted={highlightId === m.id}
+        projectId={projectId}
+        limitRepeat={limitRepeat}
+      />
+    );
+  };
+
+  /** Where a day begins in the thread (TER-1267), by index into `entries`. */
+  const dayStartIdx = useMemo(() => dayStarts(entries.map((e) => e.at)), [entries]);
+
   return (
     // Height and overflow belong to ChatLayout; this page owns the reading column: centred, capped
     // at a comfortable measure and padded so a long answer survives a phone. The bottom safe area
@@ -1239,50 +1291,10 @@ export function ChatPanel({ projectId }: { projectId: string | null }) {
           ) : undefined
         }
       >
-        {entries.map((entry) => {
-          if (entry.kind === 'action_group') {
-            return <ChatActionGroup key={`g:${entry.actions[0]!.id}`} actions={entry.actions} deciding={batchDeciding} onDecide={onDecideBatch} onShowSeparately={onShowSeparately} />;
-          }
-          if (entry.kind === 'tab_limit') {
-            const l = entry.limit;
-            return <TabLimitCard key={`l:${l.id}`} limit={l} busy={busyLimitId === l.id} error={limitErrors[l.id]} onAnswer={onAnswerLimit} />;
-          }
-          if (entry.kind === 'tab_suggestion') {
-            const s = entry.suggestion;
-            return <TabSuggestionRow key={`s:${s.id}`} suggestion={s} busy={busySuggestionId === s.id} error={suggestionErrors[s.id]} onSend={sendSuggestion} onDismiss={dismissSuggestion} />;
-          }
-          if (entry.kind === 'tab_question') return renderQuestion(entry.question);
-          if (entry.kind === 'question_trail') return <ChatQuestionTrail key={`q:${entry.questions[0]!.id}`} questions={entry.questions} renderQuestion={renderQuestion} />;
-          if (entry.kind === 'action_trail') return <ChatActionTrail key={`t:${entry.actions[0]!.id}`} actions={entry.actions} renderAction={renderAction} initiallyOpen={entry.actions.some((a) => queuedNotes[a.id] !== undefined)} />;
-          if (entry.kind === 'action') return renderAction(entry.action);
-          const m = entry.message;
-          const row = fold.get(m.id);
-          // TER-1144: an answer stopped on the same limit as the answer before it says so in short
-          const limitRepeat = m.error_code === 'USAGE_LIMIT' && sameLimit(m.notice, previousAnswer(m.id)?.notice) && previousAnswer(m.id)?.error_code === 'USAGE_LIMIT';
-          const streaming = row?.text || undefined;
-          // An assistant row with no text and no error is either an answer still being written or a
-          // leftover from a run that died with the process. It counts as live when this page knows
-          // its run has started (`row.started`) or, while a send is in flight, when it is the newest
-          // row; any other empty row is a failed one.
-          const empty = m.role === 'assistant' && !m.text && !streaming && !m.error_code;
-          // Started rows show "pensando…" wherever they are: with queued or injected turns several
-          // answers can be pending at once (spec 2026-09-26 concierge always free).
-          const waiting = empty && (row?.started === true || (sending && m.id === lastMessageId));
-          return (
-            <ChatTurn
-              key={m.id}
-              message={m}
-              streaming={streaming}
-              tools={row?.tools}
-              waiting={waiting}
-              failed={Boolean(m.error_code) || (empty && !waiting)}
-              onOpenReply={openReply}
-              onReply={startReply}
-              highlighted={highlightId === m.id}
-              projectId={projectId}
-              limitRepeat={limitRepeat}
-            />
-          );
+        {entries.flatMap((entry, index) => {
+          const node = renderEntry(entry);
+          // TER-1267: the day's line above the first entry of each day.
+          return dayStartIdx.has(index) ? [<ChatDayLine key={`d:${dayKey(entry.at)}`} at={entry.at} />, node] : [node];
         })}
       </ChatThread>
       {/* What waits on the person, however far up it sits (TER-477): hidden while nothing does. */}

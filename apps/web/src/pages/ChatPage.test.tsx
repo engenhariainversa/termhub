@@ -610,7 +610,10 @@ it('puts a card between the two messages it was proposed between', async () => {
   await screen.findByRole('button', { name: /autorizar/i });
 
   const thread = screen.getByRole('list', { name: 'Conversa' });
-  const items = Array.from(thread.children).map((li) => li.textContent ?? '');
+  // The day's line (TER-1267) heads the thread, above the first turn; the turns are the rest.
+  const [day, ...rest] = Array.from(thread.children);
+  expect(day!.getAttribute('role')).toBe('separator');
+  const items = rest.map((li) => li.textContent ?? '');
   expect(items).toHaveLength(3);
   expect(items[0]).toContain('roda o teste');
   expect(items[1]).toContain('digitar `npm test`');
