@@ -6,7 +6,7 @@ import type { FeatureFlagKey } from './types';
  * heading each sits under (spec 2026-09-23 app chrome §4). `resource: null` is a section every
  * signed-in user sees; Perfil is one, so `/settings` always has somewhere to land.
  */
-export type SettingsSection = 'profile' | 'city' | 'account-security' | 'integrations' | 'api-tokens' | 'devices' | 'notifications' | 'whatsapp' | 'chat-grants' | 'ai' | 'hardware' | 'users' | 'waitlist' | 'roles' | 'permissions' | 'uploads' | 'security' | 'feature-flags';
+export type SettingsSection = 'profile' | 'city' | 'account-security' | 'integrations' | 'api-tokens' | 'devices' | 'notifications' | 'whatsapp' | 'chat-grants' | 'ai' | 'hardware' | 'users' | 'waitlist' | 'roles' | 'permissions' | 'uploads' | 'security' | 'feature-flags' | 'organizations';
 export type SettingsGroupId = 'account' | 'admin';
 
 export interface SettingsSectionInfo {
@@ -33,6 +33,8 @@ export const SETTINGS_SECTIONS: SettingsSectionInfo[] = [
   { key: 'whatsapp', label: tk('WhatsApp'), resource: 'integrations', group: 'account', flag: 'whatsapp' },
   { key: 'chat-grants', label: tk('Permissões do chat'), resource: 'chat', group: 'account' },
   { key: 'ai', label: tk('Contas de IA'), resource: 'ai_accounts', group: 'account' },
+  // TER-1247: every signed-in person (a collaborator has no grant); the server gates by membership
+  { key: 'organizations', label: tk('Organizações'), resource: null, group: 'account', flag: 'organizations' },
   { key: 'hardware', label: tk('Hardware'), resource: 'hardware', group: 'account' },
   { key: 'users', label: tk('Usuários'), resource: 'users', group: 'admin' },
   { key: 'waitlist', label: tk('Waitlist'), resource: 'waitlist', group: 'admin' },

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { api, ApiError } from '../lib/api';
 import { useData } from '../lib/data';
+import { useAuth } from '../lib/auth';
+import { useFeatureFlag } from '../lib/feature-flags';
 import { STATUS_DOT, STATUS_LABEL } from '../lib/machine-status';
 import { KeyRound } from 'lucide-react';
 import { saveAiLoginWarnDays, useAiLoginStatus } from '../lib/ai-login-status';
@@ -82,10 +84,11 @@ function WindowBar({ w, now }: { w: AiUsageWindow; now: number }) {
 }
 
 /** TER-990: the account runs only in this project. */
-export function ExclusiveBadge({ name }: { name: string }) {
+export function ExclusiveBadge({ name, organization = false }: { name: string; organization?: boolean }) {
   const { t } = useTranslation();
+  const title = organization ? t('Só roda nos projetos da organização {{organization}}', { organization: name }) : t('Só roda no projeto {{project}}; nenhum outro projeto pode usá-la', { project: name });
   return (
-    <span className="shrink-0 truncate rounded bg-warn/15 px-1.5 py-0.5 text-[10px] font-medium text-warn" title={t('Só roda no projeto {{project}}; nenhum outro projeto pode usá-la', { project: name })}>
+    <span className="shrink-0 truncate rounded bg-warn/15 px-1.5 py-0.5 text-[10px] font-medium text-warn" title={title}>
       {t('Exclusiva: {{project}}', { project: name })}
     </span>
   );
@@ -126,6 +129,7 @@ function AccountCard({
         <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${PROVIDER_STYLE[account.provider]}`}>{AI_PROVIDER_LABEL[account.provider]}</span>
         <span className="truncate font-medium">{account.label}</span>
         {account.exclusive_project && <ExclusiveBadge name={account.exclusive_project.name} />}
+        {account.exclusive_organization && <ExclusiveBadge name={account.exclusive_organization.name} organization />}
         {usage?.plan && <span className="rounded bg-bg-4 px-1.5 text-[10px] uppercase tracking-wide text-fg-muted">{usage.plan}</span>}
         {loginRequired && <span className="shrink-0 rounded bg-danger/15 px-1.5 py-0.5 text-[10px] font-medium text-danger">{t('Login necessário')}</span>}
         {expiresIn !== null && <span className="shrink-0 rounded bg-warn/15 px-1.5 py-0.5 text-[10px] font-medium text-warn">{t('Expira em {{count}} dias', { count: expiresIn })}</span>}
@@ -233,8 +237,11 @@ function AccountForm({
   // another one kept in its own config dir.
   const [custom, setCustom] = useState(!!account?.config_dir);
   const [configDir, setConfigDir] = useState(account?.config_dir ?? '');
-  // TER-990: the only project the account may run in ('' = any project)
-  const [exclusive, setExclusive] = useState(account?.exclusive_project?.id ?? '');
+  // TER-990: the only project the account may run in ('' = any project); TER-1247: or `o:<id>`, the only
+  // organization whose projects may use it (offered with the flag on, for the organizations the person admins)
+  const { user } = useAuth();
+  const adminOf = useFeatureFlag('organizations') ? (user?.organizations ?? []).filter((o) => o.role === 'admin') : [];
+  const [exclusive, setExclusive] = useState(account?.exclusive_organization ? `o:${account.exclusive_organization.id}` : (account?.exclusive_project?.id ?? ''));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -244,11 +251,12 @@ function AccountForm({
     setError(null);
     try {
       const input = { label: label || AI_PROVIDER_LABEL[provider], machine_id: machineId, config_dir: custom ? configDir.trim() : null };
-      const exclusiveId = exclusive || null;
-      const changed = exclusiveId !== (account?.exclusive_project?.id ?? null);
-      let r = account ? await api.aiAccounts.update(account.id, { ...input, ...(changed ? { exclusive_project_id: exclusiveId } : {}) }) : await api.aiAccounts.create({ provider, ...input });
+      const was = account?.exclusive_organization ? `o:${account.exclusive_organization.id}` : (account?.exclusive_project?.id ?? '');
+      const exclusivity = exclusive.startsWith('o:') ? { exclusive_organization_id: exclusive.slice(2) } : { exclusive_project_id: exclusive || null };
+      const changed = exclusive !== was;
+      let r = account ? await api.aiAccounts.update(account.id, { ...input, ...(changed ? exclusivity : {}) }) : await api.aiAccounts.create({ provider, ...input });
       // an account is created free; its exclusivity is a change of its own (audited as one)
-      if (!account && exclusiveId) r = await api.aiAccounts.update(r.account.id, { exclusive_project_id: exclusiveId });
+      if (!account && exclusive) r = await api.aiAccounts.update(r.account.id, exclusivity);
       onSaved(r.account);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('Erro ao salvar'));
@@ -315,7 +323,7 @@ function AccountForm({
         </fieldset>
         <div>
           <label className="label" htmlFor="ai-account-exclusive">
-            {t('Exclusiva de um projeto')}
+            {adminOf.length > 0 || account?.exclusive_organization ? t('Exclusiva de um projeto ou organização') : t('Exclusiva de um projeto')}
           </label>
           <Combobox
             id="ai-account-exclusive"
@@ -324,6 +332,10 @@ function AccountForm({
             options={[
               { value: '', label: t('Não: qualquer projeto pode usar') },
               ...(account?.exclusive_project && !projects.some((p) => p.id === account.exclusive_project!.id) ? [{ value: account.exclusive_project.id, label: account.exclusive_project.name }] : []),
+              ...(account?.exclusive_organization && !adminOf.some((o) => o.id === account.exclusive_organization!.id)
+                ? [{ value: `o:${account.exclusive_organization.id}`, label: t('Organização: {{organization}}', { organization: account.exclusive_organization.name }) }]
+                : []),
+              ...adminOf.map((o) => ({ value: `o:${o.id}`, label: t('Organização: {{organization}}', { organization: o.name }) })),
               ...projects.map((p) => ({ value: p.id, label: p.name })),
             ]}
           />

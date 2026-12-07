@@ -3,6 +3,9 @@ import type { MachineStatus } from '../lib/data';
 import type { DashboardItem } from '../lib/types';
 import { formatDate } from '../lib/format';
 import { i18n, useTranslation } from '../i18n';
+import { useAuth } from '../lib/auth';
+import { useFeatureFlag } from '../lib/feature-flags';
+import { groupByOrganization } from '../lib/org-groups';
 
 function relative(iso: string | null): string {
   if (!iso) return i18n.t('nunca');
@@ -74,12 +77,34 @@ function ProjectCard({ item: { project: p, machines, doing, open_tasks }, status
 }
 
 /** Home: the active projects, one card each, newest terminal activity first (the API's order). */
-export function ProjectCards({ items, statuses }: { items: DashboardItem[]; statuses: Record<string, MachineStatus> }) {
+function CardGrid({ items, statuses }: { items: DashboardItem[]; statuses: Record<string, MachineStatus> }) {
   return (
     <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
       {items.map((i) => (
         <ProjectCard key={i.project.id} item={i} statuses={statuses} />
       ))}
     </ul>
+  );
+}
+
+/**
+ * The project cards; for a person in an organization (TER-1247, flag `organizations`), grouped: the personal
+ * projects first, then each organization by name. Unchanged for everyone else.
+ */
+export function ProjectCards({ items, statuses }: { items: DashboardItem[]; statuses: Record<string, MachineStatus> }) {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const memberships = useFeatureFlag('organizations') ? (user?.organizations ?? []) : [];
+  const groups = groupByOrganization(items, (i) => i.project.organization_id, memberships);
+  if (memberships.length === 0) return <CardGrid items={items} statuses={statuses} />;
+  return (
+    <div className="space-y-5">
+      {groups.map((g) => (
+        <section key={g.organization_id ?? 'personal'} aria-label={g.organization_id === null ? t('Projetos pessoais') : (g.name ?? t('Outra organização'))} className="space-y-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-dim">{g.organization_id === null ? t('Projetos pessoais') : (g.name ?? t('Outra organização'))}</h3>
+          <CardGrid items={g.items} statuses={statuses} />
+        </section>
+      ))}
+    </div>
   );
 }

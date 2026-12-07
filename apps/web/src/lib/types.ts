@@ -52,6 +52,37 @@ export interface OrgMembership {
   role: OrgRole;
 }
 
+/** TER-1247: an organization as `/api/orgs` returns it. */
+export interface Organization {
+  id: string;
+  name: string;
+  domains: string[];
+  created_by: string | null;
+  created_at: string;
+}
+export interface OrgMember {
+  user_id: string;
+  email: string;
+  name: string;
+  role: OrgRole;
+  created_at: string;
+  /** set while the person has not signed in yet */
+  invited_at: string | null;
+  last_login_at: string | null;
+}
+export interface OrgProject {
+  id: string;
+  name: string;
+  key: string;
+  owner_id: string | null;
+  support_enabled: boolean;
+}
+export interface OrgMemberAdded {
+  member: { user_id: string; email: string; name: string; role: OrgRole };
+  new_account: boolean;
+  mail: { sent: boolean; error?: string };
+}
+
 /** Feature flags the server knows (apps/server/src/features/flags.ts, docs/feature-flags.md). */
 export type FeatureFlagKey = 'subscriptions' | 'chat_open_permissions' | 'tab_gc' | 'tab_gc_live' | 'sequential_epics' | 'runs_api' | 'whatsapp' | 'worktree_gc' | 'worktree_gc_live' | 'organizations';
 
@@ -246,6 +277,8 @@ export interface Project {
   id: string;
   /** null = orphan (visible only to admins viewing "all") */
   owner_id: string | null;
+  /** TER-1247: the organization the project belongs to; null = personal */
+  organization_id?: string | null;
   /** short key: URLs and card numbers (TERMHUB-42); unique, never changes */
   key: string;
   next_task_number: number;
@@ -589,6 +622,8 @@ export interface Integration {
   name: string;
   config: Record<string, unknown>;
   owner_id: string | null;
+  /** TER-1247: serves only this organization's projects; null = any of the owner's projects */
+  organization_id?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -1252,6 +1287,8 @@ export interface AiAccount {
   config_dir: string | null;
   /** TER-990: the only project this account may run in; null = any project */
   exclusive_project?: { id: string; name: string } | null;
+  /** TER-1247: runs only in this organization's projects (never together with exclusive_project) */
+  exclusive_organization?: { id: string; name: string } | null;
   created_at: string;
 }
 

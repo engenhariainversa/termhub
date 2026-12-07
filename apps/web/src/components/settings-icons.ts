@@ -1,4 +1,4 @@
-import { Bell, Bot, ClipboardList, Cpu, FlaskConical, Folder, KeyRound, ScrollText, ListChecks, LockKeyhole, Map as MapIcon, MessageCircle, Plug, Shield, ShieldCheck, Smartphone, User as UserIcon, Users, type LucideIcon } from 'lucide-react';
+import { Bell, Bot, Building2, ClipboardList, Cpu, FlaskConical, Folder, KeyRound, ScrollText, ListChecks, LockKeyhole, Map as MapIcon, MessageCircle, Plug, Shield, ShieldCheck, Smartphone, User as UserIcon, Users, type LucideIcon } from 'lucide-react';
 import type { SettingsSection } from '../lib/settings-sections';
 
 /** Each settings section's line icon (spec 2026-09-23 app chrome §2), for the settings sidebar and the rail. */
@@ -13,6 +13,7 @@ export const SETTINGS_ICONS: Record<SettingsSection, LucideIcon> = {
   whatsapp: MessageCircle,
   'chat-grants': ShieldCheck,
   ai: Bot,
+  organizations: Building2,
   hardware: Cpu,
   users: Users,
   waitlist: ClipboardList,
