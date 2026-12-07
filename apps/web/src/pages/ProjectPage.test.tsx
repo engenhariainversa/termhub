@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useEffect } from 'react';
-import { MemoryRouter, Route, Routes, useSearchParams } from 'react-router-dom';
+import { Link, MemoryRouter, Route, Routes, useSearchParams } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Machine, Project, User } from '../lib/types';
 
@@ -331,5 +331,26 @@ describe('ProjectPage with a project the list does not have yet', () => {
     await act(async () => {});
     expect(await screen.findByText('Projeto não encontrado.')).toBeTruthy();
     expect(refresh).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ProjectPage browser tab title', () => {
+  it('shows the open project, follows a switch without reloading, and goes back to "termhub" on leaving', () => {
+    const a = project();
+    const b = project({ id: 'p2', key: 'OUT', name: 'Opa Pingou' });
+    dataState.current = { ...dataState.current, projects: [a, b] };
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/projects/p1']}>
+        <Link to="/projects/p2">ir para p2</Link>
+        <Routes>
+          <Route path="/projects/:id" element={<ProjectPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(document.title).toBe('termhub - meu-projeto');
+    fireEvent.click(screen.getByText('ir para p2'));
+    expect(document.title).toBe('termhub - Opa Pingou');
+    unmount();
+    expect(document.title).toBe('termhub');
   });
 });
