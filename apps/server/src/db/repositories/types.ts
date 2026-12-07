@@ -160,6 +160,10 @@ export interface Project {
   agent_column_id: string | null;
   /** TER-1021: deliberate ai-memory pages of its checkouts are imported as unverified lessons */
   ai_memory_lessons: boolean;
+  /** TER-1247: the organization the project belongs to; null = personal */
+  organization_id: string | null;
+  /** TER-1247: accepts tickets from its organization's support portal (only while `organization_id` is set) */
+  support_enabled: boolean;
   last_terminal_at: string | null;
   created_at: string;
 }
@@ -429,6 +433,8 @@ export const mapProject = (p: PrismaProject): Project => ({
   public_id: publicId('project', p.id),
   agent_column_id: p.agentColumnId,
   ai_memory_lessons: p.aiMemoryLessons,
+  organization_id: p.organizationId,
+  support_enabled: p.supportEnabled,
   last_terminal_at: iso(p.lastTerminalAt),
   created_at: p.createdAt.toISOString(),
 });
