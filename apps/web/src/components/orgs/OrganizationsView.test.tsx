@@ -1,0 +1,122 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const orgsApi = vi.hoisted(() => ({
+  list: vi.fn(),
+  create: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+  members: vi.fn(),
+  addMember: vi.fn(),
+  setRole: vi.fn(),
+  removeMember: vi.fn(),
+  projects: vi.fn(),
+  attachProject: vi.fn(),
+  detachProject: vi.fn(),
+  setSupport: vi.fn(),
+}));
+vi.mock('../../lib/api', () => {
+  class ApiError extends Error {}
+  return { ApiError, api: { orgs: orgsApi } };
+});
+const { refresh, grants, refreshData, projects } = vi.hoisted(() => ({
+  refresh: vi.fn(async () => {}),
+  grants: new Set<string>(),
+  refreshData: vi.fn(async () => {}),
+  projects: [
+    { id: 'p1', name: 'meu', owner_id: 'me', organization_id: null, status: 'active' },
+    { id: 'p2', name: 'de outra', owner_id: 'me', organization_id: 'o9', status: 'active' },
+    { id: 'p3', name: 'alheio', owner_id: 'u2', organization_id: null, status: 'active' },
+  ],
+}));
+vi.mock('../../lib/auth', () => ({ useAuth: () => ({ user: { id: 'me' }, refresh, can: (r: string, a = 'read') => grants.has(`${r}:${a}`) }) }));
+vi.mock('../../lib/data', () => ({ useData: () => ({ projects, refresh: refreshData }) }));
+
+import { ApiError } from '../../lib/api';
+import { OrganizationsView } from './OrganizationsView';
+
+const acme = { id: 'o1', name: 'Acme', domains: ['acme.com'], created_by: 'me', created_at: '', role: 'admin' };
+const beta = { id: 'o2', name: 'Beta', domains: [], created_by: 'u2', created_at: '', role: 'collaborator' };
+
+beforeEach(() => {
+  localStorage.clear();
+  grants.clear();
+  orgsApi.list.mockResolvedValue({ organizations: [beta, acme] });
+  orgsApi.members.mockResolvedValue({ members: [{ user_id: 'me', email: 'me@acme.com', name: 'Eu', role: 'admin', created_at: '', invited_at: null, last_login_at: '' }] });
+  orgsApi.projects.mockResolvedValue({ projects: [] });
+});
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+describe('OrganizationsView (TER-1247)', () => {
+  it('lists the memberships by name with the role, opens the first, and remembers the choice', async () => {
+    render(<OrganizationsView />);
+    const select = await screen.findByLabelText('Organização');
+    expect([...select.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['Acme · Admin', 'Beta · Colaborador']);
+    expect(screen.getByRole('tab', { name: 'Membros' })).toBeInTheDocument();
+    fireEvent.change(select, { target: { value: 'o2' } });
+    expect(await screen.findByText('Você é colaborador desta organização.')).toBeInTheDocument();
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    cleanup();
+    render(<OrganizationsView />);
+    expect(await screen.findByText('Você é colaborador desta organização.')).toBeInTheDocument();
+  });
+
+  it('with no membership says so, and offers creating one only with organizations:create', async () => {
+    orgsApi.list.mockResolvedValue({ organizations: [] });
+    render(<OrganizationsView />);
+    expect(await screen.findByText('Você não faz parte de nenhuma organização.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Nova organização' })).not.toBeInTheDocument();
+    cleanup();
+    grants.add('organizations:create');
+    orgsApi.create.mockResolvedValue({ organization: { ...acme } });
+    render(<OrganizationsView />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova organização' }));
+    fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Acme' } });
+    fireEvent.change(screen.getByLabelText('Domínios de e-mail'), { target: { value: 'acme.com, acme.com.br' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Criar organização' }));
+    await waitFor(() => expect(orgsApi.create).toHaveBeenCalledWith({ name: 'Acme', domains: ['acme.com', 'acme.com.br'] }));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it('adds a member and shows the server refusal for a collaborator out of the domains', async () => {
+    orgsApi.addMember.mockRejectedValueOnce(new ApiError('Só e-mails de acme.com podem entrar como colaborador'));
+    render(<OrganizationsView />);
+    fireEvent.change(await screen.findByLabelText('E-mail'), { target: { value: 'x@gmail.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar' }));
+    expect(await screen.findByText('Só e-mails de acme.com podem entrar como colaborador')).toBeInTheDocument();
+    expect(orgsApi.addMember).toHaveBeenCalledWith('o1', { email: 'x@gmail.com', role: 'collaborator' });
+    orgsApi.addMember.mockResolvedValueOnce({ member: { user_id: 'u5', email: 'bia@acme.com', name: 'bia', role: 'collaborator' }, new_account: true, mail: { sent: true } });
+    fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'bia@acme.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar' }));
+    expect(await screen.findByText('Convite enviado para bia@acme.com.')).toBeInTheDocument();
+  });
+
+  it('projects: offers only my personal projects to bring in, with projects:update, and switches tickets', async () => {
+    grants.add('projects:update');
+    orgsApi.projects.mockResolvedValue({ projects: [{ id: 'p7', name: 'portal', key: 'POR', owner_id: 'me', support_enabled: false }] });
+    render(<OrganizationsView />);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Projetos' }));
+    const pick = await screen.findByLabelText('Trazer um projeto pessoal');
+    expect([...pick.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['Escolha um projeto', 'meu']);
+    fireEvent.change(pick, { target: { value: 'p1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Trazer para a organização' }));
+    await waitFor(() => expect(orgsApi.attachProject).toHaveBeenCalledWith('o1', 'p1'));
+    await waitFor(() => expect(refreshData).toHaveBeenCalled());
+    fireEvent.click(within(screen.getByRole('listitem')).getByLabelText('Recebe chamados'));
+    await waitFor(() => expect(orgsApi.setSupport).toHaveBeenCalledWith('o1', 'p7', true));
+  });
+
+  it('projects: without projects:update, no moving in or out', async () => {
+    orgsApi.projects.mockResolvedValue({ projects: [{ id: 'p7', name: 'portal', key: 'POR', owner_id: 'me', support_enabled: true }] });
+    render(<OrganizationsView />);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Projetos' }));
+    expect(await screen.findByText('portal')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Trazer um projeto pessoal')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Tirar da organização' })).not.toBeInTheDocument();
+  });
+});

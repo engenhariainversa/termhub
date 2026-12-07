@@ -4,6 +4,8 @@ import { PROVIDER_LABEL, type ConnectionInfo, type Integration, type Integration
 import { ConfirmDialog, Modal } from './Modal';
 import { PageFrame } from './PageHeader';
 import { formatDate } from '../lib/format';
+import { useAuth } from '../lib/auth';
+import { useFeatureFlag } from '../lib/feature-flags';
 import { Trans, tk, useTranslation } from '../i18n';
 
 const PROVIDERS: { id: IntegrationProvider; secretLabel: string; help: string; fields: { key: string; label: string; placeholder: string }[] }[] = [
@@ -142,6 +144,10 @@ function IntegrationForm({ integration, onClose, onSaved }: { integration: Integ
     Object.fromEntries(Object.entries(integration?.config ?? {}).map(([k, v]) => [k, String(v ?? '')])),
   );
   const [secret, setSecret] = useState('');
+  // TER-1247: the organization whose projects alone may use it ('' = any of my projects), for the organizations I admin
+  const { user } = useAuth();
+  const adminOf = useFeatureFlag('organizations') ? (user?.organizations ?? []).filter((o) => o.role === 'admin') : [];
+  const [organizationId, setOrganizationId] = useState(integration?.organization_id ?? '');
   const [result, setResult] = useState<ConnectionInfo | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -168,8 +174,12 @@ function IntegrationForm({ integration, onClose, onSaved }: { integration: Integ
     try {
       const cfg: Record<string, unknown> = { ...config };
       if (result?.ok && result.account) cfg.login = result.account;
-      if (integration) await api.integrations.update(integration.id, { name, config: cfg, ...(secret ? { secret } : {}) });
-      else await api.integrations.create({ provider, name: name || PROVIDER_LABEL[provider], config: cfg, secret });
+      const org = organizationId || null;
+      if (integration) await api.integrations.update(integration.id, { name, config: cfg, ...(secret ? { secret } : {}), ...(org !== (integration.organization_id ?? null) ? { organization_id: org } : {}) });
+      else {
+        const created = await api.integrations.create({ provider, name: name || PROVIDER_LABEL[provider], config: cfg, secret });
+        if (org) await api.integrations.update(created.integration.id, { organization_id: org });
+      }
       onSaved();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('Erro ao salvar'));
@@ -224,6 +234,21 @@ function IntegrationForm({ integration, onClose, onSaved }: { integration: Integ
           <label className="label">{t('Nome')}</label>
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('{{provider}} pessoal', { provider: PROVIDER_LABEL[provider] })} />
         </div>
+        {(adminOf.length > 0 || integration?.organization_id) && (
+          <div className="flex flex-col gap-1 text-xs text-fg-dim">
+            <label htmlFor="integration-organization">{t('Organização')}</label>
+            <select id="integration-organization" className="input" value={organizationId} onChange={(e) => setOrganizationId(e.target.value)}>
+              <option value="">{t('Nenhuma: qualquer projeto meu pode usar')}</option>
+              {integration?.organization_id && !adminOf.some((o) => o.id === integration.organization_id) && <option value={integration.organization_id}>{t('Outra organização')}</option>}
+              {adminOf.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </select>
+            <span>{t('Integração de uma organização só serve para os projetos dela.')}</span>
+          </div>
+        )}
         {result && (
           <p className={`text-sm ${result.ok ? 'text-ok' : 'text-danger'}`}>
             {result.ok ? t('Conectado como {{account}}', { account: result.account }) : t('Falha: {{error}}', { error: result.error })}

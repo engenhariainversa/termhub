@@ -208,9 +208,14 @@ project, still reads everything of the person.
   (name, domains, delete), Membros (add by e-mail + role, change role, remove, leave), Projetos (attach
   one of my projects, `support_enabled` switch, detach). "Criar organização" for those with the grant.
 - AI accounts and integrations: the exclusivity control becomes "Nenhuma / Projeto / Organização".
-- Project list (home and sidebar): grouped — personal, then one group per organization — only while
-  the person has at least one membership; otherwise unchanged.
-- All copy through `t()` with pt-BR keys and en/es entries; the new folders go into `GUARDED`.
+- Project list on the home page: grouped — personal, then one group per organization — only while
+  the person has at least one membership (and the flag); otherwise unchanged. As built (PR 4), the
+  sidebar is left as it is: it already holds the person's own groups with drag and drop, and a second
+  grouping on top of them would fight those; a follow-up can add an organization filter there.
+- As built, the exclusivity control stays one select: "Não", then "Organização: X" for the organizations
+  the person admins, then the projects. Integrations get an "Organização" select.
+- All copy through `t()` with pt-BR keys and en/es entries (`src/locales/{en,es}/orgs.json`); the new
+  folder `components/orgs/` is already under the guarded `components/`.
 
 Mobile: no organization management in the app in this card. `/me` carries the memberships so TER-1248
 can decide what the app shows to a collaborator.

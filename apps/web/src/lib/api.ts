@@ -9,6 +9,7 @@ import type { MemoryReplacement, MemoryRule, MemoryStatus, AiMemoryState } from 
 import type { LegalStatus } from './types';
 import type { WebSession } from './types';
 import type { ConciergePushSettings } from './types';
+import type { Organization, OrgMember, OrgMemberAdded, OrgProject, OrgRole } from './types';
 
 export class ApiError extends Error {
   constructor(
@@ -543,11 +544,26 @@ export const api = {
     save: (projectId: string, content: string, baseUpdatedAt?: string | null) =>
       request<{ note: Note }>('PUT', `/projects/${projectId}/note`, baseUpdatedAt ? { content, base_updated_at: baseUpdatedAt } : { content }),
   },
+  /** TER-1247: organizations, behind the `organizations` flag. */
+  orgs: {
+    list: () => request<{ organizations: (Organization & { role: OrgRole })[] }>('GET', '/orgs'),
+    create: (input: { name: string; domains: string[] }) => request<{ organization: Organization & { role: OrgRole } }>('POST', '/orgs', input),
+    update: (id: string, input: { name?: string; domains?: string[] }) => request<{ organization: Organization }>('PATCH', `/orgs/${encodeURIComponent(id)}`, input),
+    remove: (id: string) => request<void>('DELETE', `/orgs/${encodeURIComponent(id)}`),
+    members: (id: string) => request<{ members: OrgMember[] }>('GET', `/orgs/${encodeURIComponent(id)}/members`),
+    addMember: (id: string, input: { email: string; role: OrgRole }) => request<OrgMemberAdded>('POST', `/orgs/${encodeURIComponent(id)}/members`, input),
+    setRole: (id: string, userId: string, role: OrgRole) => request<{ ok: true }>('PATCH', `/orgs/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}`, { role }),
+    removeMember: (id: string, userId: string) => request<void>('DELETE', `/orgs/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}`),
+    projects: (id: string) => request<{ projects: OrgProject[] }>('GET', `/orgs/${encodeURIComponent(id)}/projects`),
+    attachProject: (id: string, projectId: string) => request<void>('POST', `/orgs/${encodeURIComponent(id)}/projects`, { project_id: projectId }),
+    detachProject: (id: string, projectId: string) => request<void>('DELETE', `/orgs/${encodeURIComponent(id)}/projects/${encodeURIComponent(projectId)}`),
+    setSupport: (id: string, projectId: string, enabled: boolean) => request<{ ok: true }>('PATCH', `/orgs/${encodeURIComponent(id)}/projects/${encodeURIComponent(projectId)}`, { support_enabled: enabled }),
+  },
   integrations: {
     list: () => request<{ integrations: Integration[] }>('GET', '/integrations'),
     create: (input: { provider: IntegrationProvider; name: string; config: Record<string, unknown>; secret: string }) =>
       request<{ integration: Integration }>('POST', '/integrations', input),
-    update: (id: string, input: { name?: string; config?: Record<string, unknown>; secret?: string }) =>
+    update: (id: string, input: { name?: string; config?: Record<string, unknown>; secret?: string; organization_id?: string | null }) =>
       request<{ integration: Integration }>('PATCH', `/integrations/${id}`, input),
     remove: (id: string) => request<{ ok: true }>('DELETE', `/integrations/${id}`),
     test: (input: { provider: IntegrationProvider; config: Record<string, unknown>; secret?: string; integration_id?: string }) =>
@@ -600,7 +616,8 @@ export const api = {
     list: () => request<{ accounts: AiAccount[] }>('GET', '/ai-accounts'),
     create: (input: { provider: AiProvider; label: string; machine_id: string; config_dir?: string | null }) =>
       request<{ account: AiAccount }>('POST', '/ai-accounts', input),
-    update: (id: string, input: { label?: string; machine_id?: string; config_dir?: string | null; exclusive_project_id?: string | null }) => request<{ account: AiAccount }>('PATCH', `/ai-accounts/${id}`, input),
+    update: (id: string, input: { label?: string; machine_id?: string; config_dir?: string | null; exclusive_project_id?: string | null; exclusive_organization_id?: string | null }) =>
+      request<{ account: AiAccount }>('PATCH', `/ai-accounts/${id}`, input),
     remove: (id: string) => request<{ ok: true }>('DELETE', `/ai-accounts/${id}`),
     usage: (refresh = false) => request<{ usage: AiAccountUsage[] }>('GET', `/ai-accounts/usage${refresh ? '?refresh=1' : ''}`),
     usageOf: (id: string, refresh = false) => request<{ usage: AiAccountUsage }>('GET', `/ai-accounts/${id}/usage${refresh ? '?refresh=1' : ''}`),

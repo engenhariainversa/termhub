@@ -35,6 +35,9 @@ const machines = [
 ] as Machine[];
 const projects = [{ id: 'p9', name: 'DR Horton' }, { id: 'p1', name: 'termhub' }];
 vi.mock('../lib/data', () => ({ useData: () => ({ machines, projects, statuses: { m1: 'online', m2: 'offline' } }) }));
+// TER-1247: the person, with the `organizations` flag and memberships when a test sets them
+const authState: { user: { id: string; features?: Record<string, boolean>; organizations?: { id: string; name: string; role: string }[] } } = { user: { id: 'u1' } };
+vi.mock('../lib/auth', () => ({ useAuth: () => authState }));
 vi.mock('./AutoSwapSettings', () => ({ AutoSwapSettings: () => null }));
 vi.mock('./AiUsageQueryCard', () => ({ AiUsageQuerySettings: () => null }));
 
@@ -45,6 +48,7 @@ const account = (over: Partial<AiAccount> & { id: string }): AiAccount => ({ pro
 
 beforeEach(() => {
   localStorage.clear();
+  authState.user = { id: 'u1' };
   listMock.mockResolvedValue({ accounts: [] });
   usageMock.mockResolvedValue({ usage: [] });
   loginStatusMock.mockResolvedValue({ accounts: [] });
@@ -214,6 +218,42 @@ describe('AiAccountsView: accounts exclusive to a project (TER-990)', () => {
     fireEvent.click(form.getByRole('button', { name: 'Adicionar' }));
     await waitFor(() => expect(updateMock).toHaveBeenCalledWith('new', { exclusive_project_id: 'p9' }));
     expect(createMock).toHaveBeenCalledWith({ provider: 'claude', label: 'Claude', machine_id: 'm1', config_dir: null });
+  });
+});
+
+describe('AiAccountsView: accounts exclusive to an organization (TER-1247)', () => {
+  const orgs = [
+    { id: 'o1', name: 'Acme', role: 'admin' },
+    { id: 'o2', name: 'Beta', role: 'collaborator' },
+  ];
+
+  it('offers only the organizations the person admins, with the flag on, and sends the organization', async () => {
+    authState.user = { id: 'u1', features: { organizations: true }, organizations: orgs };
+    listMock.mockResolvedValue({ accounts: [account({ id: 'drh', exclusive_project: { id: 'p9', name: 'DR Horton' } })] });
+    render(<AiAccountsView />);
+    fireEvent.click(await screen.findByTitle('Editar'));
+    const form = within(screen.getByRole('dialog'));
+    fireEvent.click(form.getByLabelText('Exclusiva de um projeto ou organização'));
+    expect(screen.queryByRole('option', { name: 'Organização: Beta' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('option', { name: 'Organização: Acme' }));
+    fireEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(updateMock).toHaveBeenLastCalledWith('drh', { label: 'drh', machine_id: 'm1', config_dir: null, exclusive_organization_id: 'o1' }));
+  });
+
+  it('shows no organization with the flag off, and the badge of an organization account', async () => {
+    authState.user = { id: 'u1', organizations: orgs };
+    listMock.mockResolvedValue({ accounts: [account({ id: 'acme', exclusive_organization: { id: 'o1', name: 'Acme' } })] });
+    render(<AiAccountsView />);
+    const [card] = await screen.findAllByRole('listitem');
+    expect(within(card).getByText('Exclusiva: Acme')).toBeInTheDocument();
+    fireEvent.click(screen.getByTitle('Editar'));
+    const form = within(screen.getByRole('dialog'));
+    // the account keeps showing where it is held, even without the flag, and freeing it clears the organization
+    expect(form.getByLabelText('Exclusiva de um projeto ou organização')).toHaveTextContent('Organização: Acme');
+    fireEvent.click(form.getByLabelText('Exclusiva de um projeto ou organização'));
+    fireEvent.click(screen.getByRole('option', { name: 'Não: qualquer projeto pode usar' }));
+    fireEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(updateMock).toHaveBeenLastCalledWith('acme', { label: 'acme', machine_id: 'm1', config_dir: null, exclusive_project_id: null }));
   });
 });
 

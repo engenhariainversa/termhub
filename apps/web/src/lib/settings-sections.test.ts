@@ -16,6 +16,7 @@ describe('settings sections', () => {
       'account:whatsapp',
       'account:chat-grants',
       'account:ai',
+      'account:organizations',
       'account:hardware',
       'admin:users',
       'admin:waitlist',

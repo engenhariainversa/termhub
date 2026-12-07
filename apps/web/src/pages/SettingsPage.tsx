@@ -25,6 +25,7 @@ import { FeatureGate } from '../lib/feature-flags';
 import { SecurityEventsView } from '../components/SecurityEventsView';
 import { FeatureFlagsView } from '../components/FeatureFlagsView';
 import { PageFrame } from '../components/PageHeader';
+import { OrganizationsView } from '../components/orgs/OrganizationsView';
 import { formatDate, formatDateTime } from '../lib/format';
 
 /**
@@ -57,6 +58,12 @@ export function SettingsPage() {
       return (
         <PageFrame title={t(current.label)}>
           <AiAccountsView />
+        </PageFrame>
+      );
+    case 'organizations':
+      return (
+        <PageFrame title={t(current.label)}>
+          <OrganizationsView />
         </PageFrame>
       );
     case 'hardware':
