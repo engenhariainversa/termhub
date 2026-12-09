@@ -68,9 +68,10 @@ export interface AccountRouteDeps {
 export async function accountRoutes(app: FastifyInstance, deps: AccountRouteDeps) {
   const pending = { allowPendingDeletion: true };
 
+  /** `sole_admin_orgs`: the organizations only this person administers (TER-1265), warned about before the request. */
   app.get('/deletion', { config: pending }, async (request) => {
     if (!request.user) throw unauthorized();
-    return deletionStatus(request.user);
+    return { ...deletionStatus(request.user), sole_admin_orgs: await deps.deletion.soleAdminOrgs(request.user) };
   });
 
   /** Sends the code that confirms the request (for accounts without a password, or by choice). */

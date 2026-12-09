@@ -1,8 +1,12 @@
 import type { FastifyBaseLogger } from 'fastify';
 import type { Repositories } from '../db/repositories/index.js';
+import type { PurgedAccount } from '../db/repositories/account-deletion.js';
 import type { User } from '../db/repositories/types.js';
 import type { Mailer } from '../email/mailer.js';
-import { accountDeletedMail, deletionCancelledMail, deletionLinkMail, deletionRequestedMail } from '../email/templates.js';
+import { accountDeletedMail, deletionCancelledMail, deletionLinkMail, deletionRequestedMail, orgAdminPromotedMail } from '../email/templates.js';
+import type { SoleAdminOrg } from '../db/repositories/organizations.js';
+import { recordSecurityEvent } from '../auth/audit.js';
+import { isEnabled } from '../features/flags.js';
 import { isAdmin } from '../auth/permissions.js';
 import { generateToken, hashToken } from '../auth/tokens.js';
 import { HttpError } from '../lib/errors.js';
@@ -67,6 +71,15 @@ export class AccountDeletionService {
   }
 
   /**
+   * The organizations the person is the only admin of (TER-1265), for the warning before a deletion: who
+   * takes over (the oldest approver) or that it is left without an admin. Empty while `organizations` is off.
+   */
+  async soleAdminOrgs(user: Pick<User, 'id'>): Promise<SoleAdminOrg[]> {
+    if (!(await isEnabled('organizations', { repos: this.deps.repos, userId: user.id }))) return [];
+    return this.deps.repos.organizations.soleAdminOf(user.id);
+  }
+
+  /**
    * Deactivates the account and schedules its deletion. Every web session ends at once (the person
    * signs in again to cancel); API and device tokens stay, refused while the deletion is pending,
    * so a cancel brings them back. Asking again keeps the first date.
@@ -110,6 +123,7 @@ export class AccountDeletionService {
       await this.deps.removeAttachment(userId, id).catch((err: unknown) => this.deps.log.warn({ err: errText(err), userId }, 'account deletion: attachment file removal failed'));
     }
     for (const id of machine_ids) this.deps.disconnectMachine(id);
+    await this.afterOrganizations(user, purged.organizations, opts.actor);
     this.deps.ownerGone(userId, machine_ids);
     await this.deps.access.remove(user.email).catch((err: unknown) => this.deps.log.warn({ err: errText(err), userId }, 'account deletion: cloudflare access removal failed'));
     if (opts.notify !== false) {
@@ -131,6 +145,24 @@ export class AccountDeletionService {
     }
     await this.deps.repos.accountDeletion.purgeExpiredLinks(now).catch(() => 0);
     return done;
+  }
+
+  /**
+   * The trail and the e-mails of what the deletion did to the person's organizations (TER-1265). The rows
+   * changed in the purge's transaction; this is best effort, like the rest after the commit.
+   */
+  private async afterOrganizations(user: User, handover: PurgedAccount['organizations'], actor: string): Promise<void> {
+    const event = { actor_id: null, actor_email: user.email, view_as_id: null, ip: null };
+    for (const p of handover.promoted) {
+      await recordSecurityEvent(this.deps.repos, { ...event, action: 'organization.member_role', target_type: 'user', target_id: p.user_id, target_label: p.email, meta: { organization_id: p.organization_id, role: 'admin', via: 'account_deletion' } }, this.deps.log);
+      await this.mail(orgAdminPromotedMail(p.email, { orgName: p.organization_name, reason: 'account_deletion', appUrl: this.deps.appUrl }, localeOf(p.locale)), p.user_id);
+    }
+    for (const o of handover.deleted) {
+      await recordSecurityEvent(this.deps.repos, { ...event, action: 'organization.delete', target_type: 'organization', target_id: o.id, target_label: o.name, meta: { via: 'account_deletion' } }, this.deps.log);
+    }
+    if (handover.promoted.length + handover.deleted.length + handover.orphaned.length > 0) {
+      this.deps.log.info({ userId: user.id, actor, promoted: handover.promoted.length, deleted: handover.deleted.length, withoutAdmin: handover.orphaned.map((o) => o.id) }, 'account deletion: organizations handed over');
+    }
   }
 
   // ---------- the public page (TER-728) ----------

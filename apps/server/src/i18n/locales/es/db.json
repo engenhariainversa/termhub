@@ -41,5 +41,6 @@
   "O projeto já pertence a outra organização": "El proyecto ya pertenece a otra organización",
   "Organização não encontrada": "Organización no encontrada",
   "Projeto não encontrado nesta organização": "Proyecto no encontrado en esta organización",
-  "Tire os projetos da organização antes de apagá-la": "Saca los proyectos de la organización antes de eliminarla"
+  "Tire os projetos da organização antes de apagá-la": "Saca los proyectos de la organización antes de eliminarla",
+  "Esta organização já tem admin": "Esta organización ya tiene admin"
 }

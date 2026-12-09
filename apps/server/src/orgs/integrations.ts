@@ -36,11 +36,13 @@ export async function integrationServes(
 /**
  * Makes the integration exclusive to an organization, or frees it (null). The person must own it and be an
  * admin of the organization (`manage_accounts`), with the `organizations` flag on: never through "view as".
+ * Freeing it from an organization with no admin left takes only being its owner.
  */
 export async function setIntegrationOrganization(repos: Repositories, user: User, integration: Integration, organizationId: string | null): Promise<Integration> {
   if (!(await isEnabled('organizations', { repos, userId: user.id }))) throw notFound('Organização não encontrada');
   if (integration.owner_id !== user.id) throw forbidden(msg('Só quem é dono da integração {{integration}} a deixa exclusiva de uma organização', { integration: integration.name }));
   if (organizationId !== null) await orgFor(repos, user, organizationId, 'manage_accounts');
-  else if (integration.organization_id) await orgFor(repos, user, integration.organization_id, 'manage_accounts');
+  // Freeing it from an organization left without an admin (TER-1265): its owner alone may, no one else could.
+  else if (integration.organization_id && (await repos.organizations.hasAdmin(integration.organization_id))) await orgFor(repos, user, integration.organization_id, 'manage_accounts');
   return (await repos.integrations.update(integration.id, { organization_id: organizationId }))!;
 }

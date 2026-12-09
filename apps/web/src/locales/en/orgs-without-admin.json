@@ -1,0 +1,15 @@
+{
+  "Apagar a organização {{name}}? Os membros saem dela, e as contas de IA e integrações exclusivas voltam a servir qualquer projeto do dono.": "Delete the organization {{name}}? Its members leave it, and its exclusive AI accounts and integrations go back to serving any of their owner's projects.",
+  "Membros: {{n}}": "Members: {{n}}",
+  "Nomear admin": "Name admin",
+  "Novo admin": "New admin",
+  "Não foi possível concluir.": "Could not finish.",
+  "O último admin destas organizações excluiu a conta e não havia aprovador para assumir. Como administrador do termhub, nomeie um dos membros admin, ou apague a organização quando ela não tiver projetos.": "The last admin of these organizations deleted their account and there was no approver to take over. As the termhub administrator, name one of the members admin, or delete the organization when it has no projects.",
+  "Organizações sem admin": "Organizations without an admin",
+  "Projetos: {{n}}": "Projects: {{n}}",
+  "Só dá para apagar uma organização sem projetos.": "Only an organization without projects can be deleted.",
+  "Você é o único admin destas organizações. Antes de excluir sua conta, promova alguém a admin em Configurações → Organizações.": "You are the only admin of these organizations. Before deleting your account, promote someone to admin in Settings → Organizations.",
+  "se você não fizer nada, {{name}} (aprovador mais antigo) vira admin.": "if you do nothing, {{name}} (the longest-standing approver) becomes admin.",
+  "sem aprovador para assumir, ela fica sem admin até o administrador do termhub nomear um.": "with no approver to take over, it is left without an admin until the termhub administrator names one.",
+  "sem outros membros, ela é apagada junto com a conta se não tiver projetos de outras pessoas.": "with no other members, it is deleted with your account unless it has other people's projects."
+}

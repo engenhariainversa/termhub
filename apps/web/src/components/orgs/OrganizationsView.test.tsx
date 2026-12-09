@@ -16,6 +16,9 @@ const orgsApi = vi.hoisted(() => ({
   attachProject: vi.fn(),
   detachProject: vi.fn(),
   setSupport: vi.fn(),
+  withoutAdmin: vi.fn(),
+  appointAdmin: vi.fn(),
+  removeWithoutAdmin: vi.fn(),
 }));
 vi.mock('../../lib/api', () => {
   class ApiError extends Error {}
@@ -118,5 +121,53 @@ describe('OrganizationsView (TER-1247)', () => {
     expect(await screen.findByText('portal')).toBeInTheDocument();
     expect(screen.queryByLabelText('Trazer um projeto pessoal')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Tirar da organização' })).not.toBeInTheDocument();
+  });
+
+  describe('organizations without an admin (TER-1265)', () => {
+    const orphan = {
+      id: 'o5',
+      name: 'Órfã',
+      domains: ['orfa.com'],
+      created_by: null,
+      created_at: '',
+      projects: 1,
+      members: [
+        { user_id: 'u7', name: 'Caio', email: 'caio@orfa.com', role: 'collaborator' },
+        { user_id: 'u8', name: 'Duda', email: 'duda@orfa.com', role: 'collaborator' },
+      ],
+    };
+
+    it('stay hidden without organizations:update', async () => {
+      orgsApi.withoutAdmin.mockResolvedValue({ organizations: [orphan] });
+      render(<OrganizationsView />);
+      await screen.findByRole('tab', { name: 'Membros' });
+      expect(orgsApi.withoutAdmin).not.toHaveBeenCalled();
+      expect(screen.queryByText('Organizações sem admin')).not.toBeInTheDocument();
+    });
+
+    it('let the instance admin name a member admin; deleting waits for the projects to leave', async () => {
+      grants.add('organizations:update');
+      orgsApi.withoutAdmin.mockResolvedValueOnce({ organizations: [orphan] }).mockResolvedValue({ organizations: [] });
+      orgsApi.appointAdmin.mockResolvedValue({ ok: true });
+      render(<OrganizationsView />);
+      const section = await screen.findByRole('region', { name: 'Organizações sem admin' });
+      expect(within(section).getByRole('button', { name: 'Apagar organização' })).toBeDisabled();
+      fireEvent.change(within(section).getByLabelText('Novo admin'), { target: { value: 'u8' } });
+      fireEvent.click(within(section).getByRole('button', { name: 'Nomear admin' }));
+      await waitFor(() => expect(orgsApi.appointAdmin).toHaveBeenCalledWith('o5', 'u8'));
+      await waitFor(() => expect(screen.queryByText('Organizações sem admin')).not.toBeInTheDocument());
+    });
+
+    it('let the instance admin delete one without projects, after confirming', async () => {
+      grants.add('organizations:update');
+      orgsApi.withoutAdmin.mockResolvedValueOnce({ organizations: [{ ...orphan, projects: 0, members: [] }] }).mockResolvedValue({ organizations: [] });
+      orgsApi.removeWithoutAdmin.mockResolvedValue(undefined);
+      render(<OrganizationsView />);
+      const section = await screen.findByRole('region', { name: 'Organizações sem admin' });
+      expect(within(section).queryByLabelText('Novo admin')).not.toBeInTheDocument();
+      fireEvent.click(within(section).getByRole('button', { name: 'Apagar organização' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Apagar' }));
+      await waitFor(() => expect(orgsApi.removeWithoutAdmin).toHaveBeenCalledWith('o5'));
+    });
   });
 });

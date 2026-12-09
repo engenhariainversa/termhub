@@ -150,6 +150,21 @@ and the organization may be left without an admin. Its projects were the owner's
 account as before; what is left (an empty organization or one whose projects belong to other members)
 is handled by a follow-up card (instance admin can name a new admin), not by refusing the deletion.
 
+As built in TER-1265:
+- `GET /account/deletion` answers `sole_admin_orgs` (the organizations only this person administers, and who
+  would take over); the web deletion dialog lists them and suggests promoting someone first. It never blocks.
+- In the purge's transaction, after the account's projects are gone and before the memberships cascade, each
+  organization the person belonged to is locked (id order) and: deleted when no member and no project is left;
+  handed to the **oldest approver** when the person was its last admin; otherwise left without an admin (a
+  collaborator never becomes admin on its own). Promotions are audited as `organization.member_role` with
+  `via: account_deletion`, a deleted organization as `organization.delete`, and the promoted person gets an e-mail.
+- The instance admin, with the grant `organizations:update`, sees the organizations without an admin in
+  Configurações → Organizações: `GET /orgs/without-admin`, `POST /orgs/without-admin/:id/admin` (names a member;
+  409 `ORG_HAS_ADMIN` once it has one) and `DELETE /orgs/without-admin/:id` (only without projects). Audited with
+  `via: instance_admin`.
+- An integration exclusive to an organization with no admin can be freed by its owner alone (an AI account
+  never needed the organization's grant to be freed).
+
 `/auth/me` gains `organizations: [{ id, name, role }]` (empty while the flag is off) so the next cards
 can route a collaborator to the portal. The mobile contract (`meResponse`) gets the same field,
 defaulted to `[]`.

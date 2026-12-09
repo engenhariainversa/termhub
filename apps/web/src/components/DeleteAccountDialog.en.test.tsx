@@ -8,6 +8,7 @@ import type { User } from '../lib/types';
 
 const { accountApi } = vi.hoisted(() => ({
   accountApi: {
+    deletion: vi.fn(async () => ({ pending: false, requested_at: null, scheduled_at: null, sole_admin_orgs: [] as unknown[] })),
     sendDeletionCode: vi.fn(async () => ({ ok: true as const, ttl_minutes: 10 })),
     requestDeletion: vi.fn(async (_reauth: unknown) => ({ pending: true, requested_at: '2026-10-01T12:00:00.000Z', scheduled_at: '2026-10-31T12:00:00.000Z' })),
   },

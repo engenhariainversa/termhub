@@ -39,6 +39,7 @@ async function build(opts: { me?: User } = {}) {
   };
   const deletion = {
     assertCanDelete: vi.fn(async () => {}),
+    soleAdminOrgs: vi.fn(async () => [] as unknown[]),
     request: vi.fn(async (u: User) => (me = { ...u, ...PENDING })),
     cancel: vi.fn(async () => true),
     sendLink: vi.fn(async () => {}),
@@ -86,7 +87,15 @@ describe('account deletion routes (signed in)', () => {
   it('GET /deletion says nothing is pending', async () => {
     const r = await t.app.inject({ method: 'GET', url: '/api/account/deletion', headers: signedIn });
     expect(r.statusCode).toBe(200);
-    expect(r.json()).toEqual({ pending: false, requested_at: null, scheduled_at: null });
+    expect(r.json()).toEqual({ pending: false, requested_at: null, scheduled_at: null, sole_admin_orgs: [] });
+  });
+
+  it('GET /deletion lists the organizations only this person administers (TER-1265)', async () => {
+    const orgs = [{ id: 'o1', name: 'Acme', successor: { user_id: 'u2', name: 'Bia', email: 'bia@acme.com' }, other_members: 2 }];
+    t.deletion.soleAdminOrgs.mockResolvedValueOnce(orgs);
+    const r = await t.app.inject({ method: 'GET', url: '/api/account/deletion', headers: signedIn });
+    expect(r.json().sole_admin_orgs).toEqual(orgs);
+    expect(t.deletion.soleAdminOrgs).toHaveBeenCalledWith(expect.objectContaining({ id: 'u1' }));
   });
 
   it('a wrong password requests nothing', async () => {
@@ -149,7 +158,7 @@ describe('a deactivated account (deletion pending)', () => {
 
   it('still sees its status and can cancel', async () => {
     const status = await t.app.inject({ method: 'GET', url: '/api/account/deletion', headers: signedIn });
-    expect(status.json()).toEqual({ pending: true, requested_at: PENDING.deletion_requested_at, scheduled_at: PENDING.deletion_scheduled_at });
+    expect(status.json()).toEqual({ pending: true, requested_at: PENDING.deletion_requested_at, scheduled_at: PENDING.deletion_scheduled_at, sole_admin_orgs: [] });
     const r = await t.app.inject({ method: 'DELETE', url: '/api/account/deletion', headers: signedIn });
     expect(r.statusCode).toBe(200);
     expect(r.json().pending).toBe(false);

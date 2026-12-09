@@ -8,6 +8,7 @@ import type { User } from '../lib/types';
 const { authState, accountApi } = vi.hoisted(() => ({
   authState: { current: { user: null as User | null, logout: vi.fn(async () => {}) } },
   accountApi: {
+    deletion: vi.fn(async () => ({ pending: false, requested_at: null, scheduled_at: null, sole_admin_orgs: [] as unknown[] })),
     sendDeletionCode: vi.fn(async () => ({ ok: true as const, ttl_minutes: 10 })),
     requestDeletion: vi.fn(async (_reauth: unknown) => ({ pending: true, requested_at: '2026-10-01T12:00:00.000Z', scheduled_at: '2026-10-31T12:00:00.000Z' })),
   },
@@ -132,5 +133,28 @@ describe('DeleteAccountDialog', () => {
     expect(screen.getByText('login-page')).toBeInTheDocument();
     expect(takeDeletionNotice()).toBe('2026-10-31T12:00:00.000Z');
     expect(takeDeletionNotice()).toBeNull();
+  });
+
+  it('warns about the organizations only this person administers, without blocking the deletion (TER-1265)', async () => {
+    authState.current.user = user(true);
+    accountApi.deletion.mockResolvedValueOnce({
+      pending: false,
+      requested_at: null,
+      scheduled_at: null,
+      sole_admin_orgs: [
+        { id: 'o1', name: 'Acme', successor: { user_id: 'u2', name: 'Bia', email: 'bia@acme.com' }, other_members: 2 },
+        { id: 'o2', name: 'Beta', successor: null, other_members: 1 },
+        { id: 'o3', name: 'Solo', successor: null, other_members: 0 },
+      ],
+    });
+    await act(async () => {
+      mount();
+    });
+    expect(screen.getByText(/Você é o único admin destas organizações/)).toBeInTheDocument();
+    expect(screen.getByText(/Bia \(aprovador mais antigo\) vira admin/)).toBeInTheDocument();
+    expect(screen.getByText(/fica sem admin até o administrador do termhub nomear um/)).toBeInTheDocument();
+    expect(screen.getByText(/é apagada junto com a conta/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Sua senha'), { target: { value: 's3nha' } });
+    expect(confirmButton()).not.toBeDisabled();
   });
 });

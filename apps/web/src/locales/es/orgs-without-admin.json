@@ -1,0 +1,15 @@
+{
+  "Apagar a organização {{name}}? Os membros saem dela, e as contas de IA e integrações exclusivas voltam a servir qualquer projeto do dono.": "¿Eliminar la organización {{name}}? Sus miembros salen de ella, y sus cuentas de IA e integraciones exclusivas vuelven a servir a cualquier proyecto de su dueño.",
+  "Membros: {{n}}": "Miembros: {{n}}",
+  "Nomear admin": "Nombrar admin",
+  "Novo admin": "Nuevo admin",
+  "Não foi possível concluir.": "No se pudo completar.",
+  "O último admin destas organizações excluiu a conta e não havia aprovador para assumir. Como administrador do termhub, nomeie um dos membros admin, ou apague a organização quando ela não tiver projetos.": "El último admin de estas organizaciones eliminó su cuenta y no había aprobador para asumir. Como administrador de termhub, nombra admin a uno de los miembros, o elimina la organización cuando no tenga proyectos.",
+  "Organizações sem admin": "Organizaciones sin admin",
+  "Projetos: {{n}}": "Proyectos: {{n}}",
+  "Só dá para apagar uma organização sem projetos.": "Solo se puede eliminar una organización sin proyectos.",
+  "Você é o único admin destas organizações. Antes de excluir sua conta, promova alguém a admin em Configurações → Organizações.": "Eres el único admin de estas organizaciones. Antes de eliminar tu cuenta, asciende a alguien a admin en Configuración → Organizaciones.",
+  "se você não fizer nada, {{name}} (aprovador mais antigo) vira admin.": "si no haces nada, {{name}} (el aprobador más antiguo) pasa a ser admin.",
+  "sem aprovador para assumir, ela fica sem admin até o administrador do termhub nomear um.": "sin aprobador que asuma, queda sin admin hasta que el administrador de termhub nombre uno.",
+  "sem outros membros, ela é apagada junto com a conta se não tiver projetos de outras pessoas.": "sin otros miembros, se elimina junto con tu cuenta si no tiene proyectos de otras personas."
+}

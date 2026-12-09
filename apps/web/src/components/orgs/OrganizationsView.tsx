@@ -6,6 +6,7 @@ import { tk, useTranslation } from '../../i18n';
 import { ConfirmDialog } from '../Modal';
 import { OrgMembers } from './OrgMembers';
 import { OrgProjects } from './OrgProjects';
+import { OrgsWithoutAdmin } from './OrgsWithoutAdmin';
 
 export type OrgWithRole = Organization & { role: OrgRole };
 
@@ -132,6 +133,7 @@ export function OrganizationsView() {
         />
       )}
       {current && !creating && <OrgDetail key={current.id} org={current} onChanged={changed} />}
+      {can('organizations', 'update') && <OrgsWithoutAdmin onChanged={() => void changed()} />}
     </div>
   );
 }
