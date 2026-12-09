@@ -96,4 +96,33 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('SupportTicketsRepository 
     expect(await repo.rules(orgA)).toEqual({ actions: { low: 'manual', medium: 'auto', critical: 'pr' }, guidance: 'g' });
     expect((await repo.rules(orgB)).actions.low).toBe('auto');
   });
+
+  it('TER-1250: the dashboard lists the organization tickets with PR, CI and who opened them; approve and refuse are decided once', async () => {
+    const cardId = await card(ids.pA);
+    const t = await repo.createTicket({ id: newId(), organization_id: orgA, project_id: ids.pA, task_id: cardId, created_by: bia, title: 'dash', description: 'd', attachment_ids: [] });
+    await repo.setTriage(t.id, { severity: 'medium', reason: 'why', source: 'ai', action: 'pr' });
+    await db.taskPullRequest.create({ data: { id: newId(), projectId: ids.pA, taskId: cardId, repo: 'acme/app', number: 42, url: 'https://github.com/acme/app/pull/42', title: 'fix', headRef: 'TER-1', headSha: 'abc', state: 'open', ciState: 'passed', ciSummary: { total: 2, passed: 2 } } });
+    // a PR that only cites the card is not its PR
+    await db.taskPullRequest.create({ data: { id: newId(), projectId: ids.pA, taskId: cardId, repo: 'acme/app', number: 43, url: 'u', title: 'cites', headRef: 'x', headSha: 'y', state: 'open', mentionOnly: true } });
+
+    const row = (await repo.listForOrg(orgA)).find((x) => x.id === t.id);
+    expect(row).toMatchObject({ status: 'awaiting_approval', severity: 'medium', severity_reason: 'why', triage_action: 'pr', created_by: { id: bia, name: bia }, pull: { number: 42, state: 'open', ci_state: 'passed', ci_summary: { total: 2, passed: 2, failed: 0 } }, decision: null });
+    expect((await repo.listForOrg(orgB)).find((x) => x.id === t.id)).toBeUndefined();
+    expect(await repo.dashboardTicket(orgB, t.id)).toBeNull();
+    expect(await repo.findInOrg(orgB, t.id)).toBeNull();
+    // the portal never carries the triage justification
+    const portal = (await repo.listForCreator(orgA, bia)).find((x) => x.id === t.id)!;
+    expect(portal.status).toBe('awaiting_approval');
+    expect(JSON.stringify(portal)).not.toContain('why');
+
+    expect(await repo.approve(orgB, t.id, owner)).toBe(false);
+    expect(await repo.approve(orgA, t.id, owner)).toBe(true);
+    expect(await repo.approve(orgA, t.id, owner)).toBe(false);
+    expect(await repo.dashboardTicket(orgA, t.id)).toMatchObject({ status: 'in_progress', decision: 'approved', decided_by: { id: owner } });
+
+    expect(await repo.refuse(orgA, t.id, owner, 'não é bug')).toBe(true);
+    expect(await repo.refuse(orgA, t.id, owner, 'de novo')).toBe(false);
+    expect(await repo.dashboardTicket(orgA, t.id)).toMatchObject({ status: 'refused', decision: 'refused', refusal_reason: 'não é bug' });
+    expect((await repo.listForCreator(orgA, bia)).find((x) => x.id === t.id)).toMatchObject({ status: 'refused', refusal_reason: 'não é bug' });
+  });
 });

@@ -10,7 +10,7 @@ import type { MemoryReplacement, MemoryRule, MemoryStatus, AiMemoryState } from 
 import type { LegalStatus } from './types';
 import type { WebSession } from './types';
 import type { ConciergePushSettings } from './types';
-import type { Organization, OrgInviteResent, OrgMember, OrgMemberAdded, OrgOnboarding, OrgOnboardingStep, OrgProject, OrgRole, OrgWithoutAdmin, SupportAttachment, SupportTicket } from './types';
+import type { Organization, OrgInviteResent, OrgMember, OrgMemberAdded, OrgOnboarding, OrgOnboardingStep, OrgProject, OrgRole, OrgWithoutAdmin, SupportAttachment, SupportDashboardTicket, SupportTicket } from './types';
 
 export class ApiError extends Error {
   constructor(
@@ -581,6 +581,11 @@ export const api = {
       upload<{ attachment: SupportAttachment }>(`/support/orgs/${encodeURIComponent(orgId)}/attachments?name=${encodeURIComponent(file.name)}`, new Blob([file], { type: 'application/octet-stream' }), onProgress, signal),
     removeUpload: (orgId: string, id: string) => request<void>('DELETE', `/support/orgs/${encodeURIComponent(orgId)}/attachments/${encodeURIComponent(id)}`),
     attachmentUrl: (id: string) => `/api/support/attachments/${encodeURIComponent(id)}`,
+    /** TER-1250: the approvers' dashboard (admins and approvers of the organization). */
+    dashboard: (orgId: string) => request<{ tickets: SupportDashboardTicket[] }>('GET', `/support/orgs/${encodeURIComponent(orgId)}/dashboard`),
+    approve: (orgId: string, id: string) => request<{ ticket: SupportDashboardTicket }>('POST', `/support/orgs/${encodeURIComponent(orgId)}/tickets/${encodeURIComponent(id)}/approve`),
+    refuse: (orgId: string, id: string, reason: string) =>
+      request<{ ticket: SupportDashboardTicket; pulls_not_closed: { repo: string; number: number; url: string }[] }>('POST', `/support/orgs/${encodeURIComponent(orgId)}/tickets/${encodeURIComponent(id)}/refuse`, { reason }),
   },
   integrations: {
     list: () => request<{ integrations: Integration[] }>('GET', '/integrations'),

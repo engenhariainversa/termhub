@@ -88,6 +88,7 @@ import { userRoutes } from './routes/users.js';
 import { orgRoutes } from './routes/orgs.js';
 import { orgOnboardingRoutes } from './routes/org-onboarding.js';
 import { supportRoutes } from './routes/support.js';
+import { createGithubWriteClient } from './integrations/github-write.js';
 import { createSupportPipeline, TRIAGE_RETRY_AFTER_MS } from './support/pipeline.js';
 import { TriageDeferredError } from './support/triage.js';
 import { uploadRoutes } from './routes/uploads.js';
@@ -363,7 +364,14 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
       // TER-1269: the guided onboarding, a plugin of its own under the same prefix and gate
       await api.register((a) => orgOnboardingRoutes(a, repos, { mailer, access }), { prefix: '/orgs' });
       // The support portal (TER-1248, behind `organizations`): gated by membership like /orgs, so a collaborator with no grant reaches it.
-      await api.register((a) => supportRoutes(a, repos, { store: supportStore, quotaBytes: config.supportFiles.quotaBytes, publicUrl: config.publicUrl, hooks: supportPipeline.hooks }), { prefix: '/support' });
+      await api.register((a) => supportRoutes(a, repos, {
+        store: supportStore,
+        quotaBytes: config.supportFiles.quotaBytes,
+        publicUrl: config.publicUrl,
+        hooks: supportPipeline.hooks,
+        // TER-1250: a refusal closes the ticket's PR; an approval runs the merge pass at once (`automation` starts further down, before any request)
+        decisions: { gh: createGithubWriteClient(), mergeNow: (projectId) => automation.merge(projectId) },
+      }), { prefix: '/support' });
       // Acceptance of the Terms and the Privacy Policy (TER-742): any signed-in person; the versions are the `legal` resource's.
       await api.register((a) => legalRoutes(a, repos), { prefix: '/legal' });
       await guarded('legal', (a) => legalVersionRoutes(a, repos), '/legal/versions');

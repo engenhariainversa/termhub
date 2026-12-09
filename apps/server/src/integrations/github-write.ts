@@ -45,6 +45,8 @@ export interface GithubWriteClient {
   mergeRules?(token: string, repo: string, branch: string): Promise<'none' | 'rules'>;
   /** TER-1188: how many check runs and commit statuses `sha` has (Actions or any other app). */
   headChecks?(token: string, repo: string, sha: string): Promise<number>;
+  /** TER-1250: closes a pull request without merging it (a refused support ticket). An already closed one is fine. */
+  closePull?(token: string, repo: string, n: number): Promise<void>;
 }
 
 /** Ruleset rule types that hold a merge until something passes or someone approves (TER-1188). */
@@ -122,6 +124,10 @@ export function createGithubWriteClient(fetchImpl: typeof fetch = fetch): Github
       if (!res.ok) throw writeFailure(res);
       const list = (await res.json()) as Array<{ number: number; html_url: string }>;
       return list[0] ? toInfo(list[0]) : null;
+    },
+    async closePull(token, repo, n) {
+      const res = await call(token, 'PATCH', `/repos/${repo}/pulls/${n}`, { state: 'closed' });
+      if (!res.ok) throw writeFailure(res);
     },
     async pull(token, repo, n) {
       const res = await call(token, 'GET', `/repos/${repo}/pulls/${n}`);

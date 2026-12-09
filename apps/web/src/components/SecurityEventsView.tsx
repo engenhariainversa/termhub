@@ -50,6 +50,8 @@ export const SECURITY_ACTION_LABELS: Record<string, string> = {
   'organization.project_detach': tk('Tirou um projeto de uma organização'),
   'organization.ticket_create': tk('Abriu um chamado no portal de suporte'),
   'organization.support_rules': tk('Mudou as regras de triagem dos chamados'),
+  'organization.ticket_approve': tk('Aprovou um chamado de suporte'),
+  'organization.ticket_refuse': tk('Recusou um chamado de suporte'),
 };
 
 const GROUP_LABELS: Record<string, string> = {

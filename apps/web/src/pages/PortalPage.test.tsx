@@ -137,4 +137,18 @@ describe('PortalPage (TER-1248)', () => {
     renderAt('/portal/o1');
     expect(await screen.findByText(/Nenhum projeto desta organização recebe chamados/)).toBeInTheDocument();
   });
+
+  it('TER-1250: shows awaiting approval and a refusal with the approver reason, and links an approver to the dashboard', async () => {
+    supportApi.tickets.mockResolvedValue({ tickets: [ticket({ status: 'refused', refusal_reason: 'Comportamento esperado' }), ticket({ id: 't2', title: 'Outro', status: 'awaiting_approval' })] });
+    renderAt('/portal/o1');
+    expect(await screen.findByText('Motivo da recusa: Comportamento esperado')).toBeInTheDocument();
+    expect(screen.getByText('Recusado')).toBeInTheDocument();
+    expect(screen.getByText('Aguardando aprovação')).toBeInTheDocument();
+    // a collaborator has no dashboard
+    expect(screen.queryByText('Painel de chamados')).toBeNull();
+    cleanup();
+    auth.user = { ...auth.user, organizations: [{ ...acme, role: 'approver' }] };
+    renderAt('/portal/o1');
+    expect(await screen.findByRole('link', { name: 'Painel de chamados' })).toHaveAttribute('href', '/support/o1');
+  });
 });

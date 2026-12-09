@@ -15,6 +15,7 @@ import { newId } from '../lib/ids.js';
 import { orgCan } from '../orgs/permissions.js';
 import { orgFor } from '../orgs/scope.js';
 import { ticketCardDescription } from '../support/card.js';
+import { afterApproval, afterRefusal, type TicketDecisionDeps } from '../support/decision.js';
 import { noSupportHooks, type SupportHooks } from '../support/hooks.js';
 import { MAX_TICKET_ATTACHMENTS, storeSupportUpload } from '../support/upload.js';
 
@@ -25,6 +26,8 @@ export interface SupportRouteDeps {
   publicUrl: string;
   /** TER-1249 plugs the triage here (support/hooks.ts). */
   hooks?: SupportHooks;
+  /** TER-1250: closing a refused ticket's PR and running the merge pass after an approval. */
+  decisions?: Pick<TicketDecisionDeps, 'gh' | 'mergeNow'>;
 }
 
 /** Tickets one person may open per hour, across organizations: a portal is not a way to flood a board. */
@@ -35,6 +38,8 @@ const orgParam = z.object({ orgId: id64 });
 const attachmentParam = z.object({ id: z.string().regex(/^[a-z0-9]{1,64}$/) });
 const orgAttachmentParams = z.object({ orgId: id64, id: z.string().regex(/^[a-z0-9]{1,64}$/) });
 const uploadQuery = z.object({ name: z.string().min(1).max(200) });
+const orgTicketParams = z.object({ orgId: id64, id: id64 });
+const refuseBody = z.object({ reason: z.string().trim().min(3).max(2000) });
 const ticketBody = z.object({
   project_id: id64,
   title: z.string().trim().min(1).max(200),
@@ -44,6 +49,9 @@ const ticketBody = z.object({
 
 const publicAttachment = (a: SupportAttachment) => ({ id: a.id, name: a.name, kind: a.kind, mime: a.mime, bytes: a.bytes });
 const attachmentNotFound = () => notFound('Anexo não encontrado');
+const ticketNotFound = () => notFound('Chamado não encontrado');
+const decided = (d: 'approved' | 'refused') => (d === 'approved' ? new HttpError(409, 'Este chamado já foi aprovado', 'SUPPORT_DECIDED') : new HttpError(409, 'Este chamado já foi recusado', 'SUPPORT_DECIDED'));
+const targetOf = (v: { project: { id: string; name: string } | null; card_ref: string | null }) => (v.project ? { type: 'project', id: v.project.id, label: v.card_ref ?? v.project.name } : undefined);
 
 /**
  * TER-1248: an organization's support portal (spec 2026-12-09-support-portal-design.md). Like `/orgs`, the gate is
@@ -142,6 +150,50 @@ export async function supportRoutes(app: FastifyInstance, repos: Repositories, d
     }
     const [view] = (await repos.supportTickets.listForCreator(orgId, user.id, 1)).filter((t) => t.id === ticket.id);
     return reply.code(201).send({ ticket: view ?? { ...ticket, status: 'open', card_ref: card.ref, project: { id: project.id, name: project.name }, attachments: attachments.map(publicAttachment) } });
+  });
+
+  // ---------- TER-1250: the approvers' dashboard (spec 2026-12-09-support-dashboard-design.md) ----------
+
+  /** Every ticket of the organization, with its triage, PR and CI, and who opened it: admins and approvers only. */
+  app.get('/orgs/:orgId/dashboard', async (request) => {
+    const { orgId } = orgParam.parse(request.params);
+    await orgFor(repos, me(request), orgId, 'approve_tickets');
+    return { tickets: await repos.supportTickets.listForOrg(orgId) };
+  });
+
+  /** Approves a ticket held at the PR: the hold is lifted and the merge follows the project's autonomy level. */
+  app.post('/orgs/:orgId/tickets/:id/approve', async (request) => {
+    const { orgId, id } = orgTicketParams.parse(request.params);
+    const user = me(request);
+    await orgFor(repos, user, orgId, 'approve_tickets');
+    const ticket = await repos.supportTickets.findInOrg(orgId, id);
+    if (!ticket) throw ticketNotFound();
+    if (ticket.decision) throw decided(ticket.decision);
+    if (ticket.triage_action !== 'pr') throw new HttpError(409, 'Este chamado não espera aprovação', 'SUPPORT_NOT_HELD');
+    const view = await repos.supportTickets.dashboardTicket(orgId, id);
+    if (!view || view.status === 'resolved' || view.status === 'closed') throw new HttpError(409, 'Este chamado já foi encerrado', 'SUPPORT_CLOSED');
+    if (!(await repos.supportTickets.approve(orgId, id, user.id))) throw decided('approved');
+    await audit(repos, request, 'organization.ticket_approve', { target: targetOf(view), meta: { organization_id: orgId, ticket_id: id, task_id: ticket.task_id, severity: ticket.severity } });
+    afterApproval({ repos, log: request.log, ...deps.decisions }, ticket);
+    return { ticket: await repos.supportTickets.dashboardTicket(orgId, id) };
+  });
+
+  /** Refuses a ticket with a reason: its open PRs are closed, its card untagged and moved to done. */
+  app.post('/orgs/:orgId/tickets/:id/refuse', async (request) => {
+    const { orgId, id } = orgTicketParams.parse(request.params);
+    const { reason } = refuseBody.parse(request.body);
+    const user = me(request);
+    await orgFor(repos, user, orgId, 'approve_tickets');
+    const ticket = await repos.supportTickets.findInOrg(orgId, id);
+    if (!ticket) throw ticketNotFound();
+    if (ticket.decision === 'refused') throw decided('refused');
+    const view = await repos.supportTickets.dashboardTicket(orgId, id);
+    // a merged PR or a done card: the work is in, refusing would close nothing
+    if (!view || view.status === 'resolved' || view.status === 'closed' || view.pull?.state === 'merged') throw new HttpError(409, 'Este chamado já foi encerrado', 'SUPPORT_CLOSED');
+    if (!(await repos.supportTickets.refuse(orgId, id, user.id, reason))) throw decided('refused');
+    await audit(repos, request, 'organization.ticket_refuse', { target: targetOf(view), meta: { organization_id: orgId, ticket_id: id, task_id: ticket.task_id, severity: ticket.severity } });
+    const outcome = await afterRefusal({ repos, log: request.log, ...deps.decisions }, ticket, { reason, approverName: user.name });
+    return { ticket: await repos.supportTickets.dashboardTicket(orgId, id), pulls_not_closed: outcome.failed };
   });
 
   /**

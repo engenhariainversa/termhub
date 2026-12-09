@@ -16,15 +16,22 @@ export const MAX_ATTACHMENTS = 10;
 export const STATUS_LABEL: Record<SupportTicketStatus, string> = {
   open: tk('Aberto'),
   in_progress: tk('Em andamento'),
+  awaiting_approval: tk('Aguardando aprovação'),
+  refused: tk('Recusado'),
   resolved: tk('Resolvido'),
   closed: tk('Encerrado'),
 };
-const STATUS_CLASS: Record<SupportTicketStatus, string> = {
+export const STATUS_CLASS: Record<SupportTicketStatus, string> = {
   open: 'border-line text-fg-muted',
   in_progress: 'border-accent/40 text-accent',
+  awaiting_approval: 'border-warn/40 text-warn',
+  refused: 'border-danger/40 text-danger',
   resolved: 'border-ok/40 text-ok',
   closed: 'border-line text-fg-dim',
 };
+
+/** TER-1250: who may open an organization's ticket dashboard (the server's `approve_tickets`). */
+export const mayApprove = (org: Pick<OrgMembership, 'role'>) => org.role === 'admin' || org.role === 'approver';
 
 /** The organization last opened in the portal, on this browser. */
 const LAST_ORG_KEY = 'termhub.portal.org';
@@ -43,7 +50,7 @@ function writeLastOrg(id: string) {
   }
 }
 
-const size = (bytes: number): string => (bytes < 1024 * 1024 ? `${formatNumber(Math.max(1, Math.round(bytes / 1024)))} KB` : `${formatNumber(bytes / (1024 * 1024), { maximumFractionDigits: 1 })} MB`);
+export const size = (bytes: number): string => (bytes < 1024 * 1024 ? `${formatNumber(Math.max(1, Math.round(bytes / 1024)))} KB` : `${formatNumber(bytes / (1024 * 1024), { maximumFractionDigits: 1 })} MB`);
 
 /**
  * TER-1248: an organization's support portal, at `/portal/:orgId` (behind `organizations`). A member opens tickets
@@ -78,24 +85,29 @@ export function PortalPage() {
   );
 }
 
-function PortalFrame({ orgs, current, children }: { orgs: OrgMembership[]; current: OrgMembership | null; children: ReactNode }) {
+/**
+ * The page frame of the portal and of the ticket dashboard (TER-1250): title, organization selector and the links
+ * out. Each links to the other when the person may open it.
+ */
+export function PortalFrame({ orgs, current, children, area = 'portal' }: { orgs: OrgMembership[]; current: OrgMembership | null; children: ReactNode; area?: 'portal' | 'dashboard' }) {
   const { t } = useTranslation();
   const { logout, can, user } = useAuth();
   const navigate = useNavigate();
   const onlyPortal = portalOnly(user, can);
+  const base = area === 'portal' ? '/portal' : '/support';
 
   useEffect(() => {
-    if (current) writeLastOrg(current.id);
-  }, [current]);
+    if (current && area === 'portal') writeLastOrg(current.id);
+  }, [current, area]);
 
   return (
     <div className="flex h-full flex-col overflow-auto bg-bg">
       <header className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">
-        <h1 className="text-base font-semibold text-fg">{t('Portal de suporte')}</h1>
+        <h1 className="text-base font-semibold text-fg">{area === 'portal' ? t('Portal de suporte') : t('Painel de chamados')}</h1>
         {orgs.length > 1 && current ? (
           <label className="flex items-center gap-2 text-xs text-fg-dim">
             {t('Organização')}
-            <select className="input max-w-xs" value={current.id} onChange={(e) => navigate(`/portal/${e.target.value}`)}>
+            <select className="input max-w-xs" value={current.id} onChange={(e) => navigate(`${base}/${e.target.value}`)}>
               {orgs.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.name}
@@ -106,7 +118,17 @@ function PortalFrame({ orgs, current, children }: { orgs: OrgMembership[]; curre
         ) : (
           current && <span className="text-sm text-fg-muted">{current.name}</span>
         )}
-        <nav className="ml-auto flex items-center gap-2 text-sm">
+        <nav className="ml-auto flex flex-wrap items-center gap-2 text-sm">
+          {area === 'portal' && current && mayApprove(current) && (
+            <Link className="btn-ghost" to={`/support/${current.id}`}>
+              {t('Painel de chamados')}
+            </Link>
+          )}
+          {area === 'dashboard' && current && (
+            <Link className="btn-ghost" to={`/portal/${current.id}`}>
+              {t('Portal de suporte')}
+            </Link>
+          )}
           {!onlyPortal && (
             <Link className="btn-ghost" to="/">
               {t('Voltar ao termhub')}
@@ -180,6 +202,9 @@ function TicketItem({ ticket }: { ticket: SupportTicket }) {
         {[ticket.project?.name, ticket.card_ref, formatDateTime(ticket.created_at)].filter(Boolean).join(' · ')}
       </p>
       <p className="line-clamp-3 whitespace-pre-wrap break-words text-sm text-fg-muted">{ticket.description}</p>
+      {ticket.status === 'refused' && ticket.refusal_reason && (
+        <p className="whitespace-pre-wrap break-words text-sm text-danger">{t('Motivo da recusa: {{reason}}', { reason: ticket.refusal_reason })}</p>
+      )}
       {ticket.attachments.length > 0 && (
         <ul className="flex flex-wrap gap-2 pt-1">
           {ticket.attachments.map((a) => (

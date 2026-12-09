@@ -13,7 +13,9 @@ describe('portalOnly', () => {
 });
 
 describe('portalAllows', () => {
-  it('keeps the portal and the account settings, nothing else', () => {
+  it('keeps the portal, the ticket dashboard and the account settings, nothing else', () => {
+    expect(portalAllows('/support/o1')).toBe(true);
+    expect(portalAllows('/supportx')).toBe(false);
     expect(portalAllows('/portal')).toBe(true);
     expect(portalAllows('/portal/o1')).toBe(true);
     expect(portalAllows('/settings/profile')).toBe(true);
