@@ -19,14 +19,21 @@ function user(overrides: Partial<User> = {}): User {
 }
 
 /** In-memory stand-ins for the repositories the service touches, plus every side effect recorded. */
-function setup(opts: { users?: User[]; admin?: boolean; admins?: number; linksSent?: number } = {}) {
+const NO_HANDOVER = { promoted: [], deleted: [], orphaned: [] };
+type Handover = { promoted: { organization_id: string; organization_name: string; user_id: string; email: string; name: string; locale: string | null }[]; deleted: { id: string; name: string }[]; orphaned: { id: string; name: string }[] };
+
+function setup(opts: { users?: User[]; admin?: boolean; admins?: number; linksSent?: number; handover?: Handover; orgsFlag?: boolean } = {}) {
   invalidatePermissionCache();
   const users = new Map((opts.users ?? [user()]).map((u) => [u.id, u]));
   const sent: Mail[] = [];
   const links: { email: string; tokenHash: string; expiresAt: Date; used: boolean }[] = [];
   const purged: string[] = [];
   const sessionsDeleted: string[] = [];
+  const events: { action: string; target_id?: string | null; meta?: Record<string, unknown> }[] = [];
   const repos = {
+    securityEvents: { record: async (e: (typeof events)[number]) => void events.push(e) },
+    featureFlags: { overrideFor: async () => null, instanceValue: async () => opts.orgsFlag ?? true },
+    organizations: { soleAdminOf: async () => [{ id: 'o1', name: 'Acme', successor: null, other_members: 0 }] },
     users: {
       findByEmail: async (email: string) => [...users.values()].find((u) => u.email === email),
       countAdmins: async () => opts.admins ?? 1,
@@ -56,7 +63,7 @@ function setup(opts: { users?: User[]; admin?: boolean; admins?: number; linksSe
         if (o.dueBy && (!u.deletion_scheduled_at || new Date(u.deletion_scheduled_at) > o.dueBy)) return undefined;
         users.delete(id);
         purged.push(id);
-        return { user: u, machine_ids: ['m1', 'm2'], attachment_ids: ['a1', 'a2'] };
+        return { user: u, machine_ids: ['m1', 'm2'], attachment_ids: ['a1', 'a2'], organizations: opts.handover ?? NO_HANDOVER };
       },
       purgeExpiredLinks: async () => 0,
       countLinksSince: async () => opts.linksSent ?? 0,
@@ -86,7 +93,7 @@ function setup(opts: { users?: User[]; admin?: boolean; admins?: number; linksSe
     log,
     now: () => now,
   });
-  return { service, users, sent, links, purged, sessionsDeleted, removed, disconnected, gone, accessRemoved, setNow: (d: Date) => (now = d) };
+  return { service, events, users, sent, links, purged, sessionsDeleted, removed, disconnected, gone, accessRemoved, setNow: (d: Date) => (now = d) };
 }
 
 describe('AccountDeletionService.request', () => {
@@ -253,5 +260,28 @@ describe('deletionStatus', () => {
   it('says pending only while a date is set', () => {
     expect(deletionStatus(user())).toEqual({ pending: false, requested_at: null, scheduled_at: null });
     expect(deletionStatus(user({ deletion_requested_at: 'a', deletion_scheduled_at: 'b' }))).toEqual({ pending: true, requested_at: 'a', scheduled_at: 'b' });
+  });
+});
+
+describe('AccountDeletionService and organizations (TER-1265)', () => {
+  it('lists the organizations only this person administers, nothing while the flag is off', async () => {
+    expect(await setup().service.soleAdminOrgs(user())).toEqual([{ id: 'o1', name: 'Acme', successor: null, other_members: 0 }]);
+    expect(await setup({ orgsFlag: false }).service.soleAdminOrgs(user())).toEqual([]);
+  });
+
+  it('audits and e-mails the approver promoted by the deletion, and audits a deleted organization', async () => {
+    const t = setup({
+      handover: {
+        promoted: [{ organization_id: 'o1', organization_name: 'Acme', user_id: 'u2', email: 'bia@acme.com', name: 'Bia', locale: 'en' }],
+        deleted: [{ id: 'o2', name: 'Vazia' }],
+        orphaned: [{ id: 'o3', name: 'Sem admin' }],
+      },
+    });
+    expect(await t.service.purge('u1', { actor: 'admin' })).toBe(true);
+    expect(t.events).toContainEqual(expect.objectContaining({ action: 'organization.member_role', target_id: 'u2', meta: { organization_id: 'o1', role: 'admin', via: 'account_deletion' } }));
+    expect(t.events).toContainEqual(expect.objectContaining({ action: 'organization.delete', target_id: 'o2', meta: { via: 'account_deletion' } }));
+    const promoted = t.sent.find((m) => m.to === 'bia@acme.com');
+    expect(promoted?.subject).toBe('You are now an admin of the organization Acme on termhub');
+    expect(promoted?.text).toContain('as the longest-standing approver');
   });
 });

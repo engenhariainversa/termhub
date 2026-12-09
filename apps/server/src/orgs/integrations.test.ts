@@ -26,10 +26,10 @@ describe('integrationServes', () => {
 });
 
 describe('setIntegrationOrganization', () => {
-  function repos(role: string | null, flag = true) {
+  function repos(role: string | null, flag = true, hasAdmin = true) {
     return {
       featureFlags: { overrideFor: vi.fn(async () => null), instanceValue: vi.fn(async () => flag) },
-      organizations: { membership: vi.fn(async () => role), findById: vi.fn(async (id: string) => ({ id, name: 'Acme', domains: [] })) },
+      organizations: { membership: vi.fn(async () => role), findById: vi.fn(async (id: string) => ({ id, name: 'Acme', domains: [] })), hasAdmin: vi.fn(async () => hasAdmin) },
       integrations: { update: vi.fn(async (_id: string, patch: object) => ({ ...orgIntegration, ...patch })) },
     } as unknown as Repositories;
   }
@@ -54,5 +54,12 @@ describe('setIntegrationOrganization', () => {
     const r = repos('admin');
     await setIntegrationOrganization(r, me, { ...mine, organization_id: 'oA' }, null);
     expect(r.integrations.update).toHaveBeenCalledWith('i1', { organization_id: null });
+  });
+
+  it('lets the owner alone free it from an organization left without an admin (TER-1265)', async () => {
+    const r = repos(null, true, false);
+    await setIntegrationOrganization(r, me, { ...mine, organization_id: 'oA' }, null);
+    expect(r.integrations.update).toHaveBeenCalledWith('i1', { organization_id: null });
+    await expect(setIntegrationOrganization(repos(null, true, false), me, { ...mine, owner_id: 'u2', organization_id: 'oA' }, null)).rejects.toMatchObject({ statusCode: 403 });
   });
 });

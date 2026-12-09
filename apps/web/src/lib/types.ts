@@ -104,6 +104,21 @@ export interface OrgProject {
   owner_id: string | null;
   support_enabled: boolean;
 }
+/** TER-1265: an organization the person is the only admin of, and who takes over if their account goes. */
+export interface SoleAdminOrg {
+  id: string;
+  name: string;
+  /** the oldest approver, promoted on deletion; null = the organization is left without an admin */
+  successor: { user_id: string; name: string; email: string } | null;
+  other_members: number;
+}
+
+/** TER-1265: an organization left without any admin, as the instance admin sees it. */
+export interface OrgWithoutAdmin extends Organization {
+  members: { user_id: string; name: string; email: string; role: OrgRole }[];
+  projects: number;
+}
+
 export interface OrgMemberAdded {
   member: { user_id: string; email: string; name: string; role: OrgRole };
   new_account: boolean;
@@ -183,6 +198,8 @@ export interface AccountDeletionStatus {
   pending: boolean;
   requested_at: string | null;
   scheduled_at: string | null;
+  /** only on GET: the organizations only this person administers (TER-1265) */
+  sole_admin_orgs?: SoleAdminOrg[];
 }
 
 /** "Exportar meus dados" (TER-741): an archive request and where it stands. */

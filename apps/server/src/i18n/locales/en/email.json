@@ -60,5 +60,9 @@
   "Novo contato do termhub para empresas: {{company}}": "New termhub for teams contact: {{company}}",
   "{{name}} ({{email}}) escreveu pela página termhub.dev/enterprise.": "{{name}} ({{email}}) wrote through the termhub.dev/enterprise page.",
   "Empresa: {{company}} · Tamanho do time: {{size}} · Idioma: {{lang}}": "Company: {{company}} · Team size: {{size}} · Language: {{lang}}",
-  "Responda este e-mail para falar com {{name}}. O pedido fica gravado no servidor.": "Reply to this e-mail to talk to {{name}}. The request is stored on the server."
+  "Responda este e-mail para falar com {{name}}. O pedido fica gravado no servidor.": "Reply to this e-mail to talk to {{name}}. The request is stored on the server.",
+  "A organização {{org}} estava sem admin, e o administrador do termhub nomeou você.": "The organization {{org}} had no admin, and the termhub administrator named you.",
+  "Agora você cuida dos membros, projetos, domínios, contas de IA e integrações dela em Configurações → Organizações.": "You now manage its members, projects, domains, AI accounts and integrations in Settings → Organizations.",
+  "O último admin da organização {{org}} excluiu a conta, e você, como aprovador mais antigo, passou a ser admin.": "The last admin of the organization {{org}} deleted their account, and you, as the longest-standing approver, became its admin.",
+  "Você agora é admin da organização {{org}} no termhub": "You are now an admin of the organization {{org}} on termhub"
 }

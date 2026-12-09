@@ -41,5 +41,6 @@
   "O projeto já pertence a outra organização": "The project already belongs to another organization",
   "Organização não encontrada": "Organization not found",
   "Projeto não encontrado nesta organização": "Project not found in this organization",
-  "Tire os projetos da organização antes de apagá-la": "Move the projects out of the organization before deleting it"
+  "Tire os projetos da organização antes de apagá-la": "Move the projects out of the organization before deleting it",
+  "Esta organização já tem admin": "This organization already has an admin"
 }

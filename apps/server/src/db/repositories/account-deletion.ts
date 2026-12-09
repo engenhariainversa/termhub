@@ -2,6 +2,7 @@ import type { PrismaClient } from '../prisma.js';
 import { newId } from '../../lib/ids.js';
 import { hashEmail } from '../../mobile/codes.js';
 import { mapUser, type User } from './types.js';
+import { handOverOrganizations, type OrgHandover } from './organizations.js';
 
 /** What the cascade removed that lives outside the database: the caller cleans it up after the commit. */
 export interface PurgedAccount {
@@ -10,6 +11,8 @@ export interface PurgedAccount {
   machine_ids: string[];
   /** Chat attachments whose bytes sit on the chat-files volume under `<dir>/<user_id>/<id>`. */
   attachment_ids: string[];
+  /** Organizations it belonged to: who was promoted, which were deleted, which are left without an admin (TER-1265). */
+  organizations: OrgHandover;
 }
 
 export interface AccountDeletionLink {
@@ -111,12 +114,15 @@ export class AccountDeletionRepository {
         await tx.waitlistEntry.deleteMany({ where: { email } });
         await tx.contactRequest.deleteMany({ where: { email } });
         await tx.accountDeletionLink.deleteMany({ where: { email } });
+        // After its projects are gone (an organization left with none and no member goes too), before the
+        // memberships cascade with the user row.
+        const organizations = await handOverOrganizations(tx, userId);
         // The rest cascades from the user row: sessions, API tokens, chat (conversations, messages,
         // actions, attachments, live runs, grants), memory, decisions, groups, devices, notifications, daily automation summaries,
         // data export requests (their zip files go with the export job's sweep).
         await tx.user.delete({ where: { id: userId } });
 
-        return { user: mapUser(row), machine_ids: machineIds, attachment_ids: attachments.map((a) => a.id) };
+        return { user: mapUser(row), machine_ids: machineIds, attachment_ids: attachments.map((a) => a.id), organizations };
       },
       { timeout: 60_000 },
     );

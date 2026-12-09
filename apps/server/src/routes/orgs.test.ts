@@ -33,6 +33,9 @@ function build(opts: { flag?: boolean; role?: Role | null; grants?: string[]; ex
     attachProject: vi.fn(async () => {}),
     detachProject: vi.fn(async () => {}),
     setSupport: vi.fn(async () => {}),
+    withoutAdmin: vi.fn(async () => [{ ...acme, members: [{ user_id: 'u2', name: 'x', email: 'x@gmail.com', role: 'approver' }], projects: 1 }]),
+    appointAdmin: vi.fn(async () => {}),
+    deleteWithoutAdmin: vi.fn(async () => {}),
   };
   const created = { id: 'u-new', email: 'bia@acme.com', name: 'bia', role_id: 'role_org_member', locale: null };
   const users = {
@@ -52,7 +55,7 @@ function build(opts: { flag?: boolean; role?: Role | null; grants?: string[]; ex
   const access = { add: vi.fn(async () => {}) };
   const repos = { organizations, users, roles, featureFlags, projects, securityEvents } as unknown as Repositories;
   app.register((a) => orgRoutes(a, repos, { mailer, access } as never), { prefix: '/orgs' });
-  return { app, organizations, users, mailer };
+  return { app, organizations, users, mailer, securityEvents };
 }
 
 describe('organization routes', () => {
@@ -163,5 +166,43 @@ describe('organization routes', () => {
     organizations.delete.mockRejectedValueOnce(new OrgRuleError('ORG_HAS_PROJECTS', 'Tire os projetos da organização antes de apagá-la'));
     expect((await app.inject({ method: 'DELETE', url: '/orgs/o1' })).json().code).toBe('ORG_HAS_PROJECTS');
     expect((await app.inject({ method: 'DELETE', url: '/orgs/o1' })).statusCode).toBe(204);
+  });
+
+  describe('organizations left without an admin (TER-1265)', () => {
+    it('are listed, resolved and deleted only with organizations:update, never by membership', async () => {
+      const member = build({ role: 'admin' });
+      expect((await member.app.inject({ method: 'GET', url: '/orgs/without-admin' })).statusCode).toBe(403);
+      expect((await member.app.inject({ method: 'POST', url: '/orgs/without-admin/o1/admin', payload: { user_id: 'u2' } })).statusCode).toBe(403);
+      expect((await member.app.inject({ method: 'DELETE', url: '/orgs/without-admin/o1' })).statusCode).toBe(403);
+      expect(member.organizations.appointAdmin).not.toHaveBeenCalled();
+      expect((await build({ flag: false, grants: ['organizations:update'] }).app.inject({ method: 'GET', url: '/orgs/without-admin' })).statusCode).toBe(404);
+    });
+
+    it('lists them for the instance admin', async () => {
+      const { app } = build({ role: null, grants: ['organizations:update'] });
+      const r = await app.inject({ method: 'GET', url: '/orgs/without-admin' });
+      expect(r.statusCode).toBe(200);
+      expect(r.json().organizations[0]).toMatchObject({ id: 'o1', projects: 1 });
+    });
+
+    it('names a member admin, audits it and e-mails the person', async () => {
+      const { app, organizations, mailer, securityEvents } = build({ role: null, grants: ['organizations:update'] });
+      const r = await app.inject({ method: 'POST', url: '/orgs/without-admin/o1/admin', payload: { user_id: 'u2' } });
+      expect(r.statusCode).toBe(200);
+      expect(organizations.appointAdmin).toHaveBeenCalledWith('o1', 'u2');
+      expect(securityEvents.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'organization.member_role', target_id: 'u2', meta: { organization_id: 'o1', role: 'admin', via: 'instance_admin' } }));
+      expect(mailer.send).toHaveBeenCalledWith(expect.objectContaining({ to: 'x@gmail.com' }));
+      organizations.appointAdmin.mockRejectedValueOnce(new OrgRuleError('ORG_HAS_ADMIN', 'Esta organização já tem admin'));
+      const again = await app.inject({ method: 'POST', url: '/orgs/without-admin/o1/admin', payload: { user_id: 'u2' } });
+      expect([again.statusCode, again.json().code]).toEqual([409, 'ORG_HAS_ADMIN']);
+    });
+
+    it('deletes one without projects, 409 while it has some', async () => {
+      const { app, organizations } = build({ role: null, grants: ['organizations:update'] });
+      organizations.deleteWithoutAdmin.mockRejectedValueOnce(new OrgRuleError('ORG_HAS_PROJECTS', 'Tire os projetos da organização antes de apagá-la'));
+      expect((await app.inject({ method: 'DELETE', url: '/orgs/without-admin/o1' })).statusCode).toBe(409);
+      expect((await app.inject({ method: 'DELETE', url: '/orgs/without-admin/o1' })).statusCode).toBe(204);
+      expect(organizations.deleteWithoutAdmin).toHaveBeenCalledWith('o1');
+    });
   });
 });

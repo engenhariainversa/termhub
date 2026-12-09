@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
 import { deletionDate, saveDeletionNotice } from '../lib/account-deletion';
 import { useAuth } from '../lib/auth';
 import { Modal } from './Modal';
+import type { SoleAdminOrg } from '../lib/types';
 import { Trans, useTranslation } from '../i18n';
 
 type Method = 'password' | 'code';
@@ -24,6 +25,20 @@ export function DeleteAccountDialog({ open, onClose }: { open: boolean; onClose:
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [scheduledAt, setScheduledAt] = useState<string | null>(null);
+  // TER-1265: organizations only this person administers; the deletion is never blocked by them
+  const [soleAdmin, setSoleAdmin] = useState<SoleAdminOrg[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    api.account
+      .deletion()
+      .then((s) => live && setSoleAdmin(s.sole_admin_orgs ?? []))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [open]);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -109,6 +124,8 @@ export function DeleteAccountDialog({ open, onClose }: { open: boolean; onClose:
           <p>{t('Por obrigação legal, os registros de acesso ficam guardados por 6 meses (Marco Civil da Internet), e dados fiscais, quando houver.')}</p>
         </div>
 
+        {soleAdmin.length > 0 && <SoleAdminWarning orgs={soleAdmin} />}
+
         {method === 'password' ? (
           <div>
             <label className="label" htmlFor="delete-account-password">
@@ -179,5 +196,28 @@ export function DeleteAccountDialog({ open, onClose }: { open: boolean; onClose:
         </div>
       </form>
     </Modal>
+  );
+}
+
+/** TER-1265: who takes over each organization the person is the only admin of; promoting someone first is better. */
+function SoleAdminWarning({ orgs }: { orgs: SoleAdminOrg[] }) {
+  const { t } = useTranslation();
+  return (
+    <div role="note" className="space-y-1.5 rounded border border-warn/30 bg-warn/10 px-3 py-2 text-warn">
+      <p className="font-medium">{t('Você é o único admin destas organizações. Antes de excluir sua conta, promova alguém a admin em Configurações → Organizações.')}</p>
+      <ul className="list-disc space-y-0.5 pl-5">
+        {orgs.map((o) => (
+          <li key={o.id}>
+            <strong>{o.name}</strong>
+            {': '}
+            {o.successor
+              ? t('se você não fizer nada, {{name}} (aprovador mais antigo) vira admin.', { name: o.successor.name || o.successor.email })
+              : o.other_members > 0
+                ? t('sem aprovador para assumir, ela fica sem admin até o administrador do termhub nomear um.')
+                : t('sem outros membros, ela é apagada junto com a conta se não tiver projetos de outras pessoas.')}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

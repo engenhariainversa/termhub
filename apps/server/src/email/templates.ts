@@ -215,6 +215,45 @@ export function orgInviteMail(
   return { to, subject, html, text };
 }
 
+/**
+ * TER-1265: the person became admin of an organization because its last admin left: the oldest approver
+ * when that admin deleted their account, or the one the instance admin named.
+ */
+export function orgAdminPromotedMail(
+  to: string,
+  opts: { orgName: string; reason: 'account_deletion' | 'instance_admin'; appUrl: string },
+  locale: Locale = DEFAULT_LOCALE,
+): Mail {
+  const subject = t(locale, 'Você agora é admin da organização {{org}} no termhub', { org: opts.orgName });
+  const why =
+    opts.reason === 'account_deletion'
+      ? t(locale, 'O último admin da organização {{org}} excluiu a conta, e você, como aprovador mais antigo, passou a ser admin.')
+      : t(locale, 'A organização {{org}} estava sem admin, e o administrador do termhub nomeou você.');
+  const what = t(locale, 'Agora você cuida dos membros, projetos, domínios, contas de IA e integrações dela em Configurações → Organizações.');
+  const text = `${fill(why, { org: opts.orgName })}\n\n${what}\n\n${t(locale, 'Acesse: {{url}}', { url: opts.appUrl })}`;
+  const html = `<!DOCTYPE html>
+<html lang="${locale}">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#0f1115;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0f1115;">
+    <tr><td align="center" style="padding:40px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#161920;border:1px solid #2a2f3a;border-radius:14px;">
+        <tr><td style="padding:28px 32px 4px;text-align:center;font-size:18px;font-weight:700;color:#e6e8ee;"><span style="color:#4f8cff;">&#9646;</span> termhub</td></tr>
+        <tr><td style="padding:12px 32px 8px;text-align:center;font-size:14px;color:#e6e8ee;line-height:1.6;">
+          ${fill(esc(why), { org: `<strong>${esc(opts.orgName)}</strong>` })}
+        </td></tr>
+        <tr><td style="padding:0 32px 8px;text-align:center;font-size:13px;color:#9aa1b1;line-height:1.6;">${esc(what)}</td></tr>
+        <tr><td style="padding:12px 32px 28px;text-align:center;">
+          <a href="${esc(opts.appUrl)}" style="display:inline-block;background:#4f8cff;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 24px;border-radius:10px;">${esc(t(locale, 'Acessar o termhub'))}</a>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+  return { to, subject, html, text };
+}
+
 /** Links the landing's footer shows; mirrored at the bottom of the alpha e-mail. */
 const REPO_URL = 'https://github.com/engenhariainversa/termhub';
 const COFFEE_URL = 'https://buymeacoffee.com/pedrogoiania';

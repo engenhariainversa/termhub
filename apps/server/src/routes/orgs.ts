@@ -6,7 +6,7 @@ import type { Repositories } from '../db/repositories/index.js';
 import { OrgRuleError } from '../db/repositories/organizations.js';
 import type { User } from '../db/repositories/types.js';
 import type { Mailer } from '../email/mailer.js';
-import { orgInviteMail } from '../email/templates.js';
+import { orgAdminPromotedMail, orgInviteMail } from '../email/templates.js';
 import { requireFeature } from '../features/flags.js';
 import { localeOf, msg, t, tk, type Locale } from '../i18n/index.js';
 import { audit } from '../auth/audit.js';
@@ -34,6 +34,7 @@ const memberBody = z.object({ email: z.string().trim().toLowerCase().email().max
 const roleBody = z.object({ role: z.enum(ORG_ROLES) });
 const projectBody = z.object({ project_id: z.string().min(1).max(64) });
 const supportBody = z.object({ support_enabled: z.boolean() });
+const appointBody = z.object({ user_id: z.string().min(1).max(64) });
 
 /**
  * A grant of the instance matrix, checked after the plugin's feature gate: declared through `config.resource`
@@ -101,6 +102,39 @@ export async function orgRoutes(app: FastifyInstance, repos: Repositories, deps:
     const org = await repos.organizations.create({ name: body.name, domains: domainsOf(body.domains), createdBy: me(request).id });
     await audit(repos, request, 'organization.create', { target: { type: 'organization', id: org.id, label: org.name } });
     return reply.code(201).send({ organization: { ...org, role: 'admin' } });
+  });
+
+  // ---------- organizations left without an admin (TER-1265): the instance admin resolves them ----------
+
+  const RESCUE = requireGrant(repos, 'organizations', 'update');
+
+  app.get('/without-admin', RESCUE, async () => ({ organizations: await repos.organizations.withoutAdmin() }));
+
+  /** Names one of its members admin; only while it has none (409 ORG_HAS_ADMIN). The new admin gets an e-mail. */
+  app.post('/without-admin/:id/admin', RESCUE, async (request) => {
+    const { id } = idParam.parse(request.params);
+    const { user_id } = appointBody.parse(request.body);
+    const org = await repos.organizations.findById(id);
+    if (!org) throw notFound('Organização não encontrada');
+    await rule(() => repos.organizations.appointAdmin(id, user_id));
+    const user = await repos.users.findById(user_id);
+    await audit(repos, request, 'organization.member_role', { target: { type: 'user', id: user_id, label: user?.email ?? null }, meta: { organization_id: id, role: 'admin', via: 'instance_admin' } });
+    if (user) {
+      await deps.mailer.send(orgAdminPromotedMail(user.email, { orgName: org.name, reason: 'instance_admin', appUrl: config.publicUrl }, localeOf(user.locale))).catch(() => {
+        request.log.warn({ userId: user_id, orgId: id }, 'org rescue: e-mail failed');
+      });
+    }
+    return { ok: true };
+  });
+
+  /** Deletes an organization left without an admin, only when no project points at it. */
+  app.delete('/without-admin/:id', RESCUE, async (request, reply) => {
+    const { id } = idParam.parse(request.params);
+    const org = await repos.organizations.findById(id);
+    if (!org) throw notFound('Organização não encontrada');
+    await rule(() => repos.organizations.deleteWithoutAdmin(id));
+    await audit(repos, request, 'organization.delete', { target: { type: 'organization', id, label: org.name }, meta: { via: 'instance_admin' } });
+    return reply.code(204).send();
   });
 
   app.patch('/:id', async (request) => {

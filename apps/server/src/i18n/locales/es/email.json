@@ -60,5 +60,9 @@
   "Novo contato do termhub para empresas: {{company}}": "Nuevo contacto de termhub para empresas: {{company}}",
   "{{name}} ({{email}}) escreveu pela página termhub.dev/enterprise.": "{{name}} ({{email}}) escribió desde la página termhub.dev/enterprise.",
   "Empresa: {{company}} · Tamanho do time: {{size}} · Idioma: {{lang}}": "Empresa: {{company}} · Tamaño del equipo: {{size}} · Idioma: {{lang}}",
-  "Responda este e-mail para falar com {{name}}. O pedido fica gravado no servidor.": "Responde este correo para hablar con {{name}}. La solicitud queda guardada en el servidor."
+  "Responda este e-mail para falar com {{name}}. O pedido fica gravado no servidor.": "Responde este correo para hablar con {{name}}. La solicitud queda guardada en el servidor.",
+  "A organização {{org}} estava sem admin, e o administrador do termhub nomeou você.": "La organización {{org}} no tenía admin y el administrador de termhub te nombró a ti.",
+  "Agora você cuida dos membros, projetos, domínios, contas de IA e integrações dela em Configurações → Organizações.": "Ahora gestionas sus miembros, proyectos, dominios, cuentas de IA e integraciones en Configuración → Organizaciones.",
+  "O último admin da organização {{org}} excluiu a conta, e você, como aprovador mais antigo, passou a ser admin.": "El último admin de la organización {{org}} eliminó su cuenta y tú, como el aprobador más antiguo, pasaste a ser admin.",
+  "Você agora é admin da organização {{org}} no termhub": "Ahora eres admin de la organización {{org}} en termhub"
 }
