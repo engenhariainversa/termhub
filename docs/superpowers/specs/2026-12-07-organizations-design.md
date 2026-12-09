@@ -220,6 +220,27 @@ project, still reads everything of the person.
 Mobile: no organization management in the app in this card. `/me` carries the memberships so TER-1248
 can decide what the app shows to a collaborator.
 
+## Guided onboarding (TER-1269)
+
+A walkthrough so a company starts without help: `/organizations/start` creates the organization (name, domains,
+what each role does) and `/organizations/:id/start?step=…` resumes it. Steps: organization → first project (create
+one through the usual project form and move it in, or bring a personal one; its GitHub repository from the setup;
+"Recebe chamados") → accounts (mark one's own AI accounts and GitHub integrations as exclusive to the
+organization) → people (several e-mails at once, a role each; resend a pending invite, filter pending invites) →
+governance (domains, who approves, each project's autonomy, what a collaborator sees) → a "ready" checklist, also
+shown on the organization's panel in Configurações → Organizações.
+
+- What is done is always computed from what exists (`orgs/onboarding.ts`); the only state kept is
+  `organizations.onboarding` (JSON, nullable): the skipped steps and when governance was reviewed.
+- Routes in their own plugin under `/orgs`, same flag and membership gate: `GET|PUT /orgs/:id/onboarding`
+  (`manage_rules`), `POST /orgs/:id/members/:userId/invite` (`manage_members`; 409 `ORG_INVITE_ACCEPTED` once the
+  person has signed in; audited as `organization.member_reinvite`).
+- The support portal (TER-1248), the triage (TER-1249) and the dashboard (TER-1250) show as "Em breve" and never
+  block "ready". The autonomy level is shown, and changed only by the project's owner in its Setup.
+- Entry points: "Criar com o passo a passo" in Configurações → Organizações, the checklist there, and a link on the
+  landing's /enterprise page. A signed-out visit to an onboarding path returns there after the login (only those
+  paths; every other deep link is unchanged).
+
 ## Delivery
 
 Stacked PRs, each green on its own:

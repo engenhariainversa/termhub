@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import type { Organization, OrgRole } from '../../lib/types';
@@ -6,6 +7,7 @@ import { tk, useTranslation } from '../../i18n';
 import { ConfirmDialog } from '../Modal';
 import { OrgMembers } from './OrgMembers';
 import { OrgProjects } from './OrgProjects';
+import { OrgChecklist } from './onboarding/OrgChecklist';
 
 export type OrgWithRole = Organization & { role: OrgRole };
 
@@ -115,9 +117,14 @@ export function OrganizationsView() {
           </label>
         )}
         {mayCreate && !creating && (
-          <button type="button" className="btn-ghost" onClick={() => setCreating(true)}>
-            {t('Nova organização')}
-          </button>
+          <>
+            <Link to="/organizations/start" className="btn-primary">
+              {t('Criar com o passo a passo')}
+            </Link>
+            <button type="button" className="btn-ghost" onClick={() => setCreating(true)}>
+              {t('Nova organização')}
+            </button>
+          </>
         )}
       </div>
       {orgs.length === 0 && !creating && <p className="text-sm text-fg-dim">{t('Você não faz parte de nenhuma organização.')}</p>}
@@ -243,6 +250,7 @@ function OrgDetail({ org, onChanged }: { org: OrgWithRole; onChanged: (pick?: st
 
   return (
     <section className="space-y-4">
+      <OrgChecklist orgId={org.id} />
       <div role="tablist" className="flex gap-1 border-b border-line">
         {TABS.map((x) => (
           <button

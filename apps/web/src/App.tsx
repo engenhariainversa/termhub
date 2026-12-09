@@ -17,6 +17,7 @@ import { ChatPage } from './pages/ChatPage';
 import { ChatMemoryPage } from './pages/ChatMemoryPage';
 import { MachinesPage } from './pages/MachinesPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { OrgOnboardingPage } from './components/orgs/onboarding/OrgOnboardingPage';
 
 // lazy so PixiJS stays out of the main bundle; the retry survives the chunk hashes a deploy changes
 const OfficePage = lazy(retryOnceOnImportFailure(() => import('./pages/OfficePage').then((m) => ({ default: m.OfficePage }))));
@@ -69,6 +70,9 @@ export function AppRoutes() {
           <Route path="/office" element={<OfficeRoute />} />
           <Route path="/office/:projectId" element={<OfficeRoute />} />
           <Route path="/files" element={<FilePage />} />
+          {/* TER-1269: the guided onboarding of an organization (flag `organizations`) */}
+          <Route path="/organizations/start" element={<OrgOnboardingPage />} />
+          <Route path="/organizations/:id/start" element={<OrgOnboardingPage />} />
         </Route>
         <Route element={<ChatLayout />}>
           <Route path="/chat" element={<ChatPage />} />

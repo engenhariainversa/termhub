@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { DICT, LANGS, useLang, type Dict } from '../i18n';
-import { Site, SiteFooter, SiteHeader, trackCta } from '../Site';
+import { APP_URL, Site, SiteFooter, SiteHeader, trackCta } from '../Site';
 import { useReveal } from '../useReveal';
 import { ContactForm } from './ContactForm';
 import { ENTERPRISE_COPY, type Status } from './copy';
@@ -101,6 +101,8 @@ function Page() {
           <div className="mt-7 flex flex-wrap gap-3">
             <a href="#contato" className="btn-primary" onClick={trackCta('enterprise_contact', 'enterprise_hero')}>{c.hero.cta}</a>
             <a href="/security/" className="btn-ghost" onClick={trackCta('security', 'enterprise_hero')}>{c.hero.security}</a>
+            {/* TER-1269: the app's guided onboarding; signed out, the app sends the person back here after the login */}
+            <a href={`${APP_URL}/organizations/start`} className="btn-ghost" onClick={trackCta('enterprise_setup', 'enterprise_hero')}>{c.hero.setup}</a>
           </div>
           <p className="mt-3 max-w-2xl text-caption text-muted">{c.hero.hint}</p>
         </section>

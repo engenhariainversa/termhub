@@ -133,5 +133,6 @@
   "Cadastre os domínios de e-mail da organização antes de adicionar colaboradores": "Registra los dominios de correo de la organización antes de agregar colaboradores",
   "Domínio inválido: use algo como empresa.com.br": "Dominio inválido: usa algo como empresa.com",
   "Role de membro de organização ausente": "Falta el rol de miembro de organización",
-  "Só e-mails de {{domains}} podem entrar como colaborador": "Solo correos de {{domains}} pueden entrar como colaborador"
+  "Só e-mails de {{domains}} podem entrar como colaborador": "Solo correos de {{domains}} pueden entrar como colaborador",
+  "Essa pessoa já entrou no termhub: não há convite pendente": "Esta persona ya entró en termhub: no hay invitación pendiente"
 }
