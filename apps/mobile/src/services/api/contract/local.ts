@@ -80,6 +80,7 @@ import {
   tokenBody,
   tokenResponse,
   verificationCodeSchema,
+  supportRefuseResponse,
 } from '@termhub/mobile-api';
 
 /** Mirrors `ChatMessage` (web types.ts ~626): the same schema as events' `chatMessage`, re-exported
@@ -355,6 +356,7 @@ export type TChatConversation = z.infer<typeof chatConversationSchema>;
 export type TChatResponse = z.infer<typeof chatResponse>;
 export type TMeResponse = z.infer<typeof meResponse>;
 export type TMeOrganization = TMeResponse['organizations'][number];
+export type TSupportRefuseResponse = z.infer<typeof supportRefuseResponse>;
 export type TSetHostBody = z.infer<typeof setHostBody>;
 export type TResetBody = z.infer<typeof resetBody>;
 export type TErrorBody = z.infer<typeof errorBody>;

@@ -1,7 +1,8 @@
 // The support portal (TER-1281): `support/orgs/:orgId/{projects,tickets,attachments}`, as `routes/support.ts`
 // answers them. A member reaches only their organizations (404 for any other, and everywhere while the
 // `organizations` flag is off); uploads are unbound until a ticket takes them.
-import { SUPPORT_MAX_ATTACHMENTS, supportTicketBody } from '../../contract';
+import { SUPPORT_MAX_ATTACHMENTS, supportApproveActionId, supportRefuseBody, supportTicketBody } from '../../contract';
+import { checkDecisionProof } from './chat';
 import type { MockContext, MockRouter } from '../router';
 import { isUploadBody } from '../router';
 import { verifyAuth, WireError, type MockState } from '../state';
@@ -10,18 +11,73 @@ const KINDS: Record<string, 'image' | 'video' | 'audio' | 'pdf'> = { 'image/': '
 const kindOf = (mime: string): 'image' | 'video' | 'audio' | 'pdf' | 'file' => Object.entries(KINDS).find(([p]) => mime.startsWith(p))?.[1] ?? 'file';
 
 export function registerSupportRoutes(router: MockRouter, state: MockState): void {
-  const member = (ctx: MockContext, htm: string): string => {
-    verifyAuth(state, { headers: ctx.headers, htm, htu: ctx.htu, now: ctx.now() });
+  /** The organization of the path, once the device and the membership check out; `auth` is the verified call. */
+  const memberAuth = (ctx: MockContext, htm: string) => {
+    const auth = verifyAuth(state, { headers: ctx.headers, htm, htu: ctx.htu, now: ctx.now() });
     const orgId = ctx.params.orgId ?? '';
     if (!state.features.organizations || !state.organizations.some((o) => o.id === orgId)) throw new WireError(404, 'NOT_FOUND', 'Organização não encontrada');
-    return orgId;
+    return { orgId, device: auth.device };
   };
+  const member = (ctx: MockContext, htm: string): string => memberAuth(ctx, htm).orgId;
   const mine = (orgId: string) => state.support.tickets.filter((t) => t.organization_id === orgId);
-  const view = ({ organization_id: _org, ...t }: MockState['support']['tickets'][number]) => t;
+  const view = ({ organization_id: _org, severity: _s, severity_reason: _r, triage_source: _src, triage_action: _a, created_by: _c, pull: _p, decision: _d, decided_by: _db, decided_at: _da, ...t }: MockState['support']['tickets'][number]) => t;
+  /** TER-1294: the dashboard's view of a ticket, with the defaults of an untriaged one. */
+  const dashboardView = ({ organization_id: _org, ...t }: MockState['support']['tickets'][number]) => ({
+    severity: null,
+    severity_reason: null,
+    triage_source: null,
+    triage_action: null,
+    created_by: { id: 'u1', name: 'Pedro', email: 'pedro@example.com' },
+    pull: null,
+    decision: null,
+    decided_by: null,
+    decided_at: null,
+    ...t,
+  });
+  const approverAuth = (ctx: MockContext, htm: string) => {
+    const auth = memberAuth(ctx, htm);
+    const role = state.organizations.find((o) => o.id === auth.orgId)?.role;
+    if (role !== 'admin' && role !== 'approver') throw new WireError(403, 'FORBIDDEN', 'Sem permissão nesta organização');
+    return auth;
+  };
+  const approver = (ctx: MockContext, htm: string): string => approverAuth(ctx, htm).orgId;
+  const ticketOf = (orgId: string, id: string | undefined) => {
+    const ticket = state.support.tickets.find((t) => t.id === id && t.organization_id === orgId);
+    if (!ticket) throw new WireError(404, 'NOT_FOUND', 'Chamado não encontrado');
+    return ticket;
+  };
 
   router.route('GET', '/api/m/v1/support/orgs/:orgId/projects', (ctx) => {
     const orgId = member(ctx, 'GET');
     return { status: 200, body: { projects: state.support.projects[orgId] ?? [] } };
+  });
+
+  router.route('GET', '/api/m/v1/support/orgs/:orgId/dashboard', (ctx) => {
+    const orgId = approver(ctx, 'GET');
+    return { status: 200, body: { tickets: mine(orgId).map(dashboardView) } };
+  });
+
+  router.route('POST', '/api/m/v1/support/orgs/:orgId/tickets/:id/approve', (ctx) => {
+    const { orgId, device } = approverAuth(ctx, 'POST');
+    const ticket = ticketOf(orgId, ctx.params.id);
+    if (ticket.decision) throw new WireError(409, 'SUPPORT_DECIDED', 'Este chamado já foi decidido');
+    if (ticket.triage_action !== 'pr') throw new WireError(409, 'SUPPORT_NOT_HELD', 'Este chamado não espera aprovação');
+    const body = (ctx.body ?? {}) as { challenge?: string; pin_proof?: string };
+    if (!body.challenge || !body.pin_proof) throw new WireError(401, 'PIN_REQUIRED', 'Confirme com o PIN para aprovar o chamado.');
+    checkDecisionProof(state, device, supportApproveActionId(ticket.id), 'support_approve', { challenge: body.challenge, pin_proof: body.pin_proof }, ctx.now());
+    device.pinFailures = 0;
+    Object.assign(ticket, { decision: 'approved', decided_by: { id: 'u1', name: 'Pedro' }, decided_at: new Date(ctx.now()).toISOString(), status: ticket.status === 'awaiting_approval' ? 'in_progress' : ticket.status });
+    return { status: 200, body: { ticket: dashboardView(ticket) } };
+  });
+
+  router.route('POST', '/api/m/v1/support/orgs/:orgId/tickets/:id/refuse', (ctx) => {
+    const orgId = approver(ctx, 'POST');
+    const ticket = ticketOf(orgId, ctx.params.id);
+    const parsed = supportRefuseBody.safeParse(ctx.body);
+    if (!parsed.success) throw new WireError(400, 'VALIDATION', 'Pedido inválido.');
+    if (ticket.decision === 'refused') throw new WireError(409, 'SUPPORT_DECIDED', 'Este chamado já foi recusado');
+    Object.assign(ticket, { decision: 'refused', decided_by: { id: 'u1', name: 'Pedro' }, decided_at: new Date(ctx.now()).toISOString(), status: 'refused', refusal_reason: parsed.data.reason });
+    return { status: 200, body: { ticket: dashboardView(ticket), pulls_not_closed: ticket.pull?.state === 'open' ? [{ repo: ticket.pull.repo, number: ticket.pull.number, url: ticket.pull.url }] : [] } };
   });
 
   router.route('GET', '/api/m/v1/support/orgs/:orgId/tickets', (ctx) => {

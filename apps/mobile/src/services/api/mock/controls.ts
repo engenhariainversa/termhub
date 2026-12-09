@@ -28,6 +28,8 @@ export interface MockControls {
   seedLegalPending(versions: TLegalVersion[]): void;
   /** TER-1281: turns `organizations` on with these memberships, the projects that take tickets in each, and
    * (`portalOnly`) a collaborator with no grant in the main app. */
+  /** TER-1294: puts tickets on the board as if the person or a colleague had opened them (dashboard fields included). */
+  seedSupportTickets(tickets: MockState['support']['tickets']): void;
   seedOrganizations(orgs: { id: string; name: string; role: 'admin' | 'approver' | 'collaborator'; projects?: { id: string; name: string }[] }[], opts?: { portalOnly?: boolean }): void;
   /** "Refazer login" (TER-1047): an AI account's login state (`ok`, `login_required`, `unknown`). */
   setAiLoginState(accountId: string, loginState: string): void;
@@ -105,6 +107,10 @@ export function createMockControls(state: MockState, now: () => number): MockCon
 
     seedLegalPending(versions) {
       state.legalPending = [...versions];
+    },
+
+    seedSupportTickets(tickets) {
+      state.support.tickets = tickets.map((t) => ({ ...t }));
     },
 
     seedOrganizations(orgs, opts) {

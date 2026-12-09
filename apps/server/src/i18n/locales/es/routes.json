@@ -134,5 +134,6 @@
   "Domínio inválido: use algo como empresa.com.br": "Dominio inválido: usa algo como empresa.com",
   "Role de membro de organização ausente": "Falta el rol de miembro de organización",
   "Só e-mails de {{domains}} podem entrar como colaborador": "Solo correos de {{domains}} pueden entrar como colaborador",
-  "Essa pessoa já entrou no termhub: não há convite pendente": "Esta persona ya entró en termhub: no hay invitación pendiente"
+  "Essa pessoa já entrou no termhub: não há convite pendente": "Esta persona ya entró en termhub: no hay invitación pendiente",
+  "Confirme com o PIN para aprovar o chamado.": "Confirma con tu PIN para aprobar el ticket."
 }

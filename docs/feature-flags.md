@@ -148,3 +148,6 @@ organization also needs the instance grant `organizations:create` (admins only b
 In the app (TER-1281), the flag also gates the support portal: `/api/m/v1/support` answers 404 while it is off,
 `features.organizations` is false and the Suporte tab and Ajustes → Suporte stay hidden (`useOrganizations()` is
 empty). Spec `docs/superpowers/specs/2026-12-09-mobile-support-portal-design.md`.
+The approvers' dashboard in the app (TER-1294) follows it too: a Chamados tab for a portal-only admin or
+approver, Ajustes → "Painel de chamados" for the others; approving there needs the PIN. Spec
+`docs/superpowers/specs/2026-12-09-mobile-support-dashboard-design.md`.

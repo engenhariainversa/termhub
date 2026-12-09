@@ -87,6 +87,8 @@ import type {
   TSupportProjectsResponse,
   TSupportTicket,
   TSupportTicketBody,
+  TSupportDashboardTicket,
+  TSupportRefuseResponse,
 } from './contract';
 
 /**
@@ -250,6 +252,14 @@ export interface MobileApi {
   deleteSupportAttachment(auth: Auth, orgId: string, id: string): Promise<void>;
   /** 400 SUPPORT_PROJECT / SUPPORT_ATTACHMENT, 429 SUPPORT_RATE. */
   createSupportTicket(auth: Auth, orgId: string, body: TSupportTicketBody): Promise<TSupportTicket>;
+  // the approvers' dashboard (TER-1294): admins and approvers of the organization; 403 for a collaborator.
+  /** Every ticket of the organization, with its triage, PR and CI. */
+  supportDashboard(auth: Auth, orgId: string): Promise<TSupportDashboardTicket[]>;
+  /** Needs a PIN proof over a decision challenge for `supportApproveActionId(id)`, signed `support_approve`
+   * (401 PIN_REQUIRED without). 409 SUPPORT_DECIDED / SUPPORT_NOT_HELD / SUPPORT_CLOSED. */
+  approveSupportTicket(auth: Auth, orgId: string, id: string, proof: { challenge: string; pin_proof: string }): Promise<TSupportDashboardTicket>;
+  /** No PIN. 409 SUPPORT_DECIDED / SUPPORT_CLOSED. */
+  refuseSupportTicket(auth: Auth, orgId: string, id: string, reason: string): Promise<TSupportRefuseResponse>;
 
   // attachments (spec 2026-09-26 §5.3, §5.6)
   /** Streams the file as the raw body; `onProgress` is 0..1. 415 ATTACHMENT_TYPE, 413 ATTACHMENT_TOO_LARGE / ATTACHMENT_QUOTA. */

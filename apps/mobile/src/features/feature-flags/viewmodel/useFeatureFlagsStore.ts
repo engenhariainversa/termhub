@@ -2,7 +2,7 @@
 // a screen behind a flag reads (TER-1040): `if (!useFeatureFlag('subscriptions')) return null`.
 import { api } from '@/services/api';
 import { useSessionStore } from '@/features/session/viewmodel/useSessionStore';
-import { portalOnly } from '@/features/support/model/portal';
+import { mayApprove, portalOnly } from '@/features/support/model/portal';
 import type { TMeOrganization } from '@/services/api/contract';
 import { createFeatureFlagsStore, type FeatureFlag } from './createFeatureFlagsStore';
 
@@ -23,4 +23,9 @@ export function useOrganizations() {
 /** TER-1281: whether the person only has the support portal (a collaborator with no grant in the main app). */
 export function usePortalOnly(): boolean {
   return useFeatureFlagsStore((s) => s.loaded && s.flags.organizations && portalOnly(s.organizations, s.permissions));
+}
+
+/** TER-1294: whether the person approves tickets (admin or approver) in any of their organizations. */
+export function useApprovesTickets(): boolean {
+  return useFeatureFlagsStore((s) => s.flags.organizations && s.organizations.some(mayApprove));
 }
