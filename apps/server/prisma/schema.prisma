@@ -2468,6 +2468,8 @@ model Organization {
   createdBy    String?              @map("created_by")
   creator      User?                @relation("OrganizationCreator", fields: [createdBy], references: [id], onDelete: SetNull)
   createdAt    DateTime             @default(now()) @map("created_at")
+  /// TER-1269: the guided onboarding's own state (skipped steps, governance reviewed); null = untouched.
+  onboarding   Json?
   members      OrganizationMember[]
   projects     Project[]
   aiAccounts   AiAccount[]

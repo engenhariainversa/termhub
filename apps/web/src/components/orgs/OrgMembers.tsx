@@ -7,8 +7,13 @@ import { ORG_ROLE_LABEL, type OrgWithRole } from './OrganizationsView';
 
 const ROLES: OrgRole[] = ['admin', 'approver', 'collaborator'];
 
-/** An admin's list of the organization's members: add by e-mail, change a role, remove (TER-1247). */
-export function OrgMembers({ org }: { org: OrgWithRole }) {
+const isPending = (m: OrgMember) => !!m.invited_at && !m.last_login_at;
+
+/**
+ * An admin's list of the organization's members: add by e-mail, change a role, remove (TER-1247); see the pending
+ * invites and send one again (TER-1269). The onboarding shows it with its own batch form (`hideAdd`).
+ */
+export function OrgMembers({ org, hideAdd, onChanged }: { org: OrgWithRole; hideAdd?: boolean; onChanged?: () => Promise<void> }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [members, setMembers] = useState<OrgMember[] | null>(null);
@@ -17,6 +22,7 @@ export function OrgMembers({ org }: { org: OrgWithRole }) {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<OrgRole>('collaborator');
   const [busy, setBusy] = useState(false);
+  const [onlyPending, setOnlyPending] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -59,26 +65,48 @@ export function OrgMembers({ org }: { org: OrgWithRole }) {
     try {
       await work();
       await load();
+      await onChanged?.();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('Não foi possível salvar.'));
     }
   };
 
+  const resend = async (m: OrgMember) => {
+    setError(null);
+    setNotice(null);
+    try {
+      const r = await api.orgs.resendInvite(org.id, m.user_id);
+      if (r.mail.sent) setNotice(t('Convite enviado de novo para {{email}}.', { email: m.email }));
+      else setError(t('O e-mail de convite para {{email}} não saiu: avise a pessoa.', { email: m.email }));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : t('Não foi possível reenviar o convite.'));
+    }
+  };
+
+  const pendingCount = members?.filter(isPending).length ?? 0;
+  const shown = members?.filter((m) => !onlyPending || isPending(m)) ?? null;
+
   return (
     <div className="space-y-4">
       {error && <p className="text-sm text-danger">{error}</p>}
       {notice && <p className="text-sm text-ok">{notice}</p>}
-      {members === null ? (
+      {pendingCount > 0 && (
+        <label className="flex items-center gap-2 text-xs text-fg-muted">
+          <input type="checkbox" checked={onlyPending} onChange={(e) => setOnlyPending(e.target.checked)} />
+          {t('Só convites pendentes ({{n}})', { n: pendingCount })}
+        </label>
+      )}
+      {shown === null ? (
         <p className="text-sm text-fg-dim">{t('Carregando…')}</p>
       ) : (
         <ul className="space-y-2">
-          {members.map((m) => (
+          {shown.map((m) => (
             <li key={m.user_id} className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-bg-2 px-3 py-2">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm text-fg">{m.name || m.email}</p>
                 <p className="truncate text-xs text-fg-dim">
                   {m.email}
-                  {m.invited_at && !m.last_login_at ? ` · ${t('convite pendente')}` : ''}
+                  {isPending(m) ? ` · ${t('convite pendente')}` : ''}
                 </p>
               </div>
               <select className="input w-auto" aria-label={t('Papel de {{name}}', { name: m.name || m.email })} value={m.role} onChange={(e) => void act(() => api.orgs.setRole(org.id, m.user_id, e.target.value as OrgRole))}>
@@ -88,6 +116,11 @@ export function OrgMembers({ org }: { org: OrgWithRole }) {
                   </option>
                 ))}
               </select>
+              {isPending(m) && (
+                <button type="button" className="btn-ghost shrink-0" onClick={() => void resend(m)}>
+                  {t('Reenviar convite')}
+                </button>
+              )}
               {m.user_id !== user?.id && (
                 <button type="button" className="btn-ghost shrink-0" onClick={() => void act(() => api.orgs.removeMember(org.id, m.user_id))}>
                   {t('Remover')}
@@ -97,6 +130,7 @@ export function OrgMembers({ org }: { org: OrgWithRole }) {
           ))}
         </ul>
       )}
+      {!hideAdd && (
       <form onSubmit={(e) => void add(e)} aria-labelledby="org-member-new" className="space-y-2">
         <h2 id="org-member-new" className="text-sm font-semibold text-fg">
           {t('Adicionar pessoa')}
@@ -124,6 +158,7 @@ export function OrgMembers({ org }: { org: OrgWithRole }) {
           {t('Quem ainda não tem conta recebe um convite por e-mail. Colaboradores só veem o portal de chamados e os próprios chamados; aprovadores e admins veem os projetos da organização.')}
         </p>
       </form>
+      )}
     </div>
   );
 }

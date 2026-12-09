@@ -98,6 +98,27 @@ export interface OrgMemberAdded {
   mail: { sent: boolean; error?: string };
 }
 
+/** TER-1269: the steps of an organization's guided onboarding, in order. */
+export type OrgOnboardingStep = 'organization' | 'project' | 'accounts' | 'people' | 'governance';
+export type OrgChecklistKey = 'domains' | 'project' | 'support' | 'ai_account' | 'github' | 'people' | 'governance' | 'portal';
+/** soon: waits on a part of the product still being built (the support portal); never blocks "ready" */
+export type OrgChecklistStatus = 'done' | 'missing' | 'skipped' | 'soon';
+export interface OrgOnboarding {
+  organization: Organization;
+  state: { skipped: OrgOnboardingStep[]; governance_reviewed_at: string | null };
+  checklist: { items: { key: OrgChecklistKey; step: OrgOnboardingStep; status: OrgChecklistStatus }[]; ready: boolean; next_step: OrgOnboardingStep | null };
+  members: { total: number; admins: number; approvers: number; collaborators: number; pending: number };
+  projects: (OrgProject & { repo: string | null; automation_enabled: boolean; autonomy: AutomationAutonomy })[];
+  /** of every member, made exclusive to the organization */
+  ai_accounts: number;
+  github_integrations: number;
+}
+export interface OrgInviteResent {
+  ok: true;
+  access?: { configured: boolean; synced: boolean; error?: string };
+  mail: { sent: boolean; error?: string };
+}
+
 /** Feature flags the server knows (apps/server/src/features/flags.ts, docs/feature-flags.md). */
 export type FeatureFlagKey = 'subscriptions' | 'chat_open_permissions' | 'tab_gc' | 'tab_gc_live' | 'sequential_epics' | 'runs_api' | 'whatsapp' | 'worktree_gc' | 'worktree_gc_live' | 'organizations';
 

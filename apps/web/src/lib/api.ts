@@ -9,7 +9,7 @@ import type { MemoryReplacement, MemoryRule, MemoryStatus, AiMemoryState } from 
 import type { LegalStatus } from './types';
 import type { WebSession } from './types';
 import type { ConciergePushSettings } from './types';
-import type { Organization, OrgMember, OrgMemberAdded, OrgProject, OrgRole, OrgWithoutAdmin } from './types';
+import type { Organization, OrgInviteResent, OrgMember, OrgMemberAdded, OrgOnboarding, OrgOnboardingStep, OrgProject, OrgRole, OrgWithoutAdmin } from './types';
 
 export class ApiError extends Error {
   constructor(
@@ -558,10 +558,7 @@ export const api = {
     attachProject: (id: string, projectId: string) => request<void>('POST', `/orgs/${encodeURIComponent(id)}/projects`, { project_id: projectId }),
     detachProject: (id: string, projectId: string) => request<void>('DELETE', `/orgs/${encodeURIComponent(id)}/projects/${encodeURIComponent(projectId)}`),
     setSupport: (id: string, projectId: string, enabled: boolean) => request<{ ok: true }>('PATCH', `/orgs/${encodeURIComponent(id)}/projects/${encodeURIComponent(projectId)}`, { support_enabled: enabled }),
-    /** TER-1265, instance grant organizations:update: organizations left without an admin */
-    withoutAdmin: () => request<{ organizations: OrgWithoutAdmin[] }>('GET', '/orgs/without-admin'),
-    appointAdmin: (id: string, userId: string) => request<{ ok: true }>('POST', `/orgs/without-admin/${encodeURIComponent(id)}/admin`, { user_id: userId }),
-    removeWithoutAdmin: (id: string) => request<void>('DELETE', `/orgs/without-admin/${encodeURIComponent(id)}`),
+import type { Organization, OrgInviteResent, OrgMember, OrgMemberAdded, OrgOnboarding, OrgOnboardingStep, OrgProject, OrgRole, OrgWithoutAdmin } from './types';
   },
   integrations: {
     list: () => request<{ integrations: Integration[] }>('GET', '/integrations'),

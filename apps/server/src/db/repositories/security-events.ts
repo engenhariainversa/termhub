@@ -48,6 +48,8 @@ export const SECURITY_EVENT_ACTIONS = [
   'organization.member_add',
   'organization.member_role',
   'organization.member_remove',
+  // TER-1269: an admin sent a pending member's invite again
+  'organization.member_reinvite',
   'organization.project_attach',
   'organization.project_detach',
   'organization.integration',

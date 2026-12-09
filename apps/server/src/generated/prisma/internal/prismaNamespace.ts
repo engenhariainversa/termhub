@@ -8433,7 +8433,8 @@ export const OrganizationScalarFieldEnum = {
   name: 'name',
   domains: 'domains',
   createdBy: 'createdBy',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  onboarding: 'onboarding'
 } as const
 
 export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]

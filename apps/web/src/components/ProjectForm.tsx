@@ -17,6 +17,8 @@ interface Props {
   onClose: () => void;
   /** preselects the machine on step 2 (e.g. the "+" on a machine row) */
   machineId?: string;
+  /** TER-1269: called with the new project instead of opening it (the organization onboarding moves it in) */
+  onCreated?: (project: { id: string; name: string }) => void | Promise<void>;
 }
 
 type KeyState = { kind: 'idle' } | { kind: 'checking' } | { kind: 'ok' } | { kind: 'taken' } | { kind: 'invalid' };
@@ -30,7 +32,7 @@ const keyHint: Record<KeyState['kind'], { text: string; cls: string }> = {
 };
 
 /** New-project walkthrough: 1) project (name/key/description) 2) machine 3) directory. */
-export function ProjectForm({ open, onClose, machineId }: Props) {
+export function ProjectForm({ open, onClose, machineId, onCreated }: Props) {
   const { t } = useTranslation();
   const { createProject, machines, statuses, projects } = useData();
   const { can } = useAuth();
@@ -104,7 +106,8 @@ export function ProjectForm({ open, onClose, machineId }: Props) {
     try {
       const project = await createProject(input);
       onClose();
-      navigate(`/projects/${project.id}`);
+      if (onCreated) await onCreated(project);
+      else navigate(`/projects/${project.id}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('Erro ao criar projeto'));
       setBusy(false);
