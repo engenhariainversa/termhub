@@ -32,6 +32,7 @@ const pt = {
       'Uma organização no termhub reúne seu time, seus repositórios e suas contas de IA. Colaboradores abrem chamados num portal; a IA classifica a gravidade, agentes corrigem o código e as mudanças vão até a produção ou param no PR esperando quem aprova.',
     cta: 'Falar com a gente',
     security: 'Segurança para o time de TI',
+    setup: 'Já tenho acesso: configurar a organização',
     hint: 'Estamos abrindo para as primeiras empresas. O portal, a triagem e o painel ainda estão em construção.',
   },
   flow: {
@@ -155,6 +156,7 @@ const en: typeof pt = {
       'An organization on termhub brings together your team, your repositories and your AI accounts. Employees open tickets in a portal; AI rates the severity, agents fix the code, and the changes go all the way to production or stop at the PR, waiting for an approver.',
     cta: 'Talk to us',
     security: 'Security for your IT team',
+    setup: 'I have access: set up my organization',
     hint: 'We are opening it to the first companies. The portal, the triage and the dashboard are still being built.',
   },
   flow: {
@@ -278,6 +280,7 @@ const es: typeof pt = {
       'Una organización en termhub reúne a tu equipo, tus repositorios y tus cuentas de IA. Los colaboradores abren tickets en un portal; la IA clasifica la gravedad, los agentes corrigen el código y los cambios llegan a producción o se detienen en el PR esperando a quien aprueba.',
     cta: 'Hablar con nosotros',
     security: 'Seguridad para el equipo de TI',
+    setup: 'Ya tengo acceso: configurar la organización',
     hint: 'Estamos abriéndolo a las primeras empresas. El portal, la clasificación y el panel todavía están en construcción.',
   },
   flow: {

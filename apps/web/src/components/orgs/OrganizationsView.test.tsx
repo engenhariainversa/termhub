@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render as rtlRender, screen, waitFor, within } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const orgsApi = vi.hoisted(() => ({
@@ -16,6 +18,8 @@ const orgsApi = vi.hoisted(() => ({
   attachProject: vi.fn(),
   detachProject: vi.fn(),
   setSupport: vi.fn(),
+  onboarding: vi.fn(),
+  resendInvite: vi.fn(),
 }));
 vi.mock('../../lib/api', () => {
   class ApiError extends Error {}
@@ -37,6 +41,8 @@ vi.mock('../../lib/data', () => ({ useData: () => ({ projects, refresh: refreshD
 import { ApiError } from '../../lib/api';
 import { OrganizationsView } from './OrganizationsView';
 
+const render = (ui: ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
+
 const acme = { id: 'o1', name: 'Acme', domains: ['acme.com'], created_by: 'me', created_at: '', role: 'admin' };
 const beta = { id: 'o2', name: 'Beta', domains: [], created_by: 'u2', created_at: '', role: 'collaborator' };
 
@@ -46,6 +52,8 @@ beforeEach(() => {
   orgsApi.list.mockResolvedValue({ organizations: [beta, acme] });
   orgsApi.members.mockResolvedValue({ members: [{ user_id: 'me', email: 'me@acme.com', name: 'Eu', role: 'admin', created_at: '', invited_at: null, last_login_at: '' }] });
   orgsApi.projects.mockResolvedValue({ projects: [] });
+  // the onboarding checklist stays out of the way unless a test asks for it
+  orgsApi.onboarding.mockRejectedValue(new Error('off'));
 });
 afterEach(() => {
   cleanup();
@@ -118,5 +126,52 @@ describe('OrganizationsView (TER-1247)', () => {
     expect(await screen.findByText('portal')).toBeInTheDocument();
     expect(screen.queryByLabelText('Trazer um projeto pessoal')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Tirar da organização' })).not.toBeInTheDocument();
+  });
+
+  it('shows the admin the onboarding checklist with a way back into the walkthrough (TER-1269)', async () => {
+    orgsApi.onboarding.mockResolvedValue({
+      organization: acme,
+      state: { skipped: [], governance_reviewed_at: null },
+      checklist: {
+        items: [
+          { key: 'domains', step: 'organization', status: 'done' },
+          { key: 'project', step: 'project', status: 'missing' },
+          { key: 'portal', step: 'governance', status: 'soon' },
+        ],
+        ready: false,
+        next_step: 'project',
+      },
+      members: { total: 1, admins: 1, approvers: 0, collaborators: 0, pending: 0 },
+      projects: [],
+      ai_accounts: 0,
+      github_integrations: 0,
+    });
+    render(<OrganizationsView />);
+    expect(await screen.findByText('Falta pouco para a organização ficar pronta')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Continuar o passo a passo' })).toHaveAttribute('href', '/organizations/o1/start?step=project');
+    expect(screen.getByRole('link', { name: 'Um projeto na organização' })).toHaveAttribute('href', '/organizations/o1/start?step=project');
+    expect(screen.getByText('Em breve')).toBeInTheDocument();
+  });
+
+  it('members: a pending invite can be sent again, and filtered (TER-1269)', async () => {
+    orgsApi.members.mockResolvedValue({
+      members: [
+        { user_id: 'me', email: 'me@acme.com', name: 'Eu', role: 'admin', created_at: '', invited_at: null, last_login_at: '' },
+        { user_id: 'u5', email: 'bia@acme.com', name: 'bia', role: 'collaborator', created_at: '', invited_at: '2026-12-08', last_login_at: null },
+      ],
+    });
+    orgsApi.resendInvite.mockResolvedValue({ ok: true, mail: { sent: true } });
+    render(<OrganizationsView />);
+    fireEvent.click(await screen.findByLabelText('Só convites pendentes (1)'));
+    expect(screen.queryByText('Eu')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Reenviar convite' }));
+    await waitFor(() => expect(orgsApi.resendInvite).toHaveBeenCalledWith('o1', 'u5'));
+    expect(await screen.findByText('Convite enviado de novo para bia@acme.com.')).toBeInTheDocument();
+  });
+
+  it('offers the walkthrough next to "Nova organização" (TER-1269)', async () => {
+    grants.add('organizations:create');
+    render(<OrganizationsView />);
+    expect(await screen.findByRole('link', { name: 'Criar com o passo a passo' })).toHaveAttribute('href', '/organizations/start');
   });
 });
