@@ -90,7 +90,9 @@ function view(patch: Partial<OrgOnboarding> = {}): OrgOnboarding {
         { key: 'github', step: 'accounts', status: 'missing' },
         { key: 'people', step: 'people', status: 'missing' },
         { key: 'governance', step: 'governance', status: 'missing' },
-        { key: 'portal', step: 'governance', status: 'soon' },
+        { key: 'triage', step: 'governance', status: 'available' },
+        { key: 'portal', step: 'governance', status: 'available' },
+        { key: 'dashboard', step: 'governance', status: 'available' },
       ],
       ready: false,
       next_step: 'accounts',
@@ -203,7 +205,9 @@ describe('OrgOnboardingPage (TER-1269)', () => {
     orgsApi.saveOnboarding.mockResolvedValue(view({ state: { skipped: [], governance_reviewed_at: '2026-12-09T10:00:00.000Z' } }));
     show('/organizations/o1/start?step=governance');
     expect(await screen.findByText(/Colaboradores só com e-mail de: acme.com/)).toBeInTheDocument();
-    expect(screen.getAllByText('Em breve').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Em breve')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Abrir portal de suporte' })).toHaveAttribute('href', '/portal/o1');
+    expect(screen.getByRole('link', { name: 'Abrir painel de chamados' })).toHaveAttribute('href', '/support/o1');
     // TER-1249: the triage rules are read (and editable) right in the step
     expect(await screen.findByRole('combobox', { name: 'O que fazer com um chamado de gravidade Média' })).toHaveValue('pr');
     fireEvent.click(screen.getByRole('button', { name: 'Revisei, continuar' }));

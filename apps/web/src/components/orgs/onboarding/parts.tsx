@@ -29,9 +29,3 @@ export function RolesExplainer() {
     </dl>
   );
 }
-
-/** A small tag for what depends on a part still being built (the support portal, TER-1248). */
-export function SoonBadge() {
-  const { t } = useTranslation();
-  return <span className="rounded border border-accent/40 px-1.5 text-[11px] text-accent">{t('Em breve')}</span>;
-}

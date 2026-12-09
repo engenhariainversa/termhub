@@ -159,9 +159,9 @@ export interface OrgMemberAdded {
 
 /** TER-1269: the steps of an organization's guided onboarding, in order. */
 export type OrgOnboardingStep = 'organization' | 'project' | 'accounts' | 'people' | 'governance';
-export type OrgChecklistKey = 'domains' | 'project' | 'support' | 'ai_account' | 'github' | 'people' | 'governance' | 'portal';
-/** soon: waits on a part of the product still being built (the support portal); never blocks "ready" */
-export type OrgChecklistStatus = 'done' | 'missing' | 'skipped' | 'soon';
+export type OrgChecklistKey = 'domains' | 'project' | 'support' | 'ai_account' | 'github' | 'people' | 'governance' | 'portal' | 'triage' | 'dashboard';
+/** available: a screen of the organization to open (portal, triage rules, ticket dashboard), not a setting; never blocks "ready" */
+export type OrgChecklistStatus = 'done' | 'missing' | 'skipped' | 'available';
 export interface OrgOnboarding {
   organization: Organization;
   state: { skipped: OrgOnboardingStep[]; governance_reviewed_at: string | null };

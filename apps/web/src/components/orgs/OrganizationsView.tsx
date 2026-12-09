@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import type { Organization, OrgRole } from '../../lib/types';
@@ -46,6 +46,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'triage', label: tk('Triagem dos chamados') },
   { key: 'general', label: tk('Geral') },
 ];
+const isTab = (v: string | null): v is Tab => TABS.some((x) => x.key === v);
 
 /**
  * Configurações → Organizações (TER-1247, flag `organizations`). A person may belong to several organizations
@@ -59,18 +60,22 @@ export function OrganizationsView() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  // a link may open one organization on one tab (the onboarding checklist does: ?org=<id>&tab=triage)
+  const [params] = useSearchParams();
+  const linkedOrg = params.get('org');
+  const linkedTab = params.get('tab');
 
   const load = useCallback(async (pick?: string) => {
     setLoadFailed(false);
     try {
       const list = (await api.orgs.list()).organizations.sort((a, b) => a.name.localeCompare(b.name));
       setOrgs(list);
-      const wanted = pick ?? readLastOrg();
+      const wanted = pick ?? linkedOrg ?? readLastOrg();
       setSelected(list.find((o) => o.id === wanted)?.id ?? list[0]?.id ?? null);
     } catch {
       setLoadFailed(true);
     }
-  }, []);
+  }, [linkedOrg]);
 
   useEffect(() => {
     void load();
@@ -153,7 +158,7 @@ export function OrganizationsView() {
           }}
         />
       )}
-      {current && !creating && <OrgDetail key={current.id} org={current} onChanged={changed} />}
+      {current && !creating && <OrgDetail key={current.id} org={current} onChanged={changed} initialTab={current.id === linkedOrg && isTab(linkedTab) ? linkedTab : undefined} />}
       {can('organizations', 'update') && <OrgsWithoutAdmin onChanged={() => void changed()} />}
     </div>
   );
@@ -215,10 +220,10 @@ function DomainsField({ value, onChange }: { value: string; onChange: (v: string
   );
 }
 
-function OrgDetail({ org, onChanged }: { org: OrgWithRole; onChanged: (pick?: string) => Promise<void> }) {
+function OrgDetail({ org, onChanged, initialTab }: { org: OrgWithRole; onChanged: (pick?: string) => Promise<void>; initialTab?: Tab }) {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const [tab, setTab] = useState<Tab>('members');
+  const [tab, setTab] = useState<Tab>(initialTab ?? 'members');
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

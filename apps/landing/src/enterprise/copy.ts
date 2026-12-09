@@ -5,9 +5,9 @@ import type { Lang } from '../i18n';
  * tickets an AI triages and fixes. Kept apart from i18n.ts because only this page reads it.
  *
  * Every claim follows the board (epic TER-1234): what shipped is `live`, what shipped behind a
- * feature flag is `early` (organizations, TER-1247), and what is still being built is `building`
- * (portal TER-1248, pipeline TER-1249, dashboard TER-1250). Move a step's status only when its card
- * ships; never describe a `building` item as available.
+ * feature flag is `early` (organizations TER-1247, portal TER-1248, pipeline TER-1249, dashboard
+ * TER-1250, all behind the `organizations` flag), and what is still being built is `building`. Move a
+ * step's status only when its card ships; never describe a `building` item as available.
  */
 
 export type Status = 'live' | 'early' | 'building';
@@ -33,36 +33,36 @@ const pt = {
     cta: 'Falar com a gente',
     security: 'Segurança para o time de TI',
     setup: 'Já tenho acesso: configurar a organização',
-    hint: 'Estamos abrindo para as primeiras empresas. O portal, a triagem e o painel ainda estão em construção.',
+    hint: 'Estamos abrindo para as primeiras empresas: o portal, a triagem e o painel de chamados já funcionam em acesso antecipado.',
   },
   flow: {
-    title: 'Como vai funcionar',
+    title: 'Como funciona',
     lead: 'O caminho de um chamado, do relato à correção em produção. Cada etapa mostra em que ponto está hoje.',
     steps: [
       {
         title: 'O colaborador abre o chamado',
         text: 'Num portal só da sua organização: título, descrição, prints, vídeos, áudios e arquivos, e o aplicativo que tem o problema. Ele acompanha o status dos próprios chamados, e só deles.',
-        status: 'building' as Status,
+        status: 'early' as Status,
       },
       {
         title: 'A IA classifica a gravidade',
         text: 'Cada chamado vira um card de bug no projeto certo, com uma gravidade (baixa, média ou crítica) e a justificativa. O admin ajusta as regras.',
-        status: 'building' as Status,
+        status: 'early' as Status,
       },
       {
         title: 'Um agente corrige o código',
         text: 'O agente trabalha no repositório da organização, com as contas de IA e o GitHub dela, numa branch própria, e abre o PR com o CI rodando.',
-        status: 'building' as Status,
+        status: 'early' as Status,
       },
       {
         title: 'Baixa vai sozinha; média e crítica esperam',
         text: 'Um chamado de gravidade baixa segue até onde o nível de autonomia do projeto deixa, inclusive o deploy. Média e crítica param no PR, esperando aprovação.',
-        status: 'building' as Status,
+        status: 'early' as Status,
       },
       {
         title: 'Quem aprova decide no painel',
-        text: 'Um painel com os chamados da organização: gravidade, projeto, status, PR e CI. Aprovar mescla o PR e segue para o deploy; recusar fecha com o motivo, e o colaborador vê o resultado.',
-        status: 'building' as Status,
+        text: 'Um painel com os chamados da organização: gravidade, projeto, status, PR e CI. Aprovar libera o merge do PR, que segue o nível de autonomia do projeto até o deploy; recusar fecha o PR e o chamado com o motivo, e o colaborador vê o resultado no portal.',
+        status: 'early' as Status,
       },
     ],
   },
@@ -79,8 +79,8 @@ const pt = {
     ],
   },
   status_section: {
-    title: 'O que já existe e o que está chegando',
-    lead: 'Sem promessa vaga: isto é o que você encontra hoje no termhub e o que ainda estamos construindo.',
+    title: 'O que já existe',
+    lead: 'Sem promessa vaga: isto é o que você encontra hoje no termhub, e o que ainda está em acesso antecipado.',
     groups: [
       {
         status: 'live' as Status,
@@ -93,11 +93,8 @@ const pt = {
       },
       {
         status: 'early' as Status,
-        items: ['Organizações: domínios, papéis, contas de IA e GitHub exclusivas, memória isolada, projetos que recebem chamados'],
-      },
-      {
-        status: 'building' as Status,
         items: [
+          'Organizações: domínios, papéis, contas de IA e GitHub exclusivas, memória isolada, projetos que recebem chamados',
           'Portal de suporte para colaboradores, com anexos',
           'Triagem de gravidade pela IA e correção automática dos chamados',
           'Painel de chamados com aprovação que leva ao deploy',
@@ -111,7 +108,7 @@ const pt = {
     lead: 'Conte como é o suporte na sua empresa hoje. Respondemos por e-mail e, se fizer sentido, liberamos o acesso antecipado para o seu time.',
     perks: [
       'Configuração da organização junto com você',
-      'Acesso ao portal e ao painel assim que cada parte ficar pronta',
+      'Acesso antecipado ao portal, à triagem e ao painel de chamados',
       'Sua opinião entra no que construímos a seguir',
     ],
     form: {
@@ -157,36 +154,36 @@ const en: typeof pt = {
     cta: 'Talk to us',
     security: 'Security for your IT team',
     setup: 'I have access: set up my organization',
-    hint: 'We are opening it to the first companies. The portal, the triage and the dashboard are still being built.',
+    hint: 'We are opening it to the first companies: the portal, the triage and the ticket dashboard already work in early access.',
   },
   flow: {
-    title: 'How it will work',
+    title: 'How it works',
     lead: 'The path of a ticket, from the report to the fix in production. Each step shows where it stands today.',
     steps: [
       {
         title: 'An employee opens a ticket',
         text: 'In a portal of your organization only: title, description, screenshots, videos, audio and files, and the app that has the problem. They follow the status of their own tickets, and only theirs.',
-        status: 'building',
+        status: 'early',
       },
       {
         title: 'AI rates the severity',
         text: 'Each ticket becomes a bug card in the right project, with a severity (low, medium or critical) and the reasoning. The admin tunes the rules.',
-        status: 'building',
+        status: 'early',
       },
       {
         title: 'An agent fixes the code',
         text: 'The agent works in the organization’s repository, with its AI accounts and GitHub, on a branch of its own, and opens the PR with CI running.',
-        status: 'building',
+        status: 'early',
       },
       {
         title: 'Low goes on its own; medium and critical wait',
         text: 'A low-severity ticket goes as far as the project’s autonomy level allows, deploy included. Medium and critical stop at the PR, waiting for approval.',
-        status: 'building',
+        status: 'early',
       },
       {
         title: 'Approvers decide on the dashboard',
-        text: 'A dashboard with the organization’s tickets: severity, project, status, PR and CI. Approving merges the PR and moves on to the deploy; declining closes it with a reason, and the employee sees the outcome.',
-        status: 'building',
+        text: 'A dashboard with the organization’s tickets: severity, project, status, PR and CI. Approving releases the PR’s merge, which follows the project’s autonomy level up to the deploy; declining closes the PR and the ticket with a reason, and the employee sees the outcome in the portal.',
+        status: 'early',
       },
     ],
   },
@@ -203,8 +200,8 @@ const en: typeof pt = {
     ],
   },
   status_section: {
-    title: 'What exists today and what is coming',
-    lead: 'No vague promises: this is what you find in termhub today and what we are still building.',
+    title: 'What exists today',
+    lead: 'No vague promises: this is what you find in termhub today, and what is still in early access.',
     groups: [
       {
         status: 'live',
@@ -217,11 +214,8 @@ const en: typeof pt = {
       },
       {
         status: 'early',
-        items: ['Organizations: domains, roles, exclusive AI and GitHub accounts, isolated memory, projects that take tickets'],
-      },
-      {
-        status: 'building',
         items: [
+          'Organizations: domains, roles, exclusive AI and GitHub accounts, isolated memory, projects that take tickets',
           'A support portal for employees, with attachments',
           'AI severity triage and automatic fixes of tickets',
           'A ticket dashboard with approval that leads to the deploy',
@@ -235,7 +229,7 @@ const en: typeof pt = {
     lead: 'Tell us how support works at your company today. We answer by e-mail and, if it fits, open early access for your team.',
     perks: [
       'We set up the organization with you',
-      'Access to the portal and the dashboard as soon as each part is ready',
+      'Early access to the portal, the triage and the ticket dashboard',
       'Your feedback shapes what we build next',
     ],
     form: {
@@ -281,36 +275,36 @@ const es: typeof pt = {
     cta: 'Hablar con nosotros',
     security: 'Seguridad para el equipo de TI',
     setup: 'Ya tengo acceso: configurar la organización',
-    hint: 'Estamos abriéndolo a las primeras empresas. El portal, la clasificación y el panel todavía están en construcción.',
+    hint: 'Estamos abriéndolo a las primeras empresas: el portal, la clasificación y el panel de tickets ya funcionan en acceso anticipado.',
   },
   flow: {
-    title: 'Cómo va a funcionar',
+    title: 'Cómo funciona',
     lead: 'El camino de un ticket, del reporte a la corrección en producción. Cada etapa muestra en qué punto está hoy.',
     steps: [
       {
         title: 'El colaborador abre el ticket',
         text: 'En un portal solo de tu organización: título, descripción, capturas, videos, audios y archivos, y la aplicación que tiene el problema. Sigue el estado de sus propios tickets, y solo de ellos.',
-        status: 'building',
+        status: 'early',
       },
       {
         title: 'La IA clasifica la gravedad',
         text: 'Cada ticket se convierte en una tarjeta de bug en el proyecto correcto, con una gravedad (baja, media o crítica) y la justificación. El admin ajusta las reglas.',
-        status: 'building',
+        status: 'early',
       },
       {
         title: 'Un agente corrige el código',
         text: 'El agente trabaja en el repositorio de la organización, con sus cuentas de IA y su GitHub, en una rama propia, y abre el PR con el CI corriendo.',
-        status: 'building',
+        status: 'early',
       },
       {
         title: 'Baja avanza sola; media y crítica esperan',
         text: 'Un ticket de gravedad baja llega hasta donde lo permite el nivel de autonomía del proyecto, incluido el deploy. Media y crítica se detienen en el PR, esperando aprobación.',
-        status: 'building',
+        status: 'early',
       },
       {
         title: 'Quien aprueba decide en el panel',
-        text: 'Un panel con los tickets de la organización: gravedad, proyecto, estado, PR y CI. Aprobar fusiona el PR y sigue al deploy; rechazar lo cierra con el motivo, y el colaborador ve el resultado.',
-        status: 'building',
+        text: 'Un panel con los tickets de la organización: gravedad, proyecto, estado, PR y CI. Aprobar libera el merge del PR, que sigue el nivel de autonomía del proyecto hasta el deploy; rechazar cierra el PR y el ticket con el motivo, y el colaborador ve el resultado en el portal.',
+        status: 'early',
       },
     ],
   },
@@ -327,8 +321,8 @@ const es: typeof pt = {
     ],
   },
   status_section: {
-    title: 'Qué existe hoy y qué está llegando',
-    lead: 'Sin promesas vagas: esto es lo que encuentras hoy en termhub y lo que todavía estamos construyendo.',
+    title: 'Qué existe hoy',
+    lead: 'Sin promesas vagas: esto es lo que encuentras hoy en termhub, y lo que todavía está en acceso anticipado.',
     groups: [
       {
         status: 'live',
@@ -341,11 +335,8 @@ const es: typeof pt = {
       },
       {
         status: 'early',
-        items: ['Organizaciones: dominios, roles, cuentas de IA y GitHub exclusivas, memoria aislada, proyectos que reciben tickets'],
-      },
-      {
-        status: 'building',
         items: [
+          'Organizaciones: dominios, roles, cuentas de IA y GitHub exclusivas, memoria aislada, proyectos que reciben tickets',
           'Portal de soporte para colaboradores, con adjuntos',
           'Clasificación de gravedad por IA y corrección automática de los tickets',
           'Panel de tickets con aprobación que lleva al deploy',
@@ -359,7 +350,7 @@ const es: typeof pt = {
     lead: 'Cuéntanos cómo es el soporte en tu empresa hoy. Respondemos por correo y, si tiene sentido, abrimos el acceso anticipado para tu equipo.',
     perks: [
       'Configuramos la organización contigo',
-      'Acceso al portal y al panel en cuanto cada parte esté lista',
+      'Acceso anticipado al portal, la clasificación y el panel de tickets',
       'Tu opinión entra en lo que construimos después',
     ],
     form: {

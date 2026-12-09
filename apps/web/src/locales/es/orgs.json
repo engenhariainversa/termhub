@@ -42,7 +42,6 @@
   "Domínios de e-mail": "Dominios de correo",
   "Domínios de e-mail cadastrados": "Dominios de correo registrados",
   "E-mails (separados por vírgula ou um por linha)": "Correos (separados por coma o uno por línea)",
-  "Em breve": "Próximamente",
   "Entrou na organização, mas o e-mail de convite não saiu: avise a pessoa.": "Entró en la organización, pero el correo de invitación no salió: avisa a la persona.",
   "Enviar convites": "Enviar invitaciones",
   "Escolha um projeto": "Elige un proyecto",
@@ -139,7 +138,6 @@
   "Tirar da organização": "Sacar de la organización",
   "Trazer para a organização": "Traer a la organización",
   "Trazer um projeto pessoal": "Traer un proyecto personal",
-  "Tudo o que dá para configurar agora está feito. O que aparece como «Em breve» chega com o portal de chamados.": "Todo lo que se puede configurar ahora está hecho. Lo que aparece como «Próximamente» llega con el portal de tickets.",
   "Um domínio nunca dá acesso sozinho: um admin sempre adiciona a pessoa.": "Un dominio nunca da acceso por sí solo: un admin siempre agrega a la persona.",
   "Um projeto na organização": "Un proyecto en la organización",
   "Um projeto recebendo chamados": "Un proyecto que recibe tickets",
@@ -156,7 +154,6 @@
   "Vê os chamados da organização e aprova ou recusa as correções que pararam no PR.": "Ve los tickets de la organización y aprueba o rechaza las correcciones que se detuvieron en el PR.",
   "{{email}} foi adicionado, mas o e-mail de convite não saiu: avise a pessoa.": "{{email}} fue agregado, pero el correo de invitación no salió: avísale a la persona.",
   "{{email}} já tinha conta e entrou na organização.": "{{email}} ya tenía cuenta y entró en la organización.",
-  "«Recebe chamados» deixa o projeto aparecer no portal onde os colaboradores abrem chamados. O portal está em construção: a marcação já fica salva para quando ele chegar.": "«Recibe tickets» hace que el proyecto aparezca en el portal donde los colaboradores abren tickets. El portal está en construcción: la marca queda guardada para cuando llegue.",
   "Baixa": "Baja",
   "Média": "Media",
   "Crítica": "Crítica",
@@ -177,5 +174,12 @@
   "Regras salvas.": "Reglas guardadas.",
   "Triagem dos chamados": "Triaje de tickets",
   "Média e crítica param no PR até um aprovador ou admin aprovar o chamado; aprovar faz o merge do PR, e daí vale o nível de autonomia do projeto.": "Media y crítica se detienen en el PR hasta que un aprobador o admin apruebe el ticket; aprobar hace el merge del PR, y desde ahí vale el nivel de autonomía del proyecto.",
-  "Abrir painel de chamados": "Abrir panel de tickets"
+  "Abrir painel de chamados": "Abrir panel de tickets",
+  "Disponível": "Disponible",
+  "Regras de triagem dos chamados": "Reglas de triaje de los tickets",
+  "Painel de chamados para quem aprova": "Panel de tickets para quien aprueba",
+  "Tudo está configurado. Os itens «Disponível» abrem o portal, as regras de triagem e o painel de chamados.": "Todo está configurado. Los ítems «Disponible» abren el portal, las reglas de triaje y el panel de tickets.",
+  "«Recebe chamados» deixa o projeto aparecer no portal onde os colaboradores abrem chamados.": "«Recibe tickets» hace que el proyecto aparezca en el portal donde los colaboradores abren tickets.",
+  "Onde se aprova": "Dónde se aprueba",
+  "No painel de chamados, admins e aprovadores veem todos os chamados da organização com gravidade, projeto, status e PR, e aprovam ou recusam com motivo os que pararam no PR.": "En el panel de tickets, los admins y aprobadores ven todos los tickets de la organización con su gravedad, proyecto, estado y PR, y aprueban o rechazan con un motivo los que quedaron detenidos en el PR."
 }

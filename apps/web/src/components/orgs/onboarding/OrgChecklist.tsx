@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom';
 import { api } from '../../../lib/api';
 import type { OrgChecklistStatus, OrgOnboarding } from '../../../lib/types';
 import { useTranslation } from '../../../i18n';
-import { CHECKLIST_LABEL, onboardingPath, STATUS_LABEL } from './steps';
+import { CHECKLIST_LABEL, onboardingPath, screenPath, STATUS_LABEL } from './steps';
 
-const MARK: Record<OrgChecklistStatus, string> = { done: '✓', missing: '○', skipped: '–', soon: '…' };
-const TONE: Record<OrgChecklistStatus, string> = { done: 'text-ok', missing: 'text-fg-dim', skipped: 'text-fg-dim', soon: 'text-accent' };
+const MARK: Record<OrgChecklistStatus, string> = { done: '✓', missing: '○', skipped: '–', available: '→' };
+const TONE: Record<OrgChecklistStatus, string> = { done: 'text-ok', missing: 'text-fg-dim', skipped: 'text-fg-dim', available: 'text-accent' };
 
-/** The "ready" list of an organization (TER-1269): what is done, missing, skipped or still coming. */
+/** The "ready" list of an organization (TER-1269): what is done, missing or skipped, and the ticket screens to open. */
 export function ChecklistItems({ view, linkSteps }: { view: OrgOnboarding; linkSteps?: boolean }) {
   const { t } = useTranslation();
   return (
@@ -18,7 +18,11 @@ export function ChecklistItems({ view, linkSteps }: { view: OrgOnboarding; linkS
           <span aria-hidden className={`w-4 text-center ${TONE[item.status]}`}>
             {MARK[item.status]}
           </span>
-          {linkSteps && item.status !== 'done' && item.status !== 'soon' ? (
+          {item.status === 'available' && screenPath(view.organization.id, item.key) ? (
+            <a href={screenPath(view.organization.id, item.key)!} className="text-fg hover:underline">
+              {t(CHECKLIST_LABEL[item.key])}
+            </a>
+          ) : linkSteps && item.status !== 'done' ? (
             <Link to={onboardingPath(view.organization.id, item.step)} className="text-fg hover:underline">
               {t(CHECKLIST_LABEL[item.key])}
             </Link>

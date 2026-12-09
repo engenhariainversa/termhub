@@ -5,7 +5,8 @@ import { formatDateTime } from '../../../lib/format';
 import type { OrgOnboarding } from '../../../lib/types';
 import { useTranslation } from '../../../i18n';
 import { SupportRulesPanel } from '../SupportRulesPanel';
-import { RolesExplainer, SoonBadge, StepIntro } from './parts';
+import { RolesExplainer, StepIntro } from './parts';
+import { screenPath } from './steps';
 
 /**
  * Step 5 (TER-1269): the organization's rules in one place: e-mail domains, who approves tickets, how far each
@@ -81,10 +82,23 @@ export function GovernanceStep({ view, onEditOrganization }: { view: OrgOnboardi
       </section>
 
       <section aria-labelledby="gov-collab" className="space-y-2">
-        <h3 id="gov-collab" className="flex items-center gap-2 text-sm font-semibold text-fg">
-          {t('O que o colaborador vê')} <SoonBadge />
+        <h3 id="gov-collab" className="text-sm font-semibold text-fg">
+          {t('O que o colaborador vê')}
         </h3>
         <p className="text-sm text-fg-muted">{t('Só o portal de chamados da organização: abre chamados com anexos (imagem, vídeo, áudio) para os projetos que recebem chamados e acompanha o status dos próprios. Não vê terminais, board, código nem os chamados dos outros.')}</p>
+        <a href={screenPath(org.id, 'portal')!} className="text-sm text-accent hover:underline">
+          {t('Abrir portal de suporte')}
+        </a>
+      </section>
+
+      <section aria-labelledby="gov-dashboard" className="space-y-2">
+        <h3 id="gov-dashboard" className="text-sm font-semibold text-fg">
+          {t('Onde se aprova')}
+        </h3>
+        <p className="text-sm text-fg-muted">{t('No painel de chamados, admins e aprovadores veem todos os chamados da organização com gravidade, projeto, status e PR, e aprovam ou recusam com motivo os que pararam no PR.')}</p>
+        <a href={screenPath(org.id, 'dashboard')!} className="text-sm text-accent hover:underline">
+          {t('Abrir painel de chamados')}
+        </a>
       </section>
 
       {view.state.governance_reviewed_at && (
