@@ -1,5 +1,6 @@
 import type { PrismaClient } from '../prisma.js';
 import { LocalizedText } from '../../i18n/index.js';
+import { readSupportRules, type Severity, type SupportRules, type TriageAction } from '../../support/rules.js';
 import { ticketStatus, type TicketStatus } from '../../support/status.js';
 
 /**
@@ -48,7 +49,20 @@ export interface SupportTicketRow {
   title: string;
   description: string;
   severity: string | null;
+  /** TER-1249: the triage (null until it ran). */
+  severity_reason: string | null;
+  triage_source: 'ai' | 'rules' | null;
+  triage_action: TriageAction | null;
+  triaged_at: string | null;
   created_at: string;
+}
+
+/** TER-1249: what the triage writes on a ticket. */
+export interface TicketTriage {
+  severity: Severity;
+  reason: string;
+  source: 'ai' | 'rules';
+  action: TriageAction;
 }
 
 export interface SupportProject {
@@ -85,7 +99,21 @@ const mapAttachment = (a: AttachmentRow): SupportAttachment => ({
   created_at: a.createdAt.toISOString(),
 });
 
-type TicketRow = { id: string; organizationId: string; projectId: string | null; taskId: string | null; createdBy: string | null; title: string; description: string; severity: string | null; createdAt: Date };
+type TicketRow = {
+  id: string;
+  organizationId: string;
+  projectId: string | null;
+  taskId: string | null;
+  createdBy: string | null;
+  title: string;
+  description: string;
+  severity: string | null;
+  severityReason: string | null;
+  triageSource: string | null;
+  triageAction: string | null;
+  triagedAt: Date | null;
+  createdAt: Date;
+};
 const mapTicket = (t: TicketRow): SupportTicketRow => ({
   id: t.id,
   organization_id: t.organizationId,
@@ -95,6 +123,10 @@ const mapTicket = (t: TicketRow): SupportTicketRow => ({
   title: t.title,
   description: t.description,
   severity: t.severity,
+  severity_reason: t.severityReason,
+  triage_source: t.triageSource === 'ai' || t.triageSource === 'rules' ? t.triageSource : null,
+  triage_action: t.triageAction === 'auto' || t.triageAction === 'pr' || t.triageAction === 'manual' ? t.triageAction : null,
+  triaged_at: t.triagedAt?.toISOString() ?? null,
   created_at: t.createdAt.toISOString(),
 });
 
@@ -218,6 +250,47 @@ export class SupportTicketsRepository {
   async findTicket(id: string): Promise<SupportTicketRow | null> {
     const t = await this.db.supportTicket.findUnique({ where: { id } });
     return t ? mapTicket(t) : null;
+  }
+
+  // ---------- triage (TER-1249) ----------
+
+  /**
+   * Writes the triage once: false when the ticket is gone or was already triaged (two passes racing, the sweep
+   * and the hook), so only the first one tags the card.
+   */
+  async setTriage(id: string, triage: TicketTriage, at: Date = new Date()): Promise<boolean> {
+    const r = await this.db.supportTicket.updateMany({
+      where: { id, triagedAt: null },
+      data: { severity: triage.severity, severityReason: triage.reason, triageSource: triage.source, triageAction: triage.action, triagedAt: at },
+    });
+    return r.count > 0;
+  }
+
+  /** Tickets not triaged yet, opened between `from` and `to`, whose card still exists: the retry sweep's list. */
+  async listUntriaged(from: Date, to: Date, limit = 50): Promise<SupportTicketRow[]> {
+    const rows = await this.db.supportTicket.findMany({
+      where: { triagedAt: null, taskId: { not: null }, createdAt: { gte: from, lt: to } },
+      orderBy: { createdAt: 'asc' },
+      take: limit,
+    });
+    return rows.map(mapTicket);
+  }
+
+  /** The names of a ticket's attachments, in upload order (what the triage shows the classifier). */
+  async attachmentNames(ticketId: string): Promise<string[]> {
+    const rows = await this.db.supportAttachment.findMany({ where: { ticketId }, select: { name: true }, orderBy: { createdAt: 'asc' } });
+    return rows.map((r) => r.name);
+  }
+
+  /** The organization's triage rules (defaults when it never set them). */
+  async rules(orgId: string): Promise<SupportRules> {
+    const row = await this.db.organization.findUnique({ where: { id: orgId }, select: { supportRules: true } });
+    return readSupportRules(row?.supportRules);
+  }
+
+  async setRules(orgId: string, rules: SupportRules): Promise<SupportRules> {
+    const row = await this.db.organization.update({ where: { id: orgId }, data: { supportRules: rules }, select: { supportRules: true } });
+    return readSupportRules(row.supportRules);
   }
 
   /** From a card back to the ticket it was opened for (TER-1249 pipeline, TER-1250 dashboard). */

@@ -185,6 +185,33 @@ export class RunService {
   }
 
   /**
+   * TER-1249: a run the server itself starts for a person (the support triage), not through a token: same
+   * routing (the project Setup's accounts on the person's own machines, `usableIn` keeping another
+   * organization's accounts out), stored like any run with `token_id` null, outside the API's per-token limits
+   * (the caller bounds its own rate). Resolves once the run ended, with its final row. Throws
+   * `NoCandidateError` when no account can take it.
+   */
+  async runAsSystem(user: User, input: { projectId: string; prompt: string; capabilities: Capability[]; model_class?: ModelClass; timeout_s: number }): Promise<ApiRun> {
+    const { repos } = this.deps;
+    if (this.closing) throw new V1Error(503, tk('O servidor está reiniciando; tente de novo em instantes'), 'UNAVAILABLE');
+    const route = this.deps.route ?? ((i: RouteInput) => routeRun({ repos, agents: this.deps.agents }, i));
+    const routed = await route({ userId: user.id, projectId: input.projectId, provider: null, model: null, machine: null });
+    if (routed.candidates.length === 0) throw noCandidate(routed.skipped);
+    const blocked = await repos.users.chatBlockedModels(user.id).catch((): string[] => []);
+    const run = await repos.apiRuns.create({ user_id: user.id, token_id: null, project_id: input.projectId, capabilities: input.capabilities, timeout_ms: input.timeout_s * 1000, idempotency_key: null });
+    const st: Active = { run, locale: localeOf(user.locale), channel: null, cancelled: false, finished: false, queue: Promise.resolve(), errorEmitted: false, stop: null };
+    this.active.set(run.id, st);
+    this.deps.log.info({ runId: run.id, projectId: input.projectId, candidates: routed.candidates.length, promptChars: input.prompt.length, system: true }, 'api run: created');
+    const full: CreateRunInput = { project: input.projectId, prompt: input.prompt, capabilities: input.capabilities, model_class: input.model_class, timeout_s: input.timeout_s };
+    await this.execute(st, full, routed, blocked).catch((err: unknown) => {
+      this.deps.log.warn({ runId: run.id, err: errorText(err) }, 'api run: execution failed');
+      return this.finalize(st, 'failed', { code: 'cli_failed', message: t(st.locale, tk('Erro interno')) }, null);
+    });
+    await this.whenFinished(st);
+    return (await repos.apiRuns.findById(run.id)) ?? run;
+  }
+
+  /**
    * Cancels the person's run: the agent kills the CLI's process group and the run ends `cancelled`. A
    * run that already ended stays as it is. Returns the run, or undefined when it is not theirs.
    */

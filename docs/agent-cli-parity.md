@@ -44,6 +44,7 @@ First written for TER-1122 (2026-10-27) from a read of the code on `main` plus t
 | Reply card in the chat when a turn ends | ❌ by choice: its next-prompt suggestion card was retired (TER-1222), the concierge sums the tabs up | ⚠️ opt-in reply card when the turn ends in a question | ❌ | ❌ | `chat/tab-suggestions.ts` | |
 | Permission mode toggle | ✅ | ❌ | ❌ | ❌ | `routes/m-tabs.ts` | |
 | Headless API run on the machine (agent `run` channel of the personal runs API; server side in TER-1181) | ✅ `claude -p` stream-json, closed tool list, no MCP | ✅ `codex exec --json --ephemeral`, sandbox per capability | ❌ not an account provider | ❌ cannot be listed in a project | `apps/agent/src/run/headless.ts`, `packages/claude-cli/src/index.ts` | TER-1178; TER-1184 (Cursor, Gemini) |
+| Support ticket triage (TER-1249): one read-only headless run on the ticket's project classifies its severity; the fix is the automatic work | ✅ through the runs service | ✅ through the runs service | ❌ not an account provider: the fixed rules classify | ❌ cannot be listed in a project: the fixed rules classify | `support/triage.ts`, `support/pipeline.ts`, `runs/service.ts` `runAsSystem` | TER-1184 (Cursor, Gemini) |
 
 Antigravity (`agy`) is like Gemini, minus the trust dialog (its screen has no rule yet): accounts and usage only.
 

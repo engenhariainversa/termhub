@@ -34,6 +34,10 @@ export type SupportTicketMinAggregateOutputType = {
   title: string | null
   description: string | null
   severity: string | null
+  severityReason: string | null
+  triageSource: string | null
+  triageAction: string | null
+  triagedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -47,6 +51,10 @@ export type SupportTicketMaxAggregateOutputType = {
   title: string | null
   description: string | null
   severity: string | null
+  severityReason: string | null
+  triageSource: string | null
+  triageAction: string | null
+  triagedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -60,6 +68,10 @@ export type SupportTicketCountAggregateOutputType = {
   title: number
   description: number
   severity: number
+  severityReason: number
+  triageSource: number
+  triageAction: number
+  triagedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -75,6 +87,10 @@ export type SupportTicketMinAggregateInputType = {
   title?: true
   description?: true
   severity?: true
+  severityReason?: true
+  triageSource?: true
+  triageAction?: true
+  triagedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -88,6 +104,10 @@ export type SupportTicketMaxAggregateInputType = {
   title?: true
   description?: true
   severity?: true
+  severityReason?: true
+  triageSource?: true
+  triageAction?: true
+  triagedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -101,6 +121,10 @@ export type SupportTicketCountAggregateInputType = {
   title?: true
   description?: true
   severity?: true
+  severityReason?: true
+  triageSource?: true
+  triageAction?: true
+  triagedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -187,6 +211,10 @@ export type SupportTicketGroupByOutputType = {
   title: string
   description: string
   severity: string | null
+  severityReason: string | null
+  triageSource: string | null
+  triageAction: string | null
+  triagedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: SupportTicketCountAggregateOutputType | null
@@ -221,6 +249,10 @@ export type SupportTicketWhereInput = {
   title?: Prisma.StringFilter<"SupportTicket"> | string
   description?: Prisma.StringFilter<"SupportTicket"> | string
   severity?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  severityReason?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  triageSource?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  triageAction?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  triagedAt?: Prisma.DateTimeNullableFilter<"SupportTicket"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -239,6 +271,10 @@ export type SupportTicketOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   severity?: Prisma.SortOrderInput | Prisma.SortOrder
+  severityReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  triageSource?: Prisma.SortOrderInput | Prisma.SortOrder
+  triageAction?: Prisma.SortOrderInput | Prisma.SortOrder
+  triagedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -260,6 +296,10 @@ export type SupportTicketWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"SupportTicket"> | string
   description?: Prisma.StringFilter<"SupportTicket"> | string
   severity?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  severityReason?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  triageSource?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  triageAction?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  triagedAt?: Prisma.DateTimeNullableFilter<"SupportTicket"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -278,6 +318,10 @@ export type SupportTicketOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   severity?: Prisma.SortOrderInput | Prisma.SortOrder
+  severityReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  triageSource?: Prisma.SortOrderInput | Prisma.SortOrder
+  triageAction?: Prisma.SortOrderInput | Prisma.SortOrder
+  triagedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.SupportTicketCountOrderByAggregateInput
@@ -297,6 +341,10 @@ export type SupportTicketScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"SupportTicket"> | string
   description?: Prisma.StringWithAggregatesFilter<"SupportTicket"> | string
   severity?: Prisma.StringNullableWithAggregatesFilter<"SupportTicket"> | string | null
+  severityReason?: Prisma.StringNullableWithAggregatesFilter<"SupportTicket"> | string | null
+  triageSource?: Prisma.StringNullableWithAggregatesFilter<"SupportTicket"> | string | null
+  triageAction?: Prisma.StringNullableWithAggregatesFilter<"SupportTicket"> | string | null
+  triagedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SupportTicket"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SupportTicket"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"SupportTicket"> | Date | string
 }
@@ -306,6 +354,10 @@ export type SupportTicketCreateInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSupportTicketsInput
@@ -324,6 +376,10 @@ export type SupportTicketUncheckedCreateInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutTicketInput
@@ -334,6 +390,10 @@ export type SupportTicketUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSupportTicketsNestedInput
@@ -352,6 +412,10 @@ export type SupportTicketUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutTicketNestedInput
@@ -366,6 +430,10 @@ export type SupportTicketCreateManyInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -375,6 +443,10 @@ export type SupportTicketUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -388,6 +460,10 @@ export type SupportTicketUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -416,6 +492,10 @@ export type SupportTicketCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   severity?: Prisma.SortOrder
+  severityReason?: Prisma.SortOrder
+  triageSource?: Prisma.SortOrder
+  triageAction?: Prisma.SortOrder
+  triagedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -429,6 +509,10 @@ export type SupportTicketMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   severity?: Prisma.SortOrder
+  severityReason?: Prisma.SortOrder
+  triageSource?: Prisma.SortOrder
+  triageAction?: Prisma.SortOrder
+  triagedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -442,6 +526,10 @@ export type SupportTicketMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   severity?: Prisma.SortOrder
+  severityReason?: Prisma.SortOrder
+  triageSource?: Prisma.SortOrder
+  triageAction?: Prisma.SortOrder
+  triagedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -625,6 +713,10 @@ export type SupportTicketCreateWithoutCreatorInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSupportTicketsInput
@@ -641,6 +733,10 @@ export type SupportTicketUncheckedCreateWithoutCreatorInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutTicketInput
@@ -684,6 +780,10 @@ export type SupportTicketScalarWhereInput = {
   title?: Prisma.StringFilter<"SupportTicket"> | string
   description?: Prisma.StringFilter<"SupportTicket"> | string
   severity?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  severityReason?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  triageSource?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  triageAction?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  triagedAt?: Prisma.DateTimeNullableFilter<"SupportTicket"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
 }
@@ -693,6 +793,10 @@ export type SupportTicketCreateWithoutProjectInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSupportTicketsInput
@@ -709,6 +813,10 @@ export type SupportTicketUncheckedCreateWithoutProjectInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutTicketInput
@@ -745,6 +853,10 @@ export type SupportTicketCreateWithoutTaskInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSupportTicketsInput
@@ -761,6 +873,10 @@ export type SupportTicketUncheckedCreateWithoutTaskInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutTicketInput
@@ -787,6 +903,10 @@ export type SupportTicketUpdateWithoutTaskInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSupportTicketsNestedInput
@@ -803,6 +923,10 @@ export type SupportTicketUncheckedUpdateWithoutTaskInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutTicketNestedInput
@@ -813,6 +937,10 @@ export type SupportTicketCreateWithoutOrganizationInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   project?: Prisma.ProjectCreateNestedOneWithoutSupportTicketsInput
@@ -829,6 +957,10 @@ export type SupportTicketUncheckedCreateWithoutOrganizationInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutTicketInput
@@ -865,6 +997,10 @@ export type SupportTicketCreateWithoutAttachmentsInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSupportTicketsInput
@@ -882,6 +1018,10 @@ export type SupportTicketUncheckedCreateWithoutAttachmentsInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -907,6 +1047,10 @@ export type SupportTicketUpdateWithoutAttachmentsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSupportTicketsNestedInput
@@ -924,6 +1068,10 @@ export type SupportTicketUncheckedUpdateWithoutAttachmentsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -936,6 +1084,10 @@ export type SupportTicketCreateManyCreatorInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -945,6 +1097,10 @@ export type SupportTicketUpdateWithoutCreatorInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSupportTicketsNestedInput
@@ -961,6 +1117,10 @@ export type SupportTicketUncheckedUpdateWithoutCreatorInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutTicketNestedInput
@@ -974,6 +1134,10 @@ export type SupportTicketUncheckedUpdateManyWithoutCreatorInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -986,6 +1150,10 @@ export type SupportTicketCreateManyProjectInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -995,6 +1163,10 @@ export type SupportTicketUpdateWithoutProjectInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSupportTicketsNestedInput
@@ -1011,6 +1183,10 @@ export type SupportTicketUncheckedUpdateWithoutProjectInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutTicketNestedInput
@@ -1024,6 +1200,10 @@ export type SupportTicketUncheckedUpdateManyWithoutProjectInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1036,6 +1216,10 @@ export type SupportTicketCreateManyOrganizationInput = {
   title: string
   description: string
   severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1045,6 +1229,10 @@ export type SupportTicketUpdateWithoutOrganizationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneWithoutSupportTicketsNestedInput
@@ -1061,6 +1249,10 @@ export type SupportTicketUncheckedUpdateWithoutOrganizationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutTicketNestedInput
@@ -1074,6 +1266,10 @@ export type SupportTicketUncheckedUpdateManyWithoutOrganizationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1118,6 +1314,10 @@ export type SupportTicketSelect<ExtArgs extends runtime.Types.Extensions.Interna
   title?: boolean
   description?: boolean
   severity?: boolean
+  severityReason?: boolean
+  triageSource?: boolean
+  triageAction?: boolean
+  triagedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1137,6 +1337,10 @@ export type SupportTicketSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   title?: boolean
   description?: boolean
   severity?: boolean
+  severityReason?: boolean
+  triageSource?: boolean
+  triageAction?: boolean
+  triagedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1154,6 +1358,10 @@ export type SupportTicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   title?: boolean
   description?: boolean
   severity?: boolean
+  severityReason?: boolean
+  triageSource?: boolean
+  triageAction?: boolean
+  triagedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1171,11 +1379,15 @@ export type SupportTicketSelectScalar = {
   title?: boolean
   description?: boolean
   severity?: boolean
+  severityReason?: boolean
+  triageSource?: boolean
+  triageAction?: boolean
+  triagedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SupportTicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "projectId" | "taskId" | "createdBy" | "title" | "description" | "severity" | "createdAt" | "updatedAt", ExtArgs["result"]["supportTicket"]>
+export type SupportTicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "projectId" | "taskId" | "createdBy" | "title" | "description" | "severity" | "severityReason" | "triageSource" | "triageAction" | "triagedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["supportTicket"]>
 export type SupportTicketInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.SupportTicket$projectArgs<ExtArgs>
@@ -1227,6 +1439,19 @@ export type $SupportTicketPayload<ExtArgs extends runtime.Types.Extensions.Inter
      * TER-1249 writes it (low | medium | critical); null until triage exists.
      */
     severity: string | null
+    /**
+     * TER-1249: the triage's justification, in the project owner's language.
+     */
+    severityReason: string | null
+    /**
+     * TER-1249: ai | rules (the AI was not available).
+     */
+    triageSource: string | null
+    /**
+     * TER-1249: what the organization's rules did with it: auto | pr (held at the PR until approved) | manual.
+     */
+    triageAction: string | null
+    triagedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["supportTicket"]>
@@ -1665,6 +1890,10 @@ export interface SupportTicketFieldRefs {
   readonly title: Prisma.FieldRef<"SupportTicket", 'String'>
   readonly description: Prisma.FieldRef<"SupportTicket", 'String'>
   readonly severity: Prisma.FieldRef<"SupportTicket", 'String'>
+  readonly severityReason: Prisma.FieldRef<"SupportTicket", 'String'>
+  readonly triageSource: Prisma.FieldRef<"SupportTicket", 'String'>
+  readonly triageAction: Prisma.FieldRef<"SupportTicket", 'String'>
+  readonly triagedAt: Prisma.FieldRef<"SupportTicket", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"SupportTicket", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"SupportTicket", 'DateTime'>
 }

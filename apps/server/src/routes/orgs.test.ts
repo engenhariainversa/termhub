@@ -53,12 +53,29 @@ function build(opts: { flag?: boolean; role?: Role | null; grants?: string[]; ex
   const securityEvents = { record: vi.fn(async () => {}) };
   const mailer = { send: vi.fn(async () => {}) };
   const access = { add: vi.fn(async () => {}) };
-  const repos = { organizations, users, roles, featureFlags, projects, securityEvents } as unknown as Repositories;
+  const supportTickets = {
+    rules: vi.fn(async () => ({ actions: { low: 'auto', medium: 'pr', critical: 'pr' }, guidance: '' })),
+    setRules: vi.fn(async (_id: string, rules: object) => rules),
+  };
+  const repos = { organizations, users, roles, featureFlags, projects, securityEvents, supportTickets } as unknown as Repositories;
   app.register((a) => orgRoutes(a, repos, { mailer, access } as never), { prefix: '/orgs' });
-  return { app, organizations, users, mailer, securityEvents };
+  return { app, organizations, users, mailer, securityEvents, supportTickets };
 }
 
 describe('organization routes', () => {
+  it('TER-1249: every member reads the triage rules; only an admin changes them, validated and audited', async () => {
+    const rules = { actions: { low: 'auto', medium: 'auto', critical: 'pr' }, guidance: 'Faturamento é crítico.' };
+    expect((await build({ role: 'collaborator' }).app.inject({ method: 'GET', url: '/orgs/o1/support-rules' })).json().rules.actions.medium).toBe('pr');
+    expect((await build({ role: null }).app.inject({ method: 'GET', url: '/orgs/o1/support-rules' })).statusCode).toBe(404);
+    expect((await build({ role: 'approver' }).app.inject({ method: 'PUT', url: '/orgs/o1/support-rules', payload: rules })).statusCode).toBe(403);
+    const { app, supportTickets, securityEvents } = build({ role: 'admin' });
+    expect((await app.inject({ method: 'PUT', url: '/orgs/o1/support-rules', payload: { ...rules, actions: { ...rules.actions, low: 'merge' } } })).statusCode).toBe(400);
+    const r = await app.inject({ method: 'PUT', url: '/orgs/o1/support-rules', payload: rules });
+    expect(r.statusCode).toBe(200);
+    expect(supportTickets.setRules).toHaveBeenCalledWith('o1', rules);
+    expect(securityEvents.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'organization.support_rules' }));
+  });
+
   it('answer 404 everywhere while the flag is off, even where a grant is missing', async () => {
     const { app } = build({ flag: false });
     expect((await app.inject({ method: 'GET', url: '/orgs' })).statusCode).toBe(404);

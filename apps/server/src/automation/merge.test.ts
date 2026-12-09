@@ -61,6 +61,8 @@ function world(o: { setup?: ProjectSetupData; prs?: TaskPullRequest[]; paused?: 
     messages: [] as string[],
     /** the cards' runs, as the cleanup reads them */
     cleanupRuns: [] as Array<Record<string, unknown>>,
+    /** TER-1249: task id → the triage action of the ticket it came from */
+    tickets: {} as Record<string, 'auto' | 'pr' | 'manual'>,
   };
   const tasks: Record<string, object> = { e1: EPIC, e2: EPIC2, c1: CARD, c2: LONE, c3: MANUAL };
   const repos = {
@@ -142,6 +144,8 @@ function world(o: { setup?: ProjectSetupData; prs?: TaskPullRequest[]; paused?: 
       }),
     },
     tabs: { findById: vi.fn(async (id: string) => state.tabs[id]) },
+    // TER-1249: the cards that came from a support ticket and the action its triage gave them
+    supportTickets: { findByTask: vi.fn(async (taskId: string) => (state.tickets[taskId] ? { id: `t-${taskId}`, triage_action: state.tickets[taskId], severity: 'medium' } : null)) },
     tabQuestions: { hasOpenQuestion: vi.fn(async () => state.openQuestion) },
     automationRuns: {
       // the branches the cards' automatic runs worked on
@@ -255,6 +259,25 @@ describe('runMergeExecutor', () => {
     expect(w.state.events).toEqual([expect.objectContaining({ kind: 'merged', task_id: 'c1', payload: expect.objectContaining({ pr: 7, sha: 'm1', level: 'merge', by: 'policy', moved_to_done: true }) })]);
     expect(w.state.messages).toEqual(['Automático mesclou o PR #7 de TER-5: https://github.com/acme/app/pull/7']);
     expect(w.state.actions).toHaveLength(0);
+  });
+
+  it('TER-1249: a card from a support ticket held at the PR is never merged nor asked in the chat; the queue says why', async () => {
+    const w = world({ setup: setupWith({ autonomy: 'deploy' }, { deploy_workflow: 'deploy.yml' }), prs: [pr({ task_id: 'c2', base_ref: 'main' })] });
+    w.state.tickets.c2 = 'pr';
+    await runMergeExecutor(w.deps, 'p1');
+    expect(w.gh.merge).not.toHaveBeenCalled();
+    expect(w.gh.compare).not.toHaveBeenCalled();
+    expect(w.state.actions).toHaveLength(0);
+    expect(w.state.events).toEqual([]);
+    expect(mergeWaitOf('c2', new Date('2026-10-05T12:00:00Z'))).toBe('merge_ticket_approval');
+    expect(w.repos.supportTickets.findByTask).toHaveBeenCalledWith('c2');
+  });
+
+  it('TER-1249: a low ticket (auto) merges within the project\'s level, as any automatic card', async () => {
+    const w = world();
+    w.state.tickets.c1 = 'auto';
+    await runMergeExecutor(w.deps, 'p1');
+    expect(w.gh.merge).toHaveBeenCalledTimes(1);
   });
 
   it('a PR of another repository from a branch of the same name is not the card\'s: no merge, no card, no event (spec 2026-10-07 multi-repo R14)', async () => {
@@ -383,6 +406,17 @@ describe('runMergeExecutor', () => {
       expect(w.state.events).toEqual([expect.objectContaining({ kind: 'merged', payload: expect.objectContaining({ by: 'policy', reason: 'no_ci_no_rules', level: 'merge' }) })]);
       expect(w.state.messages[0]).toContain('sem CI');
       expect(w.state.actions).toHaveLength(0);
+    });
+
+    it('TER-1249: a support ticket held at the PR is neither merged without CI nor asked in the chat', async () => {
+      const w = noCiWorld();
+      w.state.tickets.c1 = 'pr';
+      await runMergeExecutor(w.deps, 'p1');
+      w.deps.now = at('2026-10-05T12:10:00Z');
+      await runMergeExecutor(w.deps, 'p1');
+      expect(w.gh.merge).not.toHaveBeenCalled();
+      expect(w.state.actions).toHaveLength(0);
+      expect(mergeWaitOf('c1', new Date('2026-10-05T12:10:00Z'))).toBe('merge_ticket_approval');
     });
 
     it('no_ci_merge merge into main: a base head with no run at all is not pending', async () => {

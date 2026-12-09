@@ -46,6 +46,7 @@ export type OrganizationCountAggregateOutputType = {
   createdBy: number
   createdAt: number
   onboarding: number
+  supportRules: number
   _all: number
 }
 
@@ -71,6 +72,7 @@ export type OrganizationCountAggregateInputType = {
   createdBy?: true
   createdAt?: true
   onboarding?: true
+  supportRules?: true
   _all?: true
 }
 
@@ -153,6 +155,7 @@ export type OrganizationGroupByOutputType = {
   createdBy: string | null
   createdAt: Date
   onboarding: runtime.JsonValue | null
+  supportRules: runtime.JsonValue | null
   _count: OrganizationCountAggregateOutputType | null
   _min: OrganizationMinAggregateOutputType | null
   _max: OrganizationMaxAggregateOutputType | null
@@ -183,6 +186,7 @@ export type OrganizationWhereInput = {
   createdBy?: Prisma.StringNullableFilter<"Organization"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   onboarding?: Prisma.JsonNullableFilter<"Organization">
+  supportRules?: Prisma.JsonNullableFilter<"Organization">
   creator?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   members?: Prisma.OrganizationMemberListRelationFilter
   projects?: Prisma.ProjectListRelationFilter
@@ -199,6 +203,7 @@ export type OrganizationOrderByWithRelationInput = {
   createdBy?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   onboarding?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportRules?: Prisma.SortOrderInput | Prisma.SortOrder
   creator?: Prisma.UserOrderByWithRelationInput
   members?: Prisma.OrganizationMemberOrderByRelationAggregateInput
   projects?: Prisma.ProjectOrderByRelationAggregateInput
@@ -218,6 +223,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   createdBy?: Prisma.StringNullableFilter<"Organization"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   onboarding?: Prisma.JsonNullableFilter<"Organization">
+  supportRules?: Prisma.JsonNullableFilter<"Organization">
   creator?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   members?: Prisma.OrganizationMemberListRelationFilter
   projects?: Prisma.ProjectListRelationFilter
@@ -234,6 +240,7 @@ export type OrganizationOrderByWithAggregationInput = {
   createdBy?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   onboarding?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportRules?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.OrganizationCountOrderByAggregateInput
   _max?: Prisma.OrganizationMaxOrderByAggregateInput
   _min?: Prisma.OrganizationMinOrderByAggregateInput
@@ -249,6 +256,7 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   createdBy?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
   onboarding?: Prisma.JsonNullableWithAggregatesFilter<"Organization">
+  supportRules?: Prisma.JsonNullableWithAggregatesFilter<"Organization">
 }
 
 export type OrganizationCreateInput = {
@@ -257,6 +265,7 @@ export type OrganizationCreateInput = {
   domains?: Prisma.OrganizationCreatedomainsInput | string[]
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   creator?: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
   members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
@@ -273,6 +282,7 @@ export type OrganizationUncheckedCreateInput = {
   createdBy?: string | null
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveOrganizationInput
@@ -287,6 +297,7 @@ export type OrganizationUpdateInput = {
   domains?: Prisma.OrganizationUpdatedomainsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   creator?: Prisma.UserUpdateOneWithoutOrganizationsCreatedNestedInput
   members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
@@ -303,6 +314,7 @@ export type OrganizationUncheckedUpdateInput = {
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationNestedInput
@@ -318,6 +330,7 @@ export type OrganizationCreateManyInput = {
   createdBy?: string | null
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type OrganizationUpdateManyMutationInput = {
@@ -326,6 +339,7 @@ export type OrganizationUpdateManyMutationInput = {
   domains?: Prisma.OrganizationUpdatedomainsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type OrganizationUncheckedUpdateManyInput = {
@@ -335,6 +349,7 @@ export type OrganizationUncheckedUpdateManyInput = {
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type OrganizationListRelationFilter = {
@@ -359,6 +374,7 @@ export type OrganizationCountOrderByAggregateInput = {
   createdBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   onboarding?: Prisma.SortOrder
+  supportRules?: Prisma.SortOrder
 }
 
 export type OrganizationMaxOrderByAggregateInput = {
@@ -527,6 +543,7 @@ export type OrganizationCreateWithoutCreatorInput = {
   domains?: Prisma.OrganizationCreatedomainsInput | string[]
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveOrganizationInput
@@ -541,6 +558,7 @@ export type OrganizationUncheckedCreateWithoutCreatorInput = {
   domains?: Prisma.OrganizationCreatedomainsInput | string[]
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveOrganizationInput
@@ -585,6 +603,7 @@ export type OrganizationScalarWhereInput = {
   createdBy?: Prisma.StringNullableFilter<"Organization"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   onboarding?: Prisma.JsonNullableFilter<"Organization">
+  supportRules?: Prisma.JsonNullableFilter<"Organization">
 }
 
 export type OrganizationCreateWithoutProjectsInput = {
@@ -593,6 +612,7 @@ export type OrganizationCreateWithoutProjectsInput = {
   domains?: Prisma.OrganizationCreatedomainsInput | string[]
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   creator?: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
   members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveOrganizationInput
@@ -608,6 +628,7 @@ export type OrganizationUncheckedCreateWithoutProjectsInput = {
   createdBy?: string | null
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveOrganizationInput
   integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
@@ -637,6 +658,7 @@ export type OrganizationUpdateWithoutProjectsInput = {
   domains?: Prisma.OrganizationUpdatedomainsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   creator?: Prisma.UserUpdateOneWithoutOrganizationsCreatedNestedInput
   members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveOrganizationNestedInput
@@ -652,6 +674,7 @@ export type OrganizationUncheckedUpdateWithoutProjectsInput = {
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationNestedInput
   integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -665,6 +688,7 @@ export type OrganizationCreateWithoutIntegrationsInput = {
   domains?: Prisma.OrganizationCreatedomainsInput | string[]
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   creator?: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
   members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
@@ -680,6 +704,7 @@ export type OrganizationUncheckedCreateWithoutIntegrationsInput = {
   createdBy?: string | null
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveOrganizationInput
@@ -709,6 +734,7 @@ export type OrganizationUpdateWithoutIntegrationsInput = {
   domains?: Prisma.OrganizationUpdatedomainsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   creator?: Prisma.UserUpdateOneWithoutOrganizationsCreatedNestedInput
   members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
@@ -724,6 +750,7 @@ export type OrganizationUncheckedUpdateWithoutIntegrationsInput = {
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationNestedInput
@@ -737,6 +764,7 @@ export type OrganizationCreateWithoutAiAccountsInput = {
   domains?: Prisma.OrganizationCreatedomainsInput | string[]
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   creator?: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
   members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
@@ -752,6 +780,7 @@ export type OrganizationUncheckedCreateWithoutAiAccountsInput = {
   createdBy?: string | null
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
   integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
@@ -781,6 +810,7 @@ export type OrganizationUpdateWithoutAiAccountsInput = {
   domains?: Prisma.OrganizationUpdatedomainsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   creator?: Prisma.UserUpdateOneWithoutOrganizationsCreatedNestedInput
   members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
@@ -796,6 +826,7 @@ export type OrganizationUncheckedUpdateWithoutAiAccountsInput = {
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
   integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -809,6 +840,7 @@ export type OrganizationCreateWithoutMembersInput = {
   domains?: Prisma.OrganizationCreatedomainsInput | string[]
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   creator?: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
   projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveOrganizationInput
@@ -824,6 +856,7 @@ export type OrganizationUncheckedCreateWithoutMembersInput = {
   createdBy?: string | null
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveOrganizationInput
   integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
@@ -853,6 +886,7 @@ export type OrganizationUpdateWithoutMembersInput = {
   domains?: Prisma.OrganizationUpdatedomainsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   creator?: Prisma.UserUpdateOneWithoutOrganizationsCreatedNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveOrganizationNestedInput
@@ -868,6 +902,7 @@ export type OrganizationUncheckedUpdateWithoutMembersInput = {
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationNestedInput
   integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -881,6 +916,7 @@ export type OrganizationCreateWithoutSupportTicketsInput = {
   domains?: Prisma.OrganizationCreatedomainsInput | string[]
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   creator?: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
   members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
@@ -896,6 +932,7 @@ export type OrganizationUncheckedCreateWithoutSupportTicketsInput = {
   createdBy?: string | null
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveOrganizationInput
@@ -925,6 +962,7 @@ export type OrganizationUpdateWithoutSupportTicketsInput = {
   domains?: Prisma.OrganizationUpdatedomainsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   creator?: Prisma.UserUpdateOneWithoutOrganizationsCreatedNestedInput
   members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
@@ -940,6 +978,7 @@ export type OrganizationUncheckedUpdateWithoutSupportTicketsInput = {
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationNestedInput
@@ -953,6 +992,7 @@ export type OrganizationCreateWithoutSupportAttachmentsInput = {
   domains?: Prisma.OrganizationCreatedomainsInput | string[]
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   creator?: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
   members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
@@ -968,6 +1008,7 @@ export type OrganizationUncheckedCreateWithoutSupportAttachmentsInput = {
   createdBy?: string | null
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveOrganizationInput
@@ -997,6 +1038,7 @@ export type OrganizationUpdateWithoutSupportAttachmentsInput = {
   domains?: Prisma.OrganizationUpdatedomainsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   creator?: Prisma.UserUpdateOneWithoutOrganizationsCreatedNestedInput
   members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
@@ -1012,6 +1054,7 @@ export type OrganizationUncheckedUpdateWithoutSupportAttachmentsInput = {
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationNestedInput
@@ -1025,6 +1068,7 @@ export type OrganizationCreateManyCreatorInput = {
   domains?: Prisma.OrganizationCreatedomainsInput | string[]
   createdAt?: Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type OrganizationUpdateWithoutCreatorInput = {
@@ -1033,6 +1077,7 @@ export type OrganizationUpdateWithoutCreatorInput = {
   domains?: Prisma.OrganizationUpdatedomainsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveOrganizationNestedInput
@@ -1047,6 +1092,7 @@ export type OrganizationUncheckedUpdateWithoutCreatorInput = {
   domains?: Prisma.OrganizationUpdatedomainsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationNestedInput
@@ -1061,6 +1107,7 @@ export type OrganizationUncheckedUpdateManyWithoutCreatorInput = {
   domains?: Prisma.OrganizationUpdatedomainsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supportRules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 
@@ -1146,6 +1193,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   createdBy?: boolean
   createdAt?: boolean
   onboarding?: boolean
+  supportRules?: boolean
   creator?: boolean | Prisma.Organization$creatorArgs<ExtArgs>
   members?: boolean | Prisma.Organization$membersArgs<ExtArgs>
   projects?: boolean | Prisma.Organization$projectsArgs<ExtArgs>
@@ -1163,6 +1211,7 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   createdBy?: boolean
   createdAt?: boolean
   onboarding?: boolean
+  supportRules?: boolean
   creator?: boolean | Prisma.Organization$creatorArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -1173,6 +1222,7 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   createdBy?: boolean
   createdAt?: boolean
   onboarding?: boolean
+  supportRules?: boolean
   creator?: boolean | Prisma.Organization$creatorArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -1183,9 +1233,10 @@ export type OrganizationSelectScalar = {
   createdBy?: boolean
   createdAt?: boolean
   onboarding?: boolean
+  supportRules?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "domains" | "createdBy" | "createdAt" | "onboarding", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "domains" | "createdBy" | "createdAt" | "onboarding" | "supportRules", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   creator?: boolean | Prisma.Organization$creatorArgs<ExtArgs>
   members?: boolean | Prisma.Organization$membersArgs<ExtArgs>
@@ -1227,6 +1278,10 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
      * TER-1269: the guided onboarding's own state (skipped steps, governance reviewed); null = untouched.
      */
     onboarding: runtime.JsonValue | null
+    /**
+     * TER-1249: how tickets are triaged ({ actions: { low, medium, critical }, guidance }); null = the defaults.
+     */
+    supportRules: runtime.JsonValue | null
   }, ExtArgs["result"]["organization"]>
   composites: {}
 }
@@ -1663,6 +1718,7 @@ export interface OrganizationFieldRefs {
   readonly createdBy: Prisma.FieldRef<"Organization", 'String'>
   readonly createdAt: Prisma.FieldRef<"Organization", 'DateTime'>
   readonly onboarding: Prisma.FieldRef<"Organization", 'Json'>
+  readonly supportRules: Prisma.FieldRef<"Organization", 'Json'>
 }
     
 

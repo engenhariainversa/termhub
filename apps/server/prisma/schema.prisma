@@ -2477,6 +2477,8 @@ model Organization {
   createdAt    DateTime             @default(now()) @map("created_at")
   /// TER-1269: the guided onboarding's own state (skipped steps, governance reviewed); null = untouched.
   onboarding   Json?
+  /// TER-1249: how tickets are triaged ({ actions: { low, medium, critical }, guidance }); null = the defaults.
+  supportRules Json?                @map("support_rules")
   members      OrganizationMember[]
   projects     Project[]
   aiAccounts   AiAccount[]
@@ -2521,12 +2523,20 @@ model SupportTicket {
   description    String
   /// TER-1249 writes it (low | medium | critical); null until triage exists.
   severity       String?
+  /// TER-1249: the triage's justification, in the project owner's language.
+  severityReason String?             @map("severity_reason")
+  /// TER-1249: ai | rules (the AI was not available).
+  triageSource   String?             @map("triage_source")
+  /// TER-1249: what the organization's rules did with it: auto | pr (held at the PR until approved) | manual.
+  triageAction   String?             @map("triage_action")
+  triagedAt      DateTime?           @map("triaged_at")
   createdAt      DateTime            @default(now()) @map("created_at")
   updatedAt      DateTime            @default(now()) @updatedAt @map("updated_at")
   attachments    SupportAttachment[]
 
   @@index([organizationId, createdBy, createdAt])
   @@index([projectId])
+  @@index([triagedAt, createdAt])
   @@map("support_tickets")
 }
 

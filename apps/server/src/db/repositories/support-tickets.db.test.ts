@@ -78,4 +78,22 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('SupportTicketsRepository 
     expect((await repo.listStaleUnbound(new Date(Date.now() + 1000))).find((r) => r.id === a.id)).toEqual({ id: a.id, user_id: orgB });
     expect(await repo.existingAttachmentIds([a.id, 'nope'])).toEqual(new Set([a.id]));
   });
+
+  it('TER-1249: writes the triage once, lists the untriaged by age, keeps the organization rules', async () => {
+    const cardId = await card(ids.pA);
+    const t = await repo.createTicket({ id: newId(), organization_id: orgA, project_id: ids.pA, task_id: cardId, created_by: bia, title: 'triage', description: 'd', attachment_ids: [] });
+    const created = new Date(t.created_at);
+    const window = (await repo.listUntriaged(new Date(created.getTime() - 1000), new Date(created.getTime() + 1000), 500)).map((x) => x.id);
+    expect(window).toContain(t.id);
+    expect(await repo.setTriage(t.id, { severity: 'medium', reason: 'r', source: 'ai', action: 'pr' })).toBe(true);
+    expect(await repo.setTriage(t.id, { severity: 'low', reason: 'x', source: 'rules', action: 'auto' })).toBe(false);
+    expect(await repo.findByTask(cardId)).toMatchObject({ severity: 'medium', severity_reason: 'r', triage_source: 'ai', triage_action: 'pr', triaged_at: expect.any(String) });
+    expect((await repo.listUntriaged(new Date(created.getTime() - 1000), new Date(created.getTime() + 1000), 500)).map((x) => x.id)).not.toContain(t.id);
+    expect(await repo.attachmentNames(t.id)).toEqual([]);
+
+    expect((await repo.rules(orgA)).actions).toEqual({ low: 'auto', medium: 'pr', critical: 'pr' });
+    await repo.setRules(orgA, { actions: { low: 'manual', medium: 'auto', critical: 'pr' }, guidance: 'g' });
+    expect(await repo.rules(orgA)).toEqual({ actions: { low: 'manual', medium: 'auto', critical: 'pr' }, guidance: 'g' });
+    expect((await repo.rules(orgB)).actions.low).toBe('auto');
+  });
 });

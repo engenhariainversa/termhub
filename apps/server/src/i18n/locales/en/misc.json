@@ -285,5 +285,6 @@
   "Worktree {{name}} removida em {{machine}}": "Worktree {{name}} removed on {{machine}}",
   "Worktree {{name}} removida em {{machine}}: liberou {{size}}": "Worktree {{name}} removed on {{machine}}: freed {{size}}",
   "Organizações": "Organizations",
-  "Mostra Configurações → Organizações: criar uma organização, convidar membros (colaboradores só dos domínios dela) com papéis de admin, aprovador e colaborador, colocar projetos nela e deixar contas de IA e integrações exclusivas dos projetos dela. Desligado, as rotas não existem e nada muda.": "Shows Settings → Organizations: create an organization, invite members (collaborators only from its domains) as admin, approver or collaborator, put projects in it and make AI accounts and integrations exclusive to its projects. Off, the routes do not exist and nothing changes."
+  "Mostra Configurações → Organizações: criar uma organização, convidar membros (colaboradores só dos domínios dela) com papéis de admin, aprovador e colaborador, colocar projetos nela e deixar contas de IA e integrações exclusivas dos projetos dela. Desligado, as rotas não existem e nada muda.": "Shows Settings → Organizations: create an organization, invite members (collaborators only from its domains) as admin, approver or collaborator, put projects in it and make AI accounts and integrations exclusive to its projects. Off, the routes do not exist and nothing changes.",
+  "Chamado de gravidade média ou crítica: o merge espera a aprovação do chamado": "Medium or critical ticket: the merge waits for the ticket's approval"
 }

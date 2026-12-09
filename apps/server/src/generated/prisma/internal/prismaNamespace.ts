@@ -8584,7 +8584,8 @@ export const OrganizationScalarFieldEnum = {
   domains: 'domains',
   createdBy: 'createdBy',
   createdAt: 'createdAt',
-  onboarding: 'onboarding'
+  onboarding: 'onboarding',
+  supportRules: 'supportRules'
 } as const
 
 export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
@@ -8610,6 +8611,10 @@ export const SupportTicketScalarFieldEnum = {
   title: 'title',
   description: 'description',
   severity: 'severity',
+  severityReason: 'severityReason',
+  triageSource: 'triageSource',
+  triageAction: 'triageAction',
+  triagedAt: 'triagedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

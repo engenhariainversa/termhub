@@ -5,6 +5,7 @@ import type { AutomationFeedEvent, ChatBlock, ChatBlockKind, ChatOpenQuota, File
 import type { DataExportStatus, EffectiveRepo, ProjectRepoScan, ProjectReposView, WhatsAppProbe, WhatsAppSettings, WhatsAppSettingsInput } from './types';
 import type { ApiRun, ApiTokenEvent, ApiTokenFacets, ApiTokenFilter, ApiTokensPage, SecurityEventFilter, SecurityEventsPage } from './types';
 import type { FeatureFlagInfo, FeatureFlagKey, FeatureFlagOverride } from './types';
+import type { SupportRules } from './types';
 import type { MemoryReplacement, MemoryRule, MemoryStatus, AiMemoryState } from './types';
 import type { LegalStatus } from './types';
 import type { WebSession } from './types';
@@ -561,6 +562,9 @@ export const api = {
     /** TER-1269: the guided onboarding (admins) and the invite resend. */
     onboarding: (id: string) => request<OrgOnboarding>('GET', `/orgs/${encodeURIComponent(id)}/onboarding`),
     saveOnboarding: (id: string, input: { skipped?: OrgOnboardingStep[]; governance_reviewed?: boolean }) => request<OrgOnboarding>('PUT', `/orgs/${encodeURIComponent(id)}/onboarding`, input),
+    /** TER-1249: how the organization's tickets are triaged (every member reads; admins change). */
+    supportRules: (id: string) => request<{ rules: SupportRules }>('GET', `/orgs/${encodeURIComponent(id)}/support-rules`),
+    saveSupportRules: (id: string, rules: SupportRules) => request<{ rules: SupportRules }>('PUT', `/orgs/${encodeURIComponent(id)}/support-rules`, rules),
     resendInvite: (id: string, userId: string) => request<OrgInviteResent>('POST', `/orgs/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}/invite`),
     /** TER-1265, instance grant organizations:update: organizations left without an admin */
     withoutAdmin: () => request<{ organizations: OrgWithoutAdmin[] }>('GET', '/orgs/without-admin'),

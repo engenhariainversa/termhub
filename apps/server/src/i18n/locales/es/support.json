@@ -3,7 +3,20 @@
   "Anexos:": "Adjuntos:",
   "Arquivo maior que o limite de {{size}}": "Archivo mayor que el límite de {{size}}",
   "Chamado de suporte aberto por {{name}} ({{email}}) no portal da organização {{org}}.": "Ticket de soporte abierto por {{name}} ({{email}}) en el portal de la organización {{org}}.",
+  "Classificado pelas regras fixas (a IA não estava disponível): o texto fala de algo cosmético (texto, cor, alinhamento).": "Clasificado por las reglas fijas (la IA no estaba disponible): el texto habla de algo cosmético (texto, color, alineación).",
+  "Classificado pelas regras fixas (a IA não estava disponível): o texto fala de algo que para a produção, perde ou expõe dados, de segurança ou de pagamentos.": "Clasificado por las reglas fijas (la IA no estaba disponible): el texto habla de algo que detiene la producción, pierde o expone datos, de seguridad o de pagos.",
+  "Classificado pelas regras fixas (a IA não estava disponível): sem sinais de algo cosmético, fica como média até alguém revisar.": "Clasificado por las reglas fijas (la IA no estaba disponible): sin señales de algo cosmético, queda como media hasta que alguien lo revise.",
+  "Entra no trabalho automático até o PR: abra o PR, avise com report_card e pare. O merge espera a aprovação do chamado.": "Entra en el trabajo automático hasta el PR: abre el PR, avisa con report_card y detente. El merge espera la aprobación del ticket.",
+  "Entra no trabalho automático e vai até onde o nível de autonomia do projeto permite.": "Entra en el trabajo automático y llega hasta donde el nivel de autonomía del proyecto lo permite.",
   "Este projeto não recebe chamados desta organização": "Este proyecto no recibe tickets de esta organización",
+  "IA": "IA",
   "Muitos chamados em pouco tempo; tente de novo em uma hora": "Demasiados tickets en poco tiempo; inténtalo de nuevo en una hora",
-  "O espaço de anexos da organização acabou": "El espacio de adjuntos de la organización se agotó"
+  "Não entra no trabalho automático: uma pessoa assume o card.": "No entra en el trabajo automático: una persona toma la tarjeta.",
+  "O espaço de anexos da organização acabou": "El espacio de adjuntos de la organización se agotó",
+  "O texto cita algo das regras de gravidade crítica (produção parada, dados, segurança ou pagamentos), então a gravidade não fica abaixo de crítica.": "El texto menciona algo de las reglas de gravedad crítica (producción detenida, datos, seguridad o pagos), así que la gravedad no queda por debajo de crítica.",
+  "Triagem do chamado: gravidade {{severity}} ({{source}}).": "Triaje del ticket: gravedad {{severity}} ({{source}}).",
+  "baixa": "baja",
+  "crítica": "crítica",
+  "média": "media",
+  "regras fixas": "reglas fijas"
 }
