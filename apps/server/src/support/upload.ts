@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { ATTACHMENT_LIMITS } from '@termhub/mobile-api';
+import { ATTACHMENT_LIMITS, SUPPORT_MAX_ATTACHMENTS } from '@termhub/mobile-api';
 import type { SupportAttachment, SupportAttachmentKind, SupportTicketsRepository } from '../db/repositories/support-tickets.js';
 import type { AttachmentStore } from '../chat/attachments/store.js';
 import { sanitiseFileName } from '../chat/attachments/upload.js';
@@ -11,8 +11,8 @@ import { msg } from '../i18n/index.js';
 /** Any file the chat's sniffer does not know (a .zip, a .doc, a log with an odd extension): a download only. */
 export const OTHER_FILE_LIMIT = 20 * 1024 * 1024;
 export const OTHER_FILE_MIME = 'application/octet-stream';
-/** Attachments one ticket may carry. */
-export const MAX_TICKET_ATTACHMENTS = 10;
+/** Attachments one ticket may carry: the contract's, so the app counts the same. */
+export const MAX_TICKET_ATTACHMENTS = SUPPORT_MAX_ATTACHMENTS;
 
 export interface SupportUploadDeps {
   repo: Pick<SupportTicketsRepository, 'createAttachment' | 'usageBytes'>;

@@ -6,8 +6,9 @@ import type { ReactNode } from 'react';
 const mockTitles: string[] = [];
 jest.mock('expo-router', () => {
   const Tabs = ({ children }: { children: ReactNode }) => children;
-  Tabs.Screen = ({ options }: { options: { title: string } }) => {
-    mockTitles.push(options.title);
+  // A tab with `href: null` is hidden (the portal-only Suporte tab, TER-1281): only the shown ones count.
+  Tabs.Screen = ({ options }: { options: { title: string; href?: null } }) => {
+    if (options.href !== null) mockTitles.push(options.title);
     return null;
   };
   return { Tabs };

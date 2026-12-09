@@ -26,6 +26,9 @@ export interface MockControls {
   dropTabSockets(): void;
   /** Test-only: the legal versions the mock user still has to accept (TER-742). */
   seedLegalPending(versions: TLegalVersion[]): void;
+  /** TER-1281: turns `organizations` on with these memberships, the projects that take tickets in each, and
+   * (`portalOnly`) a collaborator with no grant in the main app. */
+  seedOrganizations(orgs: { id: string; name: string; role: 'admin' | 'approver' | 'collaborator'; projects?: { id: string; name: string }[] }[], opts?: { portalOnly?: boolean }): void;
   /** "Refazer login" (TER-1047): an AI account's login state (`ok`, `login_required`, `unknown`). */
   setAiLoginState(accountId: string, loginState: string): void;
   /** TER-1212: whether a project's Setup or the chat still uses the account (default: yes). */
@@ -102,6 +105,13 @@ export function createMockControls(state: MockState, now: () => number): MockCon
 
     seedLegalPending(versions) {
       state.legalPending = [...versions];
+    },
+
+    seedOrganizations(orgs, opts) {
+      state.features.organizations = true;
+      state.organizations = orgs.map(({ id, name, role }) => ({ id, name, role }));
+      state.support.projects = Object.fromEntries(orgs.map((o) => [o.id, o.projects ?? []]));
+      state.permissions = opts?.portalOnly ? ['devices:read', 'devices:update', 'devices:delete'] : null;
     },
 
     setAiLoginState(accountId, loginState) {

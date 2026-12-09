@@ -34,8 +34,9 @@ export function registerMeRoutes(router: MockRouter, state: MockState): void {
       status: 200,
       body: {
         user: { id: device.userId, email: device.email, name: 'Pedro' },
-        permissions: PERMISSIONS,
+        permissions: state.permissions ?? PERMISSIONS,
         features: { ...state.features },
+        organizations: state.features.organizations ? state.organizations : [],
         device: deviceSelf(device),
       },
     };

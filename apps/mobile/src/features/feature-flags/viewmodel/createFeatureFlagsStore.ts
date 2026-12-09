@@ -6,7 +6,7 @@
 import { create } from 'zustand';
 import { sessionEnded, sessionStarted } from '@/features/shared/signals';
 import type { SessionState } from '@/features/session/model/session.types';
-import type { TMeResponse } from '@/services/api/contract';
+import type { TMeOrganization, TMeResponse } from '@/services/api/contract';
 import type { MobileApi } from '@/services/api/types';
 
 export type FeatureFlag = keyof TMeResponse['features'];
@@ -19,11 +19,19 @@ export interface FeatureFlagsDeps {
 
 export interface FeatureFlagsState {
   flags: FeatureFlags;
+  /** TER-1281: the person's organizations and role in each (empty while `organizations` is off), from the same
+   * `GET me`; the support portal and, for approvers, the ticket dashboard (TER-1294) read them. */
+  organizations: TMeOrganization[];
+  /** The person's `resource:action` grants, from the same `GET me`: tells a portal-only collaborator apart. */
+  permissions: string[];
+  /** Whether `GET me` answered once in this session. */
+  loaded: boolean;
   /** Re-reads `GET me`; single-flighted. A failure keeps what was known (off by default). */
   refresh(): Promise<void>;
 }
 
-export const FLAGS_OFF: FeatureFlags = { subscriptions: false };
+export const FLAGS_OFF: FeatureFlags = { subscriptions: false, organizations: false };
+const SIGNED_OUT = { flags: FLAGS_OFF, organizations: [] as TMeOrganization[], permissions: [] as string[], loaded: false };
 
 export function createFeatureFlagsStore(deps: FeatureFlagsDeps) {
   const { api, session } = deps;
@@ -31,13 +39,13 @@ export function createFeatureFlagsStore(deps: FeatureFlagsDeps) {
   let refreshing: Promise<void> | null = null;
 
   const store = create<FeatureFlagsState>()((set) => ({
-    flags: FLAGS_OFF,
+    ...SIGNED_OUT,
     refresh() {
       refreshing ??= (async () => {
         const gen = generation;
         try {
           const me = await api.me(session().auth());
-          if (gen === generation) set({ flags: { ...FLAGS_OFF, ...me.features } });
+          if (gen === generation) set({ flags: { ...FLAGS_OFF, ...me.features }, organizations: me.organizations, permissions: me.permissions, loaded: true });
         } catch (e) {
           session().handleApiError(e);
         } finally {
@@ -52,7 +60,7 @@ export function createFeatureFlagsStore(deps: FeatureFlagsDeps) {
   sessionEnded.subscribe(() => {
     generation++;
     refreshing = null;
-    store.setState({ flags: FLAGS_OFF });
+    store.setState(SIGNED_OUT);
   });
 
   return store;

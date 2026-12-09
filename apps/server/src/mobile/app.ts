@@ -33,11 +33,24 @@ import type { AccountDeletionService } from '../account/deletion.js';
 import { mobileAutomationPauseRoutes, mobileAutomationSetupRoutes, mobileCardAutoRoutes } from '../routes/m-automation.js';
 import { mobileAccountRoutes } from '../routes/m-account.js';
 import { mobileLegalRoutes } from '../routes/m-legal.js';
+import { supportRoutes, type SupportRouteDeps } from '../routes/support.js';
 import { registerMobileTabWs } from './tab-ws.js';
 import { registerMobileChatWs } from './ws.js';
 import { sendError } from '../lib/errors.js';
 
 export const MOBILE_PREFIX = '/api/m/v1';
+
+/**
+ * The routes of the mobile API that no instance grant gates (device auth only): `GET /me`, the person's own
+ * account, and the support portal (TER-1281), whose gate is the membership of the organization in the path, as
+ * on the web (`routes/support.ts`, behind `organizations`). A collaborator with ORG_MEMBER and no grant reaches
+ * both. Exported for the test that checks no resource is set on them.
+ */
+export async function mobileOpenRoutes(m: FastifyInstance, deps: Pick<MobileDeps, 'repos' | 'support'>): Promise<void> {
+  await m.register((a) => mobileMeRoutes(a, deps.repos));
+  const support = deps.support;
+  if (support) await m.register((a) => supportRoutes(a, deps.repos, support), { prefix: '/support' });
+}
 
 /** Long-lived state of the mobile API, created once per server. */
 export interface MobileServices {
@@ -63,6 +76,8 @@ export interface MobileDeps {
   tabChat: TabChatHub;
   /** Account deletion (TER-720): Ajustes → "Excluir minha conta". Absent in tests that do not need it. */
   deletion?: AccountDeletionService;
+  /** The support portal (TER-1281): the web's store, quota, hooks and decisions. Absent in tests that do not need it. */
+  support?: SupportRouteDeps;
 }
 
 /**
@@ -155,7 +170,9 @@ export async function registerMobileApi(
         await guarded('devices', (a) => mobileSessionRoutes(a, deps.repos, { session: services.session, jtis: services.jtis, publicUrl }), '/session');
         // The chat, over the same ChatService as the web; `GET /me` reads under `chat` too (spec §6).
         await guarded('chat', (a) => mobileChatRoutes(a, deps.repos, { chat: deps.chat, agents: deps.agents, session: services.session }), '/chat');
-        await guarded('chat', (a) => mobileMeRoutes(a, deps.repos), '');
+        // `GET /me` needs no grant (TER-1281): it is the person's own account, and a collaborator who exists only
+        // through an organization (ORG_MEMBER, no grant) reads their organizations and flags there.
+        await mobileOpenRoutes(m, deps);
         // Attachments for the phone's chat: same store, queue and quota as the web (spec 2026-09-26 §5.3).
         await guarded('chat', (a) => mobileChatAttachmentRoutes(a, deps.repos, deps.attachments), '/chat/attachments');
         // The Notificações tab: the caller's own push history.
