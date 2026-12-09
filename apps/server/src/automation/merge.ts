@@ -35,6 +35,7 @@ import { deliveryPending, runBranchOf } from './release.js';
 import { epicDied } from './epic-lifecycle.js';
 import { activeEntries, entryFor, loadRepoEntries, type RepoEntry } from './repo-entry.js';
 import { integrationServes } from '../orgs/integrations.js';
+import { ticketMergeHold } from '../support/hold.js';
 import { notePushOnlyWorkflows, pushOnlyKnown, pushOnlyOf } from './unlisted-workflows.js';
 
 /** The chat card's tool: a merge above the project's level waits for the person (spec D7). */
@@ -378,6 +379,17 @@ async function stopped(c: PullCtx): Promise<boolean> {
   return isPaused(repos, c.project.owner_id, c.project.id);
 }
 
+/**
+ * TER-1249: the card came from a support ticket whose rules hold its PR until the ticket is approved
+ * (`support/hold.ts`): the queue says so, and nothing is merged nor asked in the chat — approving a ticket is the
+ * organization's approvers' (TER-1250), not the project owner's merge card. Conflicts and red CI are still fixed.
+ */
+async function heldForTicket(c: PullCtx): Promise<boolean> {
+  if (!(await ticketMergeHold(c.deps.repos, c.primary.id))) return false;
+  waitOn(c, 'merge_ticket_approval');
+  return true;
+}
+
 /** A write the token may not do (F-26): the card says so, and the CI panel too. */
 function noWrite(c: PullCtx): void {
   waitOn(c, 'merge_no_write');
@@ -421,6 +433,8 @@ async function handlePull(c: PullCtx): Promise<void> {
   }
 
   if (pull.mergeable === null) return; // GitHub is still computing it
+  // TER-1249: before the base is compared or the branch updated, so a held PR is left as the agent pushed it
+  if (await heldForTicket(c)) return;
 
   const { wait: delivery, detail } = await deliveryGate(c, row, pull);
   if (delivery !== 'ok') {
@@ -644,6 +658,8 @@ async function onNoCi(c: PullCtx, row: TaskPullRequest, key: string, pull: PullS
     return;
   }
   if (!pull || pull.mergeable === null) return;
+  // TER-1249: neither merged without CI nor asked in the chat while the ticket waits for its approval
+  if (await heldForTicket(c)) return;
   const merging = c.setup.automation.no_ci_merge === 'merge';
   if (!merging && waited < NO_CI_GRACE_MS) return;
   const verdict = await noCiVerdict(c, row, key);

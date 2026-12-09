@@ -17,6 +17,7 @@ import { forbidden, HttpError, notFound } from '../lib/errors.js';
 import { memberDomainOk, normalizeDomain } from '../orgs/domains.js';
 import { ORG_ROLES, orgCan, type OrgRole } from '../orgs/permissions.js';
 import { orgFor } from '../orgs/scope.js';
+import { supportRulesSchema } from '../support/rules.js';
 
 /** The system role of a person who exists only because an organization invited them (migration 20261207120000). */
 export const ORG_MEMBER_ROLE = 'ORG_MEMBER';
@@ -152,6 +153,25 @@ export async function orgRoutes(app: FastifyInstance, repos: Repositories, deps:
     await rule(() => repos.organizations.delete(id));
     await audit(repos, request, 'organization.delete', { target: { type: 'organization', id, label: org.name } });
     return reply.code(204).send();
+  });
+
+  // ---------- ticket triage (TER-1249) ----------
+
+  /** The organization's triage rules: every member reads them (the portal and the dashboard explain them). */
+  app.get('/:id/support-rules', async (request) => {
+    const { id } = idParam.parse(request.params);
+    await orgFor(repos, me(request), id, 'open_tickets');
+    return { rules: await repos.supportTickets.rules(id) };
+  });
+
+  /** Admins change them; the next tickets follow, the ones already triaged keep their action. */
+  app.put('/:id/support-rules', async (request) => {
+    const { id } = idParam.parse(request.params);
+    const body = supportRulesSchema.parse(request.body);
+    const { org } = await orgFor(repos, me(request), id, 'manage_rules');
+    const rules = await repos.supportTickets.setRules(id, body);
+    await audit(repos, request, 'organization.support_rules', { target: { type: 'organization', id, label: org.name }, meta: { ...rules.actions, guidance: rules.guidance.length > 0 } });
+    return { rules };
   });
 
   // ---------- members ----------

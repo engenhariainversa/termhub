@@ -4,13 +4,14 @@ import { AUTONOMY_LABEL } from '../../../lib/automation';
 import { formatDateTime } from '../../../lib/format';
 import type { OrgOnboarding } from '../../../lib/types';
 import { useTranslation } from '../../../i18n';
+import { SupportRulesPanel } from '../SupportRulesPanel';
 import { RolesExplainer, SoonBadge, StepIntro } from './parts';
 
 /**
  * Step 5 (TER-1269): the organization's rules in one place: e-mail domains, who approves tickets, how far each
  * project's agents go on their own, and what a collaborator sees. Decisions of note:1lbz8gkb6fie: a low-severity
  * ticket is fixed and goes to production within the project's autonomy; medium and critical stop at the PR until
- * an approver approves it. The triage and the portal are still being built, and say so.
+ * an approver approves it. TER-1249: the triage rules are edited right here (`SupportRulesPanel`).
  */
 export function GovernanceStep({ view, onEditOrganization }: { view: OrgOnboarding; onEditOrganization: () => void }) {
   const { t } = useTranslation();
@@ -46,15 +47,11 @@ export function GovernanceStep({ view, onEditOrganization }: { view: OrgOnboardi
       </section>
 
       <section aria-labelledby="gov-severity" className="space-y-2">
-        <h3 id="gov-severity" className="flex items-center gap-2 text-sm font-semibold text-fg">
-          {t('Gravidade dos chamados')} <SoonBadge />
+        <h3 id="gov-severity" className="text-sm font-semibold text-fg">
+          {t('Gravidade dos chamados')}
         </h3>
-        <ul className="list-disc space-y-1 pl-5 text-sm text-fg-muted">
-          <li>{t('Baixa: o agente corrige e o projeto segue o nível de autonomia dele (até produção, se permitido).')}</li>
-          <li>{t('Média e crítica: o agente para no PR e espera um aprovador ou admin aprovar.')}</li>
-          <li>{t('Aprovar o chamado faz o merge do PR; daí em diante vale o nível de autonomia do projeto.')}</li>
-        </ul>
-        <p className="text-xs text-fg-dim">{t('A triagem automática chega junto com o portal de chamados; as regras de gravidade poderão ser ajustadas pelos admins.')}</p>
+        <SupportRulesPanel orgId={org.id} canEdit />
+        <p className="text-xs text-fg-dim">{t('Média e crítica param no PR até um aprovador ou admin aprovar o chamado; aprovar faz o merge do PR, e daí vale o nível de autonomia do projeto.')}</p>
       </section>
 
       <section aria-labelledby="gov-autonomy" className="space-y-2">

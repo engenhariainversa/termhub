@@ -61,6 +61,15 @@ export interface SupportAttachment {
   bytes: number;
 }
 
+/** TER-1249: a ticket's severity and what the organization's rules do with each one (apps/server/src/support/rules.ts). */
+export type TicketSeverity = 'low' | 'medium' | 'critical';
+export type TicketTriageAction = 'auto' | 'pr' | 'manual';
+export interface SupportRules {
+  actions: Record<TicketSeverity, TicketTriageAction>;
+  /** The admins' own criteria, added to the classifier's prompt. */
+  guidance: string;
+}
+
 /** TER-1248: a ticket's status, read off its card (apps/server/src/support/status.ts). */
 export type SupportTicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
 

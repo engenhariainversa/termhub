@@ -88,6 +88,8 @@ import { userRoutes } from './routes/users.js';
 import { orgRoutes } from './routes/orgs.js';
 import { orgOnboardingRoutes } from './routes/org-onboarding.js';
 import { supportRoutes } from './routes/support.js';
+import { createSupportPipeline, TRIAGE_RETRY_AFTER_MS } from './support/pipeline.js';
+import { TriageDeferredError } from './support/triage.js';
 import { uploadRoutes } from './routes/uploads.js';
 import { apiTokenRoutes } from './routes/api-tokens.js';
 import { runsV1Routes } from './routes/runs-v1.js';
@@ -264,6 +266,26 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
   const attachmentStore = diskStore(config.chatFiles.dir);
   // TER-1248: support-portal files, keyed by organization. The dot keeps them out of the chat store's per-user listing.
   const supportStore = diskStore(path.join(config.chatFiles.dir, '.support'));
+  // TER-1249: each ticket's triage, on the project owner's AI accounts through the runs service (created further
+  // down, read when a ticket arrives). A draining colour leaves the ticket to the other one's retry sweep.
+  let triageRuns: RunService | null = null;
+  const supportPipeline = createSupportPipeline({
+    repos,
+    log: fastify.log,
+    classify: async ({ ownerId, projectId, prompt }) => {
+      if (lifecycle.draining || !triageRuns) throw new TriageDeferredError();
+      const owner = await repos.users.findById(ownerId);
+      if (!owner) return null;
+      try {
+        const run = await triageRuns.runAsSystem(owner, { projectId, prompt, capabilities: ['read'], model_class: 'fast', timeout_s: 180 });
+        if (lifecycle.draining && run.status !== 'succeeded') throw new TriageDeferredError();
+        return run.status === 'succeeded' ? run.result : null;
+      } catch (err) {
+        if (err instanceof TriageDeferredError) throw err;
+        return null; // no account or machine for it: the rules decide
+      }
+    },
+  });
   const publishAttachment = (row: AttachmentRow) => chatBus.publish({ type: 'attachment_status', user_id: row.user_id, conversation_id: row.conversation_id, attachment: toPublicAttachment(row) });
   const extraction = createExtractionQueue({
     repo: repos.chatAttachments,
@@ -341,7 +363,7 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
       // TER-1269: the guided onboarding, a plugin of its own under the same prefix and gate
       await api.register((a) => orgOnboardingRoutes(a, repos, { mailer, access }), { prefix: '/orgs' });
       // The support portal (TER-1248, behind `organizations`): gated by membership like /orgs, so a collaborator with no grant reaches it.
-      await api.register((a) => supportRoutes(a, repos, { store: supportStore, quotaBytes: config.supportFiles.quotaBytes, publicUrl: config.publicUrl }), { prefix: '/support' });
+      await api.register((a) => supportRoutes(a, repos, { store: supportStore, quotaBytes: config.supportFiles.quotaBytes, publicUrl: config.publicUrl, hooks: supportPipeline.hooks }), { prefix: '/support' });
       // Acceptance of the Terms and the Privacy Policy (TER-742): any signed-in person; the versions are the `legal` resource's.
       await api.register((a) => legalRoutes(a, repos), { prefix: '/legal' });
       await guarded('legal', (a) => legalVersionRoutes(a, repos), '/legal/versions');
@@ -420,6 +442,7 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
   // --- Personal runs API (/api/v1, TER-1176): outside /api, so no cookie, CSRF or view-as; a `runs` token only ---
   // Runs live in this process; the sweeper prunes events and old worktrees and ends orphans (a crash).
   const runService = new RunService({ repos, agents, log: fastify.log });
+  triageRuns = runService;
   const stopRunSweeper = startRunSweeper({ repos, log: fastify.log, holds: (id) => runService.holds(id), active: () => !lifecycle.draining });
   await fastify.register((a) => runsV1Routes(a, repos, { service: runService }), { prefix: '/api/v1' });
 
@@ -502,6 +525,10 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
   // its own are alive, picks up those another instance released or left stale (once shortly after
   // boot, then on a timer), and releases its own on a graceful shutdown. Each call logs its own
   // failures by label; the `catch` only keeps them from becoming unhandled rejections.
+  // TER-1249: tickets a restart left untriaged; a draining colour leaves them to the other one.
+  const triageSweep = setInterval(() => {
+    if (!lifecycle.draining) void supportPipeline.sweep().catch(() => {});
+  }, TRIAGE_RETRY_AFTER_MS);
   const liveBeat = setInterval(() => void chat.heartbeat().catch(() => {}), HEARTBEAT_MS);
   const resumeTimer = setInterval(() => void chat.resumeSweep().catch(() => {}), SWEEP_MS);
   const firstSweep = setTimeout(() => void chat.resumeSweep().catch(() => {}), 5_000);
@@ -607,6 +634,7 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
   });
   fastify.addHook('onClose', async () => {
     clearInterval(purge);
+    clearInterval(triageSweep);
     clearInterval(liveBeat);
     clearInterval(resumeTimer);
     clearTimeout(firstSweep);

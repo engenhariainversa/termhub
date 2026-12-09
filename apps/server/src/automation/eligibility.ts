@@ -46,7 +46,9 @@ export type IneligibleReason =
   // TER-1025: a fix ended without a push while GitHub reports trouble: it is asked again once GitHub works
   | 'merge_github_down'
   // TER-1051: a fixer waits for the card's open tab, busy or in use by a person (it shares the card's worktree)
-  | 'merge_fix_waits_for_tab';
+  | 'merge_fix_waits_for_tab'
+  // TER-1249: the card came from a support ticket sent to `pr` (medium/critical): its PR waits for the ticket's approval
+  | 'merge_ticket_approval';
 
 /** What the card shows when it is tagged but does not run (spec §5). `not_in_todo` is not shown: backlog, doing and done are not "waiting". */
 export const REASON_TEXT: Record<IneligibleReason, string> = {
@@ -85,6 +87,7 @@ export const REASON_TEXT: Record<IneligibleReason, string> = {
   merge_no_ci: tk('PR sem CI; o termhub não mescla sem CI verde'),
   merge_github_down: tk('GitHub instável; a correção do CI é pedida de novo quando ele voltar'),
   merge_fix_waits_for_tab: tk('A correção do PR espera a aba do card ficar livre; feche a aba para abrir outra'),
+  merge_ticket_approval: tk('Chamado de gravidade média ou crítica: o merge espera a aprovação do chamado'),
 };
 
 /**

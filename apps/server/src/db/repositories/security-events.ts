@@ -55,6 +55,7 @@ export const SECURITY_EVENT_ACTIONS = [
   'organization.integration',
   // TER-1248: a ticket opened through an organization's support portal
   'organization.ticket_create',
+  'organization.support_rules',
 ] as const;
 
 export type SecurityEventAction = (typeof SECURITY_EVENT_ACTIONS)[number];

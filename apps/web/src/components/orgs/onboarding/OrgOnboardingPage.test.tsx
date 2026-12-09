@@ -17,6 +17,8 @@ const orgsApi = vi.hoisted(() => ({
   setSupport: vi.fn(),
   onboarding: vi.fn(),
   saveOnboarding: vi.fn(),
+  supportRules: vi.fn(),
+  saveSupportRules: vi.fn(),
   resendInvite: vi.fn(),
 }));
 const aiApi = vi.hoisted(() => ({ list: vi.fn(), update: vi.fn() }));
@@ -102,6 +104,7 @@ function view(patch: Partial<OrgOnboarding> = {}): OrgOnboarding {
 }
 
 beforeEach(() => {
+  orgsApi.supportRules.mockResolvedValue({ rules: { actions: { low: 'auto', medium: 'pr', critical: 'pr' }, guidance: '' } });
   flags.organizations = true;
   grants.clear();
   orgsApi.onboarding.mockResolvedValue(view());
@@ -201,6 +204,8 @@ describe('OrgOnboardingPage (TER-1269)', () => {
     show('/organizations/o1/start?step=governance');
     expect(await screen.findByText(/Colaboradores só com e-mail de: acme.com/)).toBeInTheDocument();
     expect(screen.getAllByText('Em breve').length).toBeGreaterThan(0);
+    // TER-1249: the triage rules are read (and editable) right in the step
+    expect(await screen.findByRole('combobox', { name: 'O que fazer com um chamado de gravidade Média' })).toHaveValue('pr');
     fireEvent.click(screen.getByRole('button', { name: 'Revisei, continuar' }));
     await waitFor(() => expect(orgsApi.saveOnboarding).toHaveBeenCalledWith('o1', { skipped: [], governance_reviewed: true }));
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/organizations/o1/start?step=done'));

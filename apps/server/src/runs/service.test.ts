@@ -190,6 +190,20 @@ describe('RunService', () => {
     expect(service.holds(run.id)).toBe(false);
   });
 
+  it('TER-1249: a run the server starts for a person has no token, waits for the end and returns the final row', async () => {
+    const { service, mem, agents } = setup();
+    const done = service.runAsSystem(user, { projectId: 'p1', prompt: 'classifique', capabilities: ['read'], model_class: 'fast', timeout_s: 180 });
+    const ch = await channel(agents, 0);
+    expect(ch.params).toMatchObject({ provider: 'claude', model: 'haiku', tools: ['Read', 'Grep', 'Glob'], timeout_ms: 180_000 });
+    expect(Buffer.concat(ch.written).toString()).toBe('classifique');
+    ch.out(RESULT_OK);
+    ch.handlers.onExit(0);
+    const run = await done;
+    expect(run).toMatchObject({ status: 'succeeded', result: 'pronto', token_id: null, user_id: 'u1', project_id: 'p1' });
+    expect(mem.repo.create).toHaveBeenCalledWith(expect.objectContaining({ token_id: null, idempotency_key: null }));
+    expect(service.holds(run.id)).toBe(false);
+  });
+
   it('a CLI that fails ends failed with cli_failed', async () => {
     const { service, mem, agents } = setup();
     const { run } = await service.create({ user, token }, input());

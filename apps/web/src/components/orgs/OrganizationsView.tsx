@@ -7,6 +7,7 @@ import { tk, useTranslation } from '../../i18n';
 import { ConfirmDialog } from '../Modal';
 import { OrgMembers } from './OrgMembers';
 import { OrgProjects } from './OrgProjects';
+import { SupportRulesPanel } from './SupportRulesPanel';
 import { OrgChecklist } from './onboarding/OrgChecklist';
 import { OrgsWithoutAdmin } from './OrgsWithoutAdmin';
 
@@ -38,10 +39,11 @@ export const parseDomains = (text: string): string[] =>
     .map((d) => d.trim())
     .filter(Boolean);
 
-type Tab = 'members' | 'projects' | 'general';
+type Tab = 'members' | 'projects' | 'triage' | 'general';
 const TABS: { key: Tab; label: string }[] = [
   { key: 'members', label: tk('Membros') },
   { key: 'projects', label: tk('Projetos') },
+  { key: 'triage', label: tk('Triagem dos chamados') },
   { key: 'general', label: tk('Geral') },
 ];
 
@@ -249,6 +251,10 @@ function OrgDetail({ org, onChanged }: { org: OrgWithRole; onChanged: (pick?: st
         <p className="text-sm text-fg">
           {org.role === 'approver' ? t('Você é aprovador desta organização.') : t('Você é colaborador desta organização.')}
         </p>
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold text-fg">{t('Triagem dos chamados')}</h3>
+          <SupportRulesPanel orgId={org.id} canEdit={false} />
+        </div>
         {error && <p className="text-sm text-danger">{error}</p>}
         {leaveButton}
         {confirm}
@@ -275,6 +281,7 @@ function OrgDetail({ org, onChanged }: { org: OrgWithRole; onChanged: (pick?: st
       </div>
       {tab === 'members' && <OrgMembers org={org} />}
       {tab === 'projects' && <OrgProjects org={org} onChanged={() => onChanged(org.id)} />}
+      {tab === 'triage' && <SupportRulesPanel orgId={org.id} canEdit />}
       {tab === 'general' && <OrgGeneral org={org} onChanged={onChanged} />}
       {error && <p className="text-sm text-danger">{error}</p>}
       {tab === 'general' && leaveButton}

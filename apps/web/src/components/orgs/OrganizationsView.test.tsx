@@ -22,6 +22,8 @@ const orgsApi = vi.hoisted(() => ({
   appointAdmin: vi.fn(),
   removeWithoutAdmin: vi.fn(),
   onboarding: vi.fn(),
+  supportRules: vi.fn(),
+  saveSupportRules: vi.fn(),
   resendInvite: vi.fn(),
 }));
 vi.mock('../../lib/api', () => {
@@ -50,6 +52,7 @@ const acme = { id: 'o1', name: 'Acme', domains: ['acme.com'], created_by: 'me', 
 const beta = { id: 'o2', name: 'Beta', domains: [], created_by: 'u2', created_at: '', role: 'collaborator' };
 
 beforeEach(() => {
+  orgsApi.supportRules.mockResolvedValue({ rules: { actions: { low: 'auto', medium: 'pr', critical: 'pr' }, guidance: '' } });
   localStorage.clear();
   grants.clear();
   orgsApi.list.mockResolvedValue({ organizations: [beta, acme] });

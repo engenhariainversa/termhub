@@ -3,7 +3,20 @@
   "Anexos:": "Attachments:",
   "Arquivo maior que o limite de {{size}}": "File larger than the {{size}} limit",
   "Chamado de suporte aberto por {{name}} ({{email}}) no portal da organização {{org}}.": "Support ticket opened by {{name}} ({{email}}) on the {{org}} organization's portal.",
+  "Classificado pelas regras fixas (a IA não estava disponível): o texto fala de algo cosmético (texto, cor, alinhamento).": "Classified by the fixed rules (the AI was not available): the text mentions something cosmetic (text, color, alignment).",
+  "Classificado pelas regras fixas (a IA não estava disponível): o texto fala de algo que para a produção, perde ou expõe dados, de segurança ou de pagamentos.": "Classified by the fixed rules (the AI was not available): the text mentions something that stops production, loses or exposes data, security or payments.",
+  "Classificado pelas regras fixas (a IA não estava disponível): sem sinais de algo cosmético, fica como média até alguém revisar.": "Classified by the fixed rules (the AI was not available): with no sign of something cosmetic, it stays medium until someone reviews it.",
+  "Entra no trabalho automático até o PR: abra o PR, avise com report_card e pare. O merge espera a aprovação do chamado.": "Goes into automatic work up to the PR: open the PR, report it with report_card and stop. The merge waits for the ticket's approval.",
+  "Entra no trabalho automático e vai até onde o nível de autonomia do projeto permite.": "Goes into automatic work, as far as the project's autonomy level allows.",
   "Este projeto não recebe chamados desta organização": "This project does not take tickets from this organization",
+  "IA": "AI",
   "Muitos chamados em pouco tempo; tente de novo em uma hora": "Too many tickets in a short time; try again in an hour",
-  "O espaço de anexos da organização acabou": "The organization's attachment space is full"
+  "Não entra no trabalho automático: uma pessoa assume o card.": "Does not go into automatic work: a person takes the card.",
+  "O espaço de anexos da organização acabou": "The organization's attachment space is full",
+  "O texto cita algo das regras de gravidade crítica (produção parada, dados, segurança ou pagamentos), então a gravidade não fica abaixo de crítica.": "The text mentions something from the critical severity rules (production down, data, security or payments), so the severity does not go below critical.",
+  "Triagem do chamado: gravidade {{severity}} ({{source}}).": "Ticket triage: {{severity}} severity ({{source}}).",
+  "baixa": "low",
+  "crítica": "critical",
+  "média": "medium",
+  "regras fixas": "fixed rules"
 }
