@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { audit } from '../auth/audit.js';
 import { scoped } from '../auth/scope.js';
@@ -28,6 +28,11 @@ export interface SupportRouteDeps {
   hooks?: SupportHooks;
   /** TER-1250: closing a refused ticket's PR and running the merge pass after an approval. */
   decisions?: Pick<TicketDecisionDeps, 'gh' | 'mergeNow'>;
+  /**
+   * TER-1294: checked right before an approval is written, once the ticket may be approved. The phone passes its
+   * PIN proof check (approving merges a PR); false means it already answered (a wrong PIN). The web passes none.
+   */
+  confirmApproval?: (request: FastifyRequest, reply: FastifyReply, ticketId: string) => Promise<boolean>;
 }
 
 /** Tickets one person may open per hour, across organizations: a portal is not a way to flood a board. */
@@ -162,7 +167,7 @@ export async function supportRoutes(app: FastifyInstance, repos: Repositories, d
   });
 
   /** Approves a ticket held at the PR: the hold is lifted and the merge follows the project's autonomy level. */
-  app.post('/orgs/:orgId/tickets/:id/approve', async (request) => {
+  app.post('/orgs/:orgId/tickets/:id/approve', async (request, reply) => {
     const { orgId, id } = orgTicketParams.parse(request.params);
     const user = me(request);
     await orgFor(repos, user, orgId, 'approve_tickets');
@@ -172,6 +177,7 @@ export async function supportRoutes(app: FastifyInstance, repos: Repositories, d
     if (ticket.triage_action !== 'pr') throw new HttpError(409, 'Este chamado não espera aprovação', 'SUPPORT_NOT_HELD');
     const view = await repos.supportTickets.dashboardTicket(orgId, id);
     if (!view || view.status === 'resolved' || view.status === 'closed') throw new HttpError(409, 'Este chamado já foi encerrado', 'SUPPORT_CLOSED');
+    if (deps.confirmApproval && !(await deps.confirmApproval(request, reply, id))) return reply;
     if (!(await repos.supportTickets.approve(orgId, id, user.id))) throw decided('approved');
     await audit(repos, request, 'organization.ticket_approve', { target: targetOf(view), meta: { organization_id: orgId, ticket_id: id, task_id: ticket.task_id, severity: ticket.severity } });
     afterApproval({ repos, log: request.log, ...deps.decisions }, ticket);

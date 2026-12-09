@@ -19,6 +19,7 @@ function titleOf(prompt: SessionState['pinPrompt']): string {
   if (prompt?.decision === 'approve_folder_always') return t('Permitir sempre nesta pasta');
   if (prompt?.decision === 'delete_account') return t('Excluir minha conta');
   if (prompt?.decision === 'automation_setup') return t('Trabalho automático');
+  if (prompt?.decision === 'support_approve') return t('Aprovar chamado');
   const n = prompt?.actionIds?.length ?? 1;
   return n > 1 ? t('Autorizar {{n}} ações', { n }) : t('Autorizar esta ação');
 }

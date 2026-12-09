@@ -49,6 +49,9 @@ import {
   supportProjectsResponse,
   supportTicketResponse,
   supportTicketsResponse,
+  supportApproveResponse,
+  supportDashboardResponse,
+  supportRefuseResponse,
   hostOptionsResponse,
   lessonForgetSchema,
   lessonItemSchema,
@@ -416,6 +419,12 @@ export function createHttpMobileApi(o: CreateHttpMobileApiOptions): MobileApi & 
       empty('DELETE', `/api/m/v1/support/orgs/${encodeURIComponent(orgId)}/attachments/${encodeURIComponent(id)}`, { token: a.accessToken }),
     createSupportTicket: (a: Auth, orgId: string, body) =>
       call('POST', `/api/m/v1/support/orgs/${encodeURIComponent(orgId)}/tickets`, supportTicketResponse, { token: a.accessToken, body }).then((r) => r.ticket),
+    supportDashboard: (a: Auth, orgId: string) =>
+      call('GET', `/api/m/v1/support/orgs/${encodeURIComponent(orgId)}/dashboard`, supportDashboardResponse, { token: a.accessToken }).then((r) => r.tickets),
+    approveSupportTicket: (a: Auth, orgId: string, id: string, proof) =>
+      call('POST', `/api/m/v1/support/orgs/${encodeURIComponent(orgId)}/tickets/${encodeURIComponent(id)}/approve`, supportApproveResponse, { token: a.accessToken, body: proof }).then((r) => r.ticket),
+    refuseSupportTicket: (a: Auth, orgId: string, id: string, reason: string) =>
+      call('POST', `/api/m/v1/support/orgs/${encodeURIComponent(orgId)}/tickets/${encodeURIComponent(id)}/refuse`, supportRefuseResponse, { token: a.accessToken, body: { reason } }),
     // The name and project ride in the query (the body is the file itself); `uploadCall` signs the proof
     // over the bare path, as the server checks it.
     uploadAttachment: (a: Auth, file, projectId, onProgress) =>

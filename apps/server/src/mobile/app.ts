@@ -1,4 +1,8 @@
-import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
+import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { z } from 'zod';
+import { supportApproveActionId } from '@termhub/mobile-api';
+import { HttpError } from '../lib/errors.js';
+import { msg } from '../i18n/index.js';
 import type { WebSocketServer } from 'ws';
 import { config } from '../config.js';
 import type { Repositories } from '../db/repositories/index.js';
@@ -9,7 +13,7 @@ import type { TranscriptionService } from '../terminal/transcription.js';
 import type { Mailer } from '../email/mailer.js';
 import type { createUpgradeRouter } from '../ws/router.js';
 import { actionForMethod, type Resource } from '../auth/permissions.js';
-import { mobileChatRoutes, mobileMeRoutes } from '../routes/m-chat.js';
+import { deviceOf, mobileChatRoutes, mobileMeRoutes, proofOk } from '../routes/m-chat.js';
 import { mobileChatAttachmentRoutes } from '../routes/m-chat-attachments.js';
 import type { ChatAttachmentDeps } from '../routes/chat-attachments.js';
 import { mobileDeviceRoutes, mobilePushTokenRoutes } from '../routes/m-devices.js';
@@ -46,10 +50,25 @@ export const MOBILE_PREFIX = '/api/m/v1';
  * on the web (`routes/support.ts`, behind `organizations`). A collaborator with ORG_MEMBER and no grant reaches
  * both. Exported for the test that checks no resource is set on them.
  */
-export async function mobileOpenRoutes(m: FastifyInstance, deps: Pick<MobileDeps, 'repos' | 'support'>): Promise<void> {
+export async function mobileOpenRoutes(m: FastifyInstance, deps: Pick<MobileDeps, 'repos' | 'support'> & { session: SessionService }): Promise<void> {
   await m.register((a) => mobileMeRoutes(a, deps.repos));
   const support = deps.support;
-  if (support) await m.register((a) => supportRoutes(a, deps.repos, support), { prefix: '/support' });
+  if (support) await m.register((a) => supportRoutes(a, deps.repos, { ...support, confirmApproval: supportApprovalPin(deps.session) }), { prefix: '/support' });
+}
+
+const approveProof = z.object({ challenge: z.string().min(1).max(200).optional(), pin_proof: z.string().min(1).max(500).optional() });
+
+/**
+ * TER-1294: approving a ticket on the phone merges its PR (within the project's autonomy level), so it takes a fresh
+ * PIN proof over a decision challenge for `supportApproveActionId(ticket)`, signed `support_approve`, like every
+ * irreversible approval in the app. Without one: 401 PIN_REQUIRED. Refusing needs none.
+ */
+export function supportApprovalPin(session: SessionService) {
+  return async (request: FastifyRequest, reply: FastifyReply, ticketId: string): Promise<boolean> => {
+    const body = approveProof.parse(request.body ?? {});
+    if (body.challenge === undefined || body.pin_proof === undefined) throw new HttpError(401, msg('Confirme com o PIN para aprovar o chamado.'), 'PIN_REQUIRED');
+    return proofOk({ session }, request, reply, deviceOf(request), supportApproveActionId(ticketId), 'support_approve', { challenge: body.challenge, pin_proof: body.pin_proof });
+  };
 }
 
 /** Long-lived state of the mobile API, created once per server. */
@@ -172,7 +191,7 @@ export async function registerMobileApi(
         await guarded('chat', (a) => mobileChatRoutes(a, deps.repos, { chat: deps.chat, agents: deps.agents, session: services.session }), '/chat');
         // `GET /me` needs no grant (TER-1281): it is the person's own account, and a collaborator who exists only
         // through an organization (ORG_MEMBER, no grant) reads their organizations and flags there.
-        await mobileOpenRoutes(m, deps);
+        await mobileOpenRoutes(m, { ...deps, session: services.session });
         // Attachments for the phone's chat: same store, queue and quota as the web (spec 2026-09-26 §5.3).
         await guarded('chat', (a) => mobileChatAttachmentRoutes(a, deps.repos, deps.attachments), '/chat/attachments');
         // The Notificações tab: the caller's own push history.

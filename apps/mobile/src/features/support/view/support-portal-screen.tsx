@@ -18,7 +18,7 @@ import { SupportAttachmentMenu } from './support-attachment-menu';
 /** The organization the portal showed last, on this phone (wiped with the other stores on "Sair"). */
 const LAST_ORG_KEY = 'support.lastOrg';
 
-const TONE_CLASS: Record<StatusTone, string> = {
+export const TONE_CLASS: Record<StatusTone, string> = {
   muted: 'border-app-border text-app-muted',
   accent: 'border-app-accent text-app-accent',
   warning: 'border-amber-500 text-amber-500',
@@ -37,7 +37,7 @@ export function StatusBadge({ status }: { status: SupportTicketStatus }) {
 }
 
 /** Choice chips, as the Arquivos filters draw them: one selected at a time. */
-function Chips<T extends { id: string; name: string }>({ items, selected, onSelect, label }: { items: T[]; selected: string | null; onSelect(id: string): void; label: string }) {
+export function Chips<T extends { id: string; name: string }>({ items, selected, onSelect, label }: { items: T[]; selected: string | null; onSelect(id: string): void; label: string }) {
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} className="flex-row flex-wrap gap-2">
       {items.map((item) => {

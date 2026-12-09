@@ -73,3 +73,61 @@ export type TSupportTicketBody = z.infer<typeof supportTicketBody>;
 
 /** `POST support/orgs/:orgId/tickets` → 201. */
 export const supportTicketResponse = z.object({ ticket: supportTicket });
+
+// ---------- TER-1294: the approvers' dashboard (web TER-1250, spec 2026-12-09-support-dashboard-design.md) ----------
+
+/** The triage's severity; one a newer server adds reads as null (shown as "Sem triagem"). */
+export const SUPPORT_SEVERITIES = ['low', 'medium', 'critical'] as const;
+export type SupportSeverity = (typeof SUPPORT_SEVERITIES)[number];
+
+/** The card's own PR (an open one first, else the newest), with its CI. */
+export const supportPull = z.object({
+  repo: z.string(),
+  number: z.number().int(),
+  url: z.string(),
+  state: z.enum(['open', 'closed', 'merged']).catch('open'),
+  draft: z.boolean().default(false),
+  ci_state: z.enum(['none', 'running', 'passed', 'failed']).catch('none'),
+  ci_summary: z.object({ total: z.number().int(), passed: z.number().int() }).passthrough(),
+});
+export type TSupportPull = z.infer<typeof supportPull>;
+
+/**
+ * A ticket as its organization's admins and approvers see it: the portal's view plus the triage (justification
+ * included: approvers only), who opened it, the PR with its CI and the decision.
+ */
+export const supportDashboardTicket = supportTicket.extend({
+  severity: z.enum(SUPPORT_SEVERITIES).nullable().catch(null),
+  severity_reason: z.string().nullable(),
+  triage_source: z.enum(['ai', 'rules']).nullable().catch(null),
+  /** `pr` holds the merge until an approver approves; `auto` merges within the project's level; `manual` waits on a person. */
+  triage_action: z.enum(['auto', 'pr', 'manual']).nullable().catch(null),
+  created_by: z.object({ id: z.string(), name: z.string(), email: z.string() }).nullable(),
+  pull: supportPull.nullable(),
+  decision: z.enum(['approved', 'refused']).nullable(),
+  decided_by: z.object({ id: z.string(), name: z.string() }).nullable(),
+  decided_at: z.string().nullable(),
+});
+export type TSupportDashboardTicket = z.infer<typeof supportDashboardTicket>;
+
+/** `GET support/orgs/:orgId/dashboard` (`approve_tickets`: admins and approvers). */
+export const supportDashboardResponse = z.object({ tickets: z.array(supportDashboardTicket) });
+
+/**
+ * Approving merges the ticket's PR (within the project's autonomy level): on the phone it needs a fresh PIN proof
+ * over a decision challenge for this action id, signed `support_approve`; without one the answer is 401
+ * PIN_REQUIRED. Refusing needs none.
+ */
+export const supportApproveActionId = (ticketId: string) => `support-approve:${ticketId}`;
+
+/** `POST support/orgs/:orgId/tickets/:id/approve` on the phone. */
+export const supportApproveBody = z.object({ challenge: z.string().min(1).max(200), pin_proof: z.string().min(1).max(500) });
+export const supportApproveResponse = z.object({ ticket: supportDashboardTicket });
+
+/** `POST support/orgs/:orgId/tickets/:id/refuse`: the reason the collaborator reads in the portal. */
+export const supportRefuseBody = z.object({ reason: z.string().trim().min(3).max(2000) });
+/** `pulls_not_closed`: PRs termhub could not close on GitHub (the approver closes them there). */
+export const supportRefuseResponse = z.object({
+  ticket: supportDashboardTicket,
+  pulls_not_closed: z.array(z.object({ repo: z.string(), number: z.number().int() }).passthrough()).default([]),
+});

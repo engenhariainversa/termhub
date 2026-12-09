@@ -6,7 +6,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { b64url, utf8 } from '../../crypto/encoding';
 import type { P256Jwk } from '../../key/types';
 import { verifyProof } from '../dpop';
-import type { StandingGrantKind, TTabChatItem, TTabSummary, TChatAction, TChatAttachment, TChatConversation, TChatDecision, TChatGrant, TChatMessage, TConciergeNote, TDeviceInfo, TLegalVersion, TLessonItem, TMemoryRule, TNotificationRow, TAutomationSetup, TProjectAi, TProjectReposResponse, TSubagentView, TTabLimit, TTabQuestion, TTabSuggestion, TWatchView, TSupportAttachment, TSupportTicket } from '../contract';
+import type { StandingGrantKind, TTabChatItem, TTabSummary, TChatAction, TChatAttachment, TChatConversation, TChatDecision, TChatGrant, TChatMessage, TConciergeNote, TDeviceInfo, TLegalVersion, TLessonItem, TMemoryRule, TNotificationRow, TAutomationSetup, TProjectAi, TProjectReposResponse, TSubagentView, TTabLimit, TTabQuestion, TTabSuggestion, TWatchView, TSupportAttachment, TSupportDashboardTicket, TSupportTicket } from '../contract';
 import type { ConciergePushSettings } from '../contract';
 
 /** Every non-2xx answer the mock throws (design spec ruling): mapped to the wire shape by
@@ -400,7 +400,8 @@ export function createMockState(): MockState {
 /** The support portal's data in the mock (TER-1281). */
 export interface MockSupport {
   projects: Record<string, { id: string; name: string }[]>;
-  tickets: (TSupportTicket & { organization_id: string })[];
+  /** The person's own tickets; the dashboard's fields (TER-1294) are filled when a test seeds them. */
+  tickets: (TSupportTicket & { organization_id: string } & Partial<Omit<TSupportDashboardTicket, keyof TSupportTicket>>)[];
   attachments: Map<string, TSupportAttachment & { organization_id: string; sent: boolean }>;
   nextId: number;
 }

@@ -9,7 +9,7 @@ import { hostLine } from '@/features/chat/model/copy';
 import { HostSheet } from '@/features/chat/view/host-sheet';
 import { LegalLinks } from '@/features/legal/view/legal-links';
 import { useChatStore } from '@/features/chat/viewmodel/useChatStore';
-import { useOrganizations, usePortalOnly } from '@/features/feature-flags/viewmodel/useFeatureFlagsStore';
+import { useApprovesTickets, useOrganizations, usePortalOnly } from '@/features/feature-flags/viewmodel/useFeatureFlagsStore';
 import { PERMISSIONS_MSG } from '@/features/permissions/model/messages';
 import { usePermissionsStore } from '@/features/permissions/viewmodel/usePermissionsStore';
 import { useSessionStore } from '@/features/session/viewmodel/useSessionStore';
@@ -78,6 +78,7 @@ export function SettingsScreen() {
   // the support portal from here.
   const portalOnly = usePortalOnly();
   const organizations = useOrganizations();
+  const approvesTickets = useApprovesTickets();
   const setTheme = useThemeStore((s) => s.setTheme);
 
   const notificationStatus = usePermissionsStore((s) => s.notificationStatus);
@@ -205,6 +206,7 @@ export function SettingsScreen() {
         {organizations.length > 0 && !portalOnly ? (
           <Section title={t('Suporte')}>
             <Button label={t('Portal de suporte')} variant="secondary" onPress={() => router.push('/support-portal')} />
+            {approvesTickets ? <Button label={t('Painel de chamados')} variant="secondary" onPress={() => router.push('/support-dashboard')} /> : null}
           </Section>
         ) : null}
 
