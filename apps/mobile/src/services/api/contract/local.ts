@@ -188,7 +188,7 @@ export const meResponse = z.object({
   permissions: z.array(z.string()),
   /** Feature flags resolved for this person (TER-1040, docs/feature-flags.md). Defaulted: an older
    * server never sends them, and a flag it does not send is off. */
-  features: z.object({ subscriptions: z.boolean().default(false) }).default({}),
+  features: z.object({ subscriptions: z.boolean().default(false), organizations: z.boolean().default(false) }).default({}),
   /** TER-1247: the person's organizations and role in each; empty while the server's `organizations` flag is
    * off, and defaulted for an older server. The portal (TER-1248) reads it. */
   organizations: z.array(z.object({ id: z.string(), name: z.string(), role: z.enum(['admin', 'approver', 'collaborator']) })).default([]),
@@ -354,6 +354,7 @@ export type { ProjectRepo as TProjectRepo, ProjectReposResponse as TProjectRepos
 export type TChatConversation = z.infer<typeof chatConversationSchema>;
 export type TChatResponse = z.infer<typeof chatResponse>;
 export type TMeResponse = z.infer<typeof meResponse>;
+export type TMeOrganization = TMeResponse['organizations'][number];
 export type TSetHostBody = z.infer<typeof setHostBody>;
 export type TResetBody = z.infer<typeof resetBody>;
 export type TErrorBody = z.infer<typeof errorBody>;

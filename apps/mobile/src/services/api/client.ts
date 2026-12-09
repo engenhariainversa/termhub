@@ -45,6 +45,10 @@ import {
   emptyResponse,
   filePreviewResponse,
   fileRecentResponse,
+  supportAttachmentResponse,
+  supportProjectsResponse,
+  supportTicketResponse,
+  supportTicketsResponse,
   hostOptionsResponse,
   lessonForgetSchema,
   lessonItemSchema,
@@ -402,6 +406,16 @@ export function createHttpMobileApi(o: CreateHttpMobileApiOptions): MobileApi & 
     cancelWatch: (a: Auth, id: string) => call('DELETE', `/api/m/v1/chat/watches/${encodeURIComponent(id)}`, cancelWatchResponse, { token: a.accessToken }).then((r) => r.watch),
     pingWatch: (a: Auth, id: string | null, projectId: string | null) =>
       call('POST', id ? `/api/m/v1/chat/watches/${encodeURIComponent(id)}/ping` : `/api/m/v1/chat/watches/ping${projectId ? `?project=${encodeURIComponent(projectId)}` : ''}`, pingWatchResponse, { token: a.accessToken }).then((r) => r.watches),
+    supportProjects: (a: Auth, orgId: string) =>
+      call('GET', `/api/m/v1/support/orgs/${encodeURIComponent(orgId)}/projects`, supportProjectsResponse, { token: a.accessToken }).then((r) => r.projects),
+    supportTickets: (a: Auth, orgId: string) =>
+      call('GET', `/api/m/v1/support/orgs/${encodeURIComponent(orgId)}/tickets`, supportTicketsResponse, { token: a.accessToken }).then((r) => r.tickets),
+    uploadSupportAttachment: (a: Auth, orgId: string, file, onProgress) =>
+      uploadCall(`/api/m/v1/support/orgs/${encodeURIComponent(orgId)}/attachments?name=${encodeURIComponent(file.name)}`, file.uri, file.mime, supportAttachmentResponse, a.accessToken, onProgress).then((r) => r.attachment),
+    deleteSupportAttachment: (a: Auth, orgId: string, id: string) =>
+      empty('DELETE', `/api/m/v1/support/orgs/${encodeURIComponent(orgId)}/attachments/${encodeURIComponent(id)}`, { token: a.accessToken }),
+    createSupportTicket: (a: Auth, orgId: string, body) =>
+      call('POST', `/api/m/v1/support/orgs/${encodeURIComponent(orgId)}/tickets`, supportTicketResponse, { token: a.accessToken, body }).then((r) => r.ticket),
     // The name and project ride in the query (the body is the file itself); `uploadCall` signs the proof
     // over the bare path, as the server checks it.
     uploadAttachment: (a: Auth, file, projectId, onProgress) =>

@@ -23,6 +23,7 @@ import en_settings from '@/locales/en/settings.json';
 import en_shared from '@/locales/en/shared.json';
 import en_tabChat from '@/locales/en/tab-chat.json';
 import en_services from '@/locales/en/services.json';
+import en_support from '@/locales/en/support.json';
 import es_app from '@/locales/es/app.json';
 import es_aiLogin from '@/locales/es/ai-login.json';
 import es_legal from '@/locales/es/legal.json';
@@ -44,6 +45,7 @@ import es_settings from '@/locales/es/settings.json';
 import es_shared from '@/locales/es/shared.json';
 import es_tabChat from '@/locales/es/tab-chat.json';
 import es_services from '@/locales/es/services.json';
+import es_support from '@/locales/es/support.json';
 import pt_app from '@/locales/pt-BR/app.json';
 import pt_aiLogin from '@/locales/pt-BR/ai-login.json';
 import pt_ui from '@/locales/pt-BR/ui.json';
@@ -65,6 +67,7 @@ import pt_settings from '@/locales/pt-BR/settings.json';
 import pt_shared from '@/locales/pt-BR/shared.json';
 import pt_tabChat from '@/locales/pt-BR/tab-chat.json';
 import pt_services from '@/locales/pt-BR/services.json';
+import pt_support from '@/locales/pt-BR/support.json';
 
 type Catalog = Record<string, string>;
 
@@ -91,6 +94,7 @@ export const EN_AREAS: Record<string, Catalog> = {
   'shared': en_shared,
   'tab-chat': en_tabChat,
   'services': en_services,
+  'support': en_support,
 };
 
 /** The `es` catalogs, by area. */
@@ -116,6 +120,7 @@ export const ES_AREAS: Record<string, Catalog> = {
   'shared': es_shared,
   'tab-chat': es_tabChat,
   'services': es_services,
+  'support': es_support,
 };
 
 /** The `pt-BR` catalogs (plural forms only), by area. */
@@ -141,6 +146,7 @@ export const PT_AREAS: Record<string, Catalog> = {
   'shared': pt_shared,
   'tab-chat': pt_tabChat,
   'services': pt_services,
+  'support': pt_support,
 };
 
 const merge = (areas: Record<string, Catalog>): Catalog => Object.assign({}, ...Object.values(areas)) as Catalog;

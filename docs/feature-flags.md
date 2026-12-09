@@ -144,3 +144,7 @@ the `organizations` list on `/auth/me` and the mobile `/me`, and Configurações
 `/api/orgs` route answers 404 (even where a grant is missing), `organizations` is `[]` and nothing else
 changes: the new columns stay null for every existing project, account and integration. Creating an
 organization also needs the instance grant `organizations:create` (admins only by default).
+
+In the app (TER-1281), the flag also gates the support portal: `/api/m/v1/support` answers 404 while it is off,
+`features.organizations` is false and the Suporte tab and Ajustes → Suporte stay hidden (`useOrganizations()` is
+empty). Spec `docs/superpowers/specs/2026-12-09-mobile-support-portal-design.md`.

@@ -12,6 +12,7 @@ import { registerDeviceRoutes } from './handlers/devices';
 import { registerFileRoutes } from './handlers/files';
 import { registerLegalRoutes } from './handlers/legal';
 import { registerMeRoutes } from './handlers/me';
+import { registerSupportRoutes } from './handlers/support';
 import { registerNotificationRoutes } from './handlers/notifications';
 import { registerAutomationRoutes } from './handlers/automation';
 import { registerAiLoginRoutes } from './handlers/ai-login';
@@ -51,6 +52,7 @@ export function createMockTransport(opts: CreateMockTransportOptions = {}): Tran
   registerMeRoutes(router, state);
   registerAccountRoutes(router, state);
   registerLegalRoutes(router, state);
+  registerSupportRoutes(router, state);
   registerChatRoutes(router, state, { maxLatency });
   registerNotificationRoutes(router, state);
   registerProgressRoutes(router, state);

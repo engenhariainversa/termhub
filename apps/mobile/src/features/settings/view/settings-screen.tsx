@@ -9,6 +9,7 @@ import { hostLine } from '@/features/chat/model/copy';
 import { HostSheet } from '@/features/chat/view/host-sheet';
 import { LegalLinks } from '@/features/legal/view/legal-links';
 import { useChatStore } from '@/features/chat/viewmodel/useChatStore';
+import { useOrganizations, usePortalOnly } from '@/features/feature-flags/viewmodel/useFeatureFlagsStore';
 import { PERMISSIONS_MSG } from '@/features/permissions/model/messages';
 import { usePermissionsStore } from '@/features/permissions/viewmodel/usePermissionsStore';
 import { useSessionStore } from '@/features/session/viewmodel/useSessionStore';
@@ -73,6 +74,10 @@ export function SettingsScreen() {
   const host = useChatStore((s) => s.conversations['']?.host ?? null);
   const refreshGeneralChat = useChatStore((s) => s.refresh);
   const theme = useThemeStore((s) => s.theme);
+  // TER-1281: a portal-only collaborator has no chat nor automatic work; anyone else in an organization opens
+  // the support portal from here.
+  const portalOnly = usePortalOnly();
+  const organizations = useOrganizations();
   const setTheme = useThemeStore((s) => s.setTheme);
 
   const notificationStatus = usePermissionsStore((s) => s.notificationStatus);
@@ -101,8 +106,8 @@ export function SettingsScreen() {
     // actually open (`refresh` never touches `activeProject`, `live` or the socket) — unlike
     // `open(null)`, this is safe even while a project's conversation is genuinely the one on
     // screen underneath the tabs.
-    void refreshGeneralChat(null);
-  }, [loadDevice, loadPushSettings, refreshGeneralChat]);
+    if (!portalOnly) void refreshGeneralChat(null);
+  }, [loadDevice, loadPushSettings, refreshGeneralChat, portalOnly]);
 
   // The OS statuses, now and whenever the person comes back from the system settings.
   useEffect(() => {
@@ -165,6 +170,8 @@ export function SettingsScreen() {
           {notificationStatus === 'denied' ? <Button label={PERMISSIONS_MSG.openSettings} variant="secondary" onPress={() => void openSystemSettings()} /> : null}
           {notificationStatus === 'granted' ? (
             <>
+              {portalOnly ? null : (
+                <>
               <View className="flex-row items-center justify-between">
                 <AppText>{PERMISSIONS_MSG.tabFinishedSwitch}</AppText>
                 <Switch
@@ -176,6 +183,8 @@ export function SettingsScreen() {
               </View>
               <AppText variant="muted">{PERMISSIONS_MSG.tabFinishedHint}</AppText>
               <ConciergeNoticeSettings />
+                </>
+              )}
               {pushSettingsError ? <AppText className="text-app-danger">{pushSettingsError}</AppText> : null}
               <Button label={PERMISSIONS_MSG.pushTest} variant="secondary" loading={pushTest.sending} onPress={() => void sendTestPush()} />
               <AppText variant="muted">{pushTest.note ? `${pushTest.note} ${PERMISSIONS_MSG.pushTestHint}` : PERMISSIONS_MSG.pushTestHint}</AppText>
@@ -193,6 +202,14 @@ export function SettingsScreen() {
           <LegalLinks />
         </Section>
 
+        {organizations.length > 0 && !portalOnly ? (
+          <Section title={t('Suporte')}>
+            <Button label={t('Portal de suporte')} variant="secondary" onPress={() => router.push('/support-portal')} />
+          </Section>
+        ) : null}
+
+        {portalOnly ? null : (
+          <>
         <Section title={t('Chat')}>
           <AppText variant="muted">{host ? hostLine(host).text : t('Escolhendo a máquina do chat geral…')}</AppText>
           <Button label={t('Trocar máquina ou conta')} variant="secondary" onPress={() => setPickingHost(true)} />
@@ -205,6 +222,8 @@ export function SettingsScreen() {
         <Section title={t('Trabalho automático')}>
           <PauseCard loadingText={t('Carregando…')} />
         </Section>
+          </>
+        )}
 
         <Section title={t('Idioma')}>
           <View className="gap-2">

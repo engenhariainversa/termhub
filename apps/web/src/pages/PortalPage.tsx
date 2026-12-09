@@ -9,6 +9,7 @@ import { portalOnly } from '../lib/portal';
 import type { OrgMembership, SupportAttachment, SupportTicket, SupportTicketStatus } from '../lib/types';
 import { LegalAcceptancePage } from '../components/LegalAcceptancePage';
 import { PendingDeletionPage } from '../components/PendingDeletionPage';
+import { DeviceRequestBanner } from '../components/DeviceRequestBanner';
 
 /** Attachments one ticket may carry (the server's MAX_TICKET_ATTACHMENTS). */
 export const MAX_ATTACHMENTS = 10;
@@ -142,6 +143,8 @@ export function PortalFrame({ orgs, current, children, area = 'portal' }: { orgs
           </button>
         </nav>
       </header>
+      {/* TER-1281: a collaborator enrolling the phone approves it here too (the portal sits outside the app shell). */}
+      <DeviceRequestBanner />
       <main className="flex-1 p-4">{children}</main>
     </div>
   );

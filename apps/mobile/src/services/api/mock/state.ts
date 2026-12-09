@@ -6,7 +6,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { b64url, utf8 } from '../../crypto/encoding';
 import type { P256Jwk } from '../../key/types';
 import { verifyProof } from '../dpop';
-import type { StandingGrantKind, TTabChatItem, TTabSummary, TChatAction, TChatAttachment, TChatConversation, TChatDecision, TChatGrant, TChatMessage, TConciergeNote, TDeviceInfo, TLegalVersion, TLessonItem, TMemoryRule, TNotificationRow, TAutomationSetup, TProjectAi, TProjectReposResponse, TSubagentView, TTabLimit, TTabQuestion, TTabSuggestion, TWatchView } from '../contract';
+import type { StandingGrantKind, TTabChatItem, TTabSummary, TChatAction, TChatAttachment, TChatConversation, TChatDecision, TChatGrant, TChatMessage, TConciergeNote, TDeviceInfo, TLegalVersion, TLessonItem, TMemoryRule, TNotificationRow, TAutomationSetup, TProjectAi, TProjectReposResponse, TSubagentView, TTabLimit, TTabQuestion, TTabSuggestion, TWatchView, TSupportAttachment, TSupportTicket } from '../contract';
 import type { ConciergePushSettings } from '../contract';
 
 /** Every non-2xx answer the mock throws (design spec ruling): mapped to the wire shape by
@@ -317,7 +317,13 @@ export interface MockState {
   /** TER-1101: the concierge's notice rules. */
   conciergePush: ConciergePushSettings;
   /** Feature flags `GET me` sends for the mock user (TER-1040): all off, like a fresh server. */
-  features: { subscriptions: boolean };
+  features: { subscriptions: boolean; organizations: boolean };
+  /** TER-1281: the mock user's organizations (`GET me`, empty while `features.organizations` is off) and, when
+   * set, the grants `GET me` sends instead of the mobile role's (`[]` makes a portal-only collaborator). */
+  organizations: { id: string; name: string; role: 'admin' | 'approver' | 'collaborator' }[];
+  permissions: string[] | null;
+  /** The support portal: the projects that take tickets, by organization, and the tickets and uploads sent. */
+  support: MockSupport;
   /** "Refazer login" (TER-1047): each AI account's login state (`ok` until a test sets otherwise), and
    * the flows started, by login id. */
   aiLoginStates: Map<string, string>;
@@ -378,7 +384,10 @@ export function createMockState(): MockState {
     legalPending: [],
     pushTabFinished: false,
     conciergePush: { needs_you: true, done: true, quiet_start: null, quiet_end: null, group_minutes: 5 },
-    features: { subscriptions: false },
+    features: { subscriptions: false, organizations: false },
+    organizations: [],
+    permissions: null,
+    support: { projects: {}, tickets: [], attachments: new Map(), nextId: 1 },
     aiLoginStates: new Map(),
     aiLoginFlows: new Map(),
     aiLoginFinishOnMachine: new Set(),
@@ -386,6 +395,14 @@ export function createMockState(): MockState {
     aiLoginRemoved: new Set(),
     aiLoginUnused: new Set(),
   };
+}
+
+/** The support portal's data in the mock (TER-1281). */
+export interface MockSupport {
+  projects: Record<string, { id: string; name: string }[]>;
+  tickets: (TSupportTicket & { organization_id: string })[];
+  attachments: Map<string, TSupportAttachment & { organization_id: string; sent: boolean }>;
+  nextId: number;
 }
 
 /** Sends `event` to every open socket — there is only one mock user, so no per-user filtering is

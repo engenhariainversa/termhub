@@ -19,3 +19,4 @@ export * from './file-recent.js';
 export * from './ai-login.js';
 export * from './draft-text.js';
 export * from './repos.js';
+export * from './support.js';

@@ -83,6 +83,10 @@ import type {
   TTokenResponse,
   TTranscription,
   TTranscriptionConfigResponse,
+  TSupportAttachment,
+  TSupportProjectsResponse,
+  TSupportTicket,
+  TSupportTicketBody,
 } from './contract';
 
 /**
@@ -233,6 +237,19 @@ export interface MobileApi {
   removeAiAccount(auth: Auth, accountId: string): Promise<void>;
   /** Types `continue` into each tab still stuck on this account's login error; answers the ones it did. */
   resumeAiLoginTabs(auth: Auth, accountId: string, tabIds: string[]): Promise<AiLoginResumeResponse>;
+
+  // support portal (TER-1281): an organization's routes, gated by the membership; 404 for any other organization
+  // and everywhere while `organizations` is off.
+  /** The organization's projects that take tickets. */
+  supportProjects(auth: Auth, orgId: string): Promise<TSupportProjectsResponse['projects']>;
+  /** The person's own tickets in the organization, newest first. */
+  supportTickets(auth: Auth, orgId: string): Promise<TSupportTicket[]>;
+  /** Streams the file as the raw body, unbound until the ticket is sent. 413 ATTACHMENT_TOO_LARGE / ATTACHMENT_QUOTA. */
+  uploadSupportAttachment(auth: Auth, orgId: string, file: UploadFile, onProgress?: (fraction: number) => void): Promise<TSupportAttachment>;
+  /** Only while unsent: 404 unknown, 409 once sent. */
+  deleteSupportAttachment(auth: Auth, orgId: string, id: string): Promise<void>;
+  /** 400 SUPPORT_PROJECT / SUPPORT_ATTACHMENT, 429 SUPPORT_RATE. */
+  createSupportTicket(auth: Auth, orgId: string, body: TSupportTicketBody): Promise<TSupportTicket>;
 
   // attachments (spec 2026-09-26 §5.3, §5.6)
   /** Streams the file as the raw body; `onProgress` is 0..1. 415 ATTACHMENT_TYPE, 413 ATTACHMENT_TOO_LARGE / ATTACHMENT_QUOTA. */
