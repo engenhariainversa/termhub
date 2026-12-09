@@ -138,6 +138,9 @@ model User {
   organizationMemberships OrganizationMember[]     @relation("OrganizationMemberUser")
   organizationsCreated    Organization[]           @relation("OrganizationCreator")
   organizationInvites     OrganizationMember[]     @relation("OrganizationMemberInviter")
+  /// TER-1248: support tickets this person opened, and files they uploaded to a portal.
+  supportTickets          SupportTicket[]
+  supportAttachments      SupportAttachment[]
   dataExports             DataExport[]
   legalAcceptances        LegalAcceptance[]
 
@@ -375,6 +378,8 @@ model Project {
   /// TER-1247: the project accepts tickets from its organization's support portal. Only meaningful while
   /// `organizationId` is set; cleared when the project leaves the organization.
   supportEnabled      Boolean             @default(false) @map("support_enabled")
+  /// TER-1248: tickets opened for this project through the portal.
+  supportTickets      SupportTicket[]
 
   @@index([ownerId])
   @@index([organizationId])
@@ -694,6 +699,8 @@ model Task {
   tabGcArchive TabGcArchive[]
   automationRuns   AutomationRun[]
   tabUsageDays     TabUsageDay[]
+  /// TER-1248: the support ticket this card was opened for, if any.
+  supportTicket    SupportTicket?
 
   @@unique([projectId, externalKey])
   @@unique([projectId, number])
@@ -2474,6 +2481,8 @@ model Organization {
   projects     Project[]
   aiAccounts   AiAccount[]
   integrations Integration[]
+  supportTickets     SupportTicket[]
+  supportAttachments SupportAttachment[]
 
   @@map("organizations")
 }
@@ -2491,4 +2500,56 @@ model OrganizationMember {
   @@id([organizationId, userId])
   @@index([userId])
   @@map("organization_members")
+}
+
+/// TER-1248 (spec 2026-12-09-support-portal-design.md): a ticket a member opened in their organization's
+/// support portal. It becomes a bug card in the chosen project at once; its status is read off that card.
+model SupportTicket {
+  id             String              @id
+  organizationId String              @map("organization_id")
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// SetNull: a deleted project leaves the ticket closed.
+  projectId      String?             @map("project_id")
+  project        Project?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  /// The card it became. SetNull: a deleted card closes the ticket.
+  taskId         String?             @unique @map("task_id")
+  task           Task?               @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  /// SetNull: the organization keeps its tickets when the person deletes their account.
+  createdBy      String?             @map("created_by")
+  creator        User?               @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  title          String
+  description    String
+  /// TER-1249 writes it (low | medium | critical); null until triage exists.
+  severity       String?
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @default(now()) @updatedAt @map("updated_at")
+  attachments    SupportAttachment[]
+
+  @@index([organizationId, createdBy, createdAt])
+  @@index([projectId])
+  @@map("support_tickets")
+}
+
+/// TER-1248: a file uploaded to a support portal. The bytes live at <CHAT_FILES_DIR>/.support/<organization_id>/<id>.
+/// Unbound (`ticket_id` null) until the ticket is sent; an unbound row older than 24 h is swept with its file.
+model SupportAttachment {
+  id             String         @id
+  organizationId String         @map("organization_id")
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ticketId       String?        @map("ticket_id")
+  ticket         SupportTicket? @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  uploadedBy     String?        @map("uploaded_by")
+  uploader       User?          @relation(fields: [uploadedBy], references: [id], onDelete: SetNull)
+  name           String
+  mime           String
+  /// image | pdf | docx | xlsx | audio | video | text | file
+  kind           String
+  bytes          Int
+  sha256         String
+  createdAt      DateTime       @default(now()) @map("created_at")
+
+  @@index([organizationId, createdAt])
+  @@index([ticketId])
+  @@index([uploadedBy])
+  @@map("support_attachments")
 }

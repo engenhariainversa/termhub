@@ -15,6 +15,7 @@ import { NotesRepository } from './notes.js';
 import { IntegrationsRepository } from './integrations.js';
 import { OrganizationsRepository } from './organizations.js';
 import { OrgOnboardingRepository } from './org-onboarding.js';
+import { SupportTicketsRepository } from './support-tickets.js';
 import { WhatsappSettingsRepository } from './whatsapp-settings.js';
 import { ProjectSetupRepository } from './project-setup.js';
 import { TicketsRepository } from './tickets.js';
@@ -94,6 +95,7 @@ export interface Repositories {
   integrations: IntegrationsRepository;
   organizations: OrganizationsRepository;
   orgOnboarding: OrgOnboardingRepository;
+  supportTickets: SupportTicketsRepository;
   whatsapp: WhatsappSettingsRepository;
   projectSetup: ProjectSetupRepository;
   tickets: TicketsRepository;
@@ -178,6 +180,7 @@ export function createRepositories(db: PrismaClient): Repositories {
     integrations: new IntegrationsRepository(db),
     organizations: new OrganizationsRepository(db),
     orgOnboarding: new OrgOnboardingRepository(db),
+    supportTickets: new SupportTicketsRepository(db),
     whatsapp: new WhatsappSettingsRepository(db),
     projectSetup: new ProjectSetupRepository(db),
     tickets: new TicketsRepository(db),

@@ -55,6 +55,7 @@ import { chatAttachmentRoutes, type ChatAttachmentDeps } from './routes/chat-att
 import { chatBus } from './chat/bus.js';
 import { diskStore } from './chat/attachments/store.js';
 import { sweepAttachments } from './chat/attachments/sweep.js';
+import { supportSweepRepo } from './support/sweep.js';
 import { extract } from './chat/attachments/extract.js';
 import { REQUEUE_MIN_AGE_MS, createExtractionQueue, requeuePending } from './chat/attachments/queue.js';
 import { toPublicAttachment, type AttachmentRow } from './db/repositories/chat-attachments.js';
@@ -86,6 +87,7 @@ import { roleRoutes } from './routes/roles.js';
 import { userRoutes } from './routes/users.js';
 import { orgRoutes } from './routes/orgs.js';
 import { orgOnboardingRoutes } from './routes/org-onboarding.js';
+import { supportRoutes } from './routes/support.js';
 import { uploadRoutes } from './routes/uploads.js';
 import { apiTokenRoutes } from './routes/api-tokens.js';
 import { runsV1Routes } from './routes/runs-v1.js';
@@ -260,6 +262,8 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
   // Attachments (spec 2026-09-26 §5): the files on the chat-files volume, and the in-process queue
   // that reads them. A finished job tells every open screen through the bus, metadata only.
   const attachmentStore = diskStore(config.chatFiles.dir);
+  // TER-1248: support-portal files, keyed by organization. The dot keeps them out of the chat store's per-user listing.
+  const supportStore = diskStore(path.join(config.chatFiles.dir, '.support'));
   const publishAttachment = (row: AttachmentRow) => chatBus.publish({ type: 'attachment_status', user_id: row.user_id, conversation_id: row.conversation_id, attachment: toPublicAttachment(row) });
   const extraction = createExtractionQueue({
     repo: repos.chatAttachments,
@@ -336,6 +340,8 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
       await api.register((a) => orgRoutes(a, repos, { mailer, access }), { prefix: '/orgs' });
       // TER-1269: the guided onboarding, a plugin of its own under the same prefix and gate
       await api.register((a) => orgOnboardingRoutes(a, repos, { mailer, access }), { prefix: '/orgs' });
+      // The support portal (TER-1248, behind `organizations`): gated by membership like /orgs, so a collaborator with no grant reaches it.
+      await api.register((a) => supportRoutes(a, repos, { store: supportStore, quotaBytes: config.supportFiles.quotaBytes, publicUrl: config.publicUrl }), { prefix: '/support' });
       // Acceptance of the Terms and the Privacy Policy (TER-742): any signed-in person; the versions are the `legal` resource's.
       await api.register((a) => legalRoutes(a, repos), { prefix: '/legal' });
       await guarded('legal', (a) => legalVersionRoutes(a, repos), '/legal/versions');
@@ -435,6 +441,8 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
     void purgeExpiredActions(repos).catch(() => {});
     // Attachments nobody sent within a day, and files on the volume that lost their row (spec 2026-09-26 §5.1)
     void sweepAttachments({ repo: repos.chatAttachments, store: attachmentStore, log: fastify.log }).catch(() => {});
+    // The same for support-portal uploads (TER-1248), the organization standing where the user is in the chat's.
+    void sweepAttachments({ repo: supportSweepRepo(repos.supportTickets), store: supportStore, log: fastify.log }).catch(() => {});
     // Rows a deploy left pending on the retired colour, or whisper deferred: back in line after 15 min (the queue caps the attempts)
     void requeuePending(extraction, repos.chatAttachments, new Date(Date.now() - REQUEUE_MIN_AGE_MS)).catch(() => {});
     // Mobile: stale enrolment requests expire, then device sessions, requests, trail and push history age out

@@ -487,6 +487,8 @@ export type UserWhereInput = {
   organizationMemberships?: Prisma.OrganizationMemberListRelationFilter
   organizationsCreated?: Prisma.OrganizationListRelationFilter
   organizationInvites?: Prisma.OrganizationMemberListRelationFilter
+  supportTickets?: Prisma.SupportTicketListRelationFilter
+  supportAttachments?: Prisma.SupportAttachmentListRelationFilter
   dataExports?: Prisma.DataExportListRelationFilter
   legalAcceptances?: Prisma.LegalAcceptanceListRelationFilter
 }
@@ -562,6 +564,8 @@ export type UserOrderByWithRelationInput = {
   organizationMemberships?: Prisma.OrganizationMemberOrderByRelationAggregateInput
   organizationsCreated?: Prisma.OrganizationOrderByRelationAggregateInput
   organizationInvites?: Prisma.OrganizationMemberOrderByRelationAggregateInput
+  supportTickets?: Prisma.SupportTicketOrderByRelationAggregateInput
+  supportAttachments?: Prisma.SupportAttachmentOrderByRelationAggregateInput
   dataExports?: Prisma.DataExportOrderByRelationAggregateInput
   legalAcceptances?: Prisma.LegalAcceptanceOrderByRelationAggregateInput
 }
@@ -640,6 +644,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   organizationMemberships?: Prisma.OrganizationMemberListRelationFilter
   organizationsCreated?: Prisma.OrganizationListRelationFilter
   organizationInvites?: Prisma.OrganizationMemberListRelationFilter
+  supportTickets?: Prisma.SupportTicketListRelationFilter
+  supportAttachments?: Prisma.SupportAttachmentListRelationFilter
   dataExports?: Prisma.DataExportListRelationFilter
   legalAcceptances?: Prisma.LegalAcceptanceListRelationFilter
 }, "id" | "email" | "nickname" | "googleId">
@@ -798,6 +804,8 @@ export type UserCreateInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -872,6 +880,8 @@ export type UserUncheckedCreateInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -946,6 +956,8 @@ export type UserUpdateInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -1020,6 +1032,8 @@ export type UserUncheckedUpdateInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1896,6 +1910,38 @@ export type UserUpdateOneWithoutOrganizationInvitesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOrganizationInvitesInput, Prisma.UserUpdateWithoutOrganizationInvitesInput>, Prisma.UserUncheckedUpdateWithoutOrganizationInvitesInput>
 }
 
+export type UserCreateNestedOneWithoutSupportTicketsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketsInput, Prisma.UserUncheckedCreateWithoutSupportTicketsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSupportTicketsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutSupportTicketsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketsInput, Prisma.UserUncheckedCreateWithoutSupportTicketsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSupportTicketsInput
+  upsert?: Prisma.UserUpsertWithoutSupportTicketsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSupportTicketsInput, Prisma.UserUpdateWithoutSupportTicketsInput>, Prisma.UserUncheckedUpdateWithoutSupportTicketsInput>
+}
+
+export type UserCreateNestedOneWithoutSupportAttachmentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSupportAttachmentsInput, Prisma.UserUncheckedCreateWithoutSupportAttachmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSupportAttachmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutSupportAttachmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSupportAttachmentsInput, Prisma.UserUncheckedCreateWithoutSupportAttachmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSupportAttachmentsInput
+  upsert?: Prisma.UserUpsertWithoutSupportAttachmentsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSupportAttachmentsInput, Prisma.UserUpdateWithoutSupportAttachmentsInput>, Prisma.UserUncheckedUpdateWithoutSupportAttachmentsInput>
+}
+
 export type UserCreateWithoutRoleRefInput = {
   id: string
   email: string
@@ -1965,6 +2011,8 @@ export type UserCreateWithoutRoleRefInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -2038,6 +2086,8 @@ export type UserUncheckedCreateWithoutRoleRefInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -2178,6 +2228,8 @@ export type UserCreateWithoutSessionsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -2251,6 +2303,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -2340,6 +2394,8 @@ export type UserUpdateWithoutSessionsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -2413,6 +2469,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -2486,6 +2544,8 @@ export type UserCreateWithoutMachinesInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -2559,6 +2619,8 @@ export type UserUncheckedCreateWithoutMachinesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -2648,6 +2710,8 @@ export type UserUpdateWithoutMachinesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -2721,6 +2785,8 @@ export type UserUncheckedUpdateWithoutMachinesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -2794,6 +2860,8 @@ export type UserCreateWithoutProjectsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -2867,6 +2935,8 @@ export type UserUncheckedCreateWithoutProjectsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -2956,6 +3026,8 @@ export type UserUpdateWithoutProjectsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -3029,6 +3101,8 @@ export type UserUncheckedUpdateWithoutProjectsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -3102,6 +3176,8 @@ export type UserCreateWithoutIntegrationsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -3175,6 +3251,8 @@ export type UserUncheckedCreateWithoutIntegrationsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -3264,6 +3342,8 @@ export type UserUpdateWithoutIntegrationsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -3337,6 +3417,8 @@ export type UserUncheckedUpdateWithoutIntegrationsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -3410,6 +3492,8 @@ export type UserCreateWithoutWhatsappSettingsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -3483,6 +3567,8 @@ export type UserUncheckedCreateWithoutWhatsappSettingsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -3572,6 +3658,8 @@ export type UserUpdateWithoutWhatsappSettingsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -3645,6 +3733,8 @@ export type UserUncheckedUpdateWithoutWhatsappSettingsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -3718,6 +3808,8 @@ export type UserCreateWithoutUploadsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -3791,6 +3883,8 @@ export type UserUncheckedCreateWithoutUploadsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -3880,6 +3974,8 @@ export type UserUpdateWithoutUploadsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -3953,6 +4049,8 @@ export type UserUncheckedUpdateWithoutUploadsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -4026,6 +4124,8 @@ export type UserCreateWithoutApiTokensInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -4099,6 +4199,8 @@ export type UserUncheckedCreateWithoutApiTokensInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -4188,6 +4290,8 @@ export type UserUpdateWithoutApiTokensInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -4261,6 +4365,8 @@ export type UserUncheckedUpdateWithoutApiTokensInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -4334,6 +4440,8 @@ export type UserCreateWithoutApiRunsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -4407,6 +4515,8 @@ export type UserUncheckedCreateWithoutApiRunsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -4496,6 +4606,8 @@ export type UserUpdateWithoutApiRunsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -4569,6 +4681,8 @@ export type UserUncheckedUpdateWithoutApiRunsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -4642,6 +4756,8 @@ export type UserCreateWithoutChatConversationsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -4715,6 +4831,8 @@ export type UserUncheckedCreateWithoutChatConversationsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -4804,6 +4922,8 @@ export type UserUpdateWithoutChatConversationsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -4877,6 +4997,8 @@ export type UserUncheckedUpdateWithoutChatConversationsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -4950,6 +5072,8 @@ export type UserCreateWithoutChatAttachmentsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -5023,6 +5147,8 @@ export type UserUncheckedCreateWithoutChatAttachmentsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -5112,6 +5238,8 @@ export type UserUpdateWithoutChatAttachmentsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -5185,6 +5313,8 @@ export type UserUncheckedUpdateWithoutChatAttachmentsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -5258,6 +5388,8 @@ export type UserCreateWithoutStandingGrantsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -5331,6 +5463,8 @@ export type UserUncheckedCreateWithoutStandingGrantsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -5420,6 +5554,8 @@ export type UserUpdateWithoutStandingGrantsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -5493,6 +5629,8 @@ export type UserUncheckedUpdateWithoutStandingGrantsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -5566,6 +5704,8 @@ export type UserCreateWithoutFileGrantsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -5639,6 +5779,8 @@ export type UserUncheckedCreateWithoutFileGrantsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -5728,6 +5870,8 @@ export type UserUpdateWithoutFileGrantsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -5801,6 +5945,8 @@ export type UserUncheckedUpdateWithoutFileGrantsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -5874,6 +6020,8 @@ export type UserCreateWithoutChatDefaultRestrictionsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -5947,6 +6095,8 @@ export type UserUncheckedCreateWithoutChatDefaultRestrictionsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -6036,6 +6186,8 @@ export type UserUpdateWithoutChatDefaultRestrictionsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -6109,6 +6261,8 @@ export type UserUncheckedUpdateWithoutChatDefaultRestrictionsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -6182,6 +6336,8 @@ export type UserCreateWithoutChatOpenQuotasInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -6255,6 +6411,8 @@ export type UserUncheckedCreateWithoutChatOpenQuotasInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -6344,6 +6502,8 @@ export type UserUpdateWithoutChatOpenQuotasInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -6417,6 +6577,8 @@ export type UserUncheckedUpdateWithoutChatOpenQuotasInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -6490,6 +6652,8 @@ export type UserCreateWithoutChatBlocksInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -6563,6 +6727,8 @@ export type UserUncheckedCreateWithoutChatBlocksInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -6652,6 +6818,8 @@ export type UserUpdateWithoutChatBlocksInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -6725,6 +6893,8 @@ export type UserUncheckedUpdateWithoutChatBlocksInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -6798,6 +6968,8 @@ export type UserCreateWithoutChatCommandRulesInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -6871,6 +7043,8 @@ export type UserUncheckedCreateWithoutChatCommandRulesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -6960,6 +7134,8 @@ export type UserUpdateWithoutChatCommandRulesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -7033,6 +7209,8 @@ export type UserUncheckedUpdateWithoutChatCommandRulesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -7106,6 +7284,8 @@ export type UserCreateWithoutChatWatchesInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -7179,6 +7359,8 @@ export type UserUncheckedCreateWithoutChatWatchesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -7268,6 +7450,8 @@ export type UserUpdateWithoutChatWatchesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -7341,6 +7525,8 @@ export type UserUncheckedUpdateWithoutChatWatchesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -7414,6 +7600,8 @@ export type UserCreateWithoutConciergeNoticesInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -7487,6 +7675,8 @@ export type UserUncheckedCreateWithoutConciergeNoticesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -7576,6 +7766,8 @@ export type UserUpdateWithoutConciergeNoticesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -7649,6 +7841,8 @@ export type UserUncheckedUpdateWithoutConciergeNoticesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -7722,6 +7916,8 @@ export type UserCreateWithoutChatAutoSamplesInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -7795,6 +7991,8 @@ export type UserUncheckedCreateWithoutChatAutoSamplesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -7884,6 +8082,8 @@ export type UserUpdateWithoutChatAutoSamplesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -7957,6 +8157,8 @@ export type UserUncheckedUpdateWithoutChatAutoSamplesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -8030,6 +8232,8 @@ export type UserCreateWithoutChatFocusInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -8103,6 +8307,8 @@ export type UserUncheckedCreateWithoutChatFocusInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -8192,6 +8398,8 @@ export type UserUpdateWithoutChatFocusInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -8265,6 +8473,8 @@ export type UserUncheckedUpdateWithoutChatFocusInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -8338,6 +8548,8 @@ export type UserCreateWithoutChatDecisionsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -8411,6 +8623,8 @@ export type UserUncheckedCreateWithoutChatDecisionsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -8500,6 +8714,8 @@ export type UserUpdateWithoutChatDecisionsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -8573,6 +8789,8 @@ export type UserUncheckedUpdateWithoutChatDecisionsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -8646,6 +8864,8 @@ export type UserCreateWithoutMemoryItemsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -8719,6 +8939,8 @@ export type UserUncheckedCreateWithoutMemoryItemsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -8797,6 +9019,8 @@ export type UserCreateWithoutVerifiedMemoryItemsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -8870,6 +9094,8 @@ export type UserUncheckedCreateWithoutVerifiedMemoryItemsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -8959,6 +9185,8 @@ export type UserUpdateWithoutMemoryItemsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -9032,6 +9260,8 @@ export type UserUncheckedUpdateWithoutMemoryItemsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -9116,6 +9346,8 @@ export type UserUpdateWithoutVerifiedMemoryItemsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -9189,6 +9421,8 @@ export type UserUncheckedUpdateWithoutVerifiedMemoryItemsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -9262,6 +9496,8 @@ export type UserCreateWithoutMemoryWriteQueueInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -9335,6 +9571,8 @@ export type UserUncheckedCreateWithoutMemoryWriteQueueInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -9424,6 +9662,8 @@ export type UserUpdateWithoutMemoryWriteQueueInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -9497,6 +9737,8 @@ export type UserUncheckedUpdateWithoutMemoryWriteQueueInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -9570,6 +9812,8 @@ export type UserCreateWithoutMemoryRulesInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -9643,6 +9887,8 @@ export type UserUncheckedCreateWithoutMemoryRulesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -9732,6 +9978,8 @@ export type UserUpdateWithoutMemoryRulesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -9805,6 +10053,8 @@ export type UserUncheckedUpdateWithoutMemoryRulesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -9878,6 +10128,8 @@ export type UserCreateWithoutProjectGroupsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -9951,6 +10203,8 @@ export type UserUncheckedCreateWithoutProjectGroupsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -10040,6 +10294,8 @@ export type UserUpdateWithoutProjectGroupsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -10113,6 +10369,8 @@ export type UserUncheckedUpdateWithoutProjectGroupsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -10186,6 +10444,8 @@ export type UserCreateWithoutDeviceRequestsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -10259,6 +10519,8 @@ export type UserUncheckedCreateWithoutDeviceRequestsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -10348,6 +10610,8 @@ export type UserUpdateWithoutDeviceRequestsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -10421,6 +10685,8 @@ export type UserUncheckedUpdateWithoutDeviceRequestsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -10494,6 +10760,8 @@ export type UserCreateWithoutDevicesInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -10567,6 +10835,8 @@ export type UserUncheckedCreateWithoutDevicesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -10656,6 +10926,8 @@ export type UserUpdateWithoutDevicesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -10729,6 +11001,8 @@ export type UserUncheckedUpdateWithoutDevicesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -10802,6 +11076,8 @@ export type UserCreateWithoutNotificationsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -10875,6 +11151,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -10964,6 +11242,8 @@ export type UserUpdateWithoutNotificationsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -11037,6 +11317,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -11110,6 +11392,8 @@ export type UserCreateWithoutAutomationSummariesInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -11183,6 +11467,8 @@ export type UserUncheckedCreateWithoutAutomationSummariesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -11272,6 +11558,8 @@ export type UserUpdateWithoutAutomationSummariesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -11345,6 +11633,8 @@ export type UserUncheckedUpdateWithoutAutomationSummariesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -11419,6 +11709,8 @@ export type UserCreateWithoutLegalAcceptancesInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
 }
 
@@ -11492,6 +11784,8 @@ export type UserUncheckedCreateWithoutLegalAcceptancesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -11581,6 +11875,8 @@ export type UserUpdateWithoutLegalAcceptancesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
 }
 
@@ -11654,6 +11950,8 @@ export type UserUncheckedUpdateWithoutLegalAcceptancesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -11727,6 +12025,8 @@ export type UserCreateWithoutDataExportsInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
 
@@ -11800,6 +12100,8 @@ export type UserUncheckedCreateWithoutDataExportsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -11889,6 +12191,8 @@ export type UserUpdateWithoutDataExportsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
 
@@ -11962,6 +12266,8 @@ export type UserUncheckedUpdateWithoutDataExportsInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -12034,6 +12340,8 @@ export type UserCreateWithoutFeatureFlagOverridesInput = {
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -12107,6 +12415,8 @@ export type UserUncheckedCreateWithoutFeatureFlagOverridesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -12196,6 +12506,8 @@ export type UserUpdateWithoutFeatureFlagOverridesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -12269,6 +12581,8 @@ export type UserUncheckedUpdateWithoutFeatureFlagOverridesInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -12342,6 +12656,8 @@ export type UserCreateWithoutOrganizationsCreatedInput = {
   featureFlagOverrides?: Prisma.FeatureFlagOverrideCreateNestedManyWithoutUserInput
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -12415,6 +12731,8 @@ export type UserUncheckedCreateWithoutOrganizationsCreatedInput = {
   featureFlagOverrides?: Prisma.FeatureFlagOverrideUncheckedCreateNestedManyWithoutUserInput
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -12504,6 +12822,8 @@ export type UserUpdateWithoutOrganizationsCreatedInput = {
   featureFlagOverrides?: Prisma.FeatureFlagOverrideUpdateManyWithoutUserNestedInput
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -12577,6 +12897,8 @@ export type UserUncheckedUpdateWithoutOrganizationsCreatedInput = {
   featureFlagOverrides?: Prisma.FeatureFlagOverrideUncheckedUpdateManyWithoutUserNestedInput
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -12650,6 +12972,8 @@ export type UserCreateWithoutOrganizationMembershipsInput = {
   featureFlagOverrides?: Prisma.FeatureFlagOverrideCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -12723,6 +13047,8 @@ export type UserUncheckedCreateWithoutOrganizationMembershipsInput = {
   featureFlagOverrides?: Prisma.FeatureFlagOverrideUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -12801,6 +13127,8 @@ export type UserCreateWithoutOrganizationInvitesInput = {
   featureFlagOverrides?: Prisma.FeatureFlagOverrideCreateNestedManyWithoutUserInput
   organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
 }
@@ -12874,6 +13202,8 @@ export type UserUncheckedCreateWithoutOrganizationInvitesInput = {
   featureFlagOverrides?: Prisma.FeatureFlagOverrideUncheckedCreateNestedManyWithoutUserInput
   organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
   organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
   dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
 }
@@ -12963,6 +13293,8 @@ export type UserUpdateWithoutOrganizationMembershipsInput = {
   featureFlagOverrides?: Prisma.FeatureFlagOverrideUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -13036,6 +13368,8 @@ export type UserUncheckedUpdateWithoutOrganizationMembershipsInput = {
   featureFlagOverrides?: Prisma.FeatureFlagOverrideUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -13120,6 +13454,8 @@ export type UserUpdateWithoutOrganizationInvitesInput = {
   featureFlagOverrides?: Prisma.FeatureFlagOverrideUpdateManyWithoutUserNestedInput
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -13193,6 +13529,640 @@ export type UserUncheckedUpdateWithoutOrganizationInvitesInput = {
   featureFlagOverrides?: Prisma.FeatureFlagOverrideUncheckedUpdateManyWithoutUserNestedInput
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
+  legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutSupportTicketsInput = {
+  id: string
+  email: string
+  name: string
+  avatarUrl?: string | null
+  nickname?: string | null
+  cityShortUrlPartner?: string | null
+  cityShortUrlCustom?: string | null
+  passwordHash?: string | null
+  googleId?: string | null
+  role?: $Enums.UserRole
+  invitedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  reviewEnabledUntil?: Date | string | null
+  reviewEnabledBy?: string | null
+  chatSuggestions?: boolean
+  chatAutodecide?: boolean
+  chatAutoHigh?: number | null
+  chatAutoLow?: number | null
+  chatAutoCalibration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatCodexReplies?: boolean
+  chatClientContext?: boolean
+  chatCrossProjectMemory?: boolean
+  pushTabFinished?: boolean
+  conciergePush?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatContextLimit?: number | null
+  chatBlockedModels?: Prisma.UserCreatechatBlockedModelsInput | string[]
+  tabGc?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deletionRequestedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  automationPausedAt?: Date | string | null
+  timeZone?: string | null
+  aiLoginWarnDays?: number | null
+  locale?: string | null
+  roleRef?: Prisma.RoleCreateNestedOneWithoutUsersInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  machines?: Prisma.MachineCreateNestedManyWithoutOwnerInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  integrations?: Prisma.IntegrationCreateNestedManyWithoutOwnerInput
+  whatsappSettings?: Prisma.WhatsappSettingsCreateNestedOneWithoutUserInput
+  uploads?: Prisma.UploadCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  apiRuns?: Prisma.ApiRunCreateNestedManyWithoutUserInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
+  projectGroups?: Prisma.ProjectGroupCreateNestedManyWithoutUserInput
+  deviceRequests?: Prisma.DeviceRequestCreateNestedManyWithoutUserInput
+  devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  chatAttachments?: Prisma.ChatAttachmentCreateNestedManyWithoutUserInput
+  chatDecisions?: Prisma.ChatDecisionCreateNestedManyWithoutUserInput
+  chatAutoSamples?: Prisma.ChatAutoSampleCreateNestedManyWithoutUserInput
+  chatFocus?: Prisma.ChatFocusCreateNestedManyWithoutUserInput
+  memoryItems?: Prisma.MemoryItemCreateNestedManyWithoutOwnerInput
+  verifiedMemoryItems?: Prisma.MemoryItemCreateNestedManyWithoutVerifierInput
+  memoryRules?: Prisma.MemoryRuleCreateNestedManyWithoutOwnerInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueCreateNestedManyWithoutOwnerInput
+  standingGrants?: Prisma.ChatStandingGrantCreateNestedManyWithoutUserInput
+  chatCommandRules?: Prisma.ChatCommandRuleCreateNestedManyWithoutUserInput
+  chatBlocks?: Prisma.ChatBlockCreateNestedManyWithoutUserInput
+  chatWatches?: Prisma.ChatWatchCreateNestedManyWithoutUserInput
+  conciergeNotices?: Prisma.ConciergeNoticeCreateNestedManyWithoutUserInput
+  fileGrants?: Prisma.ChatFileGrantCreateNestedManyWithoutUserInput
+  chatDefaultRestrictions?: Prisma.ChatDefaultRestrictionCreateNestedManyWithoutUserInput
+  chatOpenQuotas?: Prisma.ChatOpenQuotaCreateNestedManyWithoutUserInput
+  automationSummaries?: Prisma.AutomationSummaryCreateNestedManyWithoutUserInput
+  featureFlagOverrides?: Prisma.FeatureFlagOverrideCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
+  organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
+  organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutUploaderInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
+  legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutSupportTicketsInput = {
+  id: string
+  email: string
+  name: string
+  avatarUrl?: string | null
+  nickname?: string | null
+  cityShortUrlPartner?: string | null
+  cityShortUrlCustom?: string | null
+  passwordHash?: string | null
+  googleId?: string | null
+  role?: $Enums.UserRole
+  roleId?: string | null
+  invitedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  reviewEnabledUntil?: Date | string | null
+  reviewEnabledBy?: string | null
+  chatSuggestions?: boolean
+  chatAutodecide?: boolean
+  chatAutoHigh?: number | null
+  chatAutoLow?: number | null
+  chatAutoCalibration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatCodexReplies?: boolean
+  chatClientContext?: boolean
+  chatCrossProjectMemory?: boolean
+  pushTabFinished?: boolean
+  conciergePush?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatContextLimit?: number | null
+  chatBlockedModels?: Prisma.UserCreatechatBlockedModelsInput | string[]
+  tabGc?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deletionRequestedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  automationPausedAt?: Date | string | null
+  timeZone?: string | null
+  aiLoginWarnDays?: number | null
+  locale?: string | null
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  machines?: Prisma.MachineUncheckedCreateNestedManyWithoutOwnerInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOwnerInput
+  whatsappSettings?: Prisma.WhatsappSettingsUncheckedCreateNestedOneWithoutUserInput
+  uploads?: Prisma.UploadUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  apiRuns?: Prisma.ApiRunUncheckedCreateNestedManyWithoutUserInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
+  projectGroups?: Prisma.ProjectGroupUncheckedCreateNestedManyWithoutUserInput
+  deviceRequests?: Prisma.DeviceRequestUncheckedCreateNestedManyWithoutUserInput
+  devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  chatAttachments?: Prisma.ChatAttachmentUncheckedCreateNestedManyWithoutUserInput
+  chatDecisions?: Prisma.ChatDecisionUncheckedCreateNestedManyWithoutUserInput
+  chatAutoSamples?: Prisma.ChatAutoSampleUncheckedCreateNestedManyWithoutUserInput
+  chatFocus?: Prisma.ChatFocusUncheckedCreateNestedManyWithoutUserInput
+  memoryItems?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOwnerInput
+  verifiedMemoryItems?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutVerifierInput
+  memoryRules?: Prisma.MemoryRuleUncheckedCreateNestedManyWithoutOwnerInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueUncheckedCreateNestedManyWithoutOwnerInput
+  standingGrants?: Prisma.ChatStandingGrantUncheckedCreateNestedManyWithoutUserInput
+  chatCommandRules?: Prisma.ChatCommandRuleUncheckedCreateNestedManyWithoutUserInput
+  chatBlocks?: Prisma.ChatBlockUncheckedCreateNestedManyWithoutUserInput
+  chatWatches?: Prisma.ChatWatchUncheckedCreateNestedManyWithoutUserInput
+  conciergeNotices?: Prisma.ConciergeNoticeUncheckedCreateNestedManyWithoutUserInput
+  fileGrants?: Prisma.ChatFileGrantUncheckedCreateNestedManyWithoutUserInput
+  chatDefaultRestrictions?: Prisma.ChatDefaultRestrictionUncheckedCreateNestedManyWithoutUserInput
+  chatOpenQuotas?: Prisma.ChatOpenQuotaUncheckedCreateNestedManyWithoutUserInput
+  automationSummaries?: Prisma.AutomationSummaryUncheckedCreateNestedManyWithoutUserInput
+  featureFlagOverrides?: Prisma.FeatureFlagOverrideUncheckedCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
+  organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
+  organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutUploaderInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
+  legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutSupportTicketsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketsInput, Prisma.UserUncheckedCreateWithoutSupportTicketsInput>
+}
+
+export type UserUpsertWithoutSupportTicketsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSupportTicketsInput, Prisma.UserUncheckedUpdateWithoutSupportTicketsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketsInput, Prisma.UserUncheckedCreateWithoutSupportTicketsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSupportTicketsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSupportTicketsInput, Prisma.UserUncheckedUpdateWithoutSupportTicketsInput>
+}
+
+export type UserUpdateWithoutSupportTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cityShortUrlPartner?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cityShortUrlCustom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewEnabledUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewEnabledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chatSuggestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatAutodecide?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatAutoHigh?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  chatAutoLow?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  chatAutoCalibration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatCodexReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatClientContext?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatCrossProjectMemory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushTabFinished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conciergePush?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatContextLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  chatBlockedModels?: Prisma.UserUpdatechatBlockedModelsInput | string[]
+  tabGc?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deletionRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeZone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiLoginWarnDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  locale?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleRef?: Prisma.RoleUpdateOneWithoutUsersNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  machines?: Prisma.MachineUpdateManyWithoutOwnerNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  integrations?: Prisma.IntegrationUpdateManyWithoutOwnerNestedInput
+  whatsappSettings?: Prisma.WhatsappSettingsUpdateOneWithoutUserNestedInput
+  uploads?: Prisma.UploadUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  apiRuns?: Prisma.ApiRunUpdateManyWithoutUserNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
+  projectGroups?: Prisma.ProjectGroupUpdateManyWithoutUserNestedInput
+  deviceRequests?: Prisma.DeviceRequestUpdateManyWithoutUserNestedInput
+  devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  chatAttachments?: Prisma.ChatAttachmentUpdateManyWithoutUserNestedInput
+  chatDecisions?: Prisma.ChatDecisionUpdateManyWithoutUserNestedInput
+  chatAutoSamples?: Prisma.ChatAutoSampleUpdateManyWithoutUserNestedInput
+  chatFocus?: Prisma.ChatFocusUpdateManyWithoutUserNestedInput
+  memoryItems?: Prisma.MemoryItemUpdateManyWithoutOwnerNestedInput
+  verifiedMemoryItems?: Prisma.MemoryItemUpdateManyWithoutVerifierNestedInput
+  memoryRules?: Prisma.MemoryRuleUpdateManyWithoutOwnerNestedInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueUpdateManyWithoutOwnerNestedInput
+  standingGrants?: Prisma.ChatStandingGrantUpdateManyWithoutUserNestedInput
+  chatCommandRules?: Prisma.ChatCommandRuleUpdateManyWithoutUserNestedInput
+  chatBlocks?: Prisma.ChatBlockUpdateManyWithoutUserNestedInput
+  chatWatches?: Prisma.ChatWatchUpdateManyWithoutUserNestedInput
+  conciergeNotices?: Prisma.ConciergeNoticeUpdateManyWithoutUserNestedInput
+  fileGrants?: Prisma.ChatFileGrantUpdateManyWithoutUserNestedInput
+  chatDefaultRestrictions?: Prisma.ChatDefaultRestrictionUpdateManyWithoutUserNestedInput
+  chatOpenQuotas?: Prisma.ChatOpenQuotaUpdateManyWithoutUserNestedInput
+  automationSummaries?: Prisma.AutomationSummaryUpdateManyWithoutUserNestedInput
+  featureFlagOverrides?: Prisma.FeatureFlagOverrideUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
+  organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
+  organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
+  legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSupportTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cityShortUrlPartner?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cityShortUrlCustom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewEnabledUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewEnabledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chatSuggestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatAutodecide?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatAutoHigh?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  chatAutoLow?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  chatAutoCalibration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatCodexReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatClientContext?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatCrossProjectMemory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushTabFinished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conciergePush?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatContextLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  chatBlockedModels?: Prisma.UserUpdatechatBlockedModelsInput | string[]
+  tabGc?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deletionRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeZone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiLoginWarnDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  locale?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  machines?: Prisma.MachineUncheckedUpdateManyWithoutOwnerNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOwnerNestedInput
+  whatsappSettings?: Prisma.WhatsappSettingsUncheckedUpdateOneWithoutUserNestedInput
+  uploads?: Prisma.UploadUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  apiRuns?: Prisma.ApiRunUncheckedUpdateManyWithoutUserNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
+  projectGroups?: Prisma.ProjectGroupUncheckedUpdateManyWithoutUserNestedInput
+  deviceRequests?: Prisma.DeviceRequestUncheckedUpdateManyWithoutUserNestedInput
+  devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  chatAttachments?: Prisma.ChatAttachmentUncheckedUpdateManyWithoutUserNestedInput
+  chatDecisions?: Prisma.ChatDecisionUncheckedUpdateManyWithoutUserNestedInput
+  chatAutoSamples?: Prisma.ChatAutoSampleUncheckedUpdateManyWithoutUserNestedInput
+  chatFocus?: Prisma.ChatFocusUncheckedUpdateManyWithoutUserNestedInput
+  memoryItems?: Prisma.MemoryItemUncheckedUpdateManyWithoutOwnerNestedInput
+  verifiedMemoryItems?: Prisma.MemoryItemUncheckedUpdateManyWithoutVerifierNestedInput
+  memoryRules?: Prisma.MemoryRuleUncheckedUpdateManyWithoutOwnerNestedInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueUncheckedUpdateManyWithoutOwnerNestedInput
+  standingGrants?: Prisma.ChatStandingGrantUncheckedUpdateManyWithoutUserNestedInput
+  chatCommandRules?: Prisma.ChatCommandRuleUncheckedUpdateManyWithoutUserNestedInput
+  chatBlocks?: Prisma.ChatBlockUncheckedUpdateManyWithoutUserNestedInput
+  chatWatches?: Prisma.ChatWatchUncheckedUpdateManyWithoutUserNestedInput
+  conciergeNotices?: Prisma.ConciergeNoticeUncheckedUpdateManyWithoutUserNestedInput
+  fileGrants?: Prisma.ChatFileGrantUncheckedUpdateManyWithoutUserNestedInput
+  chatDefaultRestrictions?: Prisma.ChatDefaultRestrictionUncheckedUpdateManyWithoutUserNestedInput
+  chatOpenQuotas?: Prisma.ChatOpenQuotaUncheckedUpdateManyWithoutUserNestedInput
+  automationSummaries?: Prisma.AutomationSummaryUncheckedUpdateManyWithoutUserNestedInput
+  featureFlagOverrides?: Prisma.FeatureFlagOverrideUncheckedUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
+  organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
+  organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
+  dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
+  legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutSupportAttachmentsInput = {
+  id: string
+  email: string
+  name: string
+  avatarUrl?: string | null
+  nickname?: string | null
+  cityShortUrlPartner?: string | null
+  cityShortUrlCustom?: string | null
+  passwordHash?: string | null
+  googleId?: string | null
+  role?: $Enums.UserRole
+  invitedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  reviewEnabledUntil?: Date | string | null
+  reviewEnabledBy?: string | null
+  chatSuggestions?: boolean
+  chatAutodecide?: boolean
+  chatAutoHigh?: number | null
+  chatAutoLow?: number | null
+  chatAutoCalibration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatCodexReplies?: boolean
+  chatClientContext?: boolean
+  chatCrossProjectMemory?: boolean
+  pushTabFinished?: boolean
+  conciergePush?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatContextLimit?: number | null
+  chatBlockedModels?: Prisma.UserCreatechatBlockedModelsInput | string[]
+  tabGc?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deletionRequestedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  automationPausedAt?: Date | string | null
+  timeZone?: string | null
+  aiLoginWarnDays?: number | null
+  locale?: string | null
+  roleRef?: Prisma.RoleCreateNestedOneWithoutUsersInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  machines?: Prisma.MachineCreateNestedManyWithoutOwnerInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  integrations?: Prisma.IntegrationCreateNestedManyWithoutOwnerInput
+  whatsappSettings?: Prisma.WhatsappSettingsCreateNestedOneWithoutUserInput
+  uploads?: Prisma.UploadCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  apiRuns?: Prisma.ApiRunCreateNestedManyWithoutUserInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
+  projectGroups?: Prisma.ProjectGroupCreateNestedManyWithoutUserInput
+  deviceRequests?: Prisma.DeviceRequestCreateNestedManyWithoutUserInput
+  devices?: Prisma.DeviceCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationCreateNestedManyWithoutUserInput
+  chatAttachments?: Prisma.ChatAttachmentCreateNestedManyWithoutUserInput
+  chatDecisions?: Prisma.ChatDecisionCreateNestedManyWithoutUserInput
+  chatAutoSamples?: Prisma.ChatAutoSampleCreateNestedManyWithoutUserInput
+  chatFocus?: Prisma.ChatFocusCreateNestedManyWithoutUserInput
+  memoryItems?: Prisma.MemoryItemCreateNestedManyWithoutOwnerInput
+  verifiedMemoryItems?: Prisma.MemoryItemCreateNestedManyWithoutVerifierInput
+  memoryRules?: Prisma.MemoryRuleCreateNestedManyWithoutOwnerInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueCreateNestedManyWithoutOwnerInput
+  standingGrants?: Prisma.ChatStandingGrantCreateNestedManyWithoutUserInput
+  chatCommandRules?: Prisma.ChatCommandRuleCreateNestedManyWithoutUserInput
+  chatBlocks?: Prisma.ChatBlockCreateNestedManyWithoutUserInput
+  chatWatches?: Prisma.ChatWatchCreateNestedManyWithoutUserInput
+  conciergeNotices?: Prisma.ConciergeNoticeCreateNestedManyWithoutUserInput
+  fileGrants?: Prisma.ChatFileGrantCreateNestedManyWithoutUserInput
+  chatDefaultRestrictions?: Prisma.ChatDefaultRestrictionCreateNestedManyWithoutUserInput
+  chatOpenQuotas?: Prisma.ChatOpenQuotaCreateNestedManyWithoutUserInput
+  automationSummaries?: Prisma.AutomationSummaryCreateNestedManyWithoutUserInput
+  featureFlagOverrides?: Prisma.FeatureFlagOverrideCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMemberCreateNestedManyWithoutUserInput
+  organizationsCreated?: Prisma.OrganizationCreateNestedManyWithoutCreatorInput
+  organizationInvites?: Prisma.OrganizationMemberCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutCreatorInput
+  dataExports?: Prisma.DataExportCreateNestedManyWithoutUserInput
+  legalAcceptances?: Prisma.LegalAcceptanceCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutSupportAttachmentsInput = {
+  id: string
+  email: string
+  name: string
+  avatarUrl?: string | null
+  nickname?: string | null
+  cityShortUrlPartner?: string | null
+  cityShortUrlCustom?: string | null
+  passwordHash?: string | null
+  googleId?: string | null
+  role?: $Enums.UserRole
+  roleId?: string | null
+  invitedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  reviewEnabledUntil?: Date | string | null
+  reviewEnabledBy?: string | null
+  chatSuggestions?: boolean
+  chatAutodecide?: boolean
+  chatAutoHigh?: number | null
+  chatAutoLow?: number | null
+  chatAutoCalibration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatCodexReplies?: boolean
+  chatClientContext?: boolean
+  chatCrossProjectMemory?: boolean
+  pushTabFinished?: boolean
+  conciergePush?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatContextLimit?: number | null
+  chatBlockedModels?: Prisma.UserCreatechatBlockedModelsInput | string[]
+  tabGc?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deletionRequestedAt?: Date | string | null
+  deletionScheduledAt?: Date | string | null
+  automationPausedAt?: Date | string | null
+  timeZone?: string | null
+  aiLoginWarnDays?: number | null
+  locale?: string | null
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  machines?: Prisma.MachineUncheckedCreateNestedManyWithoutOwnerInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOwnerInput
+  whatsappSettings?: Prisma.WhatsappSettingsUncheckedCreateNestedOneWithoutUserInput
+  uploads?: Prisma.UploadUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  apiRuns?: Prisma.ApiRunUncheckedCreateNestedManyWithoutUserInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
+  projectGroups?: Prisma.ProjectGroupUncheckedCreateNestedManyWithoutUserInput
+  deviceRequests?: Prisma.DeviceRequestUncheckedCreateNestedManyWithoutUserInput
+  devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.UserNotificationUncheckedCreateNestedManyWithoutUserInput
+  chatAttachments?: Prisma.ChatAttachmentUncheckedCreateNestedManyWithoutUserInput
+  chatDecisions?: Prisma.ChatDecisionUncheckedCreateNestedManyWithoutUserInput
+  chatAutoSamples?: Prisma.ChatAutoSampleUncheckedCreateNestedManyWithoutUserInput
+  chatFocus?: Prisma.ChatFocusUncheckedCreateNestedManyWithoutUserInput
+  memoryItems?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOwnerInput
+  verifiedMemoryItems?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutVerifierInput
+  memoryRules?: Prisma.MemoryRuleUncheckedCreateNestedManyWithoutOwnerInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueUncheckedCreateNestedManyWithoutOwnerInput
+  standingGrants?: Prisma.ChatStandingGrantUncheckedCreateNestedManyWithoutUserInput
+  chatCommandRules?: Prisma.ChatCommandRuleUncheckedCreateNestedManyWithoutUserInput
+  chatBlocks?: Prisma.ChatBlockUncheckedCreateNestedManyWithoutUserInput
+  chatWatches?: Prisma.ChatWatchUncheckedCreateNestedManyWithoutUserInput
+  conciergeNotices?: Prisma.ConciergeNoticeUncheckedCreateNestedManyWithoutUserInput
+  fileGrants?: Prisma.ChatFileGrantUncheckedCreateNestedManyWithoutUserInput
+  chatDefaultRestrictions?: Prisma.ChatDefaultRestrictionUncheckedCreateNestedManyWithoutUserInput
+  chatOpenQuotas?: Prisma.ChatOpenQuotaUncheckedCreateNestedManyWithoutUserInput
+  automationSummaries?: Prisma.AutomationSummaryUncheckedCreateNestedManyWithoutUserInput
+  featureFlagOverrides?: Prisma.FeatureFlagOverrideUncheckedCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
+  organizationsCreated?: Prisma.OrganizationUncheckedCreateNestedManyWithoutCreatorInput
+  organizationInvites?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutInviterInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutCreatorInput
+  dataExports?: Prisma.DataExportUncheckedCreateNestedManyWithoutUserInput
+  legalAcceptances?: Prisma.LegalAcceptanceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutSupportAttachmentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSupportAttachmentsInput, Prisma.UserUncheckedCreateWithoutSupportAttachmentsInput>
+}
+
+export type UserUpsertWithoutSupportAttachmentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSupportAttachmentsInput, Prisma.UserUncheckedUpdateWithoutSupportAttachmentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSupportAttachmentsInput, Prisma.UserUncheckedCreateWithoutSupportAttachmentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSupportAttachmentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSupportAttachmentsInput, Prisma.UserUncheckedUpdateWithoutSupportAttachmentsInput>
+}
+
+export type UserUpdateWithoutSupportAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cityShortUrlPartner?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cityShortUrlCustom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewEnabledUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewEnabledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chatSuggestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatAutodecide?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatAutoHigh?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  chatAutoLow?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  chatAutoCalibration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatCodexReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatClientContext?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatCrossProjectMemory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushTabFinished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conciergePush?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatContextLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  chatBlockedModels?: Prisma.UserUpdatechatBlockedModelsInput | string[]
+  tabGc?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deletionRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeZone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiLoginWarnDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  locale?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleRef?: Prisma.RoleUpdateOneWithoutUsersNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  machines?: Prisma.MachineUpdateManyWithoutOwnerNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  integrations?: Prisma.IntegrationUpdateManyWithoutOwnerNestedInput
+  whatsappSettings?: Prisma.WhatsappSettingsUpdateOneWithoutUserNestedInput
+  uploads?: Prisma.UploadUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  apiRuns?: Prisma.ApiRunUpdateManyWithoutUserNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
+  projectGroups?: Prisma.ProjectGroupUpdateManyWithoutUserNestedInput
+  deviceRequests?: Prisma.DeviceRequestUpdateManyWithoutUserNestedInput
+  devices?: Prisma.DeviceUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUpdateManyWithoutUserNestedInput
+  chatAttachments?: Prisma.ChatAttachmentUpdateManyWithoutUserNestedInput
+  chatDecisions?: Prisma.ChatDecisionUpdateManyWithoutUserNestedInput
+  chatAutoSamples?: Prisma.ChatAutoSampleUpdateManyWithoutUserNestedInput
+  chatFocus?: Prisma.ChatFocusUpdateManyWithoutUserNestedInput
+  memoryItems?: Prisma.MemoryItemUpdateManyWithoutOwnerNestedInput
+  verifiedMemoryItems?: Prisma.MemoryItemUpdateManyWithoutVerifierNestedInput
+  memoryRules?: Prisma.MemoryRuleUpdateManyWithoutOwnerNestedInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueUpdateManyWithoutOwnerNestedInput
+  standingGrants?: Prisma.ChatStandingGrantUpdateManyWithoutUserNestedInput
+  chatCommandRules?: Prisma.ChatCommandRuleUpdateManyWithoutUserNestedInput
+  chatBlocks?: Prisma.ChatBlockUpdateManyWithoutUserNestedInput
+  chatWatches?: Prisma.ChatWatchUpdateManyWithoutUserNestedInput
+  conciergeNotices?: Prisma.ConciergeNoticeUpdateManyWithoutUserNestedInput
+  fileGrants?: Prisma.ChatFileGrantUpdateManyWithoutUserNestedInput
+  chatDefaultRestrictions?: Prisma.ChatDefaultRestrictionUpdateManyWithoutUserNestedInput
+  chatOpenQuotas?: Prisma.ChatOpenQuotaUpdateManyWithoutUserNestedInput
+  automationSummaries?: Prisma.AutomationSummaryUpdateManyWithoutUserNestedInput
+  featureFlagOverrides?: Prisma.FeatureFlagOverrideUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
+  organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
+  organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
+  legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSupportAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cityShortUrlPartner?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cityShortUrlCustom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewEnabledUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewEnabledBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chatSuggestions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatAutodecide?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatAutoHigh?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  chatAutoLow?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  chatAutoCalibration?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatCodexReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatClientContext?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chatCrossProjectMemory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushTabFinished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conciergePush?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  chatContextLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  chatBlockedModels?: Prisma.UserUpdatechatBlockedModelsInput | string[]
+  tabGc?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  deletionRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletionScheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeZone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiLoginWarnDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  locale?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  machines?: Prisma.MachineUncheckedUpdateManyWithoutOwnerNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOwnerNestedInput
+  whatsappSettings?: Prisma.WhatsappSettingsUncheckedUpdateOneWithoutUserNestedInput
+  uploads?: Prisma.UploadUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  apiRuns?: Prisma.ApiRunUncheckedUpdateManyWithoutUserNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
+  projectGroups?: Prisma.ProjectGroupUncheckedUpdateManyWithoutUserNestedInput
+  deviceRequests?: Prisma.DeviceRequestUncheckedUpdateManyWithoutUserNestedInput
+  devices?: Prisma.DeviceUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.UserNotificationUncheckedUpdateManyWithoutUserNestedInput
+  chatAttachments?: Prisma.ChatAttachmentUncheckedUpdateManyWithoutUserNestedInput
+  chatDecisions?: Prisma.ChatDecisionUncheckedUpdateManyWithoutUserNestedInput
+  chatAutoSamples?: Prisma.ChatAutoSampleUncheckedUpdateManyWithoutUserNestedInput
+  chatFocus?: Prisma.ChatFocusUncheckedUpdateManyWithoutUserNestedInput
+  memoryItems?: Prisma.MemoryItemUncheckedUpdateManyWithoutOwnerNestedInput
+  verifiedMemoryItems?: Prisma.MemoryItemUncheckedUpdateManyWithoutVerifierNestedInput
+  memoryRules?: Prisma.MemoryRuleUncheckedUpdateManyWithoutOwnerNestedInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueUncheckedUpdateManyWithoutOwnerNestedInput
+  standingGrants?: Prisma.ChatStandingGrantUncheckedUpdateManyWithoutUserNestedInput
+  chatCommandRules?: Prisma.ChatCommandRuleUncheckedUpdateManyWithoutUserNestedInput
+  chatBlocks?: Prisma.ChatBlockUncheckedUpdateManyWithoutUserNestedInput
+  chatWatches?: Prisma.ChatWatchUncheckedUpdateManyWithoutUserNestedInput
+  conciergeNotices?: Prisma.ConciergeNoticeUncheckedUpdateManyWithoutUserNestedInput
+  fileGrants?: Prisma.ChatFileGrantUncheckedUpdateManyWithoutUserNestedInput
+  chatDefaultRestrictions?: Prisma.ChatDefaultRestrictionUncheckedUpdateManyWithoutUserNestedInput
+  chatOpenQuotas?: Prisma.ChatOpenQuotaUncheckedUpdateManyWithoutUserNestedInput
+  automationSummaries?: Prisma.AutomationSummaryUncheckedUpdateManyWithoutUserNestedInput
+  featureFlagOverrides?: Prisma.FeatureFlagOverrideUncheckedUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
+  organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
+  organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -13303,6 +14273,8 @@ export type UserUpdateWithoutRoleRefInput = {
   organizationMemberships?: Prisma.OrganizationMemberUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUpdateManyWithoutUserNestedInput
 }
@@ -13376,6 +14348,8 @@ export type UserUncheckedUpdateWithoutRoleRefInput = {
   organizationMemberships?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
   organizationsCreated?: Prisma.OrganizationUncheckedUpdateManyWithoutCreatorNestedInput
   organizationInvites?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutInviterNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutCreatorNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   dataExports?: Prisma.DataExportUncheckedUpdateManyWithoutUserNestedInput
   legalAcceptances?: Prisma.LegalAcceptanceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -13456,6 +14430,8 @@ export type UserCountOutputType = {
   organizationMemberships: number
   organizationsCreated: number
   organizationInvites: number
+  supportTickets: number
+  supportAttachments: number
   dataExports: number
   legalAcceptances: number
 }
@@ -13494,6 +14470,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   organizationMemberships?: boolean | UserCountOutputTypeCountOrganizationMembershipsArgs
   organizationsCreated?: boolean | UserCountOutputTypeCountOrganizationsCreatedArgs
   organizationInvites?: boolean | UserCountOutputTypeCountOrganizationInvitesArgs
+  supportTickets?: boolean | UserCountOutputTypeCountSupportTicketsArgs
+  supportAttachments?: boolean | UserCountOutputTypeCountSupportAttachmentsArgs
   dataExports?: boolean | UserCountOutputTypeCountDataExportsArgs
   legalAcceptances?: boolean | UserCountOutputTypeCountLegalAcceptancesArgs
 }
@@ -13742,6 +14720,20 @@ export type UserCountOutputTypeCountOrganizationInvitesArgs<ExtArgs extends runt
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountSupportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportTicketWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSupportAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportAttachmentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountDataExportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.DataExportWhereInput
 }
@@ -13825,6 +14817,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   organizationMemberships?: boolean | Prisma.User$organizationMembershipsArgs<ExtArgs>
   organizationsCreated?: boolean | Prisma.User$organizationsCreatedArgs<ExtArgs>
   organizationInvites?: boolean | Prisma.User$organizationInvitesArgs<ExtArgs>
+  supportTickets?: boolean | Prisma.User$supportTicketsArgs<ExtArgs>
+  supportAttachments?: boolean | Prisma.User$supportAttachmentsArgs<ExtArgs>
   dataExports?: boolean | Prisma.User$dataExportsArgs<ExtArgs>
   legalAcceptances?: boolean | Prisma.User$legalAcceptancesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -13983,6 +14977,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   organizationMemberships?: boolean | Prisma.User$organizationMembershipsArgs<ExtArgs>
   organizationsCreated?: boolean | Prisma.User$organizationsCreatedArgs<ExtArgs>
   organizationInvites?: boolean | Prisma.User$organizationInvitesArgs<ExtArgs>
+  supportTickets?: boolean | Prisma.User$supportTicketsArgs<ExtArgs>
+  supportAttachments?: boolean | Prisma.User$supportAttachmentsArgs<ExtArgs>
   dataExports?: boolean | Prisma.User$dataExportsArgs<ExtArgs>
   legalAcceptances?: boolean | Prisma.User$legalAcceptancesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -14035,6 +15031,11 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     organizationMemberships: Prisma.$OrganizationMemberPayload<ExtArgs>[]
     organizationsCreated: Prisma.$OrganizationPayload<ExtArgs>[]
     organizationInvites: Prisma.$OrganizationMemberPayload<ExtArgs>[]
+    /**
+     * TER-1248: support tickets this person opened, and files they uploaded to a portal.
+     */
+    supportTickets: Prisma.$SupportTicketPayload<ExtArgs>[]
+    supportAttachments: Prisma.$SupportAttachmentPayload<ExtArgs>[]
     dataExports: Prisma.$DataExportPayload<ExtArgs>[]
     legalAcceptances: Prisma.$LegalAcceptancePayload<ExtArgs>[]
   }
@@ -14586,6 +15587,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   organizationMemberships<T extends Prisma.User$organizationMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$organizationMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   organizationsCreated<T extends Prisma.User$organizationsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$organizationsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   organizationInvites<T extends Prisma.User$organizationInvitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$organizationInvitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  supportTickets<T extends Prisma.User$supportTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  supportAttachments<T extends Prisma.User$supportAttachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportAttachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dataExports<T extends Prisma.User$dataExportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$dataExportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataExportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   legalAcceptances<T extends Prisma.User$legalAcceptancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$legalAcceptancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LegalAcceptancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -15880,6 +16883,54 @@ export type User$organizationInvitesArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.OrganizationMemberScalarFieldEnum | Prisma.OrganizationMemberScalarFieldEnum[]
+}
+
+/**
+ * User.supportTickets
+ */
+export type User$supportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportTicket
+   */
+  select?: Prisma.SupportTicketSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportTicket
+   */
+  omit?: Prisma.SupportTicketOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportTicketInclude<ExtArgs> | null
+  where?: Prisma.SupportTicketWhereInput
+  orderBy?: Prisma.SupportTicketOrderByWithRelationInput | Prisma.SupportTicketOrderByWithRelationInput[]
+  cursor?: Prisma.SupportTicketWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportTicketScalarFieldEnum | Prisma.SupportTicketScalarFieldEnum[]
+}
+
+/**
+ * User.supportAttachments
+ */
+export type User$supportAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportAttachment
+   */
+  select?: Prisma.SupportAttachmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportAttachment
+   */
+  omit?: Prisma.SupportAttachmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportAttachmentInclude<ExtArgs> | null
+  where?: Prisma.SupportAttachmentWhereInput
+  orderBy?: Prisma.SupportAttachmentOrderByWithRelationInput | Prisma.SupportAttachmentOrderByWithRelationInput[]
+  cursor?: Prisma.SupportAttachmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportAttachmentScalarFieldEnum | Prisma.SupportAttachmentScalarFieldEnum[]
 }
 
 /**

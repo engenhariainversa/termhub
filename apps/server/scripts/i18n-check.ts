@@ -35,6 +35,7 @@ const CALLEES: Record<string, number> = {
   'new ProjectRuleError': 1,
   'new ProjectGroupRuleError': 1,
   'new OrgRuleError': 1,
+  'new SupportRuleError': 1,
   sendError: 3,
 };
 const CALL_RE = new RegExp(

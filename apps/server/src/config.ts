@@ -162,6 +162,8 @@ const envSchema = z.object({
   CHAT_FILES_DIR: z.string().min(1).default('/data/chat-files'),
   /** Per-user cap on stored attachment bytes; an upload past it answers 413 ATTACHMENT_QUOTA. Default 2 GB. */
   CHAT_FILES_QUOTA_BYTES: z.coerce.number().int().positive().default(2 * 1024 * 1024 * 1024),
+  /** TER-1248: per-organization cap on support-portal attachments (under CHAT_FILES_DIR/.support). Default 5 GB. */
+  SUPPORT_FILES_QUOTA_BYTES: z.coerce.number().int().positive().default(5 * 1024 * 1024 * 1024),
 
   // Embeddings service for semantic search. Unset = feature off.
   EMBED_URL: z.string().url().optional(),
@@ -320,6 +322,7 @@ export const config = {
       ? { url: env.WHISPER_URL.replace(/\/$/, ''), language: env.WHISPER_LANGUAGE, secret: env.WHISPER_SECRET }
       : null,
   chatFiles: { dir: env.CHAT_FILES_DIR, quotaBytes: env.CHAT_FILES_QUOTA_BYTES },
+  supportFiles: { quotaBytes: env.SUPPORT_FILES_QUOTA_BYTES },
   embeddings: env.EMBED_URL && env.EMBED_SECRET ? { url: env.EMBED_URL.replace(/\/$/, ''), secret: env.EMBED_SECRET } : null,
   autoAnswerHigh: env.AUTO_ANSWER_HIGH_SIMILARITY,
   autoAnswerLow: Math.min(env.AUTO_ANSWER_LOW_SIMILARITY, env.AUTO_ANSWER_HIGH_SIMILARITY),

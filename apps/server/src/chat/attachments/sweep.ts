@@ -8,7 +8,8 @@ export const ORPHAN_MIN_AGE_MS = 60 * 60 * 1000;
 const BATCH = 500;
 
 export interface SweepDeps {
-  repo: Pick<ChatAttachmentsRepo, 'existingIds' | 'listStaleUnsent' | 'deleteUnsent'>;
+  /** The chat's attachments, or any store keyed the same way (TER-1248: the support files, by organization). */
+  repo: Pick<ChatAttachmentsRepo, 'existingIds' | 'deleteUnsent'> & { listStaleUnsent(olderThan: Date): Promise<Array<{ id: string; user_id: string }>> };
   store: Pick<AttachmentStore, 'listAll' | 'remove'>;
   log: { warn(obj: object, msg: string): void; info(obj: object, msg: string): void };
 }
