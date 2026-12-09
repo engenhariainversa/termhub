@@ -1,4 +1,4 @@
-import type { ConnectionInfo, ExternalTicket, TicketProvider, TicketSourceConfig } from './types.js';
+import type { ConnectionInfo, ExternalTicket, SourceProblem, TicketProvider, TicketSourceConfig } from './types.js';
 import { collectPages } from './paginate.js';
 import { checkPublicUrl, checkUrlShape } from './public-url.js';
 
@@ -102,6 +102,17 @@ function toTicket(config: Record<string, unknown>, i: Issue): ExternalTicket {
   };
 }
 
+/** The JQL a source lists with: its project, open issues only, and the source's own filter. */
+export function sourceJql(source: Pick<TicketSourceConfig, 'scope' | 'filter'>): string {
+  const parts = [`project = "${source.scope}"`, 'statusCategory != Done'];
+  if (source.filter) parts.push(`(${source.filter})`);
+  return parts.join(' AND ') + ' ORDER BY updated DESC';
+}
+
+/** Most JQL messages a refusal carries, each cut to this many characters. */
+const JQL_ERRORS_MAX = 5;
+const JQL_ERROR_CHARS = 300;
+
 export const jiraProvider: TicketProvider = {
   provider: 'jira',
 
@@ -120,9 +131,7 @@ export const jiraProvider: TicketProvider = {
   },
 
   async listTickets(secret, config, source: TicketSourceConfig) {
-    const parts = [`project = "${source.scope}"`, 'statusCategory != Done'];
-    if (source.filter) parts.push(`(${source.filter})`);
-    const jql = parts.join(' AND ') + ' ORDER BY updated DESC';
+    const jql = sourceJql(source);
     const { items, truncated } = await collectPages<Issue, string>(async (token) => {
       const data = await jira<{ issues: Issue[]; nextPageToken?: string; isLast?: boolean }>(config, secret, '/rest/api/3/search/jql', {
         method: 'POST',
@@ -134,6 +143,19 @@ export const jiraProvider: TicketProvider = {
       truncated,
       tickets: items.map((i) => toTicket(config, i)),
     };
+  },
+
+  /**
+   * TER-1307: Jira's own parser checks the JQL the source would list with (project included), and answers
+   * its messages in a 200 body. An HTTP error still carries the status alone, as every other call here.
+   */
+  async validateSource(secret, config, source): Promise<SourceProblem | null> {
+    const data = await jira<{ queries?: { errors?: string[] }[] }>(config, secret, '/rest/api/3/jql/parse?validation=strict', {
+      method: 'POST',
+      body: JSON.stringify({ queries: [sourceJql(source)] }),
+    });
+    const errors = (data.queries?.[0]?.errors ?? []).filter((e): e is string => typeof e === 'string' && e.trim() !== '');
+    return errors.length ? { kind: 'filter_invalid', errors: errors.slice(0, JQL_ERRORS_MAX).map((e) => e.slice(0, JQL_ERROR_CHARS)) } : null;
   },
 
   async getTicket(secret, config, ticket) {

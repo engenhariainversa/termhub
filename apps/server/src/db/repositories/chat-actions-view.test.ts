@@ -758,6 +758,24 @@ it("set_project_repo says when deploy is cleared, and never names another owner'
   expect(card.summary).not.toContain('Integração Alheia');
 });
 
+// TER-1307: a ticket source change names the scope, the integration, the filter and the sync.
+it('set_ticket_source names the scope, the integration, the filter, the sync and the project', async () => {
+  const repos = fakeRepos();
+  const args = { project_id: 'p1', integration_id: 'g1', scope: 'EI', filter: 'labels = mobile', sync_minutes: 15, confirm: true };
+  const [card] = await describeActions(repos, [action({ tool: 'set_ticket_source', args, project_id: 'p1', class: 'write' })], OWNER);
+  expect(card.summary).toBe('configurar a fonte de tickets `EI` da integração "GitHub ana" (filtro `labels = mobile`, sync a cada 15 min) e sincronizar os tickets no projeto reactivando');
+  expect(repos.integrations.list).toHaveBeenCalledWith(OWNER);
+});
+
+it("set_ticket_source says what a removal does, a cleared filter, and never names another owner's integration", async () => {
+  const repos = fakeRepos();
+  const [removal] = await describeActions(repos, [action({ tool: 'set_ticket_source', args: { project_id: 'p1', integration_id: 'g1', scope: 'EI', remove: true, confirm: true }, project_id: 'p1', class: 'write' })], OWNER);
+  expect(removal.summary).toBe('tirar a fonte de tickets `EI` da integração "GitHub ana" (os tickets dela saem da lista; os cards já importados continuam) no projeto reactivando');
+  const [foreign] = await describeActions(repos, [action({ tool: 'set_ticket_source', args: { project_id: 'p1', integration_id: 'g9', scope: 'EI', new_scope: 'APP', filter: null, sync_minutes: 0, confirm: true }, project_id: 'p1', class: 'write' })], OWNER);
+  expect(foreign.summary).toBe('configurar a fonte de tickets `EI` de uma integração que não existe mais (trocar o escopo para `APP`, sem filtro, sync só sob demanda) e sincronizar os tickets no projeto reactivando');
+  expect(foreign.summary).not.toContain('Integração Alheia');
+});
+
 // automation_merge (agentic board D7): the merge executor's own card for a PR above the project's level.
 it('automation_merge names the PR, the repository, why it asks and the project', async () => {
   const repos = fakeRepos();

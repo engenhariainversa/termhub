@@ -346,6 +346,19 @@ function verbPhrase(
       const base = typeof args.base_branch === 'string' ? `, branch base \`${args.base_branch}\`` : '';
       return `usar o repositório \`${asString(args.full_name)}\` ${integration ? `pela integração "${integration.name}"` : 'por uma integração que não existe mais'}${deploy}${base}`;
     }
+    // TER-1307: the concierge showed the before, the after and the preview's count in the chat first.
+    case 'set_ticket_source': {
+      const integration = integrationById.get(asString(args.integration_id));
+      const via = integration ? ` da integração "${integration.name}"` : ' de uma integração que não existe mais';
+      const scope = `\`${asString(args.scope)}\``;
+      if (args.remove === true) return `tirar a fonte de tickets ${scope}${via} (os tickets dela saem da lista; os cards já importados continuam)`;
+      const parts: string[] = [];
+      if (typeof args.new_scope === 'string') parts.push(`trocar o escopo para \`${args.new_scope}\``);
+      if (typeof args.filter === 'string' && args.filter.trim()) parts.push(`filtro \`${args.filter.trim()}\``);
+      if (args.filter === null || (typeof args.filter === 'string' && !args.filter.trim())) parts.push('sem filtro');
+      if (typeof args.sync_minutes === 'number') parts.push(args.sync_minutes === 0 ? 'sync só sob demanda' : `sync a cada ${args.sync_minutes} min`);
+      return `configurar a fonte de tickets ${scope}${via}${parts.length ? ` (${parts.join(', ')})` : ''} e sincronizar os tickets`;
+    }
     default:
       return `usar a ferramenta ${action.tool}`;
   }
@@ -500,9 +513,9 @@ export async function describeActions(repos: Repositories, actions: ChatAction[]
   const machines = machineIds.size ? await repos.machines.findByIdsForOwner([...machineIds], ownerId) : [];
   const machineById = new Map(machines.map((m) => [m.id, m]));
 
-  // set_project_repo only: the integration it points the project at, from the owner's own list (one
+  // set_project_repo and set_ticket_source only: the integration it points the project at, from the owner's own list (one
   // lookup, and none at all when no such card is in the batch).
-  const integrations = actions.some((a) => a.tool === 'set_project_repo') ? await repos.integrations.list(ownerId) : [];
+  const integrations = actions.some((a) => a.tool === 'set_project_repo' || a.tool === 'set_ticket_source') ? await repos.integrations.list(ownerId) : [];
   const integrationById = new Map(integrations.map((i) => [i.id, i]));
 
   // create_project only: a group named by id reads by its name (TER-1163). Groups are personal: the

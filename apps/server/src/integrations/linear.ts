@@ -1,4 +1,4 @@
-import type { ConnectionInfo, ExternalTicket, TicketProvider, TicketSourceConfig } from './types.js';
+import type { ConnectionInfo, ExternalTicket, SourceProblem, TicketProvider, TicketSourceConfig } from './types.js';
 import { collectPages } from './paginate.js';
 
 const API = 'https://api.linear.app/graphql';
@@ -44,6 +44,9 @@ function toTicket(i: Node): ExternalTicket {
   };
 }
 
+/** A Linear filter: state names, comma-separated. */
+const filterNames = (filter: string | null | undefined) => (filter ? filter.split(',').map((s) => s.trim()).filter(Boolean) : []);
+
 export const linear: TicketProvider = {
   provider: 'linear',
 
@@ -64,7 +67,7 @@ export const linear: TicketProvider = {
   },
 
   async listTickets(secret, _config, source: TicketSourceConfig) {
-    const names = source.filter ? source.filter.split(',').map((s) => s.trim()).filter(Boolean) : [];
+    const names = filterNames(source.filter);
     // one `state` object: a separate name filter would overwrite the open-only one
     const state = { type: { nin: ['completed', 'canceled'] }, ...(names.length ? { name: { in: names } } : {}) };
     const { items, truncated } = await collectPages<Node, string>(async (after) => {
@@ -84,6 +87,20 @@ export const linear: TicketProvider = {
       truncated,
       tickets: items.map(toTicket),
     };
+  },
+
+  /** TER-1307: the team exists for this key, and every state name of the filter is one of its states. */
+  async validateSource(secret, _config, source): Promise<SourceProblem | null> {
+    const data = await gql<{ teams: { nodes: { states: { nodes: { name: string }[] } }[] } }>(
+      secret,
+      `query($key: String!) { teams(filter: { key: { eq: $key } }, first: 1) { nodes { states(first: 100) { nodes { name } } } } }`,
+      { key: source.scope },
+    );
+    const team = data.teams.nodes[0];
+    if (!team) return { kind: 'scope_not_found' };
+    const available = team.states.nodes.map((s) => s.name);
+    const unknown = filterNames(source.filter).filter((n) => !available.includes(n));
+    return unknown.length ? { kind: 'unknown_names', unknown, available } : null;
   },
 
   async getTicket(secret, _config, ticket) {

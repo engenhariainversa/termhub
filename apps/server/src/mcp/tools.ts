@@ -40,6 +40,7 @@ import { linkTabTask, PROMPT_MAX_CHARS, startAgent } from '../control/agents.js'
 import { answerTabQuestionTool, listTabQuestions, recordDecision, searchMemory, MEMORY_REF, type MemoryRefKind } from '../control/memory.js';
 import { createIntegration, getProjectSetup, listIntegrations, setProjectRepo } from '../control/integrations.js';
 import { listProjectRepos, scanProjectRepos } from '../control/repos.js';
+import { listTicketSources, setTicketSource, type SetTicketSourceInput } from '../control/ticket-sources.js';
 import { recordLesson } from '../control/lessons.js';
 import { recapPendingCards } from '../control/pending.js';
 import { denyPendingActions, listPendingActions, PENDING_LIST_MAX, type DenyPendingArgs, type ListPendingArgs } from '../control/pending-actions.js';
@@ -1177,7 +1178,7 @@ export const TOOLS: ToolDef[] = [
   {
     name: 'set_project_repo',
     description:
-      "Set a project's repository: integration_id (a GitHub integration of the project's owner, from list_integrations), full_name (owner/repo), and optionally deploy_workflow (workflow file or name; null clears it) and base_branch. Left-out optional fields keep their current value. Only the repository block changes; ticket sources, runner, agent and approvals stay as they are (change those on the Setup screen). The person always confirms it.",
+      "Set a project's repository: integration_id (a GitHub integration of the project's owner, from list_integrations), full_name (owner/repo), and optionally deploy_workflow (workflow file or name; null clears it) and base_branch. Left-out optional fields keep their current value. Only the repository block changes; ticket sources (set_ticket_source), runner, agent and approvals stay as they are (change those on the Setup screen). The person always confirms it.",
     scope: 'terminals', resource: 'projects', action: 'update',
     strict: true,
     input: {
@@ -1188,6 +1189,32 @@ export const TOOLS: ToolDef[] = [
       base_branch: z.string().trim().min(1).max(100).optional(),
     },
     run: (ctx, a) => setProjectRepo(ctx, a as { project_id: string; integration_id: string; full_name: string; deploy_workflow?: string | null; base_branch?: string }),
+  },
+  {
+    name: 'list_ticket_sources',
+    description:
+      "Read a project's ticket sources (Setup › Tickets): each with its provider (jira, linear, github), integration (id and name; null = gone or not yours), scope (Jira project key, Linear team key, GitHub owner/repo), filter (Jira: extra JQL ANDed to the project and open issues; Linear: state names, comma-separated; GitHub: labels, comma-separated, all required), sync_minutes (automatic sync every N minutes; 0 = on demand), tickets and imported (the source's tickets in the project's list now, and how many are cards) and last_sync (when, how many it fetched, truncated, error). Change one with set_ticket_source.",
+    scope: 'read', resource: 'projects', action: 'read',
+    input: { project_id: id },
+    run: (ctx, a) => listTicketSources(ctx, a as { project_id: string }),
+  },
+  {
+    name: 'set_ticket_source',
+    description:
+      "Add, change or remove one ticket source of a project (Setup › Tickets), the same block the Setup screen saves. A source is named by integration_id (a Jira, Linear or GitHub integration from list_integrations; the provider comes from it) and scope (Jira project key, Linear team key, GitHub owner/repo). filter: Jira extra JQL (ANDed to the project and open issues: write only the condition, e.g. assignee = currentUser() AND labels = mobile), Linear state names or GitHub labels, comma-separated; null clears it; left out keeps it. sync_minutes: automatic sync every N minutes (0 = on demand). new_scope renames the scope of an existing source. remove: true takes the source out (its tickets leave the list; cards already imported stay). Before anything is shown or saved the provider checks the source: an invalid JQL, a missing team or repository, or unknown states or labels come back as an error with the provider's words, and nothing changes. Without confirm: true nothing is saved: the answer has before, after and preview (how many open tickets the filter brings, and a sample) with confirm_required: true — show them to the person, then repeat the same call with confirm: true, which asks the person on a card, checks again, saves and syncs the project (sync has the counts). Agent tabs cannot call it.",
+    scope: 'terminals', resource: 'projects', action: 'update',
+    strict: true,
+    input: {
+      project_id: id,
+      integration_id: id,
+      scope: z.string().trim().min(1).max(200),
+      new_scope: z.string().trim().min(1).max(200).optional(),
+      filter: z.string().trim().max(500).nullable().optional(),
+      sync_minutes: z.number().int().min(0).max(1440).optional(),
+      remove: z.boolean().optional(),
+      confirm: z.boolean().optional(),
+    },
+    run: (ctx, a) => setTicketSource(ctx, a as unknown as SetTicketSourceInput),
   },
 ];
 

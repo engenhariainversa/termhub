@@ -63,6 +63,8 @@ const readTools = new Set([
   'whatsapp_status',
   'list_whatsapp_groups',
   'get_project_setup',
+  // TER-1307: the project's ticket sources and their last sync; nothing is changed.
+  'list_ticket_sources',
   // TER-1071: the repositories in the project's folder; the scan only reads the folders and adds rows nobody acts on
   'list_project_repos',
   'scan_project_repos',
@@ -247,6 +249,12 @@ export function actionClass(tool: string, args: unknown): ActionClass {
 
   // TER-1147: without confirm: true the project's AI Setup is only previewed (before and after, nothing
   // saved); with it the accounts or the model change, always on the person's card (no grant or default).
+  // TER-1307: without confirm: true a ticket source is only checked with its provider and previewed (nothing
+  // saved); with it the project's ticket sources change, always on the person's card (no grant or default).
+  if (tool === 'set_ticket_source') {
+    return (args as { confirm?: unknown } | undefined)?.confirm === true ? 'write' : 'read';
+  }
+
   if (tool === 'set_project_ai_setup') {
     return (args as { confirm?: unknown } | undefined)?.confirm === true ? 'write' : 'read';
   }

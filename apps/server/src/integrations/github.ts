@@ -1,4 +1,4 @@
-import type { ConnectionInfo, ExternalTicket, TicketProvider } from './types.js';
+import type { ConnectionInfo, ExternalTicket, SourceProblem, TicketProvider } from './types.js';
 import { collectPages } from './paginate.js';
 
 const API = 'https://api.github.com';
@@ -10,6 +10,17 @@ async function gh<T>(token: string, path: string, init?: RequestInit): Promise<T
   });
   if (!res.ok) throw new Error(`GitHub ${res.status}: ${(await res.text()).slice(0, 200)}`);
   return (await res.json()) as T;
+}
+
+/** Most labels of a filter looked up one by one before a source is saved. */
+const LABELS_CHECKED_MAX = 10;
+
+/** Whether a GitHub resource exists for this token: false on 404, throws on any other error. */
+async function ghExists(token: string, path: string): Promise<boolean> {
+  const res = await fetch(`${API}${path}`, { headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'user-agent': 'termhub' } });
+  if (res.status === 404) return false;
+  if (!res.ok) throw new Error(`GitHub ${res.status}`);
+  return true;
 }
 
 type Issue = { number: number; title: string; body: string | null; html_url: string; state: string; updated_at: string; pull_request?: unknown; labels: { name: string }[]; assignee: { login: string } | null };
@@ -57,6 +68,23 @@ export const github: TicketProvider = {
       truncated,
       tickets: items.map((i) => toTicket(owner, repo, i)),
     };
+  },
+
+  /**
+   * TER-1307: the repository is readable with this login, and each label of the filter (comma-separated, all
+   * required, as GitHub reads `labels=`) exists there; a label GitHub does not know would list nothing.
+   */
+  async validateSource(secret, _config, source): Promise<SourceProblem | null> {
+    const [owner, repo] = source.scope.split('/');
+    if (!owner || !repo) return { kind: 'scope_not_found' };
+    const root = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    if (!(await ghExists(secret, root))) return { kind: 'scope_not_found' };
+    const labels = source.filter ? source.filter.split(',').map((l) => l.trim()).filter(Boolean).slice(0, LABELS_CHECKED_MAX) : [];
+    const unknown: string[] = [];
+    for (const label of labels) if (!(await ghExists(secret, `${root}/labels/${encodeURIComponent(label)}`))) unknown.push(label);
+    if (unknown.length === 0) return null;
+    const available = (await gh<{ name: string }[]>(secret, `${root}/labels?per_page=100`)).map((l) => l.name);
+    return { kind: 'unknown_names', unknown, available };
   },
 
   async getTicket(secret, _config, ticket) {

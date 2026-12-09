@@ -77,6 +77,7 @@ const TOOL_LABEL: Record<string, string> = {
   push_ticket_status: tk('atualizar ticket'),
   create_integration: tk('criar integração'),
   set_project_repo: tk('definir repositório'),
+  set_ticket_source: tk('configurar fonte de tickets'),
 };
 
 /** How many kinds of tool the line names before folding the rest into "+N". */

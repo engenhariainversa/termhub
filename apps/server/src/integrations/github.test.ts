@@ -43,3 +43,33 @@ describe('github.getTicket', () => {
     expect(t).toMatchObject({ sync_key: 'github:acme/api#7', key: 'acme/api#7', state: 'closed', status: 'done' });
   });
 });
+
+describe('github.validateSource (TER-1307)', () => {
+  const status = (code: number) => new Response(code === 200 ? '{}' : 'nope', { status: code });
+
+  it('accepts a readable repository whose labels exist', async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(status(200)).mockResolvedValueOnce(status(200)).mockResolvedValueOnce(status(200));
+    vi.stubGlobal('fetch', fetch);
+    expect(await github.validateSource!('tok', {}, { provider: 'github', integration_id: 'i', scope: 'acme/api', filter: 'bug, good first issue' })).toBeNull();
+    expect(fetch.mock.calls.map((c) => c[0])).toEqual([
+      'https://api.github.com/repos/acme/api',
+      'https://api.github.com/repos/acme/api/labels/bug',
+      'https://api.github.com/repos/acme/api/labels/good%20first%20issue',
+    ]);
+  });
+
+  it('says when the repository is not there for this login', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(status(404)));
+    expect(await github.validateSource!('tok', {}, { provider: 'github', integration_id: 'i', scope: 'acme/gone', filter: null })).toEqual({ kind: 'scope_not_found' });
+  });
+
+  it('names the unknown labels and the ones the repository has', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(status(200)).mockResolvedValueOnce(status(404)).mockResolvedValueOnce(json([{ name: 'bug' }, { name: 'docs' }])));
+    expect(await github.validateSource!('tok', {}, { provider: 'github', integration_id: 'i', scope: 'acme/api', filter: 'bgu' })).toEqual({ kind: 'unknown_names', unknown: ['bgu'], available: ['bug', 'docs'] });
+  });
+
+  it('throws on any other GitHub error', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(status(503)));
+    await expect(github.validateSource!('tok', {}, { provider: 'github', integration_id: 'i', scope: 'acme/api', filter: null })).rejects.toThrow('GitHub 503');
+  });
+});

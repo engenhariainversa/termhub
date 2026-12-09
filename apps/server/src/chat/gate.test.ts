@@ -317,10 +317,20 @@ describe('defaultKindOf (TER-627)', () => {
     expect(boardGrantable('create_project')).toBe(false);
   });
 
+  it('set_ticket_source previews as a read and saves only on a card no grant or default covers (TER-1307)', () => {
+    const args = { project_id: 'p1', integration_id: 'j1', scope: 'EI', filter: 'labels = x' };
+    expect(actionClass('set_ticket_source', args)).toBe('read');
+    expect(actionClass('set_ticket_source', { ...args, confirm: true })).toBe('write');
+    expect(standingKindOf('set_ticket_source', { ...args, confirm: true })).toBeNull();
+    expect(defaultKindOf('set_ticket_source', { ...args, confirm: true })).toBeNull();
+    expect(boardGrantable('set_ticket_source')).toBe(false);
+    expect(actionClass('list_ticket_sources', { project_id: 'p1' })).toBe('read');
+  });
+
   it('every MCP tool is a read, self-mediated, a default kind, or on the list that always asks: a new tool is placed on purpose', () => {
     // report_card is a tab tool (agentic board F-8): only a tab with an active run lists it, never the concierge;
     // unclassified, it would ask like any unknown tool
-    const alwaysAsks = new Set(['run_command', 'propose_command_rule', 'delete_task', 'push_ticket_status', 'create_integration', 'set_project_repo', 'create_project', 'link_project_machine', 'set_project_machine_cwd', 'unlink_project_machine', 'sync_tickets', 'import_tickets', 'resume_automation', 'resume_automation_run', 'report_card', 'set_machine_automation', 'set_ai_account_exclusive', 'install_machine_hooks', 'update_machine_agent', 'wake_machine', 'start_ai_login', 'submit_ai_login_code', 'share_file', 'admin_user_troubleshoot', 'set_project_ai_setup', 'unblock_action', 'set_open_quota', 'set_feature_flag', 'send_whatsapp', 'set_whatsapp_send_without_card']);
+    const alwaysAsks = new Set(['run_command', 'propose_command_rule', 'delete_task', 'push_ticket_status', 'create_integration', 'set_project_repo', 'set_ticket_source', 'create_project', 'link_project_machine', 'set_project_machine_cwd', 'unlink_project_machine', 'sync_tickets', 'import_tickets', 'resume_automation', 'resume_automation_run', 'report_card', 'set_machine_automation', 'set_ai_account_exclusive', 'install_machine_hooks', 'update_machine_agent', 'wake_machine', 'start_ai_login', 'submit_ai_login_code', 'share_file', 'admin_user_troubleshoot', 'set_project_ai_setup', 'unblock_action', 'set_open_quota', 'set_feature_flag', 'send_whatsapp', 'set_whatsapp_send_without_card']);
     const sample: Record<string, Record<string, unknown>> = {
       open_tab: { project_id: 'p1' }, start_agent: { project_id: 'p1' }, link_tab_task: { tab_id: 't1', task_id: 'k1' }, close_tab: { tab_id: 't1' },
       send_input: { tab_id: 't1', text: 'x' }, send_key: { tab_id: 't1', key: 'Enter' },
