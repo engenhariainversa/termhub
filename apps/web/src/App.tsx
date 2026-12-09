@@ -19,6 +19,7 @@ import { MachinesPage } from './pages/MachinesPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { OrgOnboardingPage } from './components/orgs/onboarding/OrgOnboardingPage';
 import { PortalPage } from './pages/PortalPage';
+import { SupportDashboardPage } from './pages/SupportDashboardPage';
 
 // lazy so PixiJS stays out of the main bundle; the retry survives the chunk hashes a deploy changes
 const OfficePage = lazy(retryOnceOnImportFailure(() => import('./pages/OfficePage').then((m) => ({ default: m.OfficePage }))));
@@ -55,6 +56,9 @@ export function AppRoutes() {
       {/* TER-1248: the support portal, outside the shell (a collaborator has no grant to load the app's data). */}
       <Route path="/portal" element={<PortalPage />} />
       <Route path="/portal/:orgId" element={<PortalPage />} />
+      {/* TER-1250: the organization's ticket dashboard (admins and approvers), outside the shell like the portal */}
+      <Route path="/support" element={<SupportDashboardPage />} />
+      <Route path="/support/:orgId" element={<SupportDashboardPage />} />
       <Route element={<AppShell />}>
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage />} />

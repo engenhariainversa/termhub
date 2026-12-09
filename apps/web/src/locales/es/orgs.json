@@ -176,5 +176,6 @@
   "Salvar regras": "Guardar reglas",
   "Regras salvas.": "Reglas guardadas.",
   "Triagem dos chamados": "Triaje de tickets",
-  "Média e crítica param no PR até um aprovador ou admin aprovar o chamado; aprovar faz o merge do PR, e daí vale o nível de autonomia do projeto.": "Media y crítica se detienen en el PR hasta que un aprobador o admin apruebe el ticket; aprobar hace el merge del PR, y desde ahí vale el nivel de autonomía del proyecto."
+  "Média e crítica param no PR até um aprovador ou admin aprovar o chamado; aprovar faz o merge do PR, e daí vale o nível de autonomia do projeto.": "Media y crítica se detienen en el PR hasta que un aprobador o admin apruebe el ticket; aprobar hace el merge del PR, y desde ahí vale el nivel de autonomía del proyecto.",
+  "Abrir painel de chamados": "Abrir panel de tickets"
 }

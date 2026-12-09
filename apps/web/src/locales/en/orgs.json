@@ -176,5 +176,6 @@
   "Salvar regras": "Save rules",
   "Regras salvas.": "Rules saved.",
   "Triagem dos chamados": "Ticket triage",
-  "Média e crítica param no PR até um aprovador ou admin aprovar o chamado; aprovar faz o merge do PR, e daí vale o nível de autonomia do projeto.": "Medium and critical stop at the PR until an approver or admin approves the ticket; approving merges the PR, and from then on the project's autonomy level applies."
+  "Média e crítica param no PR até um aprovador ou admin aprovar o chamado; aprovar faz o merge do PR, e daí vale o nível de autonomia do projeto.": "Medium and critical stop at the PR until an approver or admin approves the ticket; approving merges the PR, and from then on the project's autonomy level applies.",
+  "Abrir painel de chamados": "Open ticket dashboard"
 }

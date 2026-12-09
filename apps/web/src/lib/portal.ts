@@ -10,7 +10,10 @@ export function portalOnly(user: Pick<User, 'organizations'> | null, can: (resou
   return !can('projects') && !can('machines') && !can('chat');
 }
 
-/** Paths a portal-only person may still open: the portal itself and their account (profile, security, leaving an org). */
+/**
+ * Paths a portal-only person may still open: the portal itself, the ticket dashboard (TER-1250: an approver may have
+ * no grant in the main app; the page sends anyone else back to the portal) and their account.
+ */
 export function portalAllows(pathname: string): boolean {
-  return pathname === '/portal' || pathname.startsWith('/portal/') || pathname === '/settings' || pathname.startsWith('/settings/');
+  return ['/portal', '/support', '/settings'].some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }

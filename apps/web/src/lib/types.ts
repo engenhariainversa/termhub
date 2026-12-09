@@ -70,8 +70,8 @@ export interface SupportRules {
   guidance: string;
 }
 
-/** TER-1248: a ticket's status, read off its card (apps/server/src/support/status.ts). */
-export type SupportTicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
+/** TER-1248: a ticket's status, read off its card, its PR and the approver's decision (apps/server/src/support/status.ts). */
+export type SupportTicketStatus = 'open' | 'in_progress' | 'awaiting_approval' | 'refused' | 'resolved' | 'closed';
 
 /** TER-1248: one of the person's own tickets, as the portal lists it. */
 export interface SupportTicket {
@@ -84,8 +84,31 @@ export interface SupportTicket {
   severity: string | null;
   status: SupportTicketStatus;
   card_ref: string | null;
+  /** TER-1250: the approver's reason, once refused. */
+  refusal_reason: string | null;
   created_at: string;
   attachments: SupportAttachment[];
+}
+
+/** TER-1250: a ticket as the organization's approvers see it on the dashboard (repositories/support-tickets.ts). */
+export interface SupportDashboardTicket extends Omit<SupportTicket, 'organization_id'> {
+  severity_reason: string | null;
+  triage_source: 'ai' | 'rules' | null;
+  triage_action: TicketTriageAction | null;
+  triaged_at: string | null;
+  created_by: { id: string; name: string; email: string } | null;
+  pull: {
+    repo: string;
+    number: number;
+    url: string;
+    state: 'open' | 'closed' | 'merged';
+    draft: boolean;
+    ci_state: 'none' | 'running' | 'passed' | 'failed';
+    ci_summary: { total: number; passed: number; failed: number; running: number; failing: string[] };
+  } | null;
+  decision: 'approved' | 'refused' | null;
+  decided_by: { id: string; name: string } | null;
+  decided_at: string | null;
 }
 
 /** TER-1247: an organization as `/api/orgs` returns it. */

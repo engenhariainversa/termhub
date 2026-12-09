@@ -125,6 +125,12 @@ export function OrganizationsView() {
             {t('Abrir portal de suporte')}
           </a>
         )}
+        {/* TER-1250: the ticket dashboard, for the organization's admins and approvers */}
+        {current && (current.role === 'admin' || current.role === 'approver') && (
+          <a className="btn-ghost" href={`/support/${encodeURIComponent(current.id)}`}>
+            {t('Abrir painel de chamados')}
+          </a>
+        )}
         {mayCreate && !creating && (
           <>
             <Link to="/organizations/start" className="btn-primary">

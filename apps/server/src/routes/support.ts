@@ -50,7 +50,7 @@ const ticketBody = z.object({
 const publicAttachment = (a: SupportAttachment) => ({ id: a.id, name: a.name, kind: a.kind, mime: a.mime, bytes: a.bytes });
 const attachmentNotFound = () => notFound('Anexo não encontrado');
 const ticketNotFound = () => notFound('Chamado não encontrado');
-const decided = (d: 'approved' | 'refused') => new HttpError(409, d === 'approved' ? 'Este chamado já foi aprovado' : 'Este chamado já foi recusado', 'SUPPORT_DECIDED');
+const decided = (d: 'approved' | 'refused') => (d === 'approved' ? new HttpError(409, 'Este chamado já foi aprovado', 'SUPPORT_DECIDED') : new HttpError(409, 'Este chamado já foi recusado', 'SUPPORT_DECIDED'));
 const targetOf = (v: { project: { id: string; name: string } | null; card_ref: string | null }) => (v.project ? { type: 'project', id: v.project.id, label: v.card_ref ?? v.project.name } : undefined);
 
 /**
