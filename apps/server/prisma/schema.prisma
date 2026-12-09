@@ -139,7 +139,8 @@ model User {
   organizationsCreated    Organization[]           @relation("OrganizationCreator")
   organizationInvites     OrganizationMember[]     @relation("OrganizationMemberInviter")
   /// TER-1248: support tickets this person opened, and files they uploaded to a portal.
-  supportTickets          SupportTicket[]
+  supportTickets          SupportTicket[]          @relation("SupportTicketCreator")
+  supportTicketDecisions  SupportTicket[]          @relation("SupportTicketDecider")
   supportAttachments      SupportAttachment[]
   dataExports             DataExport[]
   legalAcceptances        LegalAcceptance[]
@@ -2518,7 +2519,7 @@ model SupportTicket {
   task           Task?               @relation(fields: [taskId], references: [id], onDelete: SetNull)
   /// SetNull: the organization keeps its tickets when the person deletes their account.
   createdBy      String?             @map("created_by")
-  creator        User?               @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  creator        User?               @relation("SupportTicketCreator", fields: [createdBy], references: [id], onDelete: SetNull)
   title          String
   description    String
   /// TER-1249 writes it (low | medium | critical); null until triage exists.
@@ -2530,6 +2531,14 @@ model SupportTicket {
   /// TER-1249: what the organization's rules did with it: auto | pr (held at the PR until approved) | manual.
   triageAction   String?             @map("triage_action")
   triagedAt      DateTime?           @map("triaged_at")
+  /// TER-1250: an approver's decision: approved (lifts the merge hold) | refused (PR closed, card done). Null: none yet.
+  decision       String?
+  /// SetNull: the decision stays when the approver deletes their account.
+  decidedBy      String?             @map("decided_by")
+  decider        User?               @relation("SupportTicketDecider", fields: [decidedBy], references: [id], onDelete: SetNull)
+  decidedAt      DateTime?           @map("decided_at")
+  /// TER-1250: why it was refused, written by the approver; the portal shows it to the person who opened the ticket.
+  refusalReason  String?             @map("refusal_reason")
   createdAt      DateTime            @default(now()) @map("created_at")
   updatedAt      DateTime            @default(now()) @updatedAt @map("updated_at")
   attachments    SupportAttachment[]

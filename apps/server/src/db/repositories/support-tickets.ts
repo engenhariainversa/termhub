@@ -1,7 +1,9 @@
 import type { PrismaClient } from '../prisma.js';
+import type { TaskStatus } from './types.js';
 import { LocalizedText } from '../../i18n/index.js';
 import { readSupportRules, type Severity, type SupportRules, type TriageAction } from '../../support/rules.js';
-import { ticketStatus, type TicketStatus } from '../../support/status.js';
+import { isTicketDecision, ticketStatus, type TicketDecision, type TicketStatus } from '../../support/status.js';
+import type { CiState, CiSummary } from './task-pull-requests.js';
 
 /**
  * TER-1248 (spec 2026-12-09-support-portal-design.md): support tickets opened through an organization's portal,
@@ -36,8 +38,37 @@ export interface SupportTicketView {
   status: TicketStatus;
   /** "ACME-12", while the card exists. */
   card_ref: string | null;
+  /** TER-1250: the approver's reason, once the ticket was refused (never the triage's justification). */
+  refusal_reason: string | null;
   created_at: string;
   attachments: Array<Pick<SupportAttachment, 'id' | 'name' | 'kind' | 'mime' | 'bytes'>>;
+}
+
+/** TER-1250: the card's own PR as the dashboard shows it (the newest one, an open one first). */
+export interface SupportTicketPull {
+  repo: string;
+  number: number;
+  url: string;
+  state: 'open' | 'closed' | 'merged';
+  draft: boolean;
+  ci_state: CiState;
+  ci_summary: CiSummary;
+}
+
+/**
+ * TER-1250: a ticket as the organization's approvers see it on the dashboard: the portal's view plus the triage
+ * (justification included), who opened it, the card's PR with its CI and the decision.
+ */
+export interface SupportDashboardTicket extends Omit<SupportTicketView, 'organization_id'> {
+  severity_reason: string | null;
+  triage_source: 'ai' | 'rules' | null;
+  triage_action: TriageAction | null;
+  triaged_at: string | null;
+  created_by: { id: string; name: string; email: string } | null;
+  pull: SupportTicketPull | null;
+  decision: TicketDecision | null;
+  decided_by: { id: string; name: string } | null;
+  decided_at: string | null;
 }
 
 export interface SupportTicketRow {
@@ -54,6 +85,11 @@ export interface SupportTicketRow {
   triage_source: 'ai' | 'rules' | null;
   triage_action: TriageAction | null;
   triaged_at: string | null;
+  /** TER-1250: the approver's decision. */
+  decision: TicketDecision | null;
+  decided_by: string | null;
+  decided_at: string | null;
+  refusal_reason: string | null;
   created_at: string;
 }
 
@@ -112,6 +148,10 @@ type TicketRow = {
   triageSource: string | null;
   triageAction: string | null;
   triagedAt: Date | null;
+  decision: string | null;
+  decidedBy: string | null;
+  decidedAt: Date | null;
+  refusalReason: string | null;
   createdAt: Date;
 };
 const mapTicket = (t: TicketRow): SupportTicketRow => ({
@@ -127,8 +167,101 @@ const mapTicket = (t: TicketRow): SupportTicketRow => ({
   triage_source: t.triageSource === 'ai' || t.triageSource === 'rules' ? t.triageSource : null,
   triage_action: t.triageAction === 'auto' || t.triageAction === 'pr' || t.triageAction === 'manual' ? t.triageAction : null,
   triaged_at: t.triagedAt?.toISOString() ?? null,
+  decision: isTicketDecision(t.decision) ? t.decision : null,
+  decided_by: t.decidedBy,
+  decided_at: t.decidedAt?.toISOString() ?? null,
+  refusal_reason: t.refusalReason,
   created_at: t.createdAt.toISOString(),
 });
+
+/** What a ticket's status and the dashboard need of its card: status, reference and its own PRs (newest first). */
+const CARD_INCLUDE = {
+  select: {
+    status: true,
+    number: true,
+    project: { select: { key: true } },
+    pullRequests: {
+      where: { mentionOnly: false },
+      orderBy: { syncedAt: 'desc' as const },
+      take: 5,
+      select: { repo: true, number: true, url: true, state: true, draft: true, ciState: true, ciSummary: true },
+    },
+  },
+};
+type CardRow = {
+  status: string;
+  number: number;
+  project: { key: string };
+  pullRequests: Array<{ repo: string; number: number; url: string; state: string; draft: boolean; ciState: string; ciSummary: unknown }>;
+} | null;
+
+const EMPTY_CI: CiSummary = { total: 0, passed: 0, failed: 0, running: 0, failing: [] };
+/** The card's PR to show: an open one first, else the newest. */
+function pullOf(card: CardRow): SupportTicketPull | null {
+  const rows = card?.pullRequests ?? [];
+  const p = rows.find((r) => r.state === 'open') ?? rows[0];
+  if (!p) return null;
+  return {
+    repo: p.repo,
+    number: p.number,
+    url: p.url,
+    state: p.state === 'merged' || p.state === 'closed' ? p.state : 'open',
+    draft: p.draft,
+    ci_state: p.ciState as CiState,
+    ci_summary: { ...EMPTY_CI, ...(p.ciSummary as Partial<CiSummary> | null) },
+  };
+}
+
+function statusOf(t: { triageAction: string | null; decision: string | null; project: unknown }, card: CardRow): TicketStatus {
+  return ticketStatus({
+    card: card && t.project ? { status: card.status as TaskStatus } : null,
+    triage_action: t.triageAction,
+    decision: isTicketDecision(t.decision) ? t.decision : null,
+    open_pr: !!card?.pullRequests.some((p) => p.state === 'open'),
+  });
+}
+
+const cardRef = (card: CardRow): string | null => (card ? `${card.project.key}-${card.number}` : null);
+const ATTACHMENTS_INCLUDE = { select: { id: true, name: true, kind: true, mime: true, bytes: true }, orderBy: { createdAt: 'asc' as const } };
+
+const DASHBOARD_INCLUDE = {
+  project: { select: { id: true, name: true } },
+  task: CARD_INCLUDE,
+  attachments: ATTACHMENTS_INCLUDE,
+  creator: { select: { id: true, name: true, email: true } },
+  decider: { select: { id: true, name: true } },
+};
+type DashboardRow = TicketRow & {
+  project: { id: string; name: string } | null;
+  task: CardRow;
+  attachments: Array<{ id: string; name: string; kind: string; mime: string; bytes: number }>;
+  creator: { id: string; name: string; email: string } | null;
+  decider: { id: string; name: string } | null;
+};
+function mapDashboard(t: DashboardRow): SupportDashboardTicket {
+  const row = mapTicket(t);
+  return {
+    id: t.id,
+    project: t.project ? { id: t.project.id, name: t.project.name } : null,
+    title: t.title,
+    description: t.description,
+    severity: t.severity,
+    severity_reason: row.severity_reason,
+    triage_source: row.triage_source,
+    triage_action: row.triage_action,
+    triaged_at: row.triaged_at,
+    status: statusOf(t, t.task),
+    card_ref: cardRef(t.task),
+    created_by: t.creator,
+    pull: pullOf(t.task),
+    decision: row.decision,
+    decided_by: t.decider,
+    decided_at: row.decided_at,
+    refusal_reason: row.decision === 'refused' ? row.refusal_reason : null,
+    created_at: row.created_at,
+    attachments: t.attachments.map((a) => ({ id: a.id, name: a.name, kind: a.kind as SupportAttachmentKind, mime: a.mime, bytes: a.bytes })),
+  };
+}
 
 /** A project that accepts tickets: of this organization, "Recebe chamados" on, not archived. */
 const acceptsTickets = (orgId: string) => ({ organizationId: orgId, supportEnabled: true, status: { not: 'archived' as const } });
@@ -227,11 +360,7 @@ export class SupportTicketsRepository {
       where: { organizationId: orgId, createdBy: userId },
       orderBy: { createdAt: 'desc' },
       take: limit,
-      include: {
-        project: { select: { id: true, name: true } },
-        task: { select: { status: true, number: true, project: { select: { key: true } } } },
-        attachments: { select: { id: true, name: true, kind: true, mime: true, bytes: true }, orderBy: { createdAt: 'asc' } },
-      },
+      include: { project: { select: { id: true, name: true } }, task: CARD_INCLUDE, attachments: ATTACHMENTS_INCLUDE },
     });
     return rows.map((t) => ({
       id: t.id,
@@ -240,11 +369,54 @@ export class SupportTicketsRepository {
       title: t.title,
       description: t.description,
       severity: t.severity,
-      status: ticketStatus(t.task && t.project ? { status: t.task.status } : null),
-      card_ref: t.task ? `${t.task.project.key}-${t.task.number}` : null,
+      status: statusOf(t, t.task),
+      card_ref: cardRef(t.task),
+      refusal_reason: t.decision === 'refused' ? t.refusalReason : null,
       created_at: t.createdAt.toISOString(),
       attachments: t.attachments.map((a) => ({ id: a.id, name: a.name, kind: a.kind as SupportAttachmentKind, mime: a.mime, bytes: a.bytes })),
     }));
+  }
+
+  /**
+   * TER-1250: every ticket of this organization, newest first, as its approvers see them on the dashboard. The
+   * caller checked that the person may approve tickets in it; nothing of another organization is read.
+   */
+  async listForOrg(orgId: string, limit = 300): Promise<SupportDashboardTicket[]> {
+    const rows = await this.db.supportTicket.findMany({ where: { organizationId: orgId }, orderBy: { createdAt: 'desc' }, take: limit, include: DASHBOARD_INCLUDE });
+    return rows.map(mapDashboard);
+  }
+
+  /** One ticket of this organization as the dashboard shows it (after a decision), or null. */
+  async dashboardTicket(orgId: string, id: string): Promise<SupportDashboardTicket | null> {
+    const row = await this.db.supportTicket.findFirst({ where: { id, organizationId: orgId }, include: DASHBOARD_INCLUDE });
+    return row ? mapDashboard(row) : null;
+  }
+
+  /** A ticket of this organization, or null (another organization's id reads as missing). */
+  async findInOrg(orgId: string, id: string): Promise<SupportTicketRow | null> {
+    const t = await this.db.supportTicket.findFirst({ where: { id, organizationId: orgId } });
+    return t ? mapTicket(t) : null;
+  }
+
+  /**
+   * TER-1250: an approver approves a ticket held at the PR (`triage_action = pr`, no decision yet). False when it
+   * is not one any more (another approver decided first, it was refused, or it is not held).
+   */
+  async approve(orgId: string, id: string, userId: string, at: Date = new Date()): Promise<boolean> {
+    const r = await this.db.supportTicket.updateMany({
+      where: { id, organizationId: orgId, triageAction: 'pr', decision: null },
+      data: { decision: 'approved', decidedBy: userId, decidedAt: at, refusalReason: null },
+    });
+    return r.count > 0;
+  }
+
+  /** TER-1250: an approver refuses a ticket not refused yet (an approved one too, while its PR is not merged). */
+  async refuse(orgId: string, id: string, userId: string, reason: string, at: Date = new Date()): Promise<boolean> {
+    const r = await this.db.supportTicket.updateMany({
+      where: { id, organizationId: orgId, OR: [{ decision: null }, { decision: 'approved' }] },
+      data: { decision: 'refused', decidedBy: userId, decidedAt: at, refusalReason: reason },
+    });
+    return r.count > 0;
   }
 
   async findTicket(id: string): Promise<SupportTicketRow | null> {

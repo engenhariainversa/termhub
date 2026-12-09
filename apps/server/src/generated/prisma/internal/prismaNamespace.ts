@@ -8615,6 +8615,10 @@ export const SupportTicketScalarFieldEnum = {
   triageSource: 'triageSource',
   triageAction: 'triageAction',
   triagedAt: 'triagedAt',
+  decision: 'decision',
+  decidedBy: 'decidedBy',
+  decidedAt: 'decidedAt',
+  refusalReason: 'refusalReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

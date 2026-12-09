@@ -38,6 +38,13 @@ describe('github write client', () => {
     expect(await createGithubWriteClient(async () => json(200, [])).findOpenPull('t', 'a/b', 'x', 'main')).toBeNull();
   });
 
+  it('TER-1250: closes a pull request with a PATCH, and a read-only token is forbidden', async () => {
+    const f = vi.fn(async () => json(200, { state: 'closed' }));
+    await createGithubWriteClient(f).closePull!('t', 'a/b', 7);
+    expect(call(f)).toMatchObject({ url: 'https://api.github.com/repos/a/b/pulls/7', method: 'PATCH', body: { state: 'closed' } });
+    expect(await kindOf(createGithubWriteClient(async () => json(403, { message: 'Resource not accessible by integration' })).closePull!('t', 'a/b', 7))).toBe('forbidden');
+  });
+
   it('reads mergeability', async () => {
     const f = vi.fn(async () => json(200, { mergeable: null, mergeable_state: 'unknown', head: { sha: 'h', ref: 'TER-1-x', repo: { full_name: 'fork/b' } }, base: { ref: 'main' } }));
     expect(await createGithubWriteClient(f).pull('t', 'a/b', 9)).toEqual({ mergeable: null, mergeable_state: 'unknown', head_sha: 'h', head_ref: 'TER-1-x', head_repo: 'fork/b', base_ref: 'main' });
