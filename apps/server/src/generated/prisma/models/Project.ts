@@ -328,6 +328,7 @@ export type ProjectWhereInput = {
   aiMemoryPages?: Prisma.AiMemoryPageListRelationFilter
   healthAlerts?: Prisma.ProjectHealthAlertListRelationFilter
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
+  supportTickets?: Prisma.SupportTicketListRelationFilter
 }
 
 export type ProjectOrderByWithRelationInput = {
@@ -378,6 +379,7 @@ export type ProjectOrderByWithRelationInput = {
   aiMemoryPages?: Prisma.AiMemoryPageOrderByRelationAggregateInput
   healthAlerts?: Prisma.ProjectHealthAlertOrderByRelationAggregateInput
   organization?: Prisma.OrganizationOrderByWithRelationInput
+  supportTickets?: Prisma.SupportTicketOrderByRelationAggregateInput
 }
 
 export type ProjectWhereUniqueInput = Prisma.AtLeast<{
@@ -431,6 +433,7 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   aiMemoryPages?: Prisma.AiMemoryPageListRelationFilter
   healthAlerts?: Prisma.ProjectHealthAlertListRelationFilter
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
+  supportTickets?: Prisma.SupportTicketListRelationFilter
 }, "id" | "key">
 
 export type ProjectOrderByWithAggregationInput = {
@@ -522,6 +525,7 @@ export type ProjectCreateInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateInput = {
@@ -569,6 +573,7 @@ export type ProjectUncheckedCreateInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUpdateInput = {
@@ -616,6 +621,7 @@ export type ProjectUpdateInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateInput = {
@@ -663,6 +669,7 @@ export type ProjectUncheckedUpdateInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyInput = {
@@ -1352,6 +1359,22 @@ export type ProjectUncheckedUpdateManyWithoutOrganizationNestedInput = {
   deleteMany?: Prisma.ProjectScalarWhereInput | Prisma.ProjectScalarWhereInput[]
 }
 
+export type ProjectCreateNestedOneWithoutSupportTicketsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutSupportTicketsInput, Prisma.ProjectUncheckedCreateWithoutSupportTicketsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutSupportTicketsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneWithoutSupportTicketsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutSupportTicketsInput, Prisma.ProjectUncheckedCreateWithoutSupportTicketsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutSupportTicketsInput
+  upsert?: Prisma.ProjectUpsertWithoutSupportTicketsInput
+  disconnect?: Prisma.ProjectWhereInput | boolean
+  delete?: Prisma.ProjectWhereInput | boolean
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutSupportTicketsInput, Prisma.ProjectUpdateWithoutSupportTicketsInput>, Prisma.ProjectUncheckedUpdateWithoutSupportTicketsInput>
+}
+
 export type ProjectCreateWithoutOwnerInput = {
   id: string
   key: string
@@ -1396,6 +1419,7 @@ export type ProjectCreateWithoutOwnerInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutOwnerInput = {
@@ -1442,6 +1466,7 @@ export type ProjectUncheckedCreateWithoutOwnerInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutOwnerInput = {
@@ -1535,6 +1560,7 @@ export type ProjectCreateWithoutMachinesInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutMachinesInput = {
@@ -1581,6 +1607,7 @@ export type ProjectUncheckedCreateWithoutMachinesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutMachinesInput = {
@@ -1643,6 +1670,7 @@ export type ProjectUpdateWithoutMachinesInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutMachinesInput = {
@@ -1689,6 +1717,7 @@ export type ProjectUncheckedUpdateWithoutMachinesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutRepositoriesInput = {
@@ -1735,6 +1764,7 @@ export type ProjectCreateWithoutRepositoriesInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutRepositoriesInput = {
@@ -1781,6 +1811,7 @@ export type ProjectUncheckedCreateWithoutRepositoriesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutRepositoriesInput = {
@@ -1843,6 +1874,7 @@ export type ProjectUpdateWithoutRepositoriesInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutRepositoriesInput = {
@@ -1889,6 +1921,7 @@ export type ProjectUncheckedUpdateWithoutRepositoriesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutTabsInput = {
@@ -1935,6 +1968,7 @@ export type ProjectCreateWithoutTabsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutTabsInput = {
@@ -1981,6 +2015,7 @@ export type ProjectUncheckedCreateWithoutTabsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutTabsInput = {
@@ -2043,6 +2078,7 @@ export type ProjectUpdateWithoutTabsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTabsInput = {
@@ -2089,6 +2125,7 @@ export type ProjectUncheckedUpdateWithoutTabsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutTicketsInput = {
@@ -2135,6 +2172,7 @@ export type ProjectCreateWithoutTicketsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutTicketsInput = {
@@ -2181,6 +2219,7 @@ export type ProjectUncheckedCreateWithoutTicketsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutTicketsInput = {
@@ -2243,6 +2282,7 @@ export type ProjectUpdateWithoutTicketsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTicketsInput = {
@@ -2289,6 +2329,7 @@ export type ProjectUncheckedUpdateWithoutTicketsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutColumnsInput = {
@@ -2335,6 +2376,7 @@ export type ProjectCreateWithoutColumnsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutColumnsInput = {
@@ -2381,6 +2423,7 @@ export type ProjectUncheckedCreateWithoutColumnsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutColumnsInput = {
@@ -2432,6 +2475,7 @@ export type ProjectCreateWithoutAgentColumnInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutAgentColumnInput = {
@@ -2478,6 +2522,7 @@ export type ProjectUncheckedCreateWithoutAgentColumnInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutAgentColumnInput = {
@@ -2545,6 +2590,7 @@ export type ProjectUpdateWithoutColumnsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutColumnsInput = {
@@ -2591,6 +2637,7 @@ export type ProjectUncheckedUpdateWithoutColumnsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUpsertWithWhereUniqueWithoutAgentColumnInput = {
@@ -2653,6 +2700,7 @@ export type ProjectCreateWithoutTasksInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutTasksInput = {
@@ -2699,6 +2747,7 @@ export type ProjectUncheckedCreateWithoutTasksInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutTasksInput = {
@@ -2761,6 +2810,7 @@ export type ProjectUpdateWithoutTasksInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTasksInput = {
@@ -2807,6 +2857,7 @@ export type ProjectUncheckedUpdateWithoutTasksInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutPullRequestsInput = {
@@ -2853,6 +2904,7 @@ export type ProjectCreateWithoutPullRequestsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutPullRequestsInput = {
@@ -2899,6 +2951,7 @@ export type ProjectUncheckedCreateWithoutPullRequestsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutPullRequestsInput = {
@@ -2961,6 +3014,7 @@ export type ProjectUpdateWithoutPullRequestsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutPullRequestsInput = {
@@ -3007,6 +3061,7 @@ export type ProjectUncheckedUpdateWithoutPullRequestsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutAutomationEventsInput = {
@@ -3053,6 +3108,7 @@ export type ProjectCreateWithoutAutomationEventsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutAutomationEventsInput = {
@@ -3099,6 +3155,7 @@ export type ProjectUncheckedCreateWithoutAutomationEventsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutAutomationEventsInput = {
@@ -3161,6 +3218,7 @@ export type ProjectUpdateWithoutAutomationEventsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutAutomationEventsInput = {
@@ -3207,6 +3265,7 @@ export type ProjectUncheckedUpdateWithoutAutomationEventsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutTabGcArchiveInput = {
@@ -3253,6 +3312,7 @@ export type ProjectCreateWithoutTabGcArchiveInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutTabGcArchiveInput = {
@@ -3299,6 +3359,7 @@ export type ProjectUncheckedCreateWithoutTabGcArchiveInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutTabGcArchiveInput = {
@@ -3361,6 +3422,7 @@ export type ProjectUpdateWithoutTabGcArchiveInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTabGcArchiveInput = {
@@ -3407,6 +3469,7 @@ export type ProjectUncheckedUpdateWithoutTabGcArchiveInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutAutomationRunsInput = {
@@ -3453,6 +3516,7 @@ export type ProjectCreateWithoutAutomationRunsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutAutomationRunsInput = {
@@ -3499,6 +3563,7 @@ export type ProjectUncheckedCreateWithoutAutomationRunsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutAutomationRunsInput = {
@@ -3561,6 +3626,7 @@ export type ProjectUpdateWithoutAutomationRunsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutAutomationRunsInput = {
@@ -3607,6 +3673,7 @@ export type ProjectUncheckedUpdateWithoutAutomationRunsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutTabUsageDaysInput = {
@@ -3653,6 +3720,7 @@ export type ProjectCreateWithoutTabUsageDaysInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutTabUsageDaysInput = {
@@ -3699,6 +3767,7 @@ export type ProjectUncheckedCreateWithoutTabUsageDaysInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutTabUsageDaysInput = {
@@ -3761,6 +3830,7 @@ export type ProjectUpdateWithoutTabUsageDaysInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTabUsageDaysInput = {
@@ -3807,6 +3877,7 @@ export type ProjectUncheckedUpdateWithoutTabUsageDaysInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutAiMemoryPagesInput = {
@@ -3853,6 +3924,7 @@ export type ProjectCreateWithoutAiMemoryPagesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutAiMemoryPagesInput = {
@@ -3899,6 +3971,7 @@ export type ProjectUncheckedCreateWithoutAiMemoryPagesInput = {
   tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutProjectInput
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutAiMemoryPagesInput = {
@@ -3961,6 +4034,7 @@ export type ProjectUpdateWithoutAiMemoryPagesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutAiMemoryPagesInput = {
@@ -4007,6 +4081,7 @@ export type ProjectUncheckedUpdateWithoutAiMemoryPagesInput = {
   tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutProjectNestedInput
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutNoteInput = {
@@ -4053,6 +4128,7 @@ export type ProjectCreateWithoutNoteInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutNoteInput = {
@@ -4099,6 +4175,7 @@ export type ProjectUncheckedCreateWithoutNoteInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutNoteInput = {
@@ -4161,6 +4238,7 @@ export type ProjectUpdateWithoutNoteInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutNoteInput = {
@@ -4207,6 +4285,7 @@ export type ProjectUncheckedUpdateWithoutNoteInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutSetupInput = {
@@ -4253,6 +4332,7 @@ export type ProjectCreateWithoutSetupInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutSetupInput = {
@@ -4299,6 +4379,7 @@ export type ProjectUncheckedCreateWithoutSetupInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutSetupInput = {
@@ -4361,6 +4442,7 @@ export type ProjectUpdateWithoutSetupInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutSetupInput = {
@@ -4407,6 +4489,7 @@ export type ProjectUncheckedUpdateWithoutSetupInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutExclusiveAiAccountsInput = {
@@ -4453,6 +4536,7 @@ export type ProjectCreateWithoutExclusiveAiAccountsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutExclusiveAiAccountsInput = {
@@ -4499,6 +4583,7 @@ export type ProjectUncheckedCreateWithoutExclusiveAiAccountsInput = {
   tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutExclusiveAiAccountsInput = {
@@ -4561,6 +4646,7 @@ export type ProjectUpdateWithoutExclusiveAiAccountsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutExclusiveAiAccountsInput = {
@@ -4607,6 +4693,7 @@ export type ProjectUncheckedUpdateWithoutExclusiveAiAccountsInput = {
   tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutApiRunsInput = {
@@ -4653,6 +4740,7 @@ export type ProjectCreateWithoutApiRunsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutApiRunsInput = {
@@ -4699,6 +4787,7 @@ export type ProjectUncheckedCreateWithoutApiRunsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutApiRunsInput = {
@@ -4761,6 +4850,7 @@ export type ProjectUpdateWithoutApiRunsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutApiRunsInput = {
@@ -4807,6 +4897,7 @@ export type ProjectUncheckedUpdateWithoutApiRunsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutChatConversationsInput = {
@@ -4853,6 +4944,7 @@ export type ProjectCreateWithoutChatConversationsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutChatConversationsInput = {
@@ -4899,6 +4991,7 @@ export type ProjectUncheckedCreateWithoutChatConversationsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutChatConversationsInput = {
@@ -4961,6 +5054,7 @@ export type ProjectUpdateWithoutChatConversationsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutChatConversationsInput = {
@@ -5007,6 +5101,7 @@ export type ProjectUncheckedUpdateWithoutChatConversationsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutStandingGrantsInput = {
@@ -5053,6 +5148,7 @@ export type ProjectCreateWithoutStandingGrantsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutStandingGrantsInput = {
@@ -5099,6 +5195,7 @@ export type ProjectUncheckedCreateWithoutStandingGrantsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutStandingGrantsInput = {
@@ -5161,6 +5258,7 @@ export type ProjectUpdateWithoutStandingGrantsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutStandingGrantsInput = {
@@ -5207,6 +5305,7 @@ export type ProjectUncheckedUpdateWithoutStandingGrantsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutChatBlocksInput = {
@@ -5253,6 +5352,7 @@ export type ProjectCreateWithoutChatBlocksInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutChatBlocksInput = {
@@ -5299,6 +5399,7 @@ export type ProjectUncheckedCreateWithoutChatBlocksInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutChatBlocksInput = {
@@ -5361,6 +5462,7 @@ export type ProjectUpdateWithoutChatBlocksInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutChatBlocksInput = {
@@ -5407,6 +5509,7 @@ export type ProjectUncheckedUpdateWithoutChatBlocksInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutChatCommandRulesInput = {
@@ -5453,6 +5556,7 @@ export type ProjectCreateWithoutChatCommandRulesInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutChatCommandRulesInput = {
@@ -5499,6 +5603,7 @@ export type ProjectUncheckedCreateWithoutChatCommandRulesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutChatCommandRulesInput = {
@@ -5561,6 +5666,7 @@ export type ProjectUpdateWithoutChatCommandRulesInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutChatCommandRulesInput = {
@@ -5607,6 +5713,7 @@ export type ProjectUncheckedUpdateWithoutChatCommandRulesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutChatWatchesInput = {
@@ -5653,6 +5760,7 @@ export type ProjectCreateWithoutChatWatchesInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutChatWatchesInput = {
@@ -5699,6 +5807,7 @@ export type ProjectUncheckedCreateWithoutChatWatchesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutChatWatchesInput = {
@@ -5761,6 +5870,7 @@ export type ProjectUpdateWithoutChatWatchesInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutChatWatchesInput = {
@@ -5807,6 +5917,7 @@ export type ProjectUncheckedUpdateWithoutChatWatchesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutTabLimitNoticesInput = {
@@ -5853,6 +5964,7 @@ export type ProjectCreateWithoutTabLimitNoticesInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutTabLimitNoticesInput = {
@@ -5899,6 +6011,7 @@ export type ProjectUncheckedCreateWithoutTabLimitNoticesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutTabLimitNoticesInput = {
@@ -5961,6 +6074,7 @@ export type ProjectUpdateWithoutTabLimitNoticesInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTabLimitNoticesInput = {
@@ -6007,6 +6121,7 @@ export type ProjectUncheckedUpdateWithoutTabLimitNoticesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutTabQuestionsInput = {
@@ -6053,6 +6168,7 @@ export type ProjectCreateWithoutTabQuestionsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutTabQuestionsInput = {
@@ -6099,6 +6215,7 @@ export type ProjectUncheckedCreateWithoutTabQuestionsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutTabQuestionsInput = {
@@ -6161,6 +6278,7 @@ export type ProjectUpdateWithoutTabQuestionsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTabQuestionsInput = {
@@ -6207,6 +6325,7 @@ export type ProjectUncheckedUpdateWithoutTabQuestionsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutChatDecisionsInput = {
@@ -6253,6 +6372,7 @@ export type ProjectCreateWithoutChatDecisionsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutChatDecisionsInput = {
@@ -6299,6 +6419,7 @@ export type ProjectUncheckedCreateWithoutChatDecisionsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutChatDecisionsInput = {
@@ -6361,6 +6482,7 @@ export type ProjectUpdateWithoutChatDecisionsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutChatDecisionsInput = {
@@ -6407,6 +6529,7 @@ export type ProjectUncheckedUpdateWithoutChatDecisionsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutMemoryItemsInput = {
@@ -6453,6 +6576,7 @@ export type ProjectCreateWithoutMemoryItemsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutMemoryItemsInput = {
@@ -6499,6 +6623,7 @@ export type ProjectUncheckedCreateWithoutMemoryItemsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutMemoryItemsInput = {
@@ -6561,6 +6686,7 @@ export type ProjectUpdateWithoutMemoryItemsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutMemoryItemsInput = {
@@ -6607,6 +6733,7 @@ export type ProjectUncheckedUpdateWithoutMemoryItemsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutMemoryWriteQueueInput = {
@@ -6653,6 +6780,7 @@ export type ProjectCreateWithoutMemoryWriteQueueInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutMemoryWriteQueueInput = {
@@ -6699,6 +6827,7 @@ export type ProjectUncheckedCreateWithoutMemoryWriteQueueInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutMemoryWriteQueueInput = {
@@ -6761,6 +6890,7 @@ export type ProjectUpdateWithoutMemoryWriteQueueInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutMemoryWriteQueueInput = {
@@ -6807,6 +6937,7 @@ export type ProjectUncheckedUpdateWithoutMemoryWriteQueueInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutMemoryRulesInput = {
@@ -6853,6 +6984,7 @@ export type ProjectCreateWithoutMemoryRulesInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutMemoryRulesInput = {
@@ -6899,6 +7031,7 @@ export type ProjectUncheckedCreateWithoutMemoryRulesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutMemoryRulesInput = {
@@ -6961,6 +7094,7 @@ export type ProjectUpdateWithoutMemoryRulesInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutMemoryRulesInput = {
@@ -7007,6 +7141,7 @@ export type ProjectUncheckedUpdateWithoutMemoryRulesInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutGroupItemsInput = {
@@ -7053,6 +7188,7 @@ export type ProjectCreateWithoutGroupItemsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutGroupItemsInput = {
@@ -7099,6 +7235,7 @@ export type ProjectUncheckedCreateWithoutGroupItemsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutGroupItemsInput = {
@@ -7161,6 +7298,7 @@ export type ProjectUpdateWithoutGroupItemsInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutGroupItemsInput = {
@@ -7207,6 +7345,7 @@ export type ProjectUncheckedUpdateWithoutGroupItemsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutHealthAlertsInput = {
@@ -7253,6 +7392,7 @@ export type ProjectCreateWithoutHealthAlertsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutHealthAlertsInput = {
@@ -7299,6 +7439,7 @@ export type ProjectUncheckedCreateWithoutHealthAlertsInput = {
   tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutProjectInput
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutHealthAlertsInput = {
@@ -7361,6 +7502,7 @@ export type ProjectUpdateWithoutHealthAlertsInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutHealthAlertsInput = {
@@ -7407,6 +7549,7 @@ export type ProjectUncheckedUpdateWithoutHealthAlertsInput = {
   tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutProjectNestedInput
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutOrganizationInput = {
@@ -7453,6 +7596,7 @@ export type ProjectCreateWithoutOrganizationInput = {
   exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutOrganizationInput = {
@@ -7499,6 +7643,7 @@ export type ProjectUncheckedCreateWithoutOrganizationInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutOrganizationInput = {
@@ -7525,6 +7670,210 @@ export type ProjectUpdateWithWhereUniqueWithoutOrganizationInput = {
 export type ProjectUpdateManyWithWhereWithoutOrganizationInput = {
   where: Prisma.ProjectScalarWhereInput
   data: Prisma.XOR<Prisma.ProjectUpdateManyMutationInput, Prisma.ProjectUncheckedUpdateManyWithoutOrganizationInput>
+}
+
+export type ProjectCreateWithoutSupportTicketsInput = {
+  id: string
+  key: string
+  nextTaskNumber?: number
+  name: string
+  status?: $Enums.ProjectStatus
+  description?: string | null
+  isPublic?: boolean
+  lastTerminalAt?: Date | string | null
+  automationPausedAt?: Date | string | null
+  aiMemoryLessons?: boolean
+  createdAt?: Date | string
+  supportEnabled?: boolean
+  owner?: Prisma.UserCreateNestedOneWithoutProjectsInput
+  machines?: Prisma.ProjectMachineCreateNestedManyWithoutProjectInput
+  tabs?: Prisma.TabCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  note?: Prisma.NoteCreateNestedOneWithoutProjectInput
+  setup?: Prisma.ProjectSetupCreateNestedOneWithoutProjectInput
+  repositories?: Prisma.ProjectRepositoryCreateNestedManyWithoutProjectInput
+  tickets?: Prisma.TicketCreateNestedManyWithoutProjectInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutProjectInput
+  tabQuestions?: Prisma.TabQuestionCreateNestedManyWithoutProjectInput
+  tabLimitNotices?: Prisma.TabLimitNoticeCreateNestedManyWithoutProjectInput
+  chatDecisions?: Prisma.ChatDecisionCreateNestedManyWithoutProjectInput
+  groupItems?: Prisma.ProjectGroupItemCreateNestedManyWithoutProjectInput
+  memoryItems?: Prisma.MemoryItemCreateNestedManyWithoutProjectInput
+  memoryRules?: Prisma.MemoryRuleCreateNestedManyWithoutProjectInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueCreateNestedManyWithoutProjectInput
+  apiRuns?: Prisma.ApiRunCreateNestedManyWithoutProjectInput
+  agentColumn?: Prisma.TaskColumnCreateNestedOneWithoutAgentForInput
+  columns?: Prisma.TaskColumnCreateNestedManyWithoutProjectInput
+  pullRequests?: Prisma.TaskPullRequestCreateNestedManyWithoutProjectInput
+  standingGrants?: Prisma.ChatStandingGrantCreateNestedManyWithoutProjectInput
+  chatCommandRules?: Prisma.ChatCommandRuleCreateNestedManyWithoutProjectInput
+  chatBlocks?: Prisma.ChatBlockCreateNestedManyWithoutProjectInput
+  chatWatches?: Prisma.ChatWatchCreateNestedManyWithoutProjectInput
+  automationEvents?: Prisma.AutomationEventCreateNestedManyWithoutProjectInput
+  tabGcArchive?: Prisma.TabGcArchiveCreateNestedManyWithoutProjectInput
+  automationRuns?: Prisma.AutomationRunCreateNestedManyWithoutProjectInput
+  tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutProjectInput
+  exclusiveAiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveProjectInput
+  aiMemoryPages?: Prisma.AiMemoryPageCreateNestedManyWithoutProjectInput
+  healthAlerts?: Prisma.ProjectHealthAlertCreateNestedManyWithoutProjectInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutProjectsInput
+}
+
+export type ProjectUncheckedCreateWithoutSupportTicketsInput = {
+  id: string
+  ownerId?: string | null
+  key: string
+  nextTaskNumber?: number
+  name: string
+  status?: $Enums.ProjectStatus
+  description?: string | null
+  isPublic?: boolean
+  agentColumnId?: string | null
+  lastTerminalAt?: Date | string | null
+  automationPausedAt?: Date | string | null
+  aiMemoryLessons?: boolean
+  createdAt?: Date | string
+  organizationId?: string | null
+  supportEnabled?: boolean
+  machines?: Prisma.ProjectMachineUncheckedCreateNestedManyWithoutProjectInput
+  tabs?: Prisma.TabUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  note?: Prisma.NoteUncheckedCreateNestedOneWithoutProjectInput
+  setup?: Prisma.ProjectSetupUncheckedCreateNestedOneWithoutProjectInput
+  repositories?: Prisma.ProjectRepositoryUncheckedCreateNestedManyWithoutProjectInput
+  tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutProjectInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutProjectInput
+  tabQuestions?: Prisma.TabQuestionUncheckedCreateNestedManyWithoutProjectInput
+  tabLimitNotices?: Prisma.TabLimitNoticeUncheckedCreateNestedManyWithoutProjectInput
+  chatDecisions?: Prisma.ChatDecisionUncheckedCreateNestedManyWithoutProjectInput
+  groupItems?: Prisma.ProjectGroupItemUncheckedCreateNestedManyWithoutProjectInput
+  memoryItems?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutProjectInput
+  memoryRules?: Prisma.MemoryRuleUncheckedCreateNestedManyWithoutProjectInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueUncheckedCreateNestedManyWithoutProjectInput
+  apiRuns?: Prisma.ApiRunUncheckedCreateNestedManyWithoutProjectInput
+  columns?: Prisma.TaskColumnUncheckedCreateNestedManyWithoutProjectInput
+  pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutProjectInput
+  standingGrants?: Prisma.ChatStandingGrantUncheckedCreateNestedManyWithoutProjectInput
+  chatCommandRules?: Prisma.ChatCommandRuleUncheckedCreateNestedManyWithoutProjectInput
+  chatBlocks?: Prisma.ChatBlockUncheckedCreateNestedManyWithoutProjectInput
+  chatWatches?: Prisma.ChatWatchUncheckedCreateNestedManyWithoutProjectInput
+  automationEvents?: Prisma.AutomationEventUncheckedCreateNestedManyWithoutProjectInput
+  tabGcArchive?: Prisma.TabGcArchiveUncheckedCreateNestedManyWithoutProjectInput
+  automationRuns?: Prisma.AutomationRunUncheckedCreateNestedManyWithoutProjectInput
+  tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutProjectInput
+  exclusiveAiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveProjectInput
+  aiMemoryPages?: Prisma.AiMemoryPageUncheckedCreateNestedManyWithoutProjectInput
+  healthAlerts?: Prisma.ProjectHealthAlertUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutSupportTicketsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutSupportTicketsInput, Prisma.ProjectUncheckedCreateWithoutSupportTicketsInput>
+}
+
+export type ProjectUpsertWithoutSupportTicketsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutSupportTicketsInput, Prisma.ProjectUncheckedUpdateWithoutSupportTicketsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutSupportTicketsInput, Prisma.ProjectUncheckedCreateWithoutSupportTicketsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutSupportTicketsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutSupportTicketsInput, Prisma.ProjectUncheckedUpdateWithoutSupportTicketsInput>
+}
+
+export type ProjectUpdateWithoutSupportTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  nextTaskNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastTerminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  owner?: Prisma.UserUpdateOneWithoutProjectsNestedInput
+  machines?: Prisma.ProjectMachineUpdateManyWithoutProjectNestedInput
+  tabs?: Prisma.TabUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  note?: Prisma.NoteUpdateOneWithoutProjectNestedInput
+  setup?: Prisma.ProjectSetupUpdateOneWithoutProjectNestedInput
+  repositories?: Prisma.ProjectRepositoryUpdateManyWithoutProjectNestedInput
+  tickets?: Prisma.TicketUpdateManyWithoutProjectNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutProjectNestedInput
+  tabQuestions?: Prisma.TabQuestionUpdateManyWithoutProjectNestedInput
+  tabLimitNotices?: Prisma.TabLimitNoticeUpdateManyWithoutProjectNestedInput
+  chatDecisions?: Prisma.ChatDecisionUpdateManyWithoutProjectNestedInput
+  groupItems?: Prisma.ProjectGroupItemUpdateManyWithoutProjectNestedInput
+  memoryItems?: Prisma.MemoryItemUpdateManyWithoutProjectNestedInput
+  memoryRules?: Prisma.MemoryRuleUpdateManyWithoutProjectNestedInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueUpdateManyWithoutProjectNestedInput
+  apiRuns?: Prisma.ApiRunUpdateManyWithoutProjectNestedInput
+  agentColumn?: Prisma.TaskColumnUpdateOneWithoutAgentForNestedInput
+  columns?: Prisma.TaskColumnUpdateManyWithoutProjectNestedInput
+  pullRequests?: Prisma.TaskPullRequestUpdateManyWithoutProjectNestedInput
+  standingGrants?: Prisma.ChatStandingGrantUpdateManyWithoutProjectNestedInput
+  chatCommandRules?: Prisma.ChatCommandRuleUpdateManyWithoutProjectNestedInput
+  chatBlocks?: Prisma.ChatBlockUpdateManyWithoutProjectNestedInput
+  chatWatches?: Prisma.ChatWatchUpdateManyWithoutProjectNestedInput
+  automationEvents?: Prisma.AutomationEventUpdateManyWithoutProjectNestedInput
+  tabGcArchive?: Prisma.TabGcArchiveUpdateManyWithoutProjectNestedInput
+  automationRuns?: Prisma.AutomationRunUpdateManyWithoutProjectNestedInput
+  tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutProjectNestedInput
+  exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
+  aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
+  healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutSupportTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  nextTaskNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  agentColumnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastTerminalAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  automationPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiMemoryLessons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  machines?: Prisma.ProjectMachineUncheckedUpdateManyWithoutProjectNestedInput
+  tabs?: Prisma.TabUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  note?: Prisma.NoteUncheckedUpdateOneWithoutProjectNestedInput
+  setup?: Prisma.ProjectSetupUncheckedUpdateOneWithoutProjectNestedInput
+  repositories?: Prisma.ProjectRepositoryUncheckedUpdateManyWithoutProjectNestedInput
+  tickets?: Prisma.TicketUncheckedUpdateManyWithoutProjectNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutProjectNestedInput
+  tabQuestions?: Prisma.TabQuestionUncheckedUpdateManyWithoutProjectNestedInput
+  tabLimitNotices?: Prisma.TabLimitNoticeUncheckedUpdateManyWithoutProjectNestedInput
+  chatDecisions?: Prisma.ChatDecisionUncheckedUpdateManyWithoutProjectNestedInput
+  groupItems?: Prisma.ProjectGroupItemUncheckedUpdateManyWithoutProjectNestedInput
+  memoryItems?: Prisma.MemoryItemUncheckedUpdateManyWithoutProjectNestedInput
+  memoryRules?: Prisma.MemoryRuleUncheckedUpdateManyWithoutProjectNestedInput
+  memoryWriteQueue?: Prisma.MemoryWriteQueueUncheckedUpdateManyWithoutProjectNestedInput
+  apiRuns?: Prisma.ApiRunUncheckedUpdateManyWithoutProjectNestedInput
+  columns?: Prisma.TaskColumnUncheckedUpdateManyWithoutProjectNestedInput
+  pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutProjectNestedInput
+  standingGrants?: Prisma.ChatStandingGrantUncheckedUpdateManyWithoutProjectNestedInput
+  chatCommandRules?: Prisma.ChatCommandRuleUncheckedUpdateManyWithoutProjectNestedInput
+  chatBlocks?: Prisma.ChatBlockUncheckedUpdateManyWithoutProjectNestedInput
+  chatWatches?: Prisma.ChatWatchUncheckedUpdateManyWithoutProjectNestedInput
+  automationEvents?: Prisma.AutomationEventUncheckedUpdateManyWithoutProjectNestedInput
+  tabGcArchive?: Prisma.TabGcArchiveUncheckedUpdateManyWithoutProjectNestedInput
+  automationRuns?: Prisma.AutomationRunUncheckedUpdateManyWithoutProjectNestedInput
+  tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutProjectNestedInput
+  exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
+  aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
+  healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyOwnerInput = {
@@ -7588,6 +7937,7 @@ export type ProjectUpdateWithoutOwnerInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutOwnerInput = {
@@ -7634,6 +7984,7 @@ export type ProjectUncheckedUpdateWithoutOwnerInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateManyWithoutOwnerInput = {
@@ -7714,6 +8065,7 @@ export type ProjectUpdateWithoutAgentColumnInput = {
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutProjectsNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutAgentColumnInput = {
@@ -7760,6 +8112,7 @@ export type ProjectUncheckedUpdateWithoutAgentColumnInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateManyWithoutAgentColumnInput = {
@@ -7840,6 +8193,7 @@ export type ProjectUpdateWithoutOrganizationInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutOrganizationInput = {
@@ -7886,6 +8240,7 @@ export type ProjectUncheckedUpdateWithoutOrganizationInput = {
   exclusiveAiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveProjectNestedInput
   aiMemoryPages?: Prisma.AiMemoryPageUncheckedUpdateManyWithoutProjectNestedInput
   healthAlerts?: Prisma.ProjectHealthAlertUncheckedUpdateManyWithoutProjectNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateManyWithoutOrganizationInput = {
@@ -7938,6 +8293,7 @@ export type ProjectCountOutputType = {
   exclusiveAiAccounts: number
   aiMemoryPages: number
   healthAlerts: number
+  supportTickets: number
 }
 
 export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -7968,6 +8324,7 @@ export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   exclusiveAiAccounts?: boolean | ProjectCountOutputTypeCountExclusiveAiAccountsArgs
   aiMemoryPages?: boolean | ProjectCountOutputTypeCountAiMemoryPagesArgs
   healthAlerts?: boolean | ProjectCountOutputTypeCountHealthAlertsArgs
+  supportTickets?: boolean | ProjectCountOutputTypeCountSupportTicketsArgs
 }
 
 /**
@@ -8169,6 +8526,13 @@ export type ProjectCountOutputTypeCountHealthAlertsArgs<ExtArgs extends runtime.
   where?: Prisma.ProjectHealthAlertWhereInput
 }
 
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountSupportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportTicketWhereInput
+}
+
 
 export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -8218,6 +8582,7 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   aiMemoryPages?: boolean | Prisma.Project$aiMemoryPagesArgs<ExtArgs>
   healthAlerts?: boolean | Prisma.Project$healthAlertsArgs<ExtArgs>
   organization?: boolean | Prisma.Project$organizationArgs<ExtArgs>
+  supportTickets?: boolean | Prisma.Project$supportTicketsArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
@@ -8315,6 +8680,7 @@ export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   aiMemoryPages?: boolean | Prisma.Project$aiMemoryPagesArgs<ExtArgs>
   healthAlerts?: boolean | Prisma.Project$healthAlertsArgs<ExtArgs>
   organization?: boolean | Prisma.Project$organizationArgs<ExtArgs>
+  supportTickets?: boolean | Prisma.Project$supportTicketsArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -8378,6 +8744,10 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      */
     healthAlerts: Prisma.$ProjectHealthAlertPayload<ExtArgs>[]
     organization: Prisma.$OrganizationPayload<ExtArgs> | null
+    /**
+     * TER-1248: tickets opened for this project through the portal.
+     */
+    supportTickets: Prisma.$SupportTicketPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -8852,6 +9222,7 @@ export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.
   aiMemoryPages<T extends Prisma.Project$aiMemoryPagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$aiMemoryPagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiMemoryPagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   healthAlerts<T extends Prisma.Project$healthAlertsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$healthAlertsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectHealthAlertPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   organization<T extends Prisma.Project$organizationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$organizationArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  supportTickets<T extends Prisma.Project$supportTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$supportTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -10037,6 +10408,30 @@ export type Project$organizationArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   include?: Prisma.OrganizationInclude<ExtArgs> | null
   where?: Prisma.OrganizationWhereInput
+}
+
+/**
+ * Project.supportTickets
+ */
+export type Project$supportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportTicket
+   */
+  select?: Prisma.SupportTicketSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportTicket
+   */
+  omit?: Prisma.SupportTicketOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportTicketInclude<ExtArgs> | null
+  where?: Prisma.SupportTicketWhereInput
+  orderBy?: Prisma.SupportTicketOrderByWithRelationInput | Prisma.SupportTicketOrderByWithRelationInput[]
+  cursor?: Prisma.SupportTicketWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportTicketScalarFieldEnum | Prisma.SupportTicketScalarFieldEnum[]
 }
 
 /**

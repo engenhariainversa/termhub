@@ -586,3 +586,15 @@ export type Organization = Prisma.OrganizationModel
  * 
  */
 export type OrganizationMember = Prisma.OrganizationMemberModel
+/**
+ * Model SupportTicket
+ * TER-1248 (spec 2026-12-09-support-portal-design.md): a ticket a member opened in their organization's
+ * support portal. It becomes a bug card in the chosen project at once; its status is read off that card.
+ */
+export type SupportTicket = Prisma.SupportTicketModel
+/**
+ * Model SupportAttachment
+ * TER-1248: a file uploaded to a support portal. The bytes live at <CHAT_FILES_DIR>/.support/<organization_id>/<id>.
+ * Unbound (`ticket_id` null) until the ticket is sent; an unbound row older than 24 h is swept with its file.
+ */
+export type SupportAttachment = Prisma.SupportAttachmentModel

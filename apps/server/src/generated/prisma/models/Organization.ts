@@ -188,6 +188,8 @@ export type OrganizationWhereInput = {
   projects?: Prisma.ProjectListRelationFilter
   aiAccounts?: Prisma.AiAccountListRelationFilter
   integrations?: Prisma.IntegrationListRelationFilter
+  supportTickets?: Prisma.SupportTicketListRelationFilter
+  supportAttachments?: Prisma.SupportAttachmentListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -202,6 +204,8 @@ export type OrganizationOrderByWithRelationInput = {
   projects?: Prisma.ProjectOrderByRelationAggregateInput
   aiAccounts?: Prisma.AiAccountOrderByRelationAggregateInput
   integrations?: Prisma.IntegrationOrderByRelationAggregateInput
+  supportTickets?: Prisma.SupportTicketOrderByRelationAggregateInput
+  supportAttachments?: Prisma.SupportAttachmentOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -219,6 +223,8 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   projects?: Prisma.ProjectListRelationFilter
   aiAccounts?: Prisma.AiAccountListRelationFilter
   integrations?: Prisma.IntegrationListRelationFilter
+  supportTickets?: Prisma.SupportTicketListRelationFilter
+  supportAttachments?: Prisma.SupportAttachmentListRelationFilter
 }, "id">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -256,6 +262,8 @@ export type OrganizationCreateInput = {
   projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveOrganizationInput
   integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -269,6 +277,8 @@ export type OrganizationUncheckedCreateInput = {
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveOrganizationInput
   integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -282,6 +292,8 @@ export type OrganizationUpdateInput = {
   projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveOrganizationNestedInput
   integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -295,6 +307,8 @@ export type OrganizationUncheckedUpdateInput = {
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationNestedInput
   integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -479,6 +493,34 @@ export type OrganizationUpdateOneRequiredWithoutMembersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutMembersInput, Prisma.OrganizationUpdateWithoutMembersInput>, Prisma.OrganizationUncheckedUpdateWithoutMembersInput>
 }
 
+export type OrganizationCreateNestedOneWithoutSupportTicketsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutSupportTicketsInput, Prisma.OrganizationUncheckedCreateWithoutSupportTicketsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutSupportTicketsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutSupportTicketsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutSupportTicketsInput, Prisma.OrganizationUncheckedCreateWithoutSupportTicketsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutSupportTicketsInput
+  upsert?: Prisma.OrganizationUpsertWithoutSupportTicketsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutSupportTicketsInput, Prisma.OrganizationUpdateWithoutSupportTicketsInput>, Prisma.OrganizationUncheckedUpdateWithoutSupportTicketsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutSupportAttachmentsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutSupportAttachmentsInput, Prisma.OrganizationUncheckedCreateWithoutSupportAttachmentsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutSupportAttachmentsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutSupportAttachmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutSupportAttachmentsInput, Prisma.OrganizationUncheckedCreateWithoutSupportAttachmentsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutSupportAttachmentsInput
+  upsert?: Prisma.OrganizationUpsertWithoutSupportAttachmentsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutSupportAttachmentsInput, Prisma.OrganizationUpdateWithoutSupportAttachmentsInput>, Prisma.OrganizationUncheckedUpdateWithoutSupportAttachmentsInput>
+}
+
 export type OrganizationCreateWithoutCreatorInput = {
   id: string
   name: string
@@ -489,6 +531,8 @@ export type OrganizationCreateWithoutCreatorInput = {
   projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveOrganizationInput
   integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCreatorInput = {
@@ -501,6 +545,8 @@ export type OrganizationUncheckedCreateWithoutCreatorInput = {
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveOrganizationInput
   integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCreatorInput = {
@@ -551,6 +597,8 @@ export type OrganizationCreateWithoutProjectsInput = {
   members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveOrganizationInput
   integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutProjectsInput = {
@@ -563,6 +611,8 @@ export type OrganizationUncheckedCreateWithoutProjectsInput = {
   members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveOrganizationInput
   integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutProjectsInput = {
@@ -591,6 +641,8 @@ export type OrganizationUpdateWithoutProjectsInput = {
   members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveOrganizationNestedInput
   integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutProjectsInput = {
@@ -603,6 +655,8 @@ export type OrganizationUncheckedUpdateWithoutProjectsInput = {
   members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationNestedInput
   integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutIntegrationsInput = {
@@ -615,6 +669,8 @@ export type OrganizationCreateWithoutIntegrationsInput = {
   members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutIntegrationsInput = {
@@ -627,6 +683,8 @@ export type OrganizationUncheckedCreateWithoutIntegrationsInput = {
   members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutIntegrationsInput = {
@@ -655,6 +713,8 @@ export type OrganizationUpdateWithoutIntegrationsInput = {
   members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutIntegrationsInput = {
@@ -667,6 +727,8 @@ export type OrganizationUncheckedUpdateWithoutIntegrationsInput = {
   members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAiAccountsInput = {
@@ -679,6 +741,8 @@ export type OrganizationCreateWithoutAiAccountsInput = {
   members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
   integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAiAccountsInput = {
@@ -691,6 +755,8 @@ export type OrganizationUncheckedCreateWithoutAiAccountsInput = {
   members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
   integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAiAccountsInput = {
@@ -719,6 +785,8 @@ export type OrganizationUpdateWithoutAiAccountsInput = {
   members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
   integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAiAccountsInput = {
@@ -731,6 +799,8 @@ export type OrganizationUncheckedUpdateWithoutAiAccountsInput = {
   members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
   integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutMembersInput = {
@@ -743,6 +813,8 @@ export type OrganizationCreateWithoutMembersInput = {
   projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveOrganizationInput
   integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMembersInput = {
@@ -755,6 +827,8 @@ export type OrganizationUncheckedCreateWithoutMembersInput = {
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
   aiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveOrganizationInput
   integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMembersInput = {
@@ -783,6 +857,8 @@ export type OrganizationUpdateWithoutMembersInput = {
   projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveOrganizationNestedInput
   integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMembersInput = {
@@ -795,6 +871,152 @@ export type OrganizationUncheckedUpdateWithoutMembersInput = {
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationNestedInput
   integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutSupportTicketsInput = {
+  id: string
+  name: string
+  domains?: Prisma.OrganizationCreatedomainsInput | string[]
+  createdAt?: Date | string
+  onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  creator?: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
+  members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
+  aiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveOrganizationInput
+  integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  supportAttachments?: Prisma.SupportAttachmentCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutSupportTicketsInput = {
+  id: string
+  name: string
+  domains?: Prisma.OrganizationCreatedomainsInput | string[]
+  createdBy?: string | null
+  createdAt?: Date | string
+  onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
+  aiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveOrganizationInput
+  integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutSupportTicketsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutSupportTicketsInput, Prisma.OrganizationUncheckedCreateWithoutSupportTicketsInput>
+}
+
+export type OrganizationUpsertWithoutSupportTicketsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutSupportTicketsInput, Prisma.OrganizationUncheckedUpdateWithoutSupportTicketsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutSupportTicketsInput, Prisma.OrganizationUncheckedCreateWithoutSupportTicketsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutSupportTicketsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutSupportTicketsInput, Prisma.OrganizationUncheckedUpdateWithoutSupportTicketsInput>
+}
+
+export type OrganizationUpdateWithoutSupportTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  domains?: Prisma.OrganizationUpdatedomainsInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  creator?: Prisma.UserUpdateOneWithoutOrganizationsCreatedNestedInput
+  members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
+  aiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveOrganizationNestedInput
+  integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutSupportTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  domains?: Prisma.OrganizationUpdatedomainsInput | string[]
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
+  aiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationNestedInput
+  integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutSupportAttachmentsInput = {
+  id: string
+  name: string
+  domains?: Prisma.OrganizationCreatedomainsInput | string[]
+  createdAt?: Date | string
+  onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  creator?: Prisma.UserCreateNestedOneWithoutOrganizationsCreatedInput
+  members?: Prisma.OrganizationMemberCreateNestedManyWithoutOrganizationInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
+  aiAccounts?: Prisma.AiAccountCreateNestedManyWithoutExclusiveOrganizationInput
+  integrations?: Prisma.IntegrationCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutSupportAttachmentsInput = {
+  id: string
+  name: string
+  domains?: Prisma.OrganizationCreatedomainsInput | string[]
+  createdBy?: string | null
+  createdAt?: Date | string
+  onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  members?: Prisma.OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
+  aiAccounts?: Prisma.AiAccountUncheckedCreateNestedManyWithoutExclusiveOrganizationInput
+  integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutSupportAttachmentsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutSupportAttachmentsInput, Prisma.OrganizationUncheckedCreateWithoutSupportAttachmentsInput>
+}
+
+export type OrganizationUpsertWithoutSupportAttachmentsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutSupportAttachmentsInput, Prisma.OrganizationUncheckedUpdateWithoutSupportAttachmentsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutSupportAttachmentsInput, Prisma.OrganizationUncheckedCreateWithoutSupportAttachmentsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutSupportAttachmentsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutSupportAttachmentsInput, Prisma.OrganizationUncheckedUpdateWithoutSupportAttachmentsInput>
+}
+
+export type OrganizationUpdateWithoutSupportAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  domains?: Prisma.OrganizationUpdatedomainsInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  creator?: Prisma.UserUpdateOneWithoutOrganizationsCreatedNestedInput
+  members?: Prisma.OrganizationMemberUpdateManyWithoutOrganizationNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
+  aiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveOrganizationNestedInput
+  integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutSupportAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  domains?: Prisma.OrganizationUpdatedomainsInput | string[]
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  onboarding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  members?: Prisma.OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
+  aiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationNestedInput
+  integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyCreatorInput = {
@@ -815,6 +1037,8 @@ export type OrganizationUpdateWithoutCreatorInput = {
   projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUpdateManyWithoutExclusiveOrganizationNestedInput
   integrations?: Prisma.IntegrationUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutOrganizationNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCreatorInput = {
@@ -827,6 +1051,8 @@ export type OrganizationUncheckedUpdateWithoutCreatorInput = {
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
   aiAccounts?: Prisma.AiAccountUncheckedUpdateManyWithoutExclusiveOrganizationNestedInput
   integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput
+  supportAttachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateManyWithoutCreatorInput = {
@@ -847,6 +1073,8 @@ export type OrganizationCountOutputType = {
   projects: number
   aiAccounts: number
   integrations: number
+  supportTickets: number
+  supportAttachments: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -854,6 +1082,8 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   projects?: boolean | OrganizationCountOutputTypeCountProjectsArgs
   aiAccounts?: boolean | OrganizationCountOutputTypeCountAiAccountsArgs
   integrations?: boolean | OrganizationCountOutputTypeCountIntegrationsArgs
+  supportTickets?: boolean | OrganizationCountOutputTypeCountSupportTicketsArgs
+  supportAttachments?: boolean | OrganizationCountOutputTypeCountSupportAttachmentsArgs
 }
 
 /**
@@ -894,6 +1124,20 @@ export type OrganizationCountOutputTypeCountIntegrationsArgs<ExtArgs extends run
   where?: Prisma.IntegrationWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountSupportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportTicketWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountSupportAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportAttachmentWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -907,6 +1151,8 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   projects?: boolean | Prisma.Organization$projectsArgs<ExtArgs>
   aiAccounts?: boolean | Prisma.Organization$aiAccountsArgs<ExtArgs>
   integrations?: boolean | Prisma.Organization$integrationsArgs<ExtArgs>
+  supportTickets?: boolean | Prisma.Organization$supportTicketsArgs<ExtArgs>
+  supportAttachments?: boolean | Prisma.Organization$supportAttachmentsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -946,6 +1192,8 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   projects?: boolean | Prisma.Organization$projectsArgs<ExtArgs>
   aiAccounts?: boolean | Prisma.Organization$aiAccountsArgs<ExtArgs>
   integrations?: boolean | Prisma.Organization$integrationsArgs<ExtArgs>
+  supportTickets?: boolean | Prisma.Organization$supportTicketsArgs<ExtArgs>
+  supportAttachments?: boolean | Prisma.Organization$supportAttachmentsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -963,6 +1211,8 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     projects: Prisma.$ProjectPayload<ExtArgs>[]
     aiAccounts: Prisma.$AiAccountPayload<ExtArgs>[]
     integrations: Prisma.$IntegrationPayload<ExtArgs>[]
+    supportTickets: Prisma.$SupportTicketPayload<ExtArgs>[]
+    supportAttachments: Prisma.$SupportAttachmentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1376,6 +1626,8 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   projects<T extends Prisma.Organization$projectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiAccounts<T extends Prisma.Organization$aiAccountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$aiAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   integrations<T extends Prisma.Organization$integrationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$integrationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IntegrationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  supportTickets<T extends Prisma.Organization$supportTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$supportTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  supportAttachments<T extends Prisma.Organization$supportAttachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$supportAttachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1924,6 +2176,54 @@ export type Organization$integrationsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.IntegrationScalarFieldEnum | Prisma.IntegrationScalarFieldEnum[]
+}
+
+/**
+ * Organization.supportTickets
+ */
+export type Organization$supportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportTicket
+   */
+  select?: Prisma.SupportTicketSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportTicket
+   */
+  omit?: Prisma.SupportTicketOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportTicketInclude<ExtArgs> | null
+  where?: Prisma.SupportTicketWhereInput
+  orderBy?: Prisma.SupportTicketOrderByWithRelationInput | Prisma.SupportTicketOrderByWithRelationInput[]
+  cursor?: Prisma.SupportTicketWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportTicketScalarFieldEnum | Prisma.SupportTicketScalarFieldEnum[]
+}
+
+/**
+ * Organization.supportAttachments
+ */
+export type Organization$supportAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportAttachment
+   */
+  select?: Prisma.SupportAttachmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportAttachment
+   */
+  omit?: Prisma.SupportAttachmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportAttachmentInclude<ExtArgs> | null
+  where?: Prisma.SupportAttachmentWhereInput
+  orderBy?: Prisma.SupportAttachmentOrderByWithRelationInput | Prisma.SupportAttachmentOrderByWithRelationInput[]
+  cursor?: Prisma.SupportAttachmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportAttachmentScalarFieldEnum | Prisma.SupportAttachmentScalarFieldEnum[]
 }
 
 /**

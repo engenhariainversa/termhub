@@ -9,7 +9,7 @@ import type { MemoryReplacement, MemoryRule, MemoryStatus, AiMemoryState } from 
 import type { LegalStatus } from './types';
 import type { WebSession } from './types';
 import type { ConciergePushSettings } from './types';
-import type { Organization, OrgInviteResent, OrgMember, OrgMemberAdded, OrgOnboarding, OrgOnboardingStep, OrgProject, OrgRole, OrgWithoutAdmin } from './types';
+import type { Organization, OrgInviteResent, OrgMember, OrgMemberAdded, OrgOnboarding, OrgOnboardingStep, OrgProject, OrgRole, OrgWithoutAdmin, SupportAttachment, SupportTicket } from './types';
 
 export class ApiError extends Error {
   constructor(
@@ -566,6 +566,17 @@ export const api = {
     withoutAdmin: () => request<{ organizations: OrgWithoutAdmin[] }>('GET', '/orgs/without-admin'),
     appointAdmin: (id: string, userId: string) => request<{ ok: true }>('POST', `/orgs/without-admin/${encodeURIComponent(id)}/admin`, { user_id: userId }),
     removeWithoutAdmin: (id: string) => request<void>('DELETE', `/orgs/without-admin/${encodeURIComponent(id)}`),
+  },
+  /** TER-1248: an organization's support portal (gated by membership, behind `organizations`). */
+  support: {
+    projects: (orgId: string) => request<{ projects: { id: string; name: string }[] }>('GET', `/support/orgs/${encodeURIComponent(orgId)}/projects`),
+    tickets: (orgId: string) => request<{ tickets: SupportTicket[] }>('GET', `/support/orgs/${encodeURIComponent(orgId)}/tickets`),
+    createTicket: (orgId: string, input: { project_id: string; title: string; description: string; attachment_ids: string[] }) =>
+      request<{ ticket: SupportTicket }>('POST', `/support/orgs/${encodeURIComponent(orgId)}/tickets`, input),
+    upload: (orgId: string, file: File, onProgress?: (fraction: number) => void, signal?: AbortSignal) =>
+      upload<{ attachment: SupportAttachment }>(`/support/orgs/${encodeURIComponent(orgId)}/attachments?name=${encodeURIComponent(file.name)}`, new Blob([file], { type: 'application/octet-stream' }), onProgress, signal),
+    removeUpload: (orgId: string, id: string) => request<void>('DELETE', `/support/orgs/${encodeURIComponent(orgId)}/attachments/${encodeURIComponent(id)}`),
+    attachmentUrl: (id: string) => `/api/support/attachments/${encodeURIComponent(id)}`,
   },
   integrations: {
     list: () => request<{ integrations: Integration[] }>('GET', '/integrations'),

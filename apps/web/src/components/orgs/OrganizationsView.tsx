@@ -117,6 +117,12 @@ export function OrganizationsView() {
             </select>
           </label>
         )}
+        {/* TER-1248: the organization's support portal, for anyone who also has the main app */}
+        {current && (
+          <a className="btn-ghost" href={`/portal/${encodeURIComponent(current.id)}`}>
+            {t('Abrir portal de suporte')}
+          </a>
+        )}
         {mayCreate && !creating && (
           <>
             <Link to="/organizations/start" className="btn-primary">

@@ -48,6 +48,7 @@ export const SECURITY_ACTION_LABELS: Record<string, string> = {
   'organization.member_remove': tk('Tirou um membro de uma organização'),
   'organization.project_attach': tk('Colocou um projeto numa organização'),
   'organization.project_detach': tk('Tirou um projeto de uma organização'),
+  'organization.ticket_create': tk('Abriu um chamado no portal de suporte'),
 };
 
 const GROUP_LABELS: Record<string, string> = {

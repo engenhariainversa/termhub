@@ -4,6 +4,7 @@ import { useTranslation } from '../i18n';
 import { useAuth } from '../lib/auth';
 import { rememberAfterLogin, takeAfterLogin } from '../lib/after-login';
 import { useChatFocusReporter } from '../lib/chat-focus';
+import { portalAllows, portalOnly } from '../lib/portal';
 import { DataProvider } from '../lib/data';
 import { FocusProvider, useFocusMode } from '../lib/focus';
 import { MonitorProvider } from '../lib/monitor';
@@ -58,6 +59,8 @@ export function AppShell() {
   if (user.deletion_scheduled_at) return <PendingDeletionPage scheduledAt={user.deletion_scheduled_at} />;
   // A version in force of the Terms or the Privacy Policy not accepted yet (TER-742): only the acceptance page.
   if (legal.pending.length > 0) return <LegalAcceptancePage pending={legal.pending} />;
+  // TER-1248: a person whose only access is an organization sees the support portal and their account, nothing else.
+  if (portalOnly(user, can) && !portalAllows(location.pathname)) return <Navigate to="/portal" replace />;
   return (
     <DataProvider>
       <MonitorProvider>
