@@ -214,5 +214,16 @@
   "Só quem é dono da conta \"{{account}}\" a deixa exclusiva de uma organização": "Solo el dueño de la cuenta \"{{account}}\" puede dejarla exclusiva de una organización",
   "A integração {{integration}} é de uma organização e só serve para os projetos dela": "La integración {{integration}} es de una organización y solo sirve para sus proyectos",
   "Só quem é dono da integração {{integration}} a deixa exclusiva de uma organização": "Solo el dueño de la integración {{integration}} puede dejarla exclusiva de una organización",
-  "A integração é de uma organização e só serve para os projetos dela": "La integración es de una organización y solo sirve para sus proyectos"
+  "A integração é de uma organização e só serve para os projetos dela": "La integración es de una organización y solo sirve para sus proyectos",
+  "O {{provider}} recusou o filtro: {{errors}}. Nada foi salvo.": "{{provider}} rechazó el filtro: {{errors}}. No se guardó nada.",
+  "O time {{scope}} não existe no Linear para esta integração. Nada foi salvo.": "El equipo {{scope}} no existe en Linear para esta integración. No se guardó nada.",
+  "O repositório {{scope}} não existe no GitHub ou esta integração não tem acesso a ele. Nada foi salvo.": "El repositorio {{scope}} no existe en GitHub o esta integración no tiene acceso a él. No se guardó nada.",
+  "O time {{scope}} não tem os estados {{unknown}}. Os dele: {{available}}. Nada foi salvo.": "El equipo {{scope}} no tiene los estados {{unknown}}. Los suyos: {{available}}. No se guardó nada.",
+  "O repositório {{scope}} não tem as labels {{unknown}}. As dele: {{available}}. Nada foi salvo.": "El repositorio {{scope}} no tiene las etiquetas {{unknown}}. Las suyas: {{available}}. No se guardó nada.",
+  "Falha ao consultar o {{provider}}: {{error}}. Nada foi salvo.": "No se pudo consultar {{provider}}: {{error}}. No se guardó nada.",
+  "A integração {{integration}} está sem credencial: refaça-a na tela Integrações": "La integración {{integration}} no tiene credencial: vuelve a crearla en la pantalla Integraciones",
+  "O projeto {{project}} não tem a fonte {{scope}} nessa integração: veja list_ticket_sources": "El proyecto {{project}} no tiene la fuente {{scope}} en esa integración: mira list_ticket_sources",
+  "Fonte de tickets inválida: escopo de até 200 caracteres, filtro de até 500 e sync de 0 a 1440 minutos": "Fuente de tickets inválida: alcance de hasta 200 caracteres, filtro de hasta 500 y sincronización de 0 a 1440 minutos",
+  "O projeto {{project}} já tem a fonte {{scope}} nessa integração": "El proyecto {{project}} ya tiene la fuente {{scope}} en esa integración",
+  "Um projeto tem no máximo 20 fontes de tickets": "Un proyecto tiene como máximo 20 fuentes de tickets"
 }

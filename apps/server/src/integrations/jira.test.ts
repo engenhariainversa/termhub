@@ -79,3 +79,25 @@ describe('jira requests (TER-578)', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 });
+
+describe('jira.validateSource (TER-1307)', () => {
+  it("parses the source's whole JQL strictly and passes when Jira finds no error", async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(res({ queries: [{ query: 'q', structure: {} }] }));
+    vi.stubGlobal('fetch', fetch);
+    expect(await jiraProvider.validateSource!('t', cfg, { provider: 'jira', integration_id: 'i', scope: 'P', filter: 'assignee = currentUser()' })).toBeNull();
+    expect(fetch.mock.calls[0][0]).toBe('https://acme.atlassian.net/rest/api/3/jql/parse?validation=strict');
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ queries: ['project = "P" AND statusCategory != Done AND (assignee = currentUser()) ORDER BY updated DESC'] });
+  });
+
+  it("answers Jira's own messages, at most five and cut", async () => {
+    const errors = ['Error in the JQL Query: Expecting operator but got \'banana\'.', 'x'.repeat(400), 'c', 'd', 'e', 'f'];
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(res({ queries: [{ query: 'q', errors }] })));
+    const r = await jiraProvider.validateSource!('t', cfg, { provider: 'jira', integration_id: 'i', scope: 'P', filter: 'status banana' });
+    expect(r).toEqual({ kind: 'filter_invalid', errors: [errors[0], 'x'.repeat(300), 'c', 'd', 'e'] });
+  });
+
+  it('carries only the HTTP status when Jira refuses the call', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response('secret body', { status: 401 })));
+    await expect(jiraProvider.validateSource!('t', cfg, { provider: 'jira', integration_id: 'i', scope: 'P' })).rejects.toThrow(/^Jira 401$/);
+  });
+});

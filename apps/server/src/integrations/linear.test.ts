@@ -41,3 +41,29 @@ describe('linear.getTicket', () => {
     await expect(linear.getTicket('k', {}, { provider_id: 'gone', key: 'EI-9', scope: 'EI' })).rejects.toThrow('EI-9');
   });
 });
+
+describe('linear.validateSource (TER-1307)', () => {
+  const teams = (nodes: unknown[]) => new Response(JSON.stringify({ data: { teams: { nodes } } }), { status: 200 });
+  const team = { states: { nodes: [{ name: 'Todo' }, { name: 'In Progress' }, { name: 'Done' }] } };
+
+  it('accepts a team and state names it has', async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(teams([team]));
+    vi.stubGlobal('fetch', fetch);
+    expect(await linear.validateSource!('k', {}, { provider: 'linear', integration_id: 'i', scope: 'EI', filter: 'Todo, In Progress' })).toBeNull();
+    expect(JSON.parse(fetch.mock.calls[0][1].body).variables).toEqual({ key: 'EI' });
+  });
+
+  it('says when the team key does not exist', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(teams([])));
+    expect(await linear.validateSource!('k', {}, { provider: 'linear', integration_id: 'i', scope: 'XX', filter: null })).toEqual({ kind: 'scope_not_found' });
+  });
+
+  it('names the unknown states and the team states', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(teams([team])));
+    expect(await linear.validateSource!('k', {}, { provider: 'linear', integration_id: 'i', scope: 'EI', filter: 'Todo, Doing' })).toEqual({
+      kind: 'unknown_names',
+      unknown: ['Doing'],
+      available: ['Todo', 'In Progress', 'Done'],
+    });
+  });
+});

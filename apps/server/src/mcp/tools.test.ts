@@ -51,6 +51,33 @@ it('create_project needs projects:create, like the Projetos screen, and is never
   expect(await names(true, { id: 'tk', scopes: ['read', 'memory'], tab: { id: 't1', project_id: 'p1' } })).not.toContain('create_project');
 });
 
+it('the ticket source tools: a read, and a write that is never on a tab token nor called by an automatic tab (TER-1307)', async () => {
+  const list = TOOLS.find((t) => t.name === 'list_ticket_sources')!;
+  const set = TOOLS.find((t) => t.name === 'set_ticket_source')!;
+  expect([list.scope, list.resource, list.action]).toEqual(['read', 'projects', 'read']);
+  expect([set.scope, set.resource, set.action]).toEqual(['terminals', 'projects', 'update']);
+  expect(TAB_TOKEN_TOOLS).not.toContain('set_ticket_source');
+  expect(TAB_TOKEN_TOOLS).not.toContain('list_ticket_sources');
+  expect(AUTOMATION_MCP_DENIED_TOOLS).toContain('mcp__termhub__set_ticket_source');
+
+  const names = async (scopes: Parameters<typeof allowedTools>[1], token?: ControlContext['token']) => (await allowedTools({ can: async () => true, token } as unknown as ControlContext, scopes)).map((t) => t.name);
+  expect(await names(['read'])).toContain('list_ticket_sources');
+  expect(await names(['read', 'tasks', 'memory'])).not.toContain('set_ticket_source');
+  expect(await names(['read', 'terminals'])).toContain('set_ticket_source');
+  expect(await names(['read', 'memory'], { id: 'tk', scopes: ['read', 'memory'], tab: { id: 't1', project_id: 'p1' } })).not.toContain('set_ticket_source');
+
+  const ok = { project_id: 'p1', integration_id: 'j1', scope: 'EI' };
+  expect(parseArgs(set, { ...ok, filter: 'assignee = currentUser()', sync_minutes: 15, confirm: true }).ok).toBe(true);
+  expect(parseArgs(set, { ...ok, filter: null, new_scope: 'APP' }).ok).toBe(true);
+  expect(parseArgs(set, { ...ok, remove: true }).ok).toBe(true);
+  expect(parseArgs(set, { ...ok, sync_minutes: 2000 }).ok).toBe(false);
+  expect(parseArgs(set, { ...ok, filter: 'x'.repeat(501) }).ok).toBe(false);
+  expect(parseArgs(set, { project_id: 'p1', scope: 'EI' }).ok).toBe(false);
+  // strict: a stray argument (a pasted token, another Setup block) is refused, never stored on the card
+  expect(parseArgs(set, { ...ok, token: 'x' }).ok).toBe(false);
+  expect(parseArgs(set, { ...ok, automation: { enabled: true } }).ok).toBe(false);
+});
+
 it('create_project validates the key and the folder like the screen does', () => {
   const tool = TOOLS.find((t) => t.name === 'create_project')!;
   expect(parseArgs(tool, { name: 'Piki' }).ok).toBe(true);
