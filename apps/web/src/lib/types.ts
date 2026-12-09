@@ -52,6 +52,33 @@ export interface OrgMembership {
   role: OrgRole;
 }
 
+/** TER-1248: a file uploaded to a support portal (apps/server/src/db/repositories/support-tickets.ts). */
+export interface SupportAttachment {
+  id: string;
+  name: string;
+  kind: 'image' | 'pdf' | 'docx' | 'xlsx' | 'audio' | 'video' | 'text' | 'file';
+  mime: string;
+  bytes: number;
+}
+
+/** TER-1248: a ticket's status, read off its card (apps/server/src/support/status.ts). */
+export type SupportTicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
+
+/** TER-1248: one of the person's own tickets, as the portal lists it. */
+export interface SupportTicket {
+  id: string;
+  organization_id: string;
+  project: { id: string; name: string } | null;
+  title: string;
+  description: string;
+  /** TER-1249 fills it; null until then. */
+  severity: string | null;
+  status: SupportTicketStatus;
+  card_ref: string | null;
+  created_at: string;
+  attachments: SupportAttachment[];
+}
+
 /** TER-1247: an organization as `/api/orgs` returns it. */
 export interface Organization {
   id: string;

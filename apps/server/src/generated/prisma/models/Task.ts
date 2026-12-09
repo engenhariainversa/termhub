@@ -364,6 +364,7 @@ export type TaskWhereInput = {
   tabGcArchive?: Prisma.TabGcArchiveListRelationFilter
   automationRuns?: Prisma.AutomationRunListRelationFilter
   tabUsageDays?: Prisma.TabUsageDayListRelationFilter
+  supportTicket?: Prisma.XOR<Prisma.SupportTicketNullableScalarRelationFilter, Prisma.SupportTicketWhereInput> | null
 }
 
 export type TaskOrderByWithRelationInput = {
@@ -401,6 +402,7 @@ export type TaskOrderByWithRelationInput = {
   tabGcArchive?: Prisma.TabGcArchiveOrderByRelationAggregateInput
   automationRuns?: Prisma.AutomationRunOrderByRelationAggregateInput
   tabUsageDays?: Prisma.TabUsageDayOrderByRelationAggregateInput
+  supportTicket?: Prisma.SupportTicketOrderByWithRelationInput
 }
 
 export type TaskWhereUniqueInput = Prisma.AtLeast<{
@@ -443,6 +445,7 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   tabGcArchive?: Prisma.TabGcArchiveListRelationFilter
   automationRuns?: Prisma.AutomationRunListRelationFilter
   tabUsageDays?: Prisma.TabUsageDayListRelationFilter
+  supportTicket?: Prisma.XOR<Prisma.SupportTicketNullableScalarRelationFilter, Prisma.SupportTicketWhereInput> | null
 }, "id" | "projectId_externalKey" | "projectId_number">
 
 export type TaskOrderByWithAggregationInput = {
@@ -533,6 +536,7 @@ export type TaskCreateInput = {
   tabGcArchive?: Prisma.TabGcArchiveCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketCreateNestedOneWithoutTaskInput
 }
 
 export type TaskUncheckedCreateInput = {
@@ -565,6 +569,7 @@ export type TaskUncheckedCreateInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunUncheckedCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedOneWithoutTaskInput
 }
 
 export type TaskUpdateInput = {
@@ -597,6 +602,7 @@ export type TaskUpdateInput = {
   tabGcArchive?: Prisma.TabGcArchiveUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateInput = {
@@ -629,6 +635,7 @@ export type TaskUncheckedUpdateInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUncheckedUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUncheckedUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskCreateManyInput = {
@@ -1147,6 +1154,22 @@ export type TaskUpdateOneWithoutTabUsageDaysNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutTabUsageDaysInput, Prisma.TaskUpdateWithoutTabUsageDaysInput>, Prisma.TaskUncheckedUpdateWithoutTabUsageDaysInput>
 }
 
+export type TaskCreateNestedOneWithoutSupportTicketInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutSupportTicketInput, Prisma.TaskUncheckedCreateWithoutSupportTicketInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutSupportTicketInput
+  connect?: Prisma.TaskWhereUniqueInput
+}
+
+export type TaskUpdateOneWithoutSupportTicketNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutSupportTicketInput, Prisma.TaskUncheckedCreateWithoutSupportTicketInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutSupportTicketInput
+  upsert?: Prisma.TaskUpsertWithoutSupportTicketInput
+  disconnect?: Prisma.TaskWhereInput | boolean
+  delete?: Prisma.TaskWhereInput | boolean
+  connect?: Prisma.TaskWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutSupportTicketInput, Prisma.TaskUpdateWithoutSupportTicketInput>, Prisma.TaskUncheckedUpdateWithoutSupportTicketInput>
+}
+
 export type TaskCreateWithoutProjectInput = {
   id: string
   title: string
@@ -1176,6 +1199,7 @@ export type TaskCreateWithoutProjectInput = {
   tabGcArchive?: Prisma.TabGcArchiveCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketCreateNestedOneWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutProjectInput = {
@@ -1207,6 +1231,7 @@ export type TaskUncheckedCreateWithoutProjectInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunUncheckedCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedOneWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutProjectInput = {
@@ -1292,6 +1317,7 @@ export type TaskCreateWithoutTabInput = {
   tabGcArchive?: Prisma.TabGcArchiveCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketCreateNestedOneWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutTabInput = {
@@ -1323,6 +1349,7 @@ export type TaskUncheckedCreateWithoutTabInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunUncheckedCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedOneWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutTabInput = {
@@ -1380,6 +1407,7 @@ export type TaskCreateWithoutColumnInput = {
   tabGcArchive?: Prisma.TabGcArchiveCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketCreateNestedOneWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutColumnInput = {
@@ -1411,6 +1439,7 @@ export type TaskUncheckedCreateWithoutColumnInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunUncheckedCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedOneWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutColumnInput = {
@@ -1468,6 +1497,7 @@ export type TaskCreateWithoutSubtasksInput = {
   tabGcArchive?: Prisma.TabGcArchiveCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketCreateNestedOneWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutSubtasksInput = {
@@ -1499,6 +1529,7 @@ export type TaskUncheckedCreateWithoutSubtasksInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunUncheckedCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedOneWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutSubtasksInput = {
@@ -1535,6 +1566,7 @@ export type TaskCreateWithoutParentInput = {
   tabGcArchive?: Prisma.TabGcArchiveCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketCreateNestedOneWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutParentInput = {
@@ -1566,6 +1598,7 @@ export type TaskUncheckedCreateWithoutParentInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunUncheckedCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedOneWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutParentInput = {
@@ -1607,6 +1640,7 @@ export type TaskCreateWithoutEpicCardsInput = {
   tabGcArchive?: Prisma.TabGcArchiveCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketCreateNestedOneWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutEpicCardsInput = {
@@ -1638,6 +1672,7 @@ export type TaskUncheckedCreateWithoutEpicCardsInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunUncheckedCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedOneWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutEpicCardsInput = {
@@ -1674,6 +1709,7 @@ export type TaskCreateWithoutEpicInput = {
   tabGcArchive?: Prisma.TabGcArchiveCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketCreateNestedOneWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutEpicInput = {
@@ -1705,6 +1741,7 @@ export type TaskUncheckedCreateWithoutEpicInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunUncheckedCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedOneWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutEpicInput = {
@@ -1757,6 +1794,7 @@ export type TaskUpdateWithoutSubtasksInput = {
   tabGcArchive?: Prisma.TabGcArchiveUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutSubtasksInput = {
@@ -1788,6 +1826,7 @@ export type TaskUncheckedUpdateWithoutSubtasksInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUncheckedUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUncheckedUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUpsertWithWhereUniqueWithoutParentInput = {
@@ -1846,6 +1885,7 @@ export type TaskUpdateWithoutEpicCardsInput = {
   tabGcArchive?: Prisma.TabGcArchiveUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutEpicCardsInput = {
@@ -1877,6 +1917,7 @@ export type TaskUncheckedUpdateWithoutEpicCardsInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUncheckedUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUncheckedUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUpsertWithWhereUniqueWithoutEpicInput = {
@@ -1924,6 +1965,7 @@ export type TaskCreateWithoutPullRequestsInput = {
   tabGcArchive?: Prisma.TabGcArchiveCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketCreateNestedOneWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutPullRequestsInput = {
@@ -1955,6 +1997,7 @@ export type TaskUncheckedCreateWithoutPullRequestsInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunUncheckedCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedOneWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutPullRequestsInput = {
@@ -2002,6 +2045,7 @@ export type TaskUpdateWithoutPullRequestsInput = {
   tabGcArchive?: Prisma.TabGcArchiveUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutPullRequestsInput = {
@@ -2033,6 +2077,7 @@ export type TaskUncheckedUpdateWithoutPullRequestsInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUncheckedUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUncheckedUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskCreateWithoutAutomationEventsInput = {
@@ -2064,6 +2109,7 @@ export type TaskCreateWithoutAutomationEventsInput = {
   tabGcArchive?: Prisma.TabGcArchiveCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketCreateNestedOneWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutAutomationEventsInput = {
@@ -2095,6 +2141,7 @@ export type TaskUncheckedCreateWithoutAutomationEventsInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunUncheckedCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedOneWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutAutomationEventsInput = {
@@ -2142,6 +2189,7 @@ export type TaskUpdateWithoutAutomationEventsInput = {
   tabGcArchive?: Prisma.TabGcArchiveUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutAutomationEventsInput = {
@@ -2173,6 +2221,7 @@ export type TaskUncheckedUpdateWithoutAutomationEventsInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUncheckedUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUncheckedUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskCreateWithoutTabGcArchiveInput = {
@@ -2204,6 +2253,7 @@ export type TaskCreateWithoutTabGcArchiveInput = {
   automationEvents?: Prisma.AutomationEventCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketCreateNestedOneWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutTabGcArchiveInput = {
@@ -2235,6 +2285,7 @@ export type TaskUncheckedCreateWithoutTabGcArchiveInput = {
   automationEvents?: Prisma.AutomationEventUncheckedCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunUncheckedCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedOneWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutTabGcArchiveInput = {
@@ -2282,6 +2333,7 @@ export type TaskUpdateWithoutTabGcArchiveInput = {
   automationEvents?: Prisma.AutomationEventUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutTabGcArchiveInput = {
@@ -2313,6 +2365,7 @@ export type TaskUncheckedUpdateWithoutTabGcArchiveInput = {
   automationEvents?: Prisma.AutomationEventUncheckedUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUncheckedUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUncheckedUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskCreateWithoutAutomationRunsInput = {
@@ -2344,6 +2397,7 @@ export type TaskCreateWithoutAutomationRunsInput = {
   automationEvents?: Prisma.AutomationEventCreateNestedManyWithoutTaskInput
   tabGcArchive?: Prisma.TabGcArchiveCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketCreateNestedOneWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutAutomationRunsInput = {
@@ -2375,6 +2429,7 @@ export type TaskUncheckedCreateWithoutAutomationRunsInput = {
   automationEvents?: Prisma.AutomationEventUncheckedCreateNestedManyWithoutTaskInput
   tabGcArchive?: Prisma.TabGcArchiveUncheckedCreateNestedManyWithoutTaskInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedOneWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutAutomationRunsInput = {
@@ -2422,6 +2477,7 @@ export type TaskUpdateWithoutAutomationRunsInput = {
   automationEvents?: Prisma.AutomationEventUpdateManyWithoutTaskNestedInput
   tabGcArchive?: Prisma.TabGcArchiveUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutAutomationRunsInput = {
@@ -2453,6 +2509,7 @@ export type TaskUncheckedUpdateWithoutAutomationRunsInput = {
   automationEvents?: Prisma.AutomationEventUncheckedUpdateManyWithoutTaskNestedInput
   tabGcArchive?: Prisma.TabGcArchiveUncheckedUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUncheckedUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskCreateWithoutTabUsageDaysInput = {
@@ -2484,6 +2541,7 @@ export type TaskCreateWithoutTabUsageDaysInput = {
   automationEvents?: Prisma.AutomationEventCreateNestedManyWithoutTaskInput
   tabGcArchive?: Prisma.TabGcArchiveCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketCreateNestedOneWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutTabUsageDaysInput = {
@@ -2515,6 +2573,7 @@ export type TaskUncheckedCreateWithoutTabUsageDaysInput = {
   automationEvents?: Prisma.AutomationEventUncheckedCreateNestedManyWithoutTaskInput
   tabGcArchive?: Prisma.TabGcArchiveUncheckedCreateNestedManyWithoutTaskInput
   automationRuns?: Prisma.AutomationRunUncheckedCreateNestedManyWithoutTaskInput
+  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedOneWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutTabUsageDaysInput = {
@@ -2562,6 +2621,7 @@ export type TaskUpdateWithoutTabUsageDaysInput = {
   automationEvents?: Prisma.AutomationEventUpdateManyWithoutTaskNestedInput
   tabGcArchive?: Prisma.TabGcArchiveUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutTabUsageDaysInput = {
@@ -2593,6 +2653,151 @@ export type TaskUncheckedUpdateWithoutTabUsageDaysInput = {
   automationEvents?: Prisma.AutomationEventUncheckedUpdateManyWithoutTaskNestedInput
   tabGcArchive?: Prisma.TabGcArchiveUncheckedUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUncheckedUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUncheckedUpdateOneWithoutTaskNestedInput
+}
+
+export type TaskCreateWithoutSupportTicketInput = {
+  id: string
+  title: string
+  description?: string | null
+  status?: $Enums.TaskStatus
+  type?: $Enums.TaskType
+  number?: number
+  position?: number
+  externalRef?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  startedAt?: Date | string | null
+  doneAt?: Date | string | null
+  activeSeconds?: number
+  auto?: boolean
+  sequential?: boolean
+  repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
+  externalKey?: string | null
+  project: Prisma.ProjectCreateNestedOneWithoutTasksInput
+  tab?: Prisma.TabCreateNestedOneWithoutTasksInput
+  parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
+  subtasks?: Prisma.TaskCreateNestedManyWithoutParentInput
+  epic?: Prisma.TaskCreateNestedOneWithoutEpicCardsInput
+  epicCards?: Prisma.TaskCreateNestedManyWithoutEpicInput
+  column?: Prisma.TaskColumnCreateNestedOneWithoutTasksInput
+  pullRequests?: Prisma.TaskPullRequestCreateNestedManyWithoutTaskInput
+  automationEvents?: Prisma.AutomationEventCreateNestedManyWithoutTaskInput
+  tabGcArchive?: Prisma.TabGcArchiveCreateNestedManyWithoutTaskInput
+  automationRuns?: Prisma.AutomationRunCreateNestedManyWithoutTaskInput
+  tabUsageDays?: Prisma.TabUsageDayCreateNestedManyWithoutTaskInput
+}
+
+export type TaskUncheckedCreateWithoutSupportTicketInput = {
+  id: string
+  projectId: string
+  title: string
+  description?: string | null
+  status?: $Enums.TaskStatus
+  type?: $Enums.TaskType
+  number?: number
+  position?: number
+  externalRef?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  startedAt?: Date | string | null
+  doneAt?: Date | string | null
+  activeSeconds?: number
+  auto?: boolean
+  sequential?: boolean
+  repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
+  externalKey?: string | null
+  tabId?: string | null
+  parentId?: string | null
+  epicId?: string | null
+  columnId?: string | null
+  subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
+  epicCards?: Prisma.TaskUncheckedCreateNestedManyWithoutEpicInput
+  pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutTaskInput
+  automationEvents?: Prisma.AutomationEventUncheckedCreateNestedManyWithoutTaskInput
+  tabGcArchive?: Prisma.TabGcArchiveUncheckedCreateNestedManyWithoutTaskInput
+  automationRuns?: Prisma.AutomationRunUncheckedCreateNestedManyWithoutTaskInput
+  tabUsageDays?: Prisma.TabUsageDayUncheckedCreateNestedManyWithoutTaskInput
+}
+
+export type TaskCreateOrConnectWithoutSupportTicketInput = {
+  where: Prisma.TaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.TaskCreateWithoutSupportTicketInput, Prisma.TaskUncheckedCreateWithoutSupportTicketInput>
+}
+
+export type TaskUpsertWithoutSupportTicketInput = {
+  update: Prisma.XOR<Prisma.TaskUpdateWithoutSupportTicketInput, Prisma.TaskUncheckedUpdateWithoutSupportTicketInput>
+  create: Prisma.XOR<Prisma.TaskCreateWithoutSupportTicketInput, Prisma.TaskUncheckedCreateWithoutSupportTicketInput>
+  where?: Prisma.TaskWhereInput
+}
+
+export type TaskUpdateToOneWithWhereWithoutSupportTicketInput = {
+  where?: Prisma.TaskWhereInput
+  data: Prisma.XOR<Prisma.TaskUpdateWithoutSupportTicketInput, Prisma.TaskUncheckedUpdateWithoutSupportTicketInput>
+}
+
+export type TaskUpdateWithoutSupportTicketInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  type?: Prisma.EnumTaskTypeFieldUpdateOperationsInput | $Enums.TaskType
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  externalRef?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doneAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  activeSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  auto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
+  externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
+  tab?: Prisma.TabUpdateOneWithoutTasksNestedInput
+  parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
+  subtasks?: Prisma.TaskUpdateManyWithoutParentNestedInput
+  epic?: Prisma.TaskUpdateOneWithoutEpicCardsNestedInput
+  epicCards?: Prisma.TaskUpdateManyWithoutEpicNestedInput
+  column?: Prisma.TaskColumnUpdateOneWithoutTasksNestedInput
+  pullRequests?: Prisma.TaskPullRequestUpdateManyWithoutTaskNestedInput
+  automationEvents?: Prisma.AutomationEventUpdateManyWithoutTaskNestedInput
+  tabGcArchive?: Prisma.TabGcArchiveUpdateManyWithoutTaskNestedInput
+  automationRuns?: Prisma.AutomationRunUpdateManyWithoutTaskNestedInput
+  tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutTaskNestedInput
+}
+
+export type TaskUncheckedUpdateWithoutSupportTicketInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  type?: Prisma.EnumTaskTypeFieldUpdateOperationsInput | $Enums.TaskType
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  externalRef?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doneAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  activeSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  auto?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
+  externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
+  epicCards?: Prisma.TaskUncheckedUpdateManyWithoutEpicNestedInput
+  pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutTaskNestedInput
+  automationEvents?: Prisma.AutomationEventUncheckedUpdateManyWithoutTaskNestedInput
+  tabGcArchive?: Prisma.TabGcArchiveUncheckedUpdateManyWithoutTaskNestedInput
+  automationRuns?: Prisma.AutomationRunUncheckedUpdateManyWithoutTaskNestedInput
+  tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskCreateManyProjectInput = {
@@ -2648,6 +2853,7 @@ export type TaskUpdateWithoutProjectInput = {
   tabGcArchive?: Prisma.TabGcArchiveUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutProjectInput = {
@@ -2679,6 +2885,7 @@ export type TaskUncheckedUpdateWithoutProjectInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUncheckedUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUncheckedUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutProjectInput = {
@@ -2758,6 +2965,7 @@ export type TaskUpdateWithoutTabInput = {
   tabGcArchive?: Prisma.TabGcArchiveUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutTabInput = {
@@ -2789,6 +2997,7 @@ export type TaskUncheckedUpdateWithoutTabInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUncheckedUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUncheckedUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutTabInput = {
@@ -2868,6 +3077,7 @@ export type TaskUpdateWithoutColumnInput = {
   tabGcArchive?: Prisma.TabGcArchiveUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutColumnInput = {
@@ -2899,6 +3109,7 @@ export type TaskUncheckedUpdateWithoutColumnInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUncheckedUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUncheckedUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutColumnInput = {
@@ -3002,6 +3213,7 @@ export type TaskUpdateWithoutParentInput = {
   tabGcArchive?: Prisma.TabGcArchiveUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutParentInput = {
@@ -3033,6 +3245,7 @@ export type TaskUncheckedUpdateWithoutParentInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUncheckedUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUncheckedUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutParentInput = {
@@ -3088,6 +3301,7 @@ export type TaskUpdateWithoutEpicInput = {
   tabGcArchive?: Prisma.TabGcArchiveUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutEpicInput = {
@@ -3119,6 +3333,7 @@ export type TaskUncheckedUpdateWithoutEpicInput = {
   tabGcArchive?: Prisma.TabGcArchiveUncheckedUpdateManyWithoutTaskNestedInput
   automationRuns?: Prisma.AutomationRunUncheckedUpdateManyWithoutTaskNestedInput
   tabUsageDays?: Prisma.TabUsageDayUncheckedUpdateManyWithoutTaskNestedInput
+  supportTicket?: Prisma.SupportTicketUncheckedUpdateOneWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutEpicInput = {
@@ -3265,6 +3480,7 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   tabGcArchive?: boolean | Prisma.Task$tabGcArchiveArgs<ExtArgs>
   automationRuns?: boolean | Prisma.Task$automationRunsArgs<ExtArgs>
   tabUsageDays?: boolean | Prisma.Task$tabUsageDaysArgs<ExtArgs>
+  supportTicket?: boolean | Prisma.Task$supportTicketArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["task"]>
 
@@ -3367,6 +3583,7 @@ export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   tabGcArchive?: boolean | Prisma.Task$tabGcArchiveArgs<ExtArgs>
   automationRuns?: boolean | Prisma.Task$automationRunsArgs<ExtArgs>
   tabUsageDays?: boolean | Prisma.Task$tabUsageDaysArgs<ExtArgs>
+  supportTicket?: boolean | Prisma.Task$supportTicketArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TaskIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3399,6 +3616,10 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     tabGcArchive: Prisma.$TabGcArchivePayload<ExtArgs>[]
     automationRuns: Prisma.$AutomationRunPayload<ExtArgs>[]
     tabUsageDays: Prisma.$TabUsageDayPayload<ExtArgs>[]
+    /**
+     * TER-1248: the support ticket this card was opened for, if any.
+     */
+    supportTicket: Prisma.$SupportTicketPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3874,6 +4095,7 @@ export interface Prisma__TaskClient<T, Null = never, ExtArgs extends runtime.Typ
   tabGcArchive<T extends Prisma.Task$tabGcArchiveArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$tabGcArchiveArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TabGcArchivePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   automationRuns<T extends Prisma.Task$automationRunsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$automationRunsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AutomationRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tabUsageDays<T extends Prisma.Task$tabUsageDaysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$tabUsageDaysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TabUsageDayPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  supportTicket<T extends Prisma.Task$supportTicketArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$supportTicketArgs<ExtArgs>>): Prisma.Prisma__SupportTicketClient<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4567,6 +4789,25 @@ export type Task$tabUsageDaysArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.TabUsageDayScalarFieldEnum | Prisma.TabUsageDayScalarFieldEnum[]
+}
+
+/**
+ * Task.supportTicket
+ */
+export type Task$supportTicketArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportTicket
+   */
+  select?: Prisma.SupportTicketSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportTicket
+   */
+  omit?: Prisma.SupportTicketOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportTicketInclude<ExtArgs> | null
+  where?: Prisma.SupportTicketWhereInput
 }
 
 /**

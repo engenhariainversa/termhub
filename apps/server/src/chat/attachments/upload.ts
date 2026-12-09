@@ -96,7 +96,7 @@ export async function storeUpload(deps: UploadDeps, user: User, input: UploadInp
  * Download headers (spec §3): images preview inline (they are the only kinds ever served inline),
  * everything else downloads; nothing is sniffed by the browser and nothing in it can run.
  */
-export function downloadHeaders(row: { name: string; mime: string; kind: AttachmentKind }): Record<string, string> {
+export function downloadHeaders(row: { name: string; mime: string; kind: AttachmentKind | 'file' }): Record<string, string> {
   const ascii = row.name.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
   const disposition = row.kind === 'image' ? 'inline' : 'attachment';
   return {

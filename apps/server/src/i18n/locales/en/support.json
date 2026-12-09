@@ -1,0 +1,9 @@
+{
+  "Anexo não encontrado ou já enviado": "Attachment not found or already sent",
+  "Anexos:": "Attachments:",
+  "Arquivo maior que o limite de {{size}}": "File larger than the {{size}} limit",
+  "Chamado de suporte aberto por {{name}} ({{email}}) no portal da organização {{org}}.": "Support ticket opened by {{name}} ({{email}}) on the {{org}} organization's portal.",
+  "Este projeto não recebe chamados desta organização": "This project does not take tickets from this organization",
+  "Muitos chamados em pouco tempo; tente de novo em uma hora": "Too many tickets in a short time; try again in an hour",
+  "O espaço de anexos da organização acabou": "The organization's attachment space is full"
+}
