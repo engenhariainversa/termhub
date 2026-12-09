@@ -42,7 +42,6 @@
   "Domínios de e-mail": "Email domains",
   "Domínios de e-mail cadastrados": "Email domains added",
   "E-mails (separados por vírgula ou um por linha)": "Emails (comma-separated or one per line)",
-  "Em breve": "Coming soon",
   "Entrou na organização, mas o e-mail de convite não saiu: avise a pessoa.": "Joined the organization, but the invite email was not sent: let the person know.",
   "Enviar convites": "Send invites",
   "Escolha um projeto": "Choose a project",
@@ -139,7 +138,6 @@
   "Tirar da organização": "Take out of organization",
   "Trazer para a organização": "Bring into organization",
   "Trazer um projeto pessoal": "Bring a personal project",
-  "Tudo o que dá para configurar agora está feito. O que aparece como «Em breve» chega com o portal de chamados.": "Everything that can be set up now is done. What shows as «Coming soon» arrives with the ticket portal.",
   "Um domínio nunca dá acesso sozinho: um admin sempre adiciona a pessoa.": "A domain never grants access by itself: an admin always adds the person.",
   "Um projeto na organização": "A project in the organization",
   "Um projeto recebendo chamados": "A project taking tickets",
@@ -156,7 +154,6 @@
   "Vê os chamados da organização e aprova ou recusa as correções que pararam no PR.": "Sees the organization's tickets and approves or rejects the fixes that stopped at the PR.",
   "{{email}} foi adicionado, mas o e-mail de convite não saiu: avise a pessoa.": "{{email}} was added, but the invite email did not go out: let them know.",
   "{{email}} já tinha conta e entrou na organização.": "{{email}} already had an account and joined the organization.",
-  "«Recebe chamados» deixa o projeto aparecer no portal onde os colaboradores abrem chamados. O portal está em construção: a marcação já fica salva para quando ele chegar.": "«Takes tickets» lists the project in the portal where collaborators open tickets. The portal is under construction: the setting is saved for when it arrives.",
   "Baixa": "Low",
   "Média": "Medium",
   "Crítica": "Critical",
@@ -177,5 +174,12 @@
   "Regras salvas.": "Rules saved.",
   "Triagem dos chamados": "Ticket triage",
   "Média e crítica param no PR até um aprovador ou admin aprovar o chamado; aprovar faz o merge do PR, e daí vale o nível de autonomia do projeto.": "Medium and critical stop at the PR until an approver or admin approves the ticket; approving merges the PR, and from then on the project's autonomy level applies.",
-  "Abrir painel de chamados": "Open ticket dashboard"
+  "Abrir painel de chamados": "Open ticket dashboard",
+  "Disponível": "Available",
+  "Regras de triagem dos chamados": "Ticket triage rules",
+  "Painel de chamados para quem aprova": "Ticket dashboard for approvers",
+  "Tudo está configurado. Os itens «Disponível» abrem o portal, as regras de triagem e o painel de chamados.": "Everything is set up. The «Available» items open the portal, the triage rules and the ticket dashboard.",
+  "«Recebe chamados» deixa o projeto aparecer no portal onde os colaboradores abrem chamados.": "«Takes tickets» lists the project in the portal where collaborators open tickets.",
+  "Onde se aprova": "Where tickets are approved",
+  "No painel de chamados, admins e aprovadores veem todos os chamados da organização com gravidade, projeto, status e PR, e aprovam ou recusam com motivo os que pararam no PR.": "In the ticket dashboard, admins and approvers see every ticket of the organization with its severity, project, status and PR, and approve or refuse, with a reason, the ones held at the PR."
 }

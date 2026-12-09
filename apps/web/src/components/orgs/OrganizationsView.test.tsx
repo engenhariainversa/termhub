@@ -142,7 +142,9 @@ describe('OrganizationsView (TER-1247)', () => {
         items: [
           { key: 'domains', step: 'organization', status: 'done' },
           { key: 'project', step: 'project', status: 'missing' },
-          { key: 'portal', step: 'governance', status: 'soon' },
+          { key: 'triage', step: 'governance', status: 'available' },
+          { key: 'portal', step: 'governance', status: 'available' },
+          { key: 'dashboard', step: 'governance', status: 'available' },
         ],
         ready: false,
         next_step: 'project',
@@ -156,7 +158,23 @@ describe('OrganizationsView (TER-1247)', () => {
     expect(await screen.findByText('Falta pouco para a organização ficar pronta')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Continuar o passo a passo' })).toHaveAttribute('href', '/organizations/o1/start?step=project');
     expect(screen.getByRole('link', { name: 'Um projeto na organização' })).toHaveAttribute('href', '/organizations/o1/start?step=project');
-    expect(screen.getByText('Em breve')).toBeInTheDocument();
+    // the ticket screens exist (TER-1248/1249/1250): they link to the real pages, never «Em breve»
+    expect(screen.getByRole('link', { name: 'Portal de chamados para os colaboradores' })).toHaveAttribute('href', '/portal/o1');
+    expect(screen.getByRole('link', { name: 'Painel de chamados para quem aprova' })).toHaveAttribute('href', '/support/o1');
+    expect(screen.getByRole('link', { name: 'Regras de triagem dos chamados' })).toHaveAttribute('href', '/settings/organizations?org=o1&tab=triage');
+    expect(screen.getAllByText('Disponível')).toHaveLength(3);
+    expect(screen.queryByText('Em breve')).not.toBeInTheDocument();
+  });
+
+  it('a link opens one organization on one tab (?org=…&tab=triage), over the remembered choice', async () => {
+    localStorage.setItem('termhub.settings.org', 'o2');
+    rtlRender(
+      <MemoryRouter initialEntries={['/settings/organizations?org=o1&tab=triage']}>
+        <OrganizationsView />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('tab', { name: 'Triagem dos chamados', selected: true })).toBeInTheDocument();
+    expect(screen.getByLabelText('Organização')).toHaveValue('o1');
   });
 
   it('members: a pending invite can be sent again, and filtered (TER-1269)', async () => {

@@ -12,9 +12,9 @@ const state = { skipped: [], governance_reviewed_at: null };
 const status = (c: ReturnType<typeof onboardingChecklist>) => Object.fromEntries(c.items.map((i) => [i.key, i.status]));
 
 describe('onboarding checklist', () => {
-  it('starts with everything missing but the portal, which is still coming', () => {
+  it('starts with everything missing; the ticket screens are always available', () => {
     const c = onboardingChecklist(empty, state);
-    expect(status(c)).toEqual({ domains: 'missing', project: 'missing', support: 'missing', ai_account: 'missing', github: 'missing', people: 'missing', governance: 'missing', portal: 'soon' });
+    expect(status(c)).toEqual({ domains: 'missing', project: 'missing', support: 'missing', ai_account: 'missing', github: 'missing', people: 'missing', governance: 'missing', triage: 'available', portal: 'available', dashboard: 'available' });
     expect(c.ready).toBe(false);
     expect(c.next_step).toBe('organization');
   });
@@ -37,7 +37,7 @@ describe('onboarding checklist', () => {
       { skipped: [], governance_reviewed_at: '2026-12-09T10:00:00.000Z' },
     );
     expect(c.ready).toBe(true);
-    expect(c.items.every((i) => i.status === 'done' || i.status === 'soon')).toBe(true);
+    expect(c.items.every((i) => i.status === 'done' || i.status === 'available')).toBe(true);
   });
 });
 

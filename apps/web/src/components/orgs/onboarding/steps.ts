@@ -20,14 +20,29 @@ export const CHECKLIST_LABEL: Record<OrgChecklistKey, string> = {
   github: tk('Uma integração GitHub da organização'),
   people: tk('Mais alguém convidado'),
   governance: tk('Regras de governança revisadas'),
+  triage: tk('Regras de triagem dos chamados'),
   portal: tk('Portal de chamados para os colaboradores'),
+  dashboard: tk('Painel de chamados para quem aprova'),
 };
 
 export const STATUS_LABEL: Record<OrgChecklistStatus, string> = {
   done: tk('Feito'),
   missing: tk('Falta'),
   skipped: tk('Pulado'),
-  soon: tk('Em breve'),
+  available: tk('Disponível'),
 };
+
+/**
+ * The real screen behind an "available" item (TER-1269 follow-up): the portal (TER-1248), the triage tab of the
+ * organization's settings (TER-1249) and the ticket dashboard (TER-1250). The portal and the dashboard live outside
+ * the app shell, so they are opened as plain links.
+ */
+export function screenPath(orgId: string, key: OrgChecklistKey): string | null {
+  const id = encodeURIComponent(orgId);
+  if (key === 'portal') return `/portal/${id}`;
+  if (key === 'dashboard') return `/support/${id}`;
+  if (key === 'triage') return `/settings/organizations?org=${id}&tab=triage`;
+  return null;
+}
 
 export const onboardingPath = (orgId: string, step?: OrgOnboardingStep | 'done') => `/organizations/${encodeURIComponent(orgId)}/start${step ? `?step=${step}` : ''}`;

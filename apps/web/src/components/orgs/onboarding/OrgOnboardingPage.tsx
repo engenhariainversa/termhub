@@ -44,7 +44,7 @@ function Notice({ children }: { children: ReactNode }) {
 function Stepper({ current, view, onPick }: { current: Screen; view: OrgOnboarding | null; onPick: (s: Screen) => void }) {
   const { t } = useTranslation();
   const stateOf = (step: OrgOnboardingStep) => {
-    const items = view?.checklist.items.filter((i) => i.step === step && i.status !== 'soon') ?? [];
+    const items = view?.checklist.items.filter((i) => i.step === step && i.status !== 'available') ?? [];
     if (!view) return null;
     if (items.length > 0 && items.every((i) => i.status === 'done')) return 'done';
     if (items.some((i) => i.status === 'skipped')) return 'skipped';
@@ -221,7 +221,7 @@ function Wizard({ orgId }: { orgId: string }) {
     );
 
   const skippable = screen !== 'organization' && screen !== 'done';
-  const stepDone = (s: OrgOnboardingStep) => view.checklist.items.filter((i) => i.step === s && i.status !== 'soon').every((i) => i.status === 'done');
+  const stepDone = (s: OrgOnboardingStep) => view.checklist.items.filter((i) => i.step === s && i.status !== 'available').every((i) => i.status === 'done');
 
   const skip = async () => {
     if (screen === 'done' || screen === 'organization') return;
@@ -282,7 +282,7 @@ function Wizard({ orgId }: { orgId: string }) {
             <>
               <StepIntro
                 title={view.checklist.ready ? t('A organização está pronta') : t('Quase lá')}
-                text={view.checklist.ready ? t('Tudo o que dá para configurar agora está feito. O que aparece como «Em breve» chega com o portal de chamados.') : t('Clique num item para voltar ao passo dele. Você pode sair e continuar depois: o checklist também fica em Configurações → Organizações.')}
+                text={view.checklist.ready ? t('Tudo está configurado. Os itens «Disponível» abrem o portal, as regras de triagem e o painel de chamados.') : t('Clique num item para voltar ao passo dele. Você pode sair e continuar depois: o checklist também fica em Configurações → Organizações.')}
               />
               <ChecklistItems view={view} linkSteps />
               <Link to="/settings/organizations" className="btn-primary inline-flex">

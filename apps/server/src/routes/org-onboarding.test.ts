@@ -74,7 +74,7 @@ describe('organization onboarding routes', () => {
     const body = res.json();
     expect(body.members).toEqual({ total: 2, admins: 1, approvers: 0, collaborators: 1, pending: 1 });
     expect(body.projects).toEqual([{ id: 'p1', key: 'ACM', name: 'App', owner_id: 'me', support_enabled: true, repo: 'acme/app', automation_enabled: true, autonomy: 'merge' }]);
-    expect(Object.fromEntries(body.checklist.items.map((i: { key: string; status: string }) => [i.key, i.status]))).toMatchObject({ domains: 'done', project: 'done', support: 'done', ai_account: 'done', github: 'missing', people: 'done', governance: 'missing', portal: 'soon' });
+    expect(Object.fromEntries(body.checklist.items.map((i: { key: string; status: string }) => [i.key, i.status]))).toMatchObject({ domains: 'done', project: 'done', support: 'done', ai_account: 'done', github: 'missing', people: 'done', governance: 'missing', triage: 'available', portal: 'available', dashboard: 'available' });
     expect(body.checklist.next_step).toBe('accounts');
   });
 

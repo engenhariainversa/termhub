@@ -38,10 +38,13 @@ export interface OnboardingFacts {
   github_integrations: number;
 }
 
-export const CHECKLIST_KEYS = ['domains', 'project', 'support', 'ai_account', 'github', 'people', 'governance', 'portal'] as const;
+export const CHECKLIST_KEYS = ['domains', 'project', 'support', 'ai_account', 'github', 'people', 'governance', 'portal', 'triage', 'dashboard'] as const;
 export type ChecklistKey = (typeof CHECKLIST_KEYS)[number];
-/** soon: depends on a part of the product still being built (the support portal, TER-1248); never blocks "ready". */
-export type ChecklistStatus = 'done' | 'missing' | 'skipped' | 'soon';
+/**
+ * available: a screen of the organization that is there to be used, not something to set up (the support portal,
+ * TER-1248; the triage rules, TER-1249; the ticket dashboard, TER-1250). The client links it; never blocks "ready".
+ */
+export type ChecklistStatus = 'done' | 'missing' | 'skipped' | 'available';
 
 export interface ChecklistItem {
   key: ChecklistKey;
@@ -51,14 +54,14 @@ export interface ChecklistItem {
 
 export interface Checklist {
   items: ChecklistItem[];
-  /** every item done, skipped or soon */
+  /** every item done, skipped or available */
   ready: boolean;
   /** the first step with something missing; null when ready */
   next_step: OnboardingStep | null;
 }
 
 export function onboardingChecklist(facts: OnboardingFacts, state: OnboardingState): Checklist {
-  const raw: { key: ChecklistKey; step: OnboardingStep; done: boolean | 'soon' }[] = [
+  const raw: { key: ChecklistKey; step: OnboardingStep; done: boolean | 'available' }[] = [
     { key: 'domains', step: 'organization', done: facts.domains > 0 },
     { key: 'project', step: 'project', done: facts.projects.length > 0 },
     { key: 'support', step: 'project', done: facts.projects.some((p) => p.support_enabled) },
@@ -66,13 +69,15 @@ export function onboardingChecklist(facts: OnboardingFacts, state: OnboardingSta
     { key: 'github', step: 'accounts', done: facts.github_integrations > 0 },
     { key: 'people', step: 'people', done: facts.members.total > 1 },
     { key: 'governance', step: 'governance', done: state.governance_reviewed_at !== null },
-    { key: 'portal', step: 'governance', done: 'soon' },
+    { key: 'triage', step: 'governance', done: 'available' },
+    { key: 'portal', step: 'governance', done: 'available' },
+    { key: 'dashboard', step: 'governance', done: 'available' },
   ];
   const skipped = new Set<OnboardingStep>(state.skipped);
   const items = raw.map(({ key, step, done }): ChecklistItem => ({
     key,
     step,
-    status: done === 'soon' ? 'soon' : done ? 'done' : skipped.has(step) ? 'skipped' : 'missing',
+    status: done === 'available' ? 'available' : done ? 'done' : skipped.has(step) ? 'skipped' : 'missing',
   }));
   const missing = items.filter((i) => i.status === 'missing');
   const next = ONBOARDING_STEPS.find((s) => missing.some((i) => i.step === s)) ?? null;

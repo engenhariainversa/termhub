@@ -111,7 +111,7 @@ export function ProjectStep({ view, reload }: { view: OrgOnboarding; reload: () 
         )}
       </div>
       <p className="text-xs text-fg-dim">
-        {t('«Recebe chamados» deixa o projeto aparecer no portal onde os colaboradores abrem chamados. O portal está em construção: a marcação já fica salva para quando ele chegar.')}
+        {t('«Recebe chamados» deixa o projeto aparecer no portal onde os colaboradores abrem chamados.')}
       </p>
       {creating && (
         <ProjectForm
