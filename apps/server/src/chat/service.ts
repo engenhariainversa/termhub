@@ -15,10 +15,10 @@ import { HttpError, notFound } from '../lib/errors.js';
 import { currentRulesBlock } from '../memory/current-rules.js';
 import { newId } from '../lib/ids.js';
 import { fallbackShortfall, pickFallback, pickProjectElsewhere, pickUsable, type FallbackPick } from './account-fallback.js';
-import { attachmentContext, isTranscribed } from './attachments/context.js';
+import { attachmentContext, isTranscribed, personWords, spokenTranscripts } from './attachments/context.js';
 import { chatBus } from './bus.js';
 import { replyContext, type ReplyTarget } from './reply-context.js';
-import { withMessageRef } from './message-ref.js';
+import { withMessageRef, type RefFiles } from './message-ref.js';
 import { markWokenAnswer } from './woken-answers.js';
 import { forgetOrigin, originLine, rememberOrigin, sameNetworkAs, type ClientOrigin, type ClientSignals } from './client-origin.js';
 import { saveContext } from './context.js';
@@ -217,6 +217,11 @@ interface StartOptions {
   /** Transcripts of an earlier message that became ready since (`deliverLateTranscript`): told in this
    *  run's text, never bound to this message. */
   lateRows?: AttachmentRow[];
+}
+/** A run's text, and the attachment rows it was written from (as re-read then), for its ref lines (TER-1308). */
+interface RunInput {
+  text: string;
+  files: RefFiles;
 }
 /** A message of audio alone waiting for its transcript (TER-1085): what `holdForTranscript` stored, and
  *  the id it handed out for the answer row that is only written once the turn starts. */
@@ -1216,7 +1221,11 @@ export class ChatService {
       (await this.startIn(user, conversation, text, { attachmentIds: opts.attachmentIds, replyToId: opts.replyToId, replyToCard: opts.replyToCard, typed: true, origin }));
     // Only a message the person typed is memory (spec D3/D4): re-injections and wakes go through
     // `startIn` directly and never reach here. Best effort, fire-and-forget: `indexMessage` never throws.
-    void this.deps.indexMessage({ id: started.user_message_id, owner_id: user.id, project_id: conversation.project_id, text, created_at: new Date().toISOString() });
+    // TER-1308: with the transcripts of its audio that are ready already; one still being made is added
+    // when it settles (`transcriptSettled`).
+    const createdAt = new Date().toISOString();
+    if (opts.attachmentIds?.length) void this.indexWithTranscripts(user.id, conversation.project_id, started.user_message_id, text, createdAt);
+    else void this.deps.indexMessage({ id: started.user_message_id, owner_id: user.id, project_id: conversation.project_id, text, created_at: createdAt });
     return started;
   }
 
@@ -1323,11 +1332,41 @@ export class ChatService {
    */
   transcriptSettled(row: AttachmentRow): void {
     if (row.status === 'pending' || !isTranscribed(row)) return;
+    if (row.message_id && spokenTranscripts([row]).length > 0) void this.reindexSpoken(row.user_id, row.message_id);
     for (const notify of [...(this.transcriptWaiters.get(row.id) ?? [])]) notify(row.id);
     const late = this.lateTranscripts.get(row.id);
     if (!late) return;
     this.lateTranscripts.delete(row.id);
     void this.deliverLateTranscript(late.user, late.conversationId, row);
+  }
+
+  /**
+   * Indexes a person's message with the ready transcripts of its audio (TER-1308): what they said is their
+   * words, for `search_memory` and for the ref `on_behalf_of` resolves. Never throws: a failed read indexes
+   * the typed text alone, and `indexMessage` itself never throws.
+   */
+  private async indexWithTranscripts(userId: string, projectId: string | null, messageId: string, text: string, createdAt: string): Promise<void> {
+    let words = text;
+    try {
+      words = personWords(text, await this.deps.repos.chatAttachments.listForMessages([messageId]));
+    } catch (err) {
+      console.error('chat: the transcripts of a message could not be read for memory', { message_id: messageId, error: failureLabel(err) });
+    }
+    await this.deps.indexMessage({ id: messageId, owner_id: userId, project_id: projectId, text: words, created_at: createdAt });
+  }
+
+  /** A transcript became ready after its message was sent: the message is indexed again, with it. Only the
+   *  person's own message (role user, theirs); never throws. */
+  private async reindexSpoken(userId: string, messageId: string): Promise<void> {
+    try {
+      const [message] = await this.deps.repos.chat.findUserMessagesForUser([messageId], userId);
+      if (!message) return;
+      const conversation = await this.deps.repos.chat.findByIdForUser(message.conversation_id, userId);
+      if (!conversation) return;
+      await this.indexWithTranscripts(userId, conversation.project_id, message.id, message.text, message.created_at);
+    } catch (err) {
+      console.error('chat: a transcribed message could not be indexed', { message_id: messageId, error: failureLabel(err) });
+    }
   }
 
   /** The late transcript's turn: a short server line in the thread, the transcript (or why it failed)
@@ -1504,10 +1543,11 @@ export class ChatService {
    * "never the text" (TER-1085): it goes inline, as data. `late`: an earlier message's transcripts that
    * became ready since, under their own header.
    */
-  private async runTextFor(user: User, conversationId: string, text: string, attachments: AttachmentRow[], reply: ReplyTarget | null, late: AttachmentRow[] = []): Promise<string> {
+  private async runTextFor(user: User, conversationId: string, text: string, attachments: AttachmentRow[], reply: ReplyTarget | null, late: AttachmentRow[] = []): Promise<RunInput> {
     const context = await this.tabQuestionContextFor(user, conversationId);
     const rows = await this.currentAttachments(user, conversationId, attachments);
-    return [context, attachmentContext(late, { late: true }), attachmentContext(rows), replyContext(reply), text].filter((part): part is string => typeof part === 'string' && part.length > 0).join('\n\n');
+    const runText = [context, attachmentContext(late, { late: true }), attachmentContext(rows), replyContext(reply), text].filter((part): part is string => typeof part === 'string' && part.length > 0).join('\n\n');
+    return { text: runText, files: { rows, late } };
   }
 
   private enqueue(conversationId: string, turn: QueuedTurn): void {
@@ -1541,7 +1581,7 @@ export class ChatService {
     if (live?.accepting && opts?.beforeRun) await opts.beforeRun();
     const baseText = live?.accepting ? await this.runTextFor(user, conversation.id, text, attachable.rows, reply, late) : undefined;
     const { question, answer } = await this.storeTurn(user, conversation.id, text, attachable, reply, opts?.held);
-    const withRef = (t: string) => withMessageRef(t, question.id, text, opts?.typed, opts?.origin);
+    const withRef = (t: RunInput) => withMessageRef(t.text, question.id, text, opts?.typed, opts?.origin, t.files);
     let runText = baseText === undefined ? undefined : withRef(baseText);
     const d = deferred();
     const started = { conversation_id: conversation.id, user_message_id: question.id, assistant_message_id: answer.id, done: d.promise };
@@ -1737,7 +1777,7 @@ export class ChatService {
 
       const baseText = await this.runTextFor(user, conversation.id, text, attachable.rows, reply, opts?.lateRows);
       const { question, answer } = await this.storeTurn(user, conversation.id, text, attachable, reply, opts?.held);
-      const runText = withMessageRef(baseText, question.id, text, opts?.typed, opts?.origin);
+      const runText = withMessageRef(baseText.text, question.id, text, opts?.typed, opts?.origin, baseText.files);
       const started = { conversation_id: conversation.id, user_message_id: question.id, assistant_message_id: answer.id };
 
       // Not awaited: this call resolves now, and the lock passes to the run, whose own `finally`
@@ -2219,7 +2259,7 @@ export class ChatService {
         const stored = queue.map((q) => ({
           question_id: q.question.id,
           answer_id: q.answer.id,
-          text: q.runText ?? withMessageRef([attachmentContext(q.late ?? [], { late: true }), attachmentContext(q.attachments), replyContext(q.reply), q.text].filter(Boolean).join('\n\n'), q.question.id, q.text, q.typed, q.origin),
+          text: q.runText ?? withMessageRef([attachmentContext(q.late ?? [], { late: true }), attachmentContext(q.attachments), replyContext(q.reply), q.text].filter(Boolean).join('\n\n'), q.question.id, q.text, q.typed, q.origin, { rows: q.attachments, late: q.late }),
         }));
         const held = rows.get(conversationId);
         rows.set(conversationId, { userId: held?.userId ?? queue[0].userId, turns: [...(held?.turns ?? []), ...stored] });
@@ -2453,7 +2493,7 @@ export class ChatService {
       if (streamed) carried = await this.takeOver(user, conversation);
       taken = streamed ? queue.splice(0) : queue.splice(0, 1);
       const turns: LiveTurn[] = [];
-      for (const q of taken) turns.push({ uuid: randomUUID(), text: q.runText ?? withMessageRef(await this.runTextFor(user, conversationId, q.text, q.attachments, q.reply, q.late), q.question.id, q.text, q.typed, q.origin), question: q.question, answer: q.answer, settle: q.settle });
+      for (const q of taken) turns.push({ uuid: randomUUID(), text: q.runText ?? (await this.runTextFor(user, conversationId, q.text, q.attachments, q.reply, q.late).then((t) => withMessageRef(t.text, q.question.id, q.text, q.typed, q.origin, t.files))), question: q.question, answer: q.answer, settle: q.settle });
       // A one-shot run takes a single queued turn, whose question row always exists.
       const oneShot = taken[0];
       // From here the run owns the lock and releases it itself, and settles the turns.

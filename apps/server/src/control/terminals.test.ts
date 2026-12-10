@@ -337,6 +337,7 @@ describe('sendInput: who wrote the text (TER-851)', () => {
       findMessagesBySource: vi.fn(async (ids: string[], owner: string) => (owner === 'u1' ? ids.filter((i) => /^cm\d+$/.test(i)).map((i) => ({ id: `ix${i.slice(2)}`, kind: 'message', trust: 'person', source_id: i, ...over })) : [])),
     },
     chat: { findUserMessagesForUser: vi.fn(async (ids: string[]) => ids.map((i) => ({ id: i, role: 'user', created_at: new Date(Date.now() - createdAgo).toISOString() }))) },
+    chatAttachments: { listForMessages: vi.fn(async (_ids: string[]): Promise<Record<string, unknown>[]> => []) },
   });
   const gated = { id: 'chat-tok', scopes: ['terminals'], gated: true };
   beforeEach(() => resetInputOrigins());
@@ -361,6 +362,38 @@ describe('sendInput: who wrote the text (TER-851)', () => {
     repos.memoryItems.findMessagesBySource.mockResolvedValueOnce([]);
     await expect(sendInput(ctxWith({ token: gated, repos }), { tab_id: 't1', text: 'x', on_behalf_of: ['message:cm7'] })).rejects.toMatchObject({ code: 'ON_BEHALF_INVALID' });
     expect(sendTextToSession).not.toHaveBeenCalled();
+  });
+
+  describe('a voice message (TER-1308)', () => {
+    const clip = (over: Record<string, unknown> = {}) => ({ id: 'att1', user_id: 'u1', message_id: 'cm9', kind: 'audio', status: 'ready', name: 'audio-2026-12-10.m4a', extracted_text: 'pode preencher e enviar o formulário', ...over });
+    const audioRepos = (row: Record<string, unknown>) => {
+      const repos = memoryRepos();
+      repos.memoryItems.findMessagesBySource.mockResolvedValue([]); // not indexed yet: the transcript just landed
+      repos.chatAttachments.listForMessages.mockResolvedValue([row]);
+      return repos;
+    };
+
+    it('takes the ref of an audio message whose transcript is ready, before memory indexed it', async () => {
+      await sendInput(ctxWith({ token: gated, repos: audioRepos(clip()) }), { tab_id: 't1', text: 'pode enviar', on_behalf_of: ['message:cm9'] });
+      expect(takeInputOrigin('t1', 'pode enviar')).toEqual({ level: 'person_requested', userId: 'u1', messageIds: ['cm9'] });
+    });
+
+    it.each([
+      ['a transcript still being made', clip({ status: 'pending', extracted_text: null })],
+      ['a transcript that failed', clip({ status: 'failed', extracted_text: null })],
+      ['an empty transcript (no speech)', clip({ extracted_text: '  ' })],
+      ['a video, not a voice message', clip({ kind: 'video' })],
+      ['someone else’s clip', clip({ user_id: 'u2' })],
+    ])('refuses %s, typing nothing', async (_label, row) => {
+      await expect(sendInput(ctxWith({ token: gated, repos: audioRepos(row) }), { tab_id: 't1', text: 'x', on_behalf_of: ['message:cm9'] })).rejects.toMatchObject({ code: 'ON_BEHALF_INVALID' });
+      expect(sendTextToSession).not.toHaveBeenCalled();
+    });
+
+    it('refuses an audio message older than 24 h', async () => {
+      const repos = audioRepos(clip());
+      repos.chat.findUserMessagesForUser.mockImplementation(async (ids: string[]) => ids.map((i) => ({ id: i, role: 'user', created_at: new Date(Date.now() - 25 * HOUR).toISOString() })));
+      await expect(sendInput(ctxWith({ token: gated, repos }), { tab_id: 't1', text: 'x', on_behalf_of: ['message:cm9'] })).rejects.toMatchObject({ code: 'ON_BEHALF_INVALID' });
+    });
   });
 
   it('marks a clicked confirmation card as the person’s approval, even under the chat token', async () => {

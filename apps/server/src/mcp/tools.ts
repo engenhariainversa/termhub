@@ -5,6 +5,7 @@ import { TMUX_KEYS, tmuxKey } from '@termhub/agent-protocol';
 import type { Action, Resource } from '../auth/permissions.js';
 import type { ApiTokenScope } from '../auth/api-tokens.js';
 import type { ControlContext } from '../control/context.js';
+import { ON_BEHALF_MAX_REFS } from '../control/input-origin.js';
 import { setChatAccount } from '../control/chat-account.js';
 import { TAB_GATED_TOOLS, TAB_TOKEN_TOOLS } from './tab-token.js';
 import { listProjectGroups } from '../control/groups.js';
@@ -118,7 +119,7 @@ const START_AGENT_RESTRICTIONS_NOTE =
 
 /** TER-851: how the concierge relays the person's order so the tab can tell it is theirs. */
 const ON_BEHALF_NOTE =
-  "The tab's session is told who wrote each text: without on_behalf_of, what you send reads as your own words, not the person's. When you relay something the person asked for, pass on_behalf_of with the refs of their chat messages that ask for it (message:…, the ref each message they type comes with, or a search_memory ref of kind \"message\"), at most 24 h old; the tab sees their exact words next to your text. Never write in the person's name (\"<name> aqui…\", \"<name> autorizou…\"): say what to do and let the quote carry the authority.";
+  "The tab's session is told who wrote each text: without on_behalf_of, what you send reads as your own words, not the person's. When you relay something the person asked for, pass on_behalf_of with the refs of their chat messages that ask for it (message:…, the ref each message they send comes with — typed, or audio once its transcript is ready — or a search_memory ref of kind \"message\"), at most 24 h old; the tab sees their exact words next to your text (a voice message's transcript, marked as transcribed audio). An order given across several messages (a few voice messages in a row) takes all their refs. Never write in the person's name (\"<name> aqui…\", \"<name> autorizou…\"): say what to do and let the quote carry the authority.";
 
 /** The object schema a tool's arguments are validated against — by `parseArgs` and by the MCP SDK. */
 export function inputSchemaOf(tool: ToolDef) {
@@ -299,7 +300,7 @@ export const TOOLS: ToolDef[] = [
       answering_permission: z.boolean().optional(),
       to_shell: z.boolean().optional(),
       ...precedentInput,
-      on_behalf_of: z.array(z.string().regex(/^message:[a-z0-9]{1,64}$/)).min(1).max(3).optional(),
+      on_behalf_of: z.array(z.string().regex(/^message:[a-z0-9]{1,64}$/)).min(1).max(ON_BEHALF_MAX_REFS).optional(),
     },
     run: (ctx, a) => {
       const { to_shell, ...input } = a as { tab_id: string; text: string; enter?: boolean; answering_permission?: boolean; on_behalf_of?: string[]; to_shell?: boolean };
@@ -986,7 +987,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'send_whatsapp',
-    description: `Send a WhatsApp message through the person's own Evolution instance. Without group or number it goes to the person's own number (Configurações → WhatsApp). group: a group's exact name or its id (…@g.us, from list_whatsapp_groups); number: a contact's number with country code and area code (5562999998888). At most one of them. text: plain text in the person's language (max ${WHATSAPP_TOOL_TEXT_MAX} chars; *bold* and _italic_ work), never secrets, tokens or terminal output. It writes to a third-party system, so in the chat the person confirms it on a card showing the destination and the text, whatever the permission mode, unless they authorized it: (1) on_behalf_of: the refs (message:…, the ref each message they type comes with) of their own message in THIS conversation, at most 24 h old, that asks for this send or says it needs no confirmation ("manda sem pedir", "não precisa confirmar"); the server checks the message is theirs, from this chat and recent, never what it says, so quote only a message that really asks for it, and never one from another conversation; or (2) their standing switch in Configurações → WhatsApp for their own number or for groups/contacts (whatsapp_status send_without_card; set_whatsapp_send_without_card). Either way at most ${WHATSAPP_WITHOUT_CARD_BUDGET} messages an hour leave without a card (past it, a card again), and each one is written to the chat's security trail. Without authorization it is a card: never ask the person to authorize just to skip it. For the concierge's own notices use notify: they reach WhatsApp by the person's rules.`,
+    description: `Send a WhatsApp message through the person's own Evolution instance. Without group or number it goes to the person's own number (Configurações → WhatsApp). group: a group's exact name or its id (…@g.us, from list_whatsapp_groups); number: a contact's number with country code and area code (5562999998888). At most one of them. text: plain text in the person's language (max ${WHATSAPP_TOOL_TEXT_MAX} chars; *bold* and _italic_ work), never secrets, tokens or terminal output. It writes to a third-party system, so in the chat the person confirms it on a card showing the destination and the text, whatever the permission mode, unless they authorized it: (1) on_behalf_of: the refs (message:…, the ref each message they send comes with, typed or a transcribed voice message) of their own message in THIS conversation, at most 24 h old, that asks for this send or says it needs no confirmation ("manda sem pedir", "não precisa confirmar"); the server checks the message is theirs, from this chat and recent, never what it says, so quote only a message that really asks for it, and never one from another conversation; or (2) their standing switch in Configurações → WhatsApp for their own number or for groups/contacts (whatsapp_status send_without_card; set_whatsapp_send_without_card). Either way at most ${WHATSAPP_WITHOUT_CARD_BUDGET} messages an hour leave without a card (past it, a card again), and each one is written to the chat's security trail. Without authorization it is a card: never ask the person to authorize just to skip it. For the concierge's own notices use notify: they reach WhatsApp by the person's rules.`,
     scope: 'terminals',
     resource: 'integrations',
     action: 'update',
@@ -995,7 +996,7 @@ export const TOOLS: ToolDef[] = [
       text: z.string().trim().min(1).max(WHATSAPP_TOOL_TEXT_MAX),
       group: z.string().trim().min(1).max(200).optional(),
       number: z.string().trim().min(1).max(40).optional(),
-      on_behalf_of: z.array(z.string().regex(/^message:[a-z0-9]{1,64}$/)).min(1).max(3).optional(),
+      on_behalf_of: z.array(z.string().regex(/^message:[a-z0-9]{1,64}$/)).min(1).max(ON_BEHALF_MAX_REFS).optional(),
     },
     tabDescription: `Send a WhatsApp message through the person's own Evolution instance (Configurações → WhatsApp). Without group or number it goes to the person's own number; group: a group's exact name or its id (…@g.us, from list_whatsapp_groups); number: a contact's number with country code and area code (5562999998888). At most one of them. text: plain text in the person's language (max ${WHATSAPP_TOOL_TEXT_MAX} chars; *bold* and _italic_ work), never secrets, tokens or terminal output. Only when the person asked for it. It goes through the person's chat: unless they authorized it, a confirmation card appears in the project's chat with the destination and the text, and termhub sends it when they approve — the answer is then CONFIRMATION_PENDING: do not call again, tell the person it waits on the card in the project's chat and go on with your work. It leaves without a card when (1) on_behalf_of carries the refs (message:…) the termhub origin note gives for the person's own chat message that asks for this send, at most 24 h old, from this project's chat — quote only a message that really asks for it; or (2) the person turned on "send without confirmation" in Configurações → WhatsApp for that destination. Either way at most ${WHATSAPP_WITHOUT_CARD_BUDGET} an hour leave without a card, and each send is written to the chat's security trail. Never ask the person to authorize just to skip the card. Not available in a tab running automatic work.`,
     run: (ctx, a) => sendWhatsapp(ctx, a as { text: string; group?: string; number?: string; on_behalf_of?: string[] }),
