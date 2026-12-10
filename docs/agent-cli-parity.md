@@ -30,7 +30,7 @@ First written for TER-1122 (2026-10-27) from a read of the code on `main` plus t
 | Command rules for `run_command` (TER-1081) | — | — | ⚠️ see the risk below | ⚠️ see the risk below | `chat/gate-runtime.ts` `commandRuleCovering` | TER-1123 |
 | Automatic runs (guard, permission mode, follower) | ✅ | ❌ | ❌ | ❌ | `automation/placement.ts`, `packages/machine-ops/src/guard-script.ts` | TER-1129 |
 | Attachments into the session (TER-1105) | ✅ | ✅ | ⚠️ path typed, no history | ⚠️ same | `routes/m-tabs.ts` | |
-| Origin note on typed messages (TER-851) | ✅ | ❌ | ❌ | ❌ | `monitor/ingest.ts` `originNoteFor` | TER-952 (Codex) |
+| Origin note on typed messages (TER-851; quotes transcribed voice messages too, TER-1308) | ✅ | ❌ | ❌ | ❌ | `monitor/ingest.ts` `originNoteFor` | TER-952 (Codex) |
 | Tab memory MCP (`termhub_tab`) | ✅ | ✅ | ❌ | ❌ | `control/agents.ts` `tabMcp` | |
 | WhatsApp from the tab MCP (`list_whatsapp_groups`, `send_whatsapp` through the project chat's gate) | ✅ card, standing switch or `on_behalf_of` from the origin note | ⚠️ card or standing switch; no `on_behalf_of` (no origin note) | ❌ no tab MCP | ❌ no tab MCP | `chat/gate-runtime.ts` `applyTabGate` | TER-1231; TER-952 (Codex note), TER-1125, TER-1124 |
 | Run without approval prompts, per project (Setup "Codex roda sem pedir permissão") | — permission modes of its own | ✅ `-a never -s workspace-write` on start, "Iniciar sessão" and resume | ❌ not started by termhub | ❌ not started by termhub | `control/agents.ts` `CODEX_AUTO_APPROVE_FLAGS` | TER-1231; TER-1125, TER-1124 |

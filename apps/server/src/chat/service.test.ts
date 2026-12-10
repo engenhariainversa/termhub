@@ -85,6 +85,10 @@ function build(lines: string[] | (() => AsyncIterable<string>), opts: { chatActi
       return { conversation: row, moved };
     }),
     findByIdForUser: vi.fn(async (id: string, userId: string) => (userId === user.id ? conversations.find((c) => c.id === id) : undefined)),
+    // The repository's row carries its conversation and time; the store here keeps neither, so the first conversation stands in.
+    findUserMessagesForUser: vi.fn(async (ids: string[], userId: string) =>
+      userId === user.id ? messages.filter((m) => m.role === 'user' && ids.includes(m.id)).map((m) => ({ ...m, conversation_id: conversations[0]!.id, created_at: new Date().toISOString() })) : [],
+    ),
     archive: vi.fn(async (id: string) => {
       const row = conversations.find((c) => c.id === id);
       if (row) row.archived_at = new Date().toISOString();
@@ -1466,7 +1470,7 @@ it('hands the concierge the ref of each message the person typed, and never of a
   const { service, inputs } = build([delta('ok'), done()]);
   const started = await service.start(user, 'pode mesclar o #859');
   await started.done;
-  expect(inputs()[0]!.text).toBe(`[termhub] The person typed the message below; its ref is message:${started.user_message_id}. To relay what it asks to a tab, pass on_behalf_of: ["message:${started.user_message_id}"] to send_input, or the tab reads the text as your own words; when a subagent will send it, put the ref in its prompt and tell it to pass it.\n\npode mesclar o #859`);
+  expect(inputs()[0]!.text).toBe(`[termhub] The person typed the message below; its ref is message:${started.user_message_id}. To relay what it asks to a tab, or to a tool that takes on_behalf_of (send_input, send_whatsapp), pass on_behalf_of: ["message:${started.user_message_id}"], or the tab reads the text as your own words; when a subagent will send it, put the ref in its prompt and tell it to pass it.\n\npode mesclar o #859`);
   await (await service.wake(user, 'c1', 'A aba terminou.')).done;
   expect(inputs()[1]!.text).toBe('A aba terminou.');
 });
@@ -2615,6 +2619,39 @@ describe('audio messages wait for their transcript (TER-1085)', () => {
     }
   });
 
+  it('a voice message gets its ref once the transcript is ready, and memory indexes what was said (TER-1308)', async () => {
+    const built = build([delta('ok'), done()], { attachments: [audio()] });
+    const started = await built.service.start(user, '', { attachmentIds: ['aud1'] });
+    // Nothing to index yet: no ref can resolve before the words exist.
+    expect(built.indexMessage).not.toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringMatching(/\S/) }));
+    await settle(built, ready);
+    await started.done;
+    const text = built.inputs()[0]!.text;
+    expect(text.startsWith(`[termhub] The person sent the message below as audio; its ref is message:${started.user_message_id}.`)).toBe(true);
+    expect(text).toContain(`on_behalf_of: ["message:${started.user_message_id}"]`);
+    await until(() => built.indexMessage.mock.calls.some((c) => (c as unknown[])[0] !== undefined && ((c as unknown[])[0] as { text: string }).text === 'cria um card de bug pro login'));
+    expect(built.indexMessage).toHaveBeenCalledWith(expect.objectContaining({ id: started.user_message_id, owner_id: 'u1', text: 'cria um card de bug pro login' }));
+  });
+
+  it('a transcript past the hold hands the ref in the turn that delivers it, not before (TER-1308)', async () => {
+    const built = build([delta('ok'), done()], { attachments: [audio()], transcriptHoldMs: 10 });
+    const started = await built.service.start(user, '', { attachmentIds: ['aud1'] });
+    await started.done;
+    expect(built.inputs()[0]!.text).not.toContain('its ref is');
+    await settle(built, ready);
+    await until(() => built.inputs().length === 2);
+    expect(built.inputs()[1]!.text.startsWith(`[termhub] The transcript below completes the person's audio message message:${started.user_message_id}`)).toBe(true);
+  });
+
+  it('typed words and an audio already transcribed: one ref, and memory indexes both', async () => {
+    const built = build([delta('ok'), done()], { attachments: [audio(ready)] });
+    const started = await built.service.start(user, 'olha', { attachmentIds: ['aud1'] });
+    await started.done;
+    expect(built.inputs()[0]!.text).toContain(`The person typed the message below and recorded audio with it; its ref is message:${started.user_message_id}`);
+    await until(() => built.indexMessage.mock.calls.length > 0);
+    expect(built.indexMessage).toHaveBeenCalledWith(expect.objectContaining({ id: started.user_message_id, text: 'olha\n\ncria um card de bug pro login' }));
+  });
+
   it('a transcript that settled before the hold listened is seen at once', async () => {
     const built = build([delta('ok'), done()], { attachments: [audio()] });
     // Ready in the database by the time the hold re-reads it, with no `onDone` left to come.
@@ -2635,7 +2672,8 @@ describe('audio messages wait for their transcript (TER-1085)', () => {
     const wake = built.messages.filter((m) => m.role === 'user')[1]!;
     expect(wake.text).toBe('Automático: a transcrição do áudio «audio.m4a» ficou pronta.');
     const text = built.inputs()[1]!.text;
-    expect(text).toMatch(/^Um áudio que a pessoa enviou antes terminou de ser transcrito agora/);
+    // TER-1308: the ref of the audio message first, now that its words exist.
+    expect(text).toMatch(/^\[termhub\] The transcript below completes the person's audio message message:\S+: [^\n]*\n\nUm áudio que a pessoa enviou antes terminou de ser transcrito agora/);
     expect(text).toContain('cria um card de bug pro login');
     expect(text.endsWith('Automático: a transcrição do áudio «audio.m4a» ficou pronta.')).toBe(true);
     // Delivered once: a second `onDone` (a retry) wakes nobody.

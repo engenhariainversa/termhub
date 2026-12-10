@@ -56,6 +56,19 @@ export const failureReason = (row: AttachmentRow): string => {
 export const isTranscribed = (row: Pick<AttachmentRow, 'kind'>): boolean => row.kind === 'audio' || row.kind === 'video';
 
 /**
+ * The audio clips of a person's message whose transcript is ready and says something (TER-1308): what they
+ * said, which counts as their own words like typed text (a ref for `on_behalf_of`, a quote in a tab's origin
+ * note). Audio only: a video is a file they share, not a voice message. A clip still being transcribed is
+ * left out, so its words back nothing until the final text is there.
+ */
+export const spokenTranscripts = <T extends Pick<AttachmentRow, 'kind' | 'status' | 'extracted_text'>>(rows: readonly T[]): T[] =>
+  rows.filter((r) => r.kind === 'audio' && r.status === 'ready' && (r.extracted_text ?? '').trim() !== '');
+
+/** A message's words as memory indexes them (TER-1308): what the person typed, then what they said in its audio. */
+export const personWords = (text: string, rows: readonly Pick<AttachmentRow, 'kind' | 'status' | 'extracted_text'>[]): string =>
+  [text, ...spokenTranscripts(rows).map((r) => r.extracted_text!.trim())].filter((t) => t.trim() !== '').join('\n\n');
+
+/**
  * A transcript still being made (TER-1085). The server hands its text to the conversation once whisper
  * is done (`ChatService.transcriptSettled`), so the model must not ask the person to write anything.
  */
