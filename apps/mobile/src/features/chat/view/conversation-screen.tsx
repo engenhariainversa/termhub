@@ -123,7 +123,27 @@ const MessageRow = memo(function MessageRow({
     }
     return false;
   });
-  const bubble = <MessageBubble message={message} streamed={streamed} started={started} onRetry={onRetry} onOpenReply={onOpenReply} highlighted={highlighted} fileContext={fileContext} limitRepeat={limitRepeat} showTime />;
+  // Proposed replies (TER-1309): "Enviar" sends the text as the person's message quoting this answer,
+  // through the composer's own send. The texts already sent that way (the optimistic row too, so a
+  // second tap sends nothing; a failed row has its own retry) come back as one string, so the
+  // selector's result compares by value.
+  const send = useChatStore((s) => s.send);
+  const sentKey = useChatStore((s) => {
+    if (message.role !== 'assistant' || s.activeProject === undefined) return '';
+    const list = s.conversations[s.activeProject ?? '']?.messages ?? [];
+    return list
+      .filter((m) => m.role === 'user' && m.reply_to?.id === message.id && m.local !== 'failed' && m.text)
+      .map((m) => m.text)
+      .join('\u0000');
+  });
+  const replySender = useMemo(
+    () =>
+      message.role === 'assistant' && message.text
+        ? { send: (text: string) => send(text, [], replyRefOf(message)), sent: new Set(sentKey ? sentKey.split('\u0000') : []) }
+        : undefined,
+    [message, send, sentKey],
+  );
+  const bubble = <MessageBubble message={message} streamed={streamed} started={started} onRetry={onRetry} onOpenReply={onOpenReply} highlighted={highlighted} fileContext={fileContext} limitRepeat={limitRepeat} showTime replySender={replySender} />;
   // Only a row the server has, with something in it, can be answered (TER-447). The wrapper stays either
   // way: a sent row becoming the server's, or an answer getting its text, is not remounted (TER-1001).
   // A touch held on it opens its menu (TER-1090).

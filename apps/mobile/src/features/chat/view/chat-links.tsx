@@ -1,9 +1,10 @@
 import { Linking, Share, Text } from 'react-native';
 import { MarkdownIt, type RenderRules } from 'react-native-markdown-display';
 import { isWebUrl } from '../model/links';
-import { isDraftFence } from '@termhub/mobile-api';
+import { isDraftFence, isReplyFence } from '@termhub/mobile-api';
 import { codeFenceRules } from './code-fence';
 import { DraftCard } from './draft-card';
+import { ReplyCard } from './reply-card';
 
 /**
  * The answers' parser (TER-1089): the library's default (`typographer`) plus `linkify`, so a bare
@@ -33,6 +34,8 @@ export const chatMarkdownRules: RenderRules = {
   // A ```draft fence is a message for the person to send (TER-1159): a "Mensagem pronta" card.
   fence: (node, children, parent, styles, inheritedStyles) => {
     const info = String((node as { sourceInfo?: string }).sourceInfo ?? '');
+    // A ```reply fence is a message for the person to send to the chat as their own (TER-1309).
+    if (isReplyFence(info) && node.content.trim()) return <ReplyCard key={node.key} content={node.content} />;
     if (!isDraftFence(info)) return codeFenceRules.fence!(node, children, parent, styles, inheritedStyles);
     return <DraftCard key={node.key} content={node.content} style={styles} rules={chatMarkdownRules} markdownit={chatMarkdownIt} />;
   },

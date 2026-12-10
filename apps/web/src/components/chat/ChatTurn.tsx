@@ -5,7 +5,7 @@ import { appNavigate } from '../../lib/app-navigate';
 import { copyText } from '../../lib/clipboard';
 import { codeLanguage, decorateCodeBlocks } from '../../lib/code-blocks';
 import { codeFileName, downloadText } from '../../lib/code-download';
-import { copyDraft, decorateDraftBlocks, DRAFT_SOURCE_ATTR } from '../../lib/draft-blocks';
+import { copyDraft, decorateDraftBlocks, decorateReplyBlocks, DRAFT_SOURCE_ATTR, markReplyCards, REPLY_SEND_ATTR, REPLY_TEXT_ATTR } from '../../lib/draft-blocks';
 import { openLinksInNewTab } from '../../lib/links';
 import { renderMarkdown } from '../../lib/markdown';
 import { filePreviewHref, linkifyMdPaths, MD_PATH_ATTR } from '../../lib/md-paths';
@@ -157,7 +157,9 @@ export function toHtml(markdown: string, projectId: string | null): string {
   // No fence in this piece, nothing to decorate: every delta of a prose-only reply would otherwise pay
   // for a full DOMParser round trip that cannot change anything. `linkifyMdPaths` skips the same way.
   // A ```draft fence becomes a "Mensagem pronta" card first (TER-1159), so only real code gets a code header.
-  const drafted = /language-draft/i.test(rendered) ? decorateDraftBlocks(rendered) : rendered;
+  const drafted0 = /language-draft/i.test(rendered) ? decorateDraftBlocks(rendered) : rendered;
+  // A ```reply fence becomes a "Resposta sugerida" card (TER-1309); its button is `markReplyCards`'.
+  const drafted = /language-reply/i.test(drafted0) ? decorateReplyBlocks(drafted0) : drafted0;
   const decorated = drafted.includes('<pre') ? decorateCodeBlocks(drafted) : drafted;
   // A URL in the answer (a Markdown link or a bare one `marked` autolinked) opens in a new tab (TER-1089).
   return linkifyMdPaths(openLinksInNewTab(decorated), (path) => filePreviewHref(projectId, path));
@@ -214,6 +216,11 @@ export interface ChatTurnProps {
   projectId?: string | null;
   /** The answer before this one stopped on the same usage limit: the line is said in short (TER-1144). */
   limitRepeat?: boolean;
+  /** "Enviar" on a proposed reply of this answer (TER-1309): sends the text as the person's message, a
+   *  reply to this row; resolves to whether it was sent. Absent, the cards show no button. */
+  onSendReply?: (message: ChatMessage, text: string) => Promise<boolean>;
+  /** The texts already sent as replies to this row: their cards say "Enviada". */
+  sentReplies?: ReadonlySet<string>;
 }
 
 /**
@@ -229,7 +236,7 @@ export interface ChatTurnProps {
  * every delta, and parsing plus sanitising one message costs about 1 ms — a 50-message thread was
  * paying ~51 ms per delta, on the same main thread the answer is being written on.
  */
-export const ChatTurn = memo(function ChatTurn({ message, streaming, tools, waiting, failed, onOpenReply, onReply, highlighted = false, projectId = null, limitRepeat = false }: ChatTurnProps) {
+export const ChatTurn = memo(function ChatTurn({ message, streaming, tools, waiting, failed, onOpenReply, onReply, highlighted = false, projectId = null, limitRepeat = false, onSendReply, sentReplies }: ChatTurnProps) {
   const body = message.role === 'user' ? '' : message.text || streaming || (waiting ? i18n.t('pensando…') : '');
   /**
    * While the answer streams (nothing stored yet), the body is split at its last finished block: the
@@ -239,8 +246,27 @@ export const ChatTurn = memo(function ChatTurn({ message, streaming, tools, wait
    */
   const live = message.role === 'assistant' && !message.text && Boolean(streaming);
   const { settled, tail } = useMemo(() => (live ? splitSettled(body) : { settled: body, tail: '' }), [body, live]);
-  const settledHtml = useMemo(() => toHtml(settled, projectId), [settled, projectId]);
+  const parsedSettled = useMemo(() => toHtml(settled, projectId), [settled, projectId]);
   const tailHtml = useMemo(() => toHtml(tail, projectId), [tail, projectId]);
+  // Proposed replies (TER-1309): only a stored answer offers its cards' "Enviar" (a streaming one may
+  // still change the text), each in the state this row's replies say.
+  const [sendingReply, setSendingReply] = useState<string | null>(null);
+  const canSendReply = Boolean(onSendReply) && message.role === 'assistant' && message.text.length > 0;
+  const settledHtml = useMemo(
+    () => markReplyCards(parsedSettled, (text) => (sentReplies?.has(text) ? 'sent' : sendingReply === text ? 'sending' : 'ready'), canSendReply),
+    [parsedSettled, sentReplies, sendingReply, canSendReply],
+  );
+  const onBodyClick = useCallback(
+    (event: MouseEvent<HTMLDivElement>) => {
+      const button = (event.target as HTMLElement).closest(`[${REPLY_SEND_ATTR}]`);
+      if (!button) return handleMarkdownClick(event);
+      const text = button.closest(`[${REPLY_TEXT_ATTR}]`)?.getAttribute(REPLY_TEXT_ATTR);
+      if (!text || !onSendReply || button.hasAttribute('disabled') || sendingReply !== null || sentReplies?.has(text)) return;
+      setSendingReply(text);
+      void onSendReply(message, text).finally(() => setSendingReply(null));
+    },
+    [message, onSendReply, sendingReply, sentReplies],
+  );
 
   const replyable = Boolean(onReply) && isReplyable(message);
   const reply = replyable ? <ChatReplyButton onClick={() => onReply?.(message)} /> : null;
@@ -313,7 +339,7 @@ export const ChatTurn = memo(function ChatTurn({ message, streaming, tools, wait
           // The one delegated handler for every copy button this row's HTML may contain (there can be
           // several, one per fence) — a per-block React handler is impossible anyway, since the blocks
           // come from an HTML string, not from JSX.
-          onClick={handleMarkdownClick}
+          onClick={onBodyClick}
         >
           {settledHtml && <div dangerouslySetInnerHTML={{ __html: settledHtml }} />}
           {tailHtml && <div dangerouslySetInnerHTML={{ __html: tailHtml }} />}

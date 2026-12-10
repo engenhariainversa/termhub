@@ -82,6 +82,11 @@ body { @apply bg-bg text-fg antialiased; font-family: ui-sans-serif, system-ui, 
 .prose-termhub .draft-card__body { @apply px-3 py-2; }
 .prose-termhub .draft-card__body > :first-child { @apply mt-0; }
 .prose-termhub .draft-card__body > :last-child { @apply mb-0; }
+/* A "Resposta sugerida" card (TER-1309, `decorateReplyBlocks`): the draft card's frame, the text shown
+   plain as it will be sent, and an "Enviar" in the accent while it can still be sent. */
+.prose-termhub .reply-card__text { @apply whitespace-pre-wrap text-sm [overflow-wrap:anywhere]; }
+.prose-termhub .reply-card [data-reply-send]:not([disabled]) { @apply border-accent bg-accent text-white hover:bg-accent/90; }
+.prose-termhub .reply-card [data-reply-send][disabled] { @apply cursor-default opacity-70 hover:bg-transparent; }
 
 /* The settings sidebar slides in over the projects one (spec 2026-09-23 app chrome §4); no motion
    for whoever asked the system for none. */

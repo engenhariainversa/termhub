@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { draftPlainText, isDraftFence } from './draft-text.js';
+import { draftPlainText, isDraftFence, isReplyFence, proposedReplyText } from './draft-text.js';
 
 describe('isDraftFence', () => {
   it('takes the first word of the info string, in any case', () => {
@@ -39,5 +39,24 @@ describe('draftPlainText', () => {
 
   it('does not take a multiplication or a lone star for emphasis', () => {
     expect(draftPlainText('2 * 3 * 4')).toBe('2 * 3 * 4');
+  });
+});
+
+describe('isReplyFence', () => {
+  it('takes ```reply in any case, and nothing else', () => {
+    expect(isReplyFence('reply')).toBe(true);
+    expect(isReplyFence(' Reply  extra')).toBe(true);
+    expect(isReplyFence('draft')).toBe(false);
+    expect(isReplyFence('replying')).toBe(false);
+    expect(isReplyFence('')).toBe(false);
+    expect(isReplyFence(null)).toBe(false);
+  });
+});
+
+describe('proposedReplyText', () => {
+  it('is the content as the route stores it: trimmed, line endings normalised', () => {
+    expect(proposedReplyText('Pode abrir o LinkedIn e responder.\n')).toBe('Pode abrir o LinkedIn e responder.');
+    expect(proposedReplyText('  linha 1\r\nlinha 2\r\n\n')).toBe('linha 1\nlinha 2');
+    expect(proposedReplyText('\n  \n')).toBe('');
   });
 });
