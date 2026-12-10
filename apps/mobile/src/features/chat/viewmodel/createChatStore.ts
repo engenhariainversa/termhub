@@ -244,6 +244,9 @@ const projectOf = (key: string): string | null => (key === '' ? null : key);
 /** How many early events (see `early` in the store) are held while the open slot has no conversation: the web's cap. */
 const EARLY_EVENTS_CAP = 500;
 
+/** A burst of `projects_changed` frames (TER-1317) re-reads the project list once, after this pause. */
+export const PROJECTS_CHANGED_DEBOUNCE_MS = 300;
+
 /** No ids: what a re-read of a slot that is not on screen merges with (its fold is not in the store). */
 const NO_IDS: ReadonlySet<string> = new Set();
 
@@ -267,6 +270,8 @@ export function createChatStore(deps: ChatDeps) {
   const favoriteTapped = new Map<string, number>();
   let favoriteSeq = 0;
   let closeSocket: (() => void) | null = null;
+  /** The pending quiet re-read of the project list a `projects_changed` frame scheduled (TER-1317). */
+  let projectsReload: ReturnType<typeof setTimeout> | null = null;
   /** Per conversation, the latest `GET chat` in flight: an older answer never overwrites a newer. */
   const readSeq = new Map<string, number>();
   /**
@@ -424,6 +429,15 @@ export function createChatStore(deps: ChatDeps) {
         };
 
         const onEvent = (e: ChatEvent): void => {
+          // TER-1317: Favoritos or a group changed elsewhere (the chat's tools, the web, another phone).
+          if (e.type === 'projects_changed') {
+            if (projectsReload) return;
+            projectsReload = setTimeout(() => {
+              projectsReload = null;
+              void get().loadProjects({ quiet: true });
+            }, PROJECTS_CHANGED_DEBOUNCE_MS);
+            return;
+          }
           if (e.type === 'standing_grant' || e.type === 'standing_grant_revoked') {
             onStandingGrantEvent(e);
             return;
@@ -715,6 +729,8 @@ export function createChatStore(deps: ChatDeps) {
             switched = null;
             closeSocket?.();
             closeSocket = null;
+            if (projectsReload) clearTimeout(projectsReload);
+            projectsReload = null;
             readSeq.clear();
             set({ connected: false, live: emptyFold(), activeProject: undefined, sending: false, decidingId: null, revokingId: null, answeringQuestionIds: [], questionErrors: {}, busySuggestionIds: [], suggestionErrors: {}, busyLimitIds: [], limitErrors: {}, attachmentStatuses: {} });
           },

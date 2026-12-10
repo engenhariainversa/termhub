@@ -123,7 +123,13 @@ export function registerMobileChatWs(router: ReturnType<typeof createUpgradeRout
             monitorBus.subscribe((c) => mine(c.owner_id, c.project_id)),
           ]
         : [];
+      // `{ type: 'projects_changed' }` (TER-1317): the user's Favoritos or groups changed (the chat, the web, another
+      // phone), so the project list re-reads. Groups belong to the user: no permission beyond the chat's. An older app drops it.
+      const offGroups = monitorBus.subscribeGroups((c) => {
+        if (c.user_id === user.id && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'projects_changed' }));
+      });
       unsubscribe = () => {
+        offGroups();
         offChat();
         offAutomation();
         offProgress.forEach((off) => off());

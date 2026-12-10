@@ -28,6 +28,15 @@ export interface BoardChange {
   owner_id: string | null;
 }
 
+/**
+ * A user's sidebar groups changed (Favoritos included): a project pinned or unpinned, a group created,
+ * renamed, deleted or reordered, its members changed (TER-1317). Groups are personal, so it names the
+ * signed-in user, never an owner; the screens re-read the groups.
+ */
+export interface GroupsChange {
+  user_id: string;
+}
+
 /** In-process fan-out of monitor state changes (one server process; the WS handler subscribes). */
 class MonitorBus {
   private emitter = new EventEmitter();
@@ -62,6 +71,15 @@ class MonitorBus {
   subscribeBoard(listener: (change: BoardChange) => void): () => void {
     this.emitter.on('board', listener);
     return () => this.emitter.off('board', listener);
+  }
+
+  publishGroups(change: GroupsChange): void {
+    this.emitter.emit('groups', change);
+  }
+
+  subscribeGroups(listener: (change: GroupsChange) => void): () => void {
+    this.emitter.on('groups', listener);
+    return () => this.emitter.off('groups', listener);
   }
 
   /** Whether anyone listens to board changes: the publisher skips its owner lookup otherwise. */

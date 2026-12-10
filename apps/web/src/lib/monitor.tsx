@@ -37,6 +37,9 @@ interface MonitorState {
   onNeedsYou: (listener: NeedsYouListener) => () => void;
   /** subscribes to changes of agents, cards and automatic work (TER-1233; `useLiveReload`); returns the unsubscribe */
   onLiveChange: (listener: LiveChangeListener) => () => void;
+  /** subscribes to changes of the signed-in user's sidebar groups and Favoritos (TER-1317: a `groups` frame, or a
+   *  reconnect, when frames may have been missed); returns the unsubscribe */
+  onGroupsChange: (listener: () => void) => () => void;
 }
 
 const MonitorContext = createContext<MonitorState | null>(null);
@@ -74,6 +77,11 @@ export function MonitorProvider({ children }: { children: ReactNode }) {
   const onNeedsYou = useCallback((listener: NeedsYouListener) => {
     listeners.current.add(listener);
     return () => void listeners.current.delete(listener);
+  }, []);
+  const groupsListeners = useRef(new Set<() => void>());
+  const onGroupsChange = useCallback((listener: () => void) => {
+    groupsListeners.current.add(listener);
+    return () => void groupsListeners.current.delete(listener);
   }, []);
   const liveListeners = useRef(new Set<LiveChangeListener>());
   const onLiveChange = useCallback((listener: LiveChangeListener) => {
@@ -139,7 +147,10 @@ export function MonitorProvider({ children }: { children: ReactNode }) {
         setConnected(true);
         void reload();
         // back after a drop: pushes may have been missed, so every live screen re-reads
-        if (wasOpen) liveListeners.current.forEach((l) => l(null));
+        if (wasOpen) {
+          liveListeners.current.forEach((l) => l(null));
+          groupsListeners.current.forEach((l) => l());
+        }
         wasOpen = true;
       };
       ws.onmessage = (ev) => {
@@ -152,6 +163,10 @@ export function MonitorProvider({ children }: { children: ReactNode }) {
         const live = liveProjectOf(msg);
         if (live !== undefined) liveListeners.current.forEach((l) => l(live));
         if (msg.type === 'board') return; // only the live screens (Progresso, dashboard) use it
+        if (msg.type === 'groups') {
+          groupsListeners.current.forEach((l) => l());
+          return;
+        }
         // automation events (pauses, runs, PRs): only a tick, the pause switch re-reads its own state
         if (msg.type === 'automation') {
           setAutomationSeq((n) => n + 1);
@@ -239,11 +254,17 @@ export function MonitorProvider({ children }: { children: ReactNode }) {
       automationSeq,
       onNeedsYou,
       onLiveChange,
+      onGroupsChange,
     }),
-    [items, openTabs, openTabsLoaded, openTabsFailed, autoRuns, reload, connected, automationSeq, onNeedsYou, onLiveChange],
+    [items, openTabs, openTabsLoaded, openTabsFailed, autoRuns, reload, connected, automationSeq, onNeedsYou, onLiveChange, onGroupsChange],
   );
 
   return <MonitorContext.Provider value={value}>{children}</MonitorContext.Provider>;
+}
+
+/** The monitor when there is one above, else null: for providers that also work without it (tests, a bare tree). */
+export function useOptionalMonitor(): MonitorState | null {
+  return useContext(MonitorContext);
 }
 
 export function useMonitor(): MonitorState {

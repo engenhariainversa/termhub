@@ -7,7 +7,7 @@ import { mmkv } from '@/services/storage';
 import { appBackgrounded, messageSent } from '@/features/shared/signals';
 import { PERSIST_INTERVAL_MS } from './throttled-storage';
 import { emptyFold } from '../model/live';
-import { createChatStore } from './createChatStore';
+import { createChatStore, PROJECTS_CHANGED_DEBOUNCE_MS } from './createChatStore';
 import { enrol, PIN, setupSession } from '../../../../test/helpers/enrolled-session';
 
 const secureItems = (SecureStore as unknown as { __items: Map<string, string> }).__items;
@@ -2019,4 +2019,17 @@ describe('watches ("Acompanhando", TER-1099)', () => {
     await chat.getState().reset();
     expect(slot(chat, 'p-termhub').watches).toHaveLength(1);
   });
+});
+
+it('a projects_changed frame (TER-1317) re-reads the project list quietly, once per burst', async () => {
+  const { chat, api, handlers } = await setup();
+  await openAndConnect(chat, 'p-termhub');
+  const read = jest.spyOn(api, 'chatProjects');
+  handlers().onEvent({ type: 'projects_changed' });
+  handlers().onEvent({ type: 'projects_changed' });
+  expect(read).not.toHaveBeenCalled();
+  await jest.advanceTimersByTimeAsync(PROJECTS_CHANGED_DEBOUNCE_MS);
+  expect(read).toHaveBeenCalledTimes(1);
+  expect(chat.getState().loadingProjects).toBe(false);
+  expect(chat.getState().projects.length).toBeGreaterThan(0);
 });

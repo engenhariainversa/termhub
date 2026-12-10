@@ -3,6 +3,7 @@ import { i18n } from '../i18n';
 import { api } from './api';
 import { useAuth } from './auth';
 import { useData } from './data';
+import { useOptionalMonitor } from './monitor';
 import { moveGroup } from './project-groups-model';
 import type { ProjectGroup } from './types';
 
@@ -23,6 +24,8 @@ interface ProjectGroupsState {
 const Ctx = createContext<ProjectGroupsState | null>(null);
 /** Read when the write fails, so it is in the language on screen then. */
 const failed = () => i18n.t('Não foi possível salvar os grupos. Tente de novo.');
+/** A burst of `groups` frames (TER-1317) re-reads once, after this pause. */
+export const GROUPS_LIVE_DEBOUNCE_MS = 250;
 
 /** The signed-in user's sidebar groups. Writes show at once and roll back when the server refuses them. */
 export function ProjectGroupsProvider({ children }: { children: ReactNode }) {
@@ -49,6 +52,67 @@ export function ProjectGroupsProvider({ children }: { children: ReactNode }) {
   const viewAsKey = JSON.stringify(viewAs);
   useEffect(() => { void reload(); }, [reload, viewAsKey]);
 
+  /**
+   * Live re-reads (TER-1317): the groups changed elsewhere — the chat's tools, the app, another browser, or
+   * this page's own write echoing back. A re-read never lands on top of a write of this page: one in flight
+   * defers it until the last write settles, and a read that a write overtook is dropped and done again.
+   */
+  const writes = useRef({ inFlight: 0, seq: 0, stale: false });
+  const liveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scheduleLive = useCallback(() => {
+    if (liveTimer.current) return;
+    liveTimer.current = setTimeout(() => {
+      liveTimer.current = null;
+      void liveReload();
+    }, GROUPS_LIVE_DEBOUNCE_MS);
+    async function liveReload() {
+      const w = writes.current;
+      if (w.inFlight > 0) {
+        w.stale = true;
+        return;
+      }
+      const startedAt = w.seq;
+      try {
+        const fresh = (await api.projectGroups.list()).groups;
+        if (w.seq !== startedAt) {
+          // a write of this page started meanwhile: this read may predate it, so read again once it settles
+          if (w.inFlight > 0) w.stale = true;
+          else scheduleLive();
+          return;
+        }
+        setGroups(fresh);
+      } catch {
+        /* the next frame, reconnect or write re-syncs */
+      }
+    }
+  }, []);
+  const monitor = useOptionalMonitor();
+  const onGroupsChange = monitor?.onGroupsChange;
+  useEffect(() => {
+    if (!onGroupsChange) return;
+    const off = onGroupsChange(scheduleLive);
+    return () => {
+      off();
+      if (liveTimer.current) clearTimeout(liveTimer.current);
+      liveTimer.current = null;
+    };
+  }, [onGroupsChange, scheduleLive]);
+  /** Runs one write of this page, counted so live re-reads wait for it (see `liveReload`). */
+  const counted = useCallback(async <T,>(work: () => Promise<T>): Promise<T> => {
+    const w = writes.current;
+    w.inFlight += 1;
+    w.seq += 1;
+    try {
+      return await work();
+    } finally {
+      w.inFlight -= 1;
+      if (w.inFlight === 0 && w.stale) {
+        w.stale = false;
+        scheduleLive();
+      }
+    }
+  }, [scheduleLive]);
+
   // A project that leaves the client's project list (deleted here) leaves every group too: the
   // server would refuse its id (404 PROJECT_NOT_FOUND) in the next write to those groups. Only ids
   // the list had and lost are pruned; a member the client never knew (created in another browser)
@@ -71,7 +135,7 @@ export function ProjectGroupsProvider({ children }: { children: ReactNode }) {
    * `prev` (which would discard the newer write); it reloads from the server instead, since that is
    * the only way to know what actually landed there.
    */
-  const optimistic = useCallback(async (next: ProjectGroup[], send: () => Promise<ProjectGroup[] | null>) => {
+  const optimistic = useCallback((next: ProjectGroup[], send: () => Promise<ProjectGroup[] | null>) => counted(async () => {
     const prev = ref.current;
     setGroups(next);
     try {
@@ -85,7 +149,7 @@ export function ProjectGroupsProvider({ children }: { children: ReactNode }) {
       void reload();
       setError(failed());
     }
-  }, [reload]);
+  }), [reload, counted]);
 
   const value = useMemo<ProjectGroupsState>(() => {
     const favorites = () => ref.current.find((g) => g.kind === 'favorites');
@@ -93,7 +157,7 @@ export function ProjectGroupsProvider({ children }: { children: ReactNode }) {
       groups,
       error,
       reload,
-      createGroup: async (name) => {
+      createGroup: (name) => counted(async () => {
         try {
           const { group } = await api.projectGroups.create(name);
           setGroups([...ref.current, group]);
@@ -103,7 +167,7 @@ export function ProjectGroupsProvider({ children }: { children: ReactNode }) {
           setError(failed());
           return null;
         }
-      },
+      }),
       renameGroup: (id, name) =>
         optimistic(ref.current.map((g) => (g.id === id ? { ...g, name } : g)), async () => {
           const { group } = await api.projectGroups.rename(id, name);
@@ -132,7 +196,7 @@ export function ProjectGroupsProvider({ children }: { children: ReactNode }) {
         return optimistic(next, async () => (await api.projectGroups.setMemberships([{ id: fav.id, project_ids }])).groups);
       },
     };
-  }, [groups, error, reload, optimistic]);
+  }, [groups, error, reload, optimistic, counted]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

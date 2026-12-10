@@ -454,6 +454,8 @@ export const chatEventSchema = z.discriminatedUnion('type', [
   /** TER-1233: a card, a column or an agent of one of the user's projects changed — the Progresso tab re-reads.
    * Only the project id; coalesced by the server (about one per project per second). A new event, so an older app drops it. */
   z.object({ type: z.literal('progress_changed'), project_id: z.string() }),
+  /** TER-1317: the user's Favoritos or sidebar groups changed — the project list re-reads. No data; an older app drops it. */
+  z.object({ type: z.literal('projects_changed') }),
   z.object({
     type: z.literal('message_removed'),
     user_id: z.string(),

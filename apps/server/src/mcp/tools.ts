@@ -8,7 +8,7 @@ import type { ControlContext } from '../control/context.js';
 import { ON_BEHALF_MAX_REFS } from '../control/input-origin.js';
 import { setChatAccount } from '../control/chat-account.js';
 import { TAB_GATED_TOOLS, TAB_TOKEN_TOOLS } from './tab-token.js';
-import { listProjectGroups } from '../control/groups.js';
+import { GROUP_ACTIONS, listProjectGroups, setProjectFavorite, setProjectGroup, type GroupAction } from '../control/groups.js';
 import { find, listAiAccounts, listMachines, listProjects, listTabs } from '../control/inventory.js';
 import { setAccountExclusive } from '../control/account-exclusive.js';
 import { getProjectAiSetup, setProjectAiSetup, unstickProjectChat, type SetProjectAiInput } from '../control/project-ai.js';
@@ -160,9 +160,25 @@ export const TOOLS: ToolDef[] = [
   {
     name: 'list_project_groups',
     description:
-      "List the person's own sidebar groups, in sidebar order, each with its projects (id, key, name, status). A group is how the person thinks of the work: projects of one group are related. Favoritos is not a group (see favorite in list_projects) and projects in no group are not listed here. Archived projects are left out.",
+      "List the person's own sidebar groups, in sidebar order, each with its projects (id, key, name, status). A group is how the person thinks of the work: projects of one group are related. Favoritos is not a group (see favorite in list_projects; change it with set_project_favorite) and projects in no group are not listed here. Archived projects are left out.",
     scope: 'read', resource: 'projects', action: 'read', input: {},
     run: (ctx) => listProjectGroups(ctx),
+  },
+  {
+    name: 'set_project_favorite',
+    description:
+      "Pin a project in the person's Favoritos (favorite: true) or unpin it (false), as the star in the web sidebar and the app does: a new pin goes last, a repeat changes nothing (changed: false). Use it when the person asks (\"põe o FTJ nos favoritos\", \"tira dos favoritos\"); find gives the project_id. Their own view only: the web sidebar and the app show it at once. Answers the project, favorite and changed.",
+    scope: 'terminals', resource: 'projects', action: 'read',
+    input: { project_id: id, favorite: z.boolean() },
+    run: (ctx, a) => setProjectFavorite(ctx, a as { project_id: string; favorite: boolean }),
+  },
+  {
+    name: 'set_project_group',
+    description:
+      "Change which of the person's own sidebar groups a project sits in (list_project_groups gives the groups). group: a group's id or name. action move (default): the project ends in that group only (taken out of its other groups, placed at the end, or kept where it was); with group null, out of every group (it shows under Outros). add: in that group too, the others kept. remove: out of that group only. Favoritos is not a group here (set_project_favorite). A group is created by the person in the sidebar, not here. Their own view only: the web sidebar and the app show it at once. Answers the project, the groups it is in now, favorite and changed.",
+    scope: 'terminals', resource: 'projects', action: 'read',
+    input: { project_id: id, group: z.string().trim().min(1).max(64).nullable(), action: z.enum(GROUP_ACTIONS).optional() },
+    run: (ctx, a) => setProjectGroup(ctx, a as { project_id: string; group: string | null; action?: GroupAction }),
   },
   {
     name: 'list_tabs',

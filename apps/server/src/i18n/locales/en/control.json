@@ -225,5 +225,7 @@
   "O projeto {{project}} não tem a fonte {{scope}} nessa integração: veja list_ticket_sources": "Project {{project}} has no source {{scope}} on that integration: see list_ticket_sources",
   "Fonte de tickets inválida: escopo de até 200 caracteres, filtro de até 500 e sync de 0 a 1440 minutos": "Invalid ticket source: scope up to 200 characters, filter up to 500 and sync from 0 to 1440 minutes",
   "O projeto {{project}} já tem a fonte {{scope}} nessa integração": "Project {{project}} already has source {{scope}} on that integration",
-  "Um projeto tem no máximo 20 fontes de tickets": "A project has at most 20 ticket sources"
+  "Um projeto tem no máximo 20 fontes de tickets": "A project has at most 20 ticket sources",
+  "Não encontrei o grupo {{group}} entre os seus grupos; veja os nomes com list_project_groups (um grupo novo se cria na barra lateral)": "Group {{group}} is not one of your groups; see the names with list_project_groups (a new group is created in the sidebar)",
+  "Diga o grupo: group null só vale para tirar o projeto de todos os grupos (action move)": "Name the group: group null only takes the project out of every group (action move)"
 }

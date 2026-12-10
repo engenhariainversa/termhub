@@ -169,6 +169,11 @@ it('classifies record_decision, answer_tab_question and record_lesson as self_me
   expect(actionClass('some_future_tool', {})).toBe('irreversible');
 });
 
+it('classifies the sidebar tools (TER-1317) as self_mediated: no card in any mode, "liberado por padrão" included', () => {
+  expect(actionClass('set_project_favorite', { project_id: 'p1', favorite: true })).toBe('self_mediated');
+  expect(actionClass('set_project_group', { project_id: 'p1', group: null })).toBe('self_mediated');
+});
+
 describe('grantable', () => {
   it('is only send_input to a named tab that is not answering a permission', () => {
     expect(grantable('send_input', { tab_id: 't1', text: 'oi' })).toBe(true);

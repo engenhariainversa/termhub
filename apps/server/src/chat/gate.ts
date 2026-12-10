@@ -28,9 +28,11 @@ export type ActionClass = 'read' | 'self_mediated' | 'write' | 'irreversible';
 // block_action (TER-1164) only narrows what the chat may do: the person said what it must not do, and
 // the block shows in the chat and in Permissões do chat, where they lift it. Lifting one (unblock_action)
 // is a write no grant or default covers.
+// set_project_favorite and set_project_group (TER-1317) only change the person's own sidebar (Favoritos and
+// their groups): nothing runs on a machine, nobody else sees it, and one more call or a click undoes it.
 // deny_pending_action (TER-1192) is a brake: it only refuses the person's own pending cards, never approves
 // one, and every refusal is written to the security trail. Asking before refusing would be one more card.
-const selfMediatedTools = new Set(['deny_pending_action', 'block_action', 'record_decision', 'answer_tab_question', 'record_lesson', 'recap_pending_cards', 'escalate_automation_run', 'watch', 'cancel_watch', 'schedule_wakeup', 'notify', 'set_chat_account', 'unstick_project_chat']);
+const selfMediatedTools = new Set(['deny_pending_action', 'block_action', 'record_decision', 'answer_tab_question', 'record_lesson', 'recap_pending_cards', 'escalate_automation_run', 'watch', 'cancel_watch', 'schedule_wakeup', 'notify', 'set_chat_account', 'unstick_project_chat', 'set_project_favorite', 'set_project_group']);
 
 // Tools classified by reversibility
 const readTools = new Set([

@@ -78,6 +78,8 @@ const TOOL_LABEL: Record<string, string> = {
   create_integration: tk('criar integração'),
   set_project_repo: tk('definir repositório'),
   set_ticket_source: tk('configurar fonte de tickets'),
+  set_project_favorite: tk('favoritar projeto'),
+  set_project_group: tk('mudar grupo do projeto'),
 };
 
 /** How many kinds of tool the line names before folding the rest into "+N". */
