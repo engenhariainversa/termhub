@@ -360,3 +360,9 @@ describe('admin_user_troubleshoot (TER-1092)', () => {
     expect(parseArgs(t, { endpoint: 'requests', user_id: 'u1', reason: 'TER-1091', route_prefix: '/api/tabs?x=1' }).ok).toBe(false);
   });
 });
+
+// TER-1309: words the person did not type go in a ```reply fence, whose tap sends them as theirs with a ref.
+it('send_input tells the concierge to propose wording it wrote in a reply fence', () => {
+  const desc = TOOLS.find((t) => t.name === 'send_input')!.description;
+  expect(desc).toMatch(/did not type.*```reply fence.*ref/);
+});

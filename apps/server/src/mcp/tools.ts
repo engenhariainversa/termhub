@@ -109,6 +109,11 @@ const subtaskItems = z.array(z.object({ title: taskTitle, description: taskDescr
  * answer_tab_question's) and the reason. Optional: the send is the same; the chat card shows "Decisão
  * automática" with them. */
 const precedentInput = { sources: z.array(z.string().regex(MEMORY_REF)).min(1).max(10).optional(), reason: z.string().trim().min(1).max(500).optional() };
+/** TER-1309: words the person did not type are proposed in a ```reply fence; the chat turns it into a
+ *  button whose tap sends them as the person's own message, with a ref. */
+const PROPOSED_REPLY_NOTE =
+  "When the order needs words the person did not type (they spoke it, or asked you to word it), do not send your wording as theirs: propose the exact text in a ```reply fence in your answer (one fence per option, at most 3). The chat shows it with an Enviar button; their tap sends it as their own message, and you then relay it with that message's ref.";
+
 const PRECEDENT_NOTE = 'When you send this on a precedent from memory, pass the search_memory refs you followed in sources and a short reason in the person\'s language: the chat shows it as an automatic decision. Leave both out otherwise.';
 
 /** TER-851: the agent learns later orders from the person through the chat, so a restriction in its first
@@ -290,7 +295,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'send_input',
-    description: `Type text into a terminal tab (max ${INPUT_MAX_CHARS} chars) and press Enter unless enter is false. A tab waiting for a permission needs answering_permission: true. When a dialog of the CLI holds the tab's input ("Teach auto mode", "Hooks need review"…), nothing is typed and the call fails with CLI_DIALOG_OPEN: close it with send_key (or ask the person) and send again. When the tab's agent exited (its terminal is back at the shell), nothing is typed and the call fails with AGENT_NOT_RUNNING; to_shell: true types into that shell on purpose. Into an agent at rest, the answer says within ~15 s whether it started a turn: delivered true, or false with reason (agent_exited, cli_dialog, no_reaction) and a note. Promise the person to report back ("te aviso") only after delivered is true, or the agent was already working; when it is false, tell them at once. A request typed into a tab whose automatic run already ended reopens automatic work on that card (same branch; termhub follows the tab again), unless the project's automation is off or paused. ${PRECEDENT_NOTE} ${ON_BEHALF_NOTE}`,
+    description: `Type text into a terminal tab (max ${INPUT_MAX_CHARS} chars) and press Enter unless enter is false. A tab waiting for a permission needs answering_permission: true. When a dialog of the CLI holds the tab's input ("Teach auto mode", "Hooks need review"…), nothing is typed and the call fails with CLI_DIALOG_OPEN: close it with send_key (or ask the person) and send again. When the tab's agent exited (its terminal is back at the shell), nothing is typed and the call fails with AGENT_NOT_RUNNING; to_shell: true types into that shell on purpose. Into an agent at rest, the answer says within ~15 s whether it started a turn: delivered true, or false with reason (agent_exited, cli_dialog, no_reaction) and a note. Promise the person to report back ("te aviso") only after delivered is true, or the agent was already working; when it is false, tell them at once. A request typed into a tab whose automatic run already ended reopens automatic work on that card (same branch; termhub follows the tab again), unless the project's automation is off or paused. ${PRECEDENT_NOTE} ${ON_BEHALF_NOTE} ${PROPOSED_REPLY_NOTE}`,
     scope: 'terminals', resource: 'terminals', action: 'write',
     input: {
       tab_id: id,

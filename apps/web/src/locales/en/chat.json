@@ -710,5 +710,7 @@
   "Conta do Claude do chat (em qualquer máquina sua)": "The chat's Claude account (on any of your machines)",
   "Ou só a máquina, com o login padrão dela": "Or just the machine, with its default login",
   "Hoje": "Today",
-  "Ontem": "Yesterday"
+  "Ontem": "Yesterday",
+  "Resposta sugerida": "Suggested reply",
+  "Enviar como minha mensagem": "Send as my message"
 }

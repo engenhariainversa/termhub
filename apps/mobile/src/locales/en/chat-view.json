@@ -418,5 +418,7 @@
   "expirou: o subagente que pediu terminou e ninguém respondeu": "expired: the subagent that asked ended and nobody answered",
   "Pediu confirmação porque a cota por hora do modo liberado para este tipo de ação acabou. Mude as cotas em Configurações › Permissões do chat ou pedindo ao chat.": "Asked for confirmation because the open mode's hourly quota for this kind of action ran out. Change the quotas in Settings › Chat permissions or by asking the chat.",
   "{{name}} (atual)": "{{name}} (current)",
-  "Conta e máquina do chat geral": "General chat account and machine"
+  "Conta e máquina do chat geral": "General chat account and machine",
+  "Resposta sugerida": "Suggested reply",
+  "Enviar como minha mensagem": "Send as my message"
 }

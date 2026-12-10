@@ -1022,6 +1022,43 @@ export function ChatPanel({ projectId }: { projectId: string | null }) {
     [projectId, load, replyTo],
   );
 
+  /**
+   * "Enviar" on a proposed reply (TER-1309): the text, exactly as the card shows it, sent as the
+   * person's own message through the same route as the composer, quoting the answer that proposed it —
+   * so it gets a message ref like anything typed. Leaves the composer and its quote alone.
+   */
+  const sendReply = useCallback(
+    async (m: ChatMessage, text: string): Promise<boolean> => {
+      stick.current = true;
+      setInFlight((n) => n + 1);
+      setError(null);
+      try {
+        await api.sendChatMessage(text, projectId, [], m.id);
+        await load();
+        return true;
+      } catch (e) {
+        setError(e instanceof ApiError ? e.message : i18n.t('Não foi possível enviar a mensagem'));
+        await load().catch(() => undefined);
+        return false;
+      } finally {
+        setInFlight((n) => n - 1);
+      }
+    },
+    [projectId, load],
+  );
+  /** The texts each answer's proposed replies were already sent as: the person's messages quoting it. */
+  const sentReplies = useMemo(() => {
+    const byAnswer = new Map<string, Set<string>>();
+    for (const m of messages) {
+      const to = m.role === 'user' ? m.reply_to?.id : null;
+      if (!to || !m.text) continue;
+      const set = byAnswer.get(to) ?? new Set<string>();
+      set.add(m.text);
+      byAnswer.set(to, set);
+    }
+    return byAnswer;
+  }, [messages]);
+
   /** "Propor de novo" on an expired or stale card (TER-477): an ordinary message of this conversation,
    *  so the concierge proposes it again through the gate, on a fresh card. */
   const repropose = useCallback((a: ChatAction) => void send(i18n.t('Proponha de novo: {{summary}}', { summary: a.summary }), []), [send]);
@@ -1181,6 +1218,8 @@ export function ChatPanel({ projectId }: { projectId: string | null }) {
         highlighted={highlightId === m.id}
         projectId={projectId}
         limitRepeat={limitRepeat}
+        onSendReply={sendReply}
+        sentReplies={sentReplies.get(m.id)}
       />
     );
   };

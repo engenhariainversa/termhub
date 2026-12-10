@@ -13,6 +13,25 @@ export function isDraftFence(info: string | null | undefined): boolean {
   return (info ?? '').trim().split(/\s+/)[0]?.toLowerCase() === DRAFT_FENCE;
 }
 
+/**
+ * A message the concierge proposes for the person to send to the chat as their own (TER-1309): it comes
+ * in a ```reply fence, the chat shows it as a "Resposta sugerida" card, and its "Enviar" sends exactly
+ * this text as an ordinary message, a reply to the answer that proposed it, so it gets a message ref
+ * like anything typed. Several fences in one answer are alternatives.
+ */
+export const REPLY_FENCE = 'reply';
+
+/** Whether a fence's info string (` ```reply `) marks a proposed reply. */
+export function isReplyFence(info: string | null | undefined): boolean {
+  return (info ?? '').trim().split(/\s+/)[0]?.toLowerCase() === REPLY_FENCE;
+}
+
+/** The text a proposed reply sends: the fence's content without its line-ending quirks and outer blank
+ *  space, as the send route stores it (it trims). Empty when the fence holds nothing to send. */
+export function proposedReplyText(content: string): string {
+  return content.replace(/\r\n?/g, '\n').trim();
+}
+
 const BOLD = '\u0001';
 
 /** One line's inline Markdown, outside code spans, in Slack's typed form. */

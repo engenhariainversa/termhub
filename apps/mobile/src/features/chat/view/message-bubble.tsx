@@ -17,6 +17,7 @@ import { LinkedText } from './linked-text';
 import { markdownStyle } from './markdown-style';
 import { MessageAttachments } from './message-attachments';
 import { ReplyQuote } from './reply-quote';
+import { ReplySenderContext, type ReplySender } from './reply-card';
 
 type Props = {
   message: ChatMessage;
@@ -37,6 +38,8 @@ type Props = {
   limitRepeat?: boolean;
   /** Show when it was written, small and dim under the words (TER-1267): the concierge's thread does. */
   showTime?: boolean;
+  /** What this answer's proposed replies (TER-1309) send through, once its text is stored. Absent: no button. */
+  replySender?: ReplySender;
 };
 
 /** A tap on a link of the answer: a Markdown path opens its preview; an http(s) URL, the system's browser. */
@@ -57,7 +60,7 @@ const SettledMarkdown = memo(function SettledMarkdown({ text, scheme, onLink }: 
  * row's props: a delta re-renders only the bubble it streams into, and inside it only the tail after
  * the last blank line is re-parsed (`splitSettled`); the settled prefix keeps its parsed tree. When
  * the final text lands the whole body renders once — the same markdown, so nothing reflows. */
-export const MessageBubble = memo(function MessageBubble({ message, streamed, started, onRetry, onOpenReply, highlighted = false, fileContext, limitRepeat = false, showTime = false }: Props) {
+export const MessageBubble = memo(function MessageBubble({ message, streamed, started, onRetry, onOpenReply, highlighted = false, fileContext, limitRepeat = false, showTime = false, replySender }: Props) {
   const { t } = useTranslation();
   const scheme = useSchemeName();
   const projectId = fileContext?.projectId ?? null;
@@ -112,29 +115,32 @@ export const MessageBubble = memo(function MessageBubble({ message, streamed, st
   const settled = linking ? linkifyMarkdown(split.settled) : split.settled;
   const tail = linking ? linkifyMarkdown(split.tail) : split.tail;
   return (
-    <View className={`max-w-[92%] gap-1 self-start rounded-2xl border-2 bg-app-surface px-4 py-2.5 ${highlighted ? 'border-app-accent' : 'border-transparent'}`}>
-      {message.notice?.kind === 'account_swap' ? <AppText variant="muted">{swapSentence(message.notice)}</AppText> : null}
-      {message.notice?.kind === 'account_unusable' ? <AppText variant="muted">{unusableSentence(message.notice)}</AppText> : null}
-      {settled ? <SettledMarkdown text={settled} scheme={scheme} onLink={onLink} /> : null}
-      {tail ? (
-        <Markdown style={markdownStyle(scheme)} rules={chatMarkdownRules} markdownit={chatMarkdownIt} onLinkPress={onLink}>
-          {tail}
-        </Markdown>
-      ) : null}
-      {/* A file the assistant published from a machine (TER-1086): preview and "Baixar", on the answer's own surface. */}
-      {message.attachments && message.attachments.length > 0 ? <MessageAttachments attachments={message.attachments} tone="surface" /> : null}
-      {message.error_code !== null ? (
-        <Text className="text-sm text-app-danger">{message.error_code === 'USAGE_LIMIT' ? (limitRepeat ? limitRepeatSentence(message.notice) : limitSentence(message.notice, undefined, undefined, projectId !== null)) : failureSentence(message.error_code)}</Text>
-      ) : !body && started ? (
-        <AppText variant="muted">{t('pensando…')}</AppText>
-      ) : !body ? (
-        <Text className="text-sm text-app-danger">{failureSentence(null)}</Text>
-      ) : null}
-      {time && body ? (
-        <Text testID="message-time" className="text-[11px] text-app-muted">
-          {time}
-        </Text>
-      ) : null}
-    </View>
+    // A streaming answer's proposed replies show without a button: their text may still change.
+    <ReplySenderContext.Provider value={streaming ? null : (replySender ?? null)}>
+      <View className={`max-w-[92%] gap-1 self-start rounded-2xl border-2 bg-app-surface px-4 py-2.5 ${highlighted ? 'border-app-accent' : 'border-transparent'}`}>
+        {message.notice?.kind === 'account_swap' ? <AppText variant="muted">{swapSentence(message.notice)}</AppText> : null}
+        {message.notice?.kind === 'account_unusable' ? <AppText variant="muted">{unusableSentence(message.notice)}</AppText> : null}
+        {settled ? <SettledMarkdown text={settled} scheme={scheme} onLink={onLink} /> : null}
+        {tail ? (
+          <Markdown style={markdownStyle(scheme)} rules={chatMarkdownRules} markdownit={chatMarkdownIt} onLinkPress={onLink}>
+            {tail}
+          </Markdown>
+        ) : null}
+        {/* A file the assistant published from a machine (TER-1086): preview and "Baixar", on the answer's own surface. */}
+        {message.attachments && message.attachments.length > 0 ? <MessageAttachments attachments={message.attachments} tone="surface" /> : null}
+        {message.error_code !== null ? (
+          <Text className="text-sm text-app-danger">{message.error_code === 'USAGE_LIMIT' ? (limitRepeat ? limitRepeatSentence(message.notice) : limitSentence(message.notice, undefined, undefined, projectId !== null)) : failureSentence(message.error_code)}</Text>
+        ) : !body && started ? (
+          <AppText variant="muted">{t('pensando…')}</AppText>
+        ) : !body ? (
+          <Text className="text-sm text-app-danger">{failureSentence(null)}</Text>
+        ) : null}
+        {time && body ? (
+          <Text testID="message-time" className="text-[11px] text-app-muted">
+            {time}
+          </Text>
+        ) : null}
+      </View>
+    </ReplySenderContext.Provider>
   );
 });

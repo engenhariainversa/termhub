@@ -1,5 +1,5 @@
 import { i18n } from '../i18n';
-import { draftPlainText, isDraftFence } from '@termhub/mobile-api/draft-text';
+import { draftPlainText, isDraftFence, isReplyFence, proposedReplyText } from '@termhub/mobile-api/draft-text';
 import { copyText, copyWithExecCommand } from './clipboard';
 import { renderMarkdown } from './markdown';
 // A message the concierge wrote for the person to send to someone else (TER-1159) comes in a ```draft
@@ -16,10 +16,92 @@ import { renderMarkdown } from './markdown';
 const DRAFT_ATTR = 'data-draft-block';
 export const DRAFT_SOURCE_ATTR = 'data-draft-source';
 
+/** The info string's first word of a fence's `<code class="language-…">`, if it has one. */
+function fenceLanguage(code: Element): string | undefined {
+  return /(?:^|\s)language-(\S+)/.exec(code.getAttribute('class') ?? '')?.[1];
+}
+
 /** Whether a fence's `<code class="language-…">` marks a draft. */
 function isDraftCode(code: Element): boolean {
-  const match = /(?:^|\s)language-(\S+)/.exec(code.getAttribute('class') ?? '');
-  return !!match && isDraftFence(match[1]);
+  return isDraftFence(fenceLanguage(code));
+}
+
+const REPLY_ATTR = 'data-reply-block';
+/** The exact text a proposed reply sends (TER-1309), on its card. */
+export const REPLY_TEXT_ATTR = 'data-reply-text';
+/** The card's "Enviar". */
+export const REPLY_SEND_ATTR = 'data-reply-send';
+
+/**
+ * Replaces each ```reply fence (TER-1309) with a "Resposta sugerida" card: the text exactly as it will
+ * be sent, shown plain like the person's own bubble (never Markdown: what is shown is what is sent), and
+ * an "Enviar" button. Input must already be sanitised; built through DOM APIs only, the text set with
+ * `textContent` and `setAttribute`, so it stays text. A fence with nothing to send is left as code.
+ * Idempotent. `markReplyCards` then sets each button's state for the row.
+ */
+export function decorateReplyBlocks(html: string): string {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  for (const pre of Array.from(doc.body.querySelectorAll('pre'))) {
+    if (pre.closest(`[${REPLY_ATTR}]`)) continue;
+    const code = pre.querySelector('code');
+    if (!code || !isReplyFence(fenceLanguage(code))) continue;
+    const text = proposedReplyText(code.textContent ?? '');
+    if (!text) continue;
+
+    const figure = doc.createElement('figure');
+    figure.setAttribute(REPLY_ATTR, '');
+    figure.setAttribute(REPLY_TEXT_ATTR, text);
+    figure.className = 'draft-card reply-card';
+
+    const header = doc.createElement('div');
+    header.className = 'draft-card__header';
+    const title = doc.createElement('span');
+    title.className = 'draft-card__title';
+    title.textContent = i18n.t('Resposta sugerida');
+    header.appendChild(title);
+
+    const body = doc.createElement('div');
+    body.className = 'draft-card__body reply-card__text';
+    body.textContent = text;
+
+    figure.appendChild(header);
+    figure.appendChild(body);
+    pre.replaceWith(figure);
+  }
+  return doc.body.innerHTML;
+}
+
+/** Where a proposed reply's card stands for the row showing it. */
+export type ReplyCardState = 'ready' | 'sending' | 'sent';
+
+/**
+ * Puts the "Enviar" button on each reply card, in the state the row says: `sent` (a message with that
+ * text already answers this row) shows "Enviada", disabled; `sending`, "Enviando…", disabled. Without a
+ * sender (`canSend` false: a thread whose messages do not go to the concierge) the card has no button.
+ * A separate pass from `decorateReplyBlocks`, so the parse of the answer stays memoised by its text alone.
+ */
+export function markReplyCards(html: string, state: (text: string) => ReplyCardState, canSend: boolean): string {
+  if (!canSend || !html.includes(REPLY_ATTR)) return html;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  for (const figure of Array.from(doc.body.querySelectorAll(`[${REPLY_ATTR}]`))) {
+    const header = figure.querySelector('.draft-card__header');
+    if (!header || header.querySelector(`[${REPLY_SEND_ATTR}]`)) continue;
+    const now = state(figure.getAttribute(REPLY_TEXT_ATTR) ?? '');
+    const button = doc.createElement('button');
+    button.setAttribute('type', 'button');
+    button.setAttribute(REPLY_SEND_ATTR, '');
+    button.className = 'draft-card__copy';
+    if (now === 'ready') {
+      button.setAttribute('aria-label', i18n.t('Enviar como minha mensagem'));
+      button.textContent = i18n.t('Enviar');
+    } else {
+      button.setAttribute('disabled', '');
+      button.setAttribute('data-reply-state', now);
+      button.textContent = now === 'sent' ? i18n.t('Enviada') : i18n.t('Enviando…');
+    }
+    header.appendChild(button);
+  }
+  return doc.body.innerHTML;
 }
 
 /** Replaces each ```draft fence with its card. Input must already be sanitised. Idempotent. */
