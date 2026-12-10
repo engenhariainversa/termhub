@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Tab } from '../db/repositories/types.js';
-import { automationFrame, boardFrame, lifecycleFrame, stateFrame } from './ws.js';
+import { automationFrame, boardFrame, groupsFrame, lifecycleFrame, stateFrame } from './ws.js';
 
 const tab = { id: 't1', project_id: 'p1', machine_id: 'm1', name: 'Ana', kind: 'terminal' } as Tab;
 
@@ -35,5 +35,10 @@ describe('monitor WS frames', () => {
     expect(boardFrame('u1', { project_id: 'p1', owner_id: 'u2' })).toBeNull();
     expect(boardFrame('u1', { project_id: 'p1', owner_id: null })).toBeNull();
     expect(boardFrame(null, { project_id: 'p1', owner_id: 'u2' })).toEqual({ type: 'board', project_id: 'p1' });
+  });
+
+  it("sends a groups change (TER-1317) to the signed-in user's own sockets only, with no data", () => {
+    expect(groupsFrame('u1', { user_id: 'u1' })).toEqual({ type: 'groups' });
+    expect(groupsFrame('u2', { user_id: 'u1' })).toBeNull();
   });
 });

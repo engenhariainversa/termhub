@@ -420,5 +420,7 @@
   "{{name}} (atual)": "{{name}} (current)",
   "Conta e máquina do chat geral": "General chat account and machine",
   "Resposta sugerida": "Suggested reply",
-  "Enviar como minha mensagem": "Send as my message"
+  "Enviar como minha mensagem": "Send as my message",
+  "favoritar projeto": "favorite project",
+  "mudar grupo do projeto": "change project group"
 }

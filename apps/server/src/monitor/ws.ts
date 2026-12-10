@@ -1,7 +1,7 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import type { FastifyBaseLogger } from 'fastify';
 import type { createUpgradeRouter } from '../ws/router.js';
-import { monitorBus, type BoardChange, type TabLifecycle, type TabStateChange } from './bus.js';
+import { monitorBus, type BoardChange, type GroupsChange, type TabLifecycle, type TabStateChange } from './bus.js';
 import { automationBus, type PublishedAutomationEvent } from '../automation/events.js';
 
 /** Whether a change on a machine of `ownerId` belongs to the scope (null = an admin viewing "all"). */
@@ -26,6 +26,12 @@ export function boardFrame(scopeOwner: string | null, change: BoardChange) {
   return { type: 'board' as const, project_id: change.project_id };
 }
 
+/** The signed-in user's sidebar groups changed (`type: 'groups'`, no data, TER-1317); null for anyone else.
+ *  Groups belong to the real user, so a view-as scope still gets its own user's. */
+export function groupsFrame(userId: string, change: GroupsChange) {
+  return change.user_id === userId ? { type: 'groups' as const } : null;
+}
+
 /** Something the automatic work did (`type: 'automation'`, agentic board); null when outside the scope. */
 export function automationFrame(scopeOwner: string | null, e: PublishedAutomationEvent) {
   if (!inScope(scopeOwner, e.owner_id)) return null;
@@ -35,8 +41,8 @@ export function automationFrame(scopeOwner: string | null, e: PublishedAutomatio
 
 /**
  * `/ws/monitor`: pushes tab state changes (home list, tab bar dots) and tabs opened, renamed and
- * closed (the sidebar's open tabs), automation events (pauses, runs, PRs) and board changes (Progresso,
- * the dashboard), to the browser. One message per change, filtered by the
+ * closed (the sidebar's open tabs), automation events (pauses, runs, PRs), board changes (Progresso,
+ * the dashboard) and the user's own sidebar groups changing, to the browser. One message per change, filtered by the
  * caller's scope; the client fetches the snapshots over REST.
  * Only metadata and the tool's own message travel here — never terminal content.
  */
@@ -58,7 +64,9 @@ export function registerMonitorWs(router: ReturnType<typeof createUpgradeRouter>
       const offLifecycle = monitorBus.subscribeLifecycle((event) => send(lifecycleFrame(scope.ownerId, event)));
       const offAutomation = automationBus.subscribe((e) => send(automationFrame(scope.ownerId, e)));
       const offBoard = monitorBus.subscribeBoard((change) => send(boardFrame(scope.ownerId, change)));
+      const offGroups = monitorBus.subscribeGroups((change) => send(groupsFrame(scope.user.id, change)));
       const unsubscribe = () => {
+        offGroups();
         offState();
         offLifecycle();
         offBoard();

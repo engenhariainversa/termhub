@@ -1,5 +1,6 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { monitorBus } from '../../monitor/bus.js';
 import { PrismaClient } from '../../generated/prisma/client.js';
 import { newId } from '../../lib/ids.js';
 import { ProjectGroupsRepository, ProjectGroupRuleError } from './project-groups.js';
@@ -142,6 +143,23 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('ProjectGroupsRepository (
     await db.projectGroup.createMany({ data: Array.from({ length: 50 }, (_, i) => ({ id: newId(), userId, name: `g${i}`, position: i + 1 })) });
     await expect(repo.create(userId, 'one more')).rejects.toBeInstanceOf(ProjectGroupRuleError);
   });
+  it("tells the user's screens after every write that changed something, and only then (TER-1317)", async () => {
+    const seen: string[] = [];
+    const off = monitorBus.subscribeGroups((c) => seen.push(c.user_id));
+    try {
+      const g = await repo.create(userId, 'Clientes');
+      await repo.rename(userId, g.id, 'Clientes 2');
+      await repo.setMemberships(userId, [{ id: g.id, project_ids: [p[0]] }], all);
+      await repo.reorder(userId, (await repo.list(userId)).map((x) => x.id).reverse());
+      await repo.setFavorite(userId, p[0], true);
+      await repo.setFavorite(userId, p[0], true); // no change: no frame
+      await repo.delete(userId, g.id);
+      expect(seen).toEqual(Array(6).fill(userId));
+    } finally {
+      off();
+    }
+  });
+
   describe('setFavorite (TER-541)', () => {
     const favs = async (u: string) => (await repo.read(u)).find((g) => g.kind === 'favorites')?.project_ids ?? [];
 
@@ -169,6 +187,13 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('ProjectGroupsRepository (
     it("never touches another user's Favoritos", async () => {
       await repo.setFavorite(userId, p[0], true);
       expect(await favs(otherId)).toEqual([]);
+    });
+
+    it('answers whether it changed anything (TER-1317)', async () => {
+      expect(await repo.setFavorite(userId, p[0], true)).toBe(true);
+      expect(await repo.setFavorite(userId, p[0], true)).toBe(false);
+      expect(await repo.setFavorite(userId, p[0], false)).toBe(true);
+      expect(await repo.setFavorite(userId, p[0], false)).toBe(false);
     });
 
     it('two racing pins of the same project leave one item', async () => {

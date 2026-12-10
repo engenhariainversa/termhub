@@ -1,6 +1,7 @@
 import type { PrismaClient } from '../prisma.js';
 import { newId } from '../../lib/ids.js';
 import { LocalizedText, msg } from '../../i18n/index.js';
+import { monitorBus } from '../../monitor/bus.js';
 
 export const FAVORITES_KEY = 'favorites';
 export const MAX_GROUPS = 50;
@@ -34,9 +35,14 @@ type Row = { id: string; name: string; systemKey: string | null; position: numbe
 const view = (g: Row): ProjectGroup => ({ id: g.id, name: g.name, kind: g.systemKey === FAVORITES_KEY ? 'favorites' : 'custom', position: g.position, project_ids: g.items.map((i) => i.projectId) });
 const INCLUDE = { items: { orderBy: [{ position: 'asc' as const }, { createdAt: 'asc' as const }], select: { projectId: true } } };
 
-/** A user's sidebar groups. Always keyed by the real signed-in user, never the view-as owner. */
+/** A user's sidebar groups. Always keyed by the real signed-in user, never the view-as owner. Every write
+ *  tells the user's open screens (web sidebar, app) to re-read them (TER-1317). */
 export class ProjectGroupsRepository {
   constructor(private db: PrismaClient) {}
+
+  private changed(userId: string): void {
+    monitorBus.publishGroups({ user_id: userId });
+  }
 
   /** Favoritos exists for every user: created on first use, the unique (user, system_key) index makes racing creates converge. */
   private async ensureFavorites(userId: string): Promise<void> {
@@ -73,25 +79,30 @@ export class ProjectGroupsRepository {
 
   /** Pins or unpins one project in Favoritos. States the end result, so a repeat is a no-op; a new
    *  pin goes last, as the sidebar's pin does. The phone's write (TER-541): it changes one member
-   *  without sending the whole list, which a phone holding a stale list would overwrite. */
-  async setFavorite(userId: string, projectId: string, favorite: boolean): Promise<void> {
+   *  without sending the whole list, which a phone holding a stale list would overwrite. Answers whether
+   *  anything changed (false: it already was in that state). */
+  async setFavorite(userId: string, projectId: string, favorite: boolean): Promise<boolean> {
     await this.ensureFavorites(userId);
+    let changed = false;
     try {
-      await this.db.$transaction(async (tx) => {
+      changed = await this.db.$transaction(async (tx) => {
         const fav = await tx.projectGroup.findUniqueOrThrow({ where: { userId_systemKey: { userId, systemKey: FAVORITES_KEY } }, select: { id: true } });
         if (!favorite) {
-          await tx.projectGroupItem.deleteMany({ where: { groupId: fav.id, projectId } });
-          return;
+          const { count } = await tx.projectGroupItem.deleteMany({ where: { groupId: fav.id, projectId } });
+          return count > 0;
         }
-        if (await tx.projectGroupItem.findUnique({ where: { groupId_projectId: { groupId: fav.id, projectId } } })) return;
+        if (await tx.projectGroupItem.findUnique({ where: { groupId_projectId: { groupId: fav.id, projectId } } })) return false;
         const agg = await tx.projectGroupItem.aggregate({ where: { groupId: fav.id }, _max: { position: true }, _count: true });
         if (agg._count >= MAX_ITEMS) throw new ProjectGroupRuleError('LIMIT', msg('Limite de {{max}} projetos por grupo', { max: MAX_ITEMS }));
         await tx.projectGroupItem.create({ data: { groupId: fav.id, projectId, position: (agg._max.position ?? -1) + 1 } });
+        return true;
       });
     } catch (e) {
       // the other racer pinned it first: it is pinned, which is all we wanted
       if ((e as { code?: string }).code !== 'P2002') throw e;
     }
+    if (changed) this.changed(userId);
+    return changed;
   }
 
   async create(userId: string, name: string): Promise<ProjectGroup> {
@@ -100,13 +111,16 @@ export class ProjectGroupsRepository {
     if (count >= MAX_GROUPS) throw new ProjectGroupRuleError('LIMIT', msg('Limite de {{max}} grupos', { max: MAX_GROUPS }));
     const agg = await this.db.projectGroup.aggregate({ where: { userId }, _max: { position: true } });
     const g = await this.db.projectGroup.create({ data: { id: newId(), userId, name: name.trim(), position: (agg._max.position ?? -1) + 1 }, include: INCLUDE });
+    this.changed(userId);
     return view(g);
   }
 
   async rename(userId: string, groupId: string, name: string): Promise<ProjectGroup> {
     const g = await this.own(userId, groupId);
     if (g.systemKey) throw new ProjectGroupRuleError('SYSTEM_GROUP', 'Favoritos não pode ser renomeado');
-    return view(await this.db.projectGroup.update({ where: { id: groupId }, data: { name: name.trim() }, include: INCLUDE }));
+    const renamed = view(await this.db.projectGroup.update({ where: { id: groupId }, data: { name: name.trim() }, include: INCLUDE }));
+    this.changed(userId);
+    return renamed;
   }
 
   async delete(userId: string, groupId: string): Promise<void> {
@@ -120,6 +134,7 @@ export class ProjectGroupsRepository {
         if (r.position !== position) await tx.projectGroup.update({ where: { id: r.id }, data: { position } });
       }
     });
+    this.changed(userId);
   }
 
   async reorder(userId: string, ids: string[]): Promise<ProjectGroup[]> {
@@ -130,6 +145,7 @@ export class ProjectGroupsRepository {
       throw new ProjectGroupRuleError('BAD_ORDER', 'A ordem precisa conter todos os seus grupos, uma vez cada');
     }
     await this.db.$transaction(ids.map((id, position) => this.db.projectGroup.update({ where: { id }, data: { position } })));
+    this.changed(userId);
     return this.list(userId);
   }
 
@@ -155,6 +171,7 @@ export class ProjectGroupsRepository {
         if (next.length) await tx.projectGroupItem.createMany({ data: next.map((projectId, position) => ({ groupId: c.id, projectId, position })) });
       }
     });
+    this.changed(userId);
     return this.list(userId);
   }
 }

@@ -18,7 +18,7 @@ export const AUTOMATION_MCP_DENIED_TOOLS: readonly string[] = [
   'start_agent', 'open_tab', 'close_tab', 'send_input', 'send_key', 'run_command', 'answer_tab_question',
   'create_project', 'link_project_machine', 'unlink_project_machine', 'set_project_machine_cwd', 'set_project_repo', 'set_ticket_source',
   'create_integration', 'push_ticket_status', 'delete_task', 'admin_user_troubleshoot', 'run_gc', 'run_worktree_gc', 'set_feature_flag',
-  'send_whatsapp',
+  'send_whatsapp', 'set_project_favorite', 'set_project_group',
 ].map((t) => `mcp__termhub__${t}`);
 
 /**

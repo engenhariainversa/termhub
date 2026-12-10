@@ -13,8 +13,14 @@ vi.mock('./auth', () => ({ useAuth: () => ({ viewAs: auth.viewAs }) }));
 // the projects the client knows about: outgoing member lists are limited to them
 const data = vi.hoisted(() => ({ projects: [] as { id: string }[], loading: false }));
 vi.mock('./data', () => ({ useData: () => data }));
+// the monitor's `groups` frames (TER-1317): a test fires them by calling the listeners
+const monitor = vi.hoisted(() => ({ listeners: new Set<() => void>() }));
+vi.mock('./monitor', () => ({
+  useOptionalMonitor: () => ({ onGroupsChange: (l: () => void) => { monitor.listeners.add(l); return () => monitor.listeners.delete(l); } }),
+}));
+const frame = () => monitor.listeners.forEach((l) => l());
 
-import { ProjectGroupsProvider, useProjectGroups } from './project-groups';
+import { GROUPS_LIVE_DEBOUNCE_MS, ProjectGroupsProvider, useProjectGroups } from './project-groups';
 
 const fav = { id: 'fav', name: 'Favoritos', kind: 'favorites' as const, position: 0, project_ids: ['a'] };
 const g1 = { id: 'g1', name: 'Clientes', kind: 'custom' as const, position: 1, project_ids: [] as string[] };
@@ -179,5 +185,53 @@ describe('ProjectGroupsProvider', () => {
     expect(api.setMemberships).not.toHaveBeenCalled();
     expect(screen.getByTestId('out')).toHaveTextContent('!');
     await waitFor(() => expect(screen.getByTestId('out')).toHaveTextContent('Favoritos:a|Clientes:'));
+  });
+
+  describe('live re-reads (TER-1317)', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('re-reads once per burst of groups frames', async () => {
+      await mount();
+      vi.useFakeTimers();
+      api.list.mockResolvedValue({ groups: [{ ...fav, project_ids: ['a', 'x'] }, g1] });
+      frame();
+      frame();
+      await act(async () => { await vi.advanceTimersByTimeAsync(GROUPS_LIVE_DEBOUNCE_MS); });
+      vi.useRealTimers();
+      expect(screen.getByTestId('out')).toHaveTextContent('Favoritos:a,x|Clientes:');
+      expect(api.list).toHaveBeenCalledTimes(2); // the mount and one live re-read
+    });
+
+    it('waits for a write in flight, then re-reads after it settles, never clobbering it', async () => {
+      await mount();
+      let resolve!: (v: unknown) => void;
+      api.setMemberships.mockReturnValueOnce(new Promise((r) => (resolve = r)));
+      act(() => { void state.toggleFavorite('b'); });
+      api.list.mockResolvedValue({ groups: [{ ...fav, project_ids: ['a', 'b', 'y'] }, g1] });
+      frame();
+      await new Promise((r) => setTimeout(r, GROUPS_LIVE_DEBOUNCE_MS + 50));
+      // the frame came while the pin was being written: the screen keeps the pin, nothing was read
+      expect(api.list).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('out')).toHaveTextContent('Favoritos:a,b|Clientes:');
+      await act(async () => resolve({ groups: [{ ...fav, project_ids: ['a', 'b'] }, g1] }));
+      await waitFor(() => expect(screen.getByTestId('out')).toHaveTextContent('Favoritos:a,b,y|Clientes:'));
+      expect(api.list).toHaveBeenCalledTimes(2);
+    });
+
+    it('drops a re-read that a write of this page overtook, and reads again', async () => {
+      await mount();
+      let answer!: (v: unknown) => void;
+      api.list.mockReturnValueOnce(new Promise((r) => (answer = r)));
+      frame();
+      await waitFor(() => expect(api.list).toHaveBeenCalledTimes(2));
+      api.setMemberships.mockResolvedValueOnce({ groups: [{ ...fav, project_ids: ['a', 'b'] }, g1] });
+      api.list.mockResolvedValue({ groups: [{ ...fav, project_ids: ['a', 'b'] }, g1] });
+      await act(async () => { await state.toggleFavorite('b'); });
+      // the read started before the pin answers the old list: it must not undo the pin
+      await act(async () => answer({ groups: [fav, g1] }));
+      expect(screen.getByTestId('out')).toHaveTextContent('Favoritos:a,b|Clientes:');
+      await waitFor(() => expect(api.list).toHaveBeenCalledTimes(3));
+      expect(screen.getByTestId('out')).toHaveTextContent('Favoritos:a,b|Clientes:');
+    });
   });
 });
