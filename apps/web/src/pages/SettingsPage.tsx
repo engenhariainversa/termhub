@@ -19,6 +19,7 @@ import { IntegrationsView } from '../components/IntegrationsView';
 import { AiAccountsView } from '../components/AiAccountsView';
 import { HardwareView } from '../components/HardwareView';
 import { WaitlistView } from '../components/WaitlistView';
+import { ContactRequestsView } from '../components/ContactRequestsView';
 import { ChatGrantsView } from '../components/ChatGrantsView';
 import { ChatBlocksView } from '../components/ChatBlocksView';
 import { FeatureGate } from '../lib/feature-flags';
@@ -43,7 +44,7 @@ export function SettingsPage() {
   const { t } = useTranslation();
   const { section } = useParams<{ section?: string }>();
   const { can, user } = useAuth();
-  const current = visibleSettingsSections(can, user?.features).find((s) => s.key === section);
+  const current = visibleSettingsSections(can, user?.features, !!user?.role_info?.is_admin).find((s) => s.key === section);
   // `/settings`, an unknown address or a section this role cannot see: Perfil, which everyone sees
   if (!current) return <Navigate to={`/settings/${DEFAULT_SETTINGS_SECTION}`} replace />;
 
@@ -76,6 +77,12 @@ export function SettingsPage() {
       return (
         <PageFrame title={t(current.label)}>
           <WaitlistView />
+        </PageFrame>
+      );
+    case 'contacts':
+      return (
+        <PageFrame title={t(current.label)}>
+          <ContactRequestsView />
         </PageFrame>
       );
     case 'notifications':

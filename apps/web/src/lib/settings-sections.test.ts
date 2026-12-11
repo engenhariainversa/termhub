@@ -20,6 +20,7 @@ describe('settings sections', () => {
       'account:hardware',
       'admin:users',
       'admin:waitlist',
+      'admin:contacts',
       'admin:roles',
       'admin:permissions',
       'admin:uploads',
@@ -43,6 +44,13 @@ describe('settings sections', () => {
     expect(SETTINGS_SECTIONS.find((s) => s.key === 'ai')).toEqual({ key: 'ai', label: 'Contas de IA', resource: 'ai_accounts', group: 'account' });
     expect(SETTINGS_SECTIONS.find((s) => s.key === 'hardware')).toEqual({ key: 'hardware', label: 'Hardware', resource: 'hardware', group: 'account' });
     expect(visibleSettingsSections((r) => r === 'hardware').map((s) => s.key)).toEqual(['profile', 'city', 'account-security', 'hardware']);
+  });
+
+  it('shows Contatos de empresas to instance admins only, not to a role granted waitlist', () => {
+    expect(SETTINGS_SECTIONS.find((s) => s.key === 'contacts')).toMatchObject({ resource: 'waitlist', group: 'admin', adminOnly: true });
+    expect(visibleSettingsSections((r) => r === 'waitlist').map((s) => s.key)).not.toContain('contacts');
+    expect(visibleSettingsSections(() => true, undefined, true).map((s) => s.key)).toContain('contacts');
+    expect(settingsGroups(() => true, undefined, true).find((g) => g.id === 'admin')?.sections.map((s) => s.key)).toEqual(['users', 'waitlist', 'contacts', 'roles', 'permissions', 'uploads', 'security', 'feature-flags']);
   });
 
   it('puts the Waitlist under Administração, gated by its resource', () => {

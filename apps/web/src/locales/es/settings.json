@@ -718,5 +718,18 @@
   "Tirou um membro de uma organização": "Quitó a un miembro de una organización",
   "Colocou um projeto numa organização": "Puso un proyecto en una organización",
   "Tirou um projeto de uma organização": "Sacó un proyecto de una organización",
-  "Organizações": "Organizaciones"
+  "Organizações": "Organizaciones",
+  "Contatos de empresas": "Contactos de empresas",
+  "Erro ao carregar os contatos": "Error al cargar los contactos",
+  "{{n}} mensagem(ns) pelo formulário de termhub.dev/enterprise": "{{n}} mensaje(s) del formulario de termhub.dev/enterprise",
+  "Nenhuma mensagem ainda. O formulário fica em termhub.dev/enterprise.": "Todavía no hay mensajes. El formulario está en termhub.dev/enterprise.",
+  "Empresa": "Empresa",
+  "Tamanho do time": "Tamaño del equipo",
+  "Mensagem": "Mensaje",
+  "e-mail não enviado": "correo no enviado",
+  "Apagar": "Borrar",
+  "Apagar mensagem de {{email}}": "Borrar mensaje de {{email}}",
+  "Apagar contato": "Borrar contacto",
+  "Apagar a mensagem de <0>{{email}}</0>? Não dá para desfazer.": "¿Borrar el mensaje de <0>{{email}}</0>? No se puede deshacer.",
+  "Erro ao apagar": "Error al borrar"
 }
