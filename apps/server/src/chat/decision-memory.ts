@@ -1,10 +1,12 @@
 import type { FastifyBaseLogger } from 'fastify';
 import type { AnsweredChoiceRow, ChatDecision, DecisionNeighbour, DecisionTrust, NewDecision } from '../db/repositories/chat-decisions.js';
 import type { Repositories } from '../db/repositories/index.js';
+import type { MemoryFilter } from '../db/repositories/memory-items.js';
 import type { TabQuestion } from '../db/repositories/tab-questions.js';
 import type { AutoSampleSource } from '../db/repositories/chat-auto.js';
 import { answerToDecision, cosine, embedTag, embedText, EMBED_TEXT_VERSION, mapAnswer, mapNoteAnswer, sameAnswer, type ItemAnswer, type PrecedentItem, type SuggestionItem, type TabQuestionPrecedent, type TabQuestionSuggestion } from './decision-text.js';
 import { recalibrate } from './auto-thresholds.js';
+import { crossProjectRecall } from '../memory/thin-project.js';
 import { defaultEmbedder, EMBED_TIMEOUT_MS, memoryCode, withTimeout, type Embedder } from './embeddings.js';
 import { checkChoiceAnswer, choiceAnswerBody, choicePayload, type ChoiceAnswer, type ChoicePayload } from './tab-question-payload.js';
 
@@ -74,7 +76,9 @@ export function pickPrecedent(near: DecisionNeighbour[], item: { multi_select: b
  * nearest notes, each mapped onto this question's own options (a precedent whose answer is not one of
  * them is no precedent). A decision scores by its stored question vector; a note's stored vector is of
  * its whole text, so its title (the question it records) is embedded here and compared question to
- * question, like a decision. Nothing here touches the tab. Best effort throughout, and never throws: a
+ * question, like a decision. A question left without a precedent of its own project, in a project with
+ * little history, also reads the person's decisions and notes of their other projects (TER-1318), to pre-select
+ * only. Nothing here touches the tab. Best effort throughout, and never throws: a
  * slow or failing embeddings service, the setting being off, or nothing similar all resolve to nulls
  * rather than delay or fail the card. Never logs question or answer text, only ids, counts, codes and
  * similarity numbers.
@@ -96,8 +100,20 @@ export async function recallFor(repos: Pick<Repositories, 'users' | 'chatDecisio
     if (!(await repos.users.chatSuggestions(row.user_id))) return nothing;
     const texts = items.map(embedText);
     const { model, vectors } = await embedder.embed(texts);
+    // TER-1318: in a project with little history, the person's other projects are read too (decisions and
+    // notes of the same organization group, never another conversation's, never expired), for the
+    // questions that find no precedent of their own here. Those only pre-select: none holds on this card,
+    // so the countdown (`maybeScheduleRepeat`, `holdsAt`) never sends one, and they stay out of
+    // calibration (`observed`), which measures what the countdown could send.
+    const cross = await crossProjectRecall(repos, row.user_id, row.project_id);
     const candidates: Candidate[][] = items.map(() => []);
-    const notes: { index: number; id: string; title: string; candidate: Omit<Candidate, 'similarity'> }[] = [];
+    const elsewhere: Candidate[][] = items.map(() => []);
+    const notes: { index: number; id: string; title: string; candidate: Omit<Candidate, 'similarity'>; own: boolean }[] = [];
+    const decisionCandidate = (c: DecisionNeighbour, item: ChoicePayload['questions'][number]): Candidate | null => {
+      const mapped = mapAnswer(c.answer, item);
+      // the past labels no longer match this question's options
+      return mapped ? { ref: `decision:${c.id}`, decision_id: c.id, similarity: c.similarity, at: c.created_at, answer: mapped, source: { question: c.question, project_name: c.project_name, answered_at: c.created_at } } : null;
+    };
     for (const [i, item] of items.entries()) {
       // A question that normalises to '' (e.g. only "?" or "...") would embed identically to every
       // other empty question and match them at similarity 1.0 — never a real match, so it never even
@@ -105,23 +121,39 @@ export async function recallFor(repos: Pick<Repositories, 'users' | 'chatDecisio
       if (texts[i] === '') continue;
       // TER-1014: only precedents that hold on this card — not expired, in scope for its project and conversation.
       const place = { projectId: row.project_id, conversationId: row.conversation_id };
-      const near = await repos.chatDecisions.nearest(row.user_id, vectors[i]!, { multiSelect: item.multi_select, k: SUGGEST_K, embedModel: embedTag(model), place });
-      for (const c of near) {
-        const mapped = mapAnswer(c.answer, item);
-        if (!mapped) continue; // the past labels no longer match this question's options
-        candidates[i]!.push({ ref: `decision:${c.id}`, decision_id: c.id, similarity: c.similarity, at: c.created_at, answer: mapped, source: { question: c.question, project_name: c.project_name, answered_at: c.created_at } });
+      const shape = { multiSelect: item.multi_select, k: SUGGEST_K, embedModel: embedTag(model) };
+      const own = new Set<string>();
+      for (const c of await repos.chatDecisions.nearest(row.user_id, vectors[i]!, { ...shape, place })) {
+        own.add(c.id);
+        const d = decisionCandidate(c, item);
+        if (d) candidates[i]!.push(d);
+      }
+      // Every project of the group: what is not among this card's own (above) does not hold here.
+      if (cross) {
+        for (const c of await repos.chatDecisions.nearest(row.user_id, vectors[i]!, { ...shape, place: { conversationId: row.conversation_id }, group: row.project_id })) {
+          const d = own.has(c.id) ? null : decisionCandidate(c, item);
+          if (d) elsewhere[i]!.push(d);
+        }
       }
       if (!repos.memoryItems) continue;
-      for (const n of await repos.memoryItems.nearest({ ownerId: row.user_id, kinds: ['note'], place }, vectors[i]!, NOTE_K, model)) {
-        const mapped = mapNoteAnswer(n.text, item);
-        if (!mapped || embedText({ question: n.title }) === '') continue;
-        notes.push({ index: i, id: n.id, title: n.title, candidate: { ref: `note:${n.id}`, decision_id: '', at: n.source_at, answer: mapped, source: { question: n.title, project_name: n.project_name, answered_at: n.source_at } } });
+      const seen = new Set<string>();
+      const reads: { own: boolean; filter: MemoryFilter }[] = [{ own: true, filter: { ownerId: row.user_id, kinds: ['note'], place } }];
+      // TER-1169's read of other projects' notes, whatever their scope (one of another conversation never)
+      if (cross) reads.push({ own: false, filter: { ownerId: row.user_id, kinds: ['note'], place, otherProjects: { notes: true, lessons: 'none' } } });
+      for (const read of reads) {
+        for (const n of await repos.memoryItems.nearest(read.filter, vectors[i]!, NOTE_K, model)) {
+          if (seen.has(n.id)) continue;
+          seen.add(n.id);
+          const mapped = mapNoteAnswer(n.text, item);
+          if (!mapped || embedText({ question: n.title }) === '') continue;
+          notes.push({ index: i, id: n.id, title: n.title, own: read.own, candidate: { ref: `note:${n.id}`, decision_id: '', at: n.source_at, answer: mapped, source: { question: n.title, project_name: n.project_name, answered_at: n.source_at } } });
+        }
       }
     }
     if (notes.length > 0) {
       try {
         const embedded = await embedder.embed(notes.map((n) => embedText({ question: n.title })));
-        for (const [k, n] of notes.entries()) candidates[n.index]!.push({ ...n.candidate, similarity: cosine(vectors[n.index]!, embedded.vectors[k] ?? []) });
+        for (const [k, n] of notes.entries()) (n.own ? candidates : elsewhere)[n.index]!.push({ ...n.candidate, similarity: cosine(vectors[n.index]!, embedded.vectors[k] ?? []) });
       } catch (err) {
         // Notes are an extra: the decisions found above still stand.
         deps.log.warn({ tabQuestionId: row.id, code: memoryCode(err) }, 'note precedents skipped');
@@ -129,11 +161,13 @@ export async function recallFor(repos: Pick<Repositories, 'users' | 'chatDecisio
     }
     const found: SuggestionItem[] = [];
     const observed: PrecedentItem[] = [];
+    let fromElsewhere = 0;
     for (const [i, list] of candidates.entries()) {
-      const c = pick(list, high);
-      if (!c) continue;
-      if (c.similarity >= OBSERVE_FLOOR) observed.push({ question_index: i, ref: c.ref, similarity: c.similarity, ...c.answer });
-      if (c.similarity < deps.threshold) continue;
+      const own = pick(list, high);
+      if (own && own.similarity >= OBSERVE_FLOOR) observed.push({ question_index: i, ref: own.ref, similarity: own.similarity, ...own.answer });
+      const c = own && own.similarity >= deps.threshold ? own : pick(elsewhere[i]!, high);
+      if (!c || c.similarity < deps.threshold) continue;
+      if (c !== own) fromElsewhere += 1;
       found.push({ question_index: i, decision_id: c.decision_id, similarity: c.similarity, ...c.answer, source: c.source, ...(c.decision_id ? {} : { sources: [c.ref] }) });
     }
     if (abandoned) return nothing;
@@ -141,7 +175,7 @@ export async function recallFor(repos: Pick<Repositories, 'users' | 'chatDecisio
     if (found.length === 0) return { suggestion: null, precedent };
     await repos.chatDecisions.bumpSuggested(found.flatMap((f) => (f.decision_id ? [f.decision_id] : [])));
     const best = Math.round(Math.max(...found.map((f) => f.similarity)) * 1000) / 1000;
-    deps.log.info({ tabQuestionId: row.id, items: found.length, best }, 'decision suggestion found');
+    deps.log.info({ tabQuestionId: row.id, items: found.length, best, ...(fromElsewhere ? { otherProjects: fromElsewhere } : {}) }, 'decision suggestion found');
     return { suggestion: { items: found }, precedent };
   };
 

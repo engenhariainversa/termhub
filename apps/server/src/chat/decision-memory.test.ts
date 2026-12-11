@@ -35,6 +35,70 @@ function fakeRepos(opts: { chatSuggestions?: boolean; nearest?: (userId: string,
   };
 }
 
+/** A card in a new project (TER-1318): `own` is what its project answers, `elsewhere` what the person's
+ *  other projects add (the cross read also returns the card's own rows, as the real one does); `notes`
+ *  and `otherNotes` the same for notes; `history` how many decisions and notes the project already holds. */
+type NoteHit = { id: string; owner_id: string; project_id: string; project_name: string; kind: string; title: string; text: string; source_at: string; similarity: number; rank: number };
+function thinRepos(opts: { own?: DecisionNeighbour[]; elsewhere?: DecisionNeighbour[]; notes?: NoteHit[]; otherNotes?: NoteHit[]; history?: number; crossProject?: boolean } = {}) {
+  const nearest = vi.fn(async (_u: string, _v: number[], o: { place: { projectId?: string | null } }) => (o.place.projectId === undefined ? [...(opts.own ?? []), ...(opts.elsewhere ?? [])] : (opts.own ?? [])));
+  const notes = vi.fn(async (f: { otherProjects?: unknown }) => (f.otherProjects ? [...(opts.notes ?? []), ...(opts.otherNotes ?? [])] : (opts.notes ?? [])));
+  return {
+    users: { chatSuggestions: vi.fn(async () => true), chatCrossProjectMemory: vi.fn(async () => opts.crossProject ?? true) },
+    chatDecisions: { nearest, bumpSuggested: vi.fn(async () => {}), countPersonForProject: vi.fn(async () => opts.history ?? 0) },
+    memoryItems: { nearest: notes, countProjectNotes: vi.fn(async () => 0) },
+  };
+}
+
+describe('recallFor in a project with little history (TER-1318)', () => {
+  const merge = () => neighbour({ id: 'd-ei', project_id: 'p-ei', project_name: 'engenharia inversa', conversation_id: 'c-ei', similarity: 0.93, answer: { labels: ['Não'] } });
+  const ruleNote = (over: Partial<NoteHit> = {}): NoteHit => ({ id: 'n-ei', owner_id: 'u1', project_id: 'p-ei', project_name: 'engenharia inversa', kind: 'note', title: 'Qual cor?', text: 'Decisão: Não\nMotivo: combinado\nFontes: ', source_at: '2026-11-01T00:00:00.000Z', similarity: 0.5, rank: 1, ...over });
+
+  it('pre-selects what the person answered in another project, citing it, and keeps it out of calibration', async () => {
+    const repos = thinRepos({ elsewhere: [merge()] });
+    const { suggestion, precedent } = await recallFor(repos as never, row(), { embedder: embedder(), threshold: 0.85, log: log() });
+    expect(suggestion).toEqual({ items: [{ question_index: 0, decision_id: 'd-ei', similarity: 0.93, selected: [1], source: { question: 'Qual cor?', project_name: 'engenharia inversa', answered_at: '2026-09-20T00:00:00.000Z' } }] });
+    expect(precedent).toBeNull();
+    // the second read: every project of the card's organization group, never another conversation's
+    expect(repos.chatDecisions.nearest).toHaveBeenCalledWith('u1', [1, 0], { multiSelect: false, k: 5, embedModel: 'm#q1', place: { conversationId: 'c1' }, group: 'p1' });
+  });
+
+  it("pre-selects a rule the chat recorded in another project (a note scoped to it), citing it", async () => {
+    const repos = thinRepos({ otherNotes: [ruleNote()] });
+    const { suggestion, precedent } = await recallFor(repos as never, row(), { embedder: embedder(), threshold: 0.85, log: log() });
+    expect(suggestion).toEqual({ items: [{ question_index: 0, decision_id: '', similarity: 1, selected: [1], sources: ['note:n-ei'], source: { question: 'Qual cor?', project_name: 'engenharia inversa', answered_at: '2026-11-01T00:00:00.000Z' } }] });
+    expect(precedent).toBeNull();
+    expect(repos.memoryItems.nearest).toHaveBeenCalledWith({ ownerId: 'u1', kinds: ['note'], place: { projectId: 'p1', conversationId: 'c1' }, otherProjects: { notes: true, lessons: 'none' } }, [1, 0], 5, 'm');
+  });
+
+  it("prefers the card's own project when it has a precedent", async () => {
+    const own = neighbour({ id: 'd-own', similarity: 0.9 });
+    const repos = thinRepos({ own: [own], elsewhere: [merge()] });
+    const { suggestion, precedent } = await recallFor(repos as never, row(), { embedder: embedder(), threshold: 0.85, log: log() });
+    expect(suggestion?.items.map((i) => i.decision_id)).toEqual(['d-own']);
+    expect(precedent).toEqual({ items: [expect.objectContaining({ ref: 'decision:d-own' })] });
+  });
+
+  it.each([
+    ['the project has history', { history: 10 }],
+    ['the person turned "Usar o que já decidi em outros projetos" off', { crossProject: false }],
+  ])('reads no other project when %s', async (_l, opts) => {
+    const repos = thinRepos({ elsewhere: [merge()], otherNotes: [ruleNote()], ...opts });
+    const { suggestion } = await recallFor(repos as never, row(), { embedder: embedder(), threshold: 0.85, log: log() });
+    expect(suggestion).toBeNull();
+    expect(repos.chatDecisions.nearest).toHaveBeenCalledTimes(1);
+    expect(repos.memoryItems.nearest).toHaveBeenCalledTimes(1);
+  });
+
+  it("a row of the card's own read is never counted as another project's, and nothing under the threshold is suggested", async () => {
+    const weak = neighbour({ id: 'd-weak', similarity: 0.6 });
+    const repos = thinRepos({ own: [weak], elsewhere: [merge(), neighbour({ id: 'd-far', project_id: 'p-x', similarity: 0.7 })] });
+    const { suggestion, precedent } = await recallFor(repos as never, row(), { embedder: embedder(), threshold: 0.85, log: log() });
+    expect(suggestion?.items.map((i) => i.decision_id)).toEqual(['d-ei']);
+    // calibration still sees the card's own (weak) precedent, never the other project's
+    expect(precedent).toEqual({ items: [expect.objectContaining({ ref: 'decision:d-weak' })] });
+  });
+});
+
 describe('suggestFor', () => {
   it('pre-selects the most recent candidate above the threshold', async () => {
     const older = neighbour({ id: 'd-old', similarity: 0.95, created_at: '2026-09-10T00:00:00.000Z', answer: { labels: ['Não'] } });

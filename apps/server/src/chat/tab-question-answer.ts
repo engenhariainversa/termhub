@@ -150,6 +150,11 @@ export async function answerTabQuestion(ctx: ControlContext, id: string, raw: un
     } catch (err) {
       deps.log.warn({ tabQuestionId: row.id, tabId: tab.id, code: codeOf(err, 'CLOSE_FAILED') }, 'stale tab question not closed');
     }
+    // Nothing reached the tab, but the click is still the person's choice (TER-1318): the memory keeps it,
+    // so neither the chat nor the next card has to ask it again. Best effort, never throws.
+    if (row.kind === 'choice' && via === 'card') {
+      await recordDecisions(ctx.repos, { ...row, answer: answer as ChoiceAnswer, answered_by: userId }, { embedder: deps.embedder !== undefined ? deps.embedder : defaultEmbedder(), log: deps.log });
+    }
     throw promptChanged();
   }
 

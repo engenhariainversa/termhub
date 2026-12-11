@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { dialogTool, hintVisible, permissionDialogVisible, permissionToolOnScreen, promptVisible } from './permission-dialog.js';
+import { dialogFooterVisible, dialogTool, hintVisible, permissionDialogVisible, permissionToolOnScreen, promptVisible } from './permission-dialog.js';
 import { REDACTED } from './permission-hint.js';
 
 const fx = (name: string) => readFileSync(new URL(`./fixtures/permission-dialogs/${name}`, import.meta.url), 'utf8');
@@ -190,4 +190,30 @@ it('the gate sees the subagent Bash fixture', () => {
 
 it('the gate keeps its footer/marker path even without menu options', () => {
   expect(permissionDialogVisible(`${rule}\n Bash command\n Do you want to proceed?\n Esc to cancel`)).toBe(true);
+});
+
+describe('Claude Code 2.1.346 writes its dialog footers in lower case (TER-1318)', () => {
+  const v346 = (name: string) => readFileSync(new URL(`./fixtures/tab-questions/${name}`, import.meta.url), 'utf8');
+  const choice = v346('screen-choice-multi-2.1.346.txt');
+  const permission = v346('screen-permission-2.1.346.txt');
+
+  it('the footer is seen whatever its case, and only on the last line', () => {
+    expect(dialogFooterVisible(choice)).toBe(true);
+    expect(dialogFooterVisible(permission)).toBe(true);
+    expect(dialogFooterVisible('Enter to select · Esc to cancel')).toBe(true);
+    expect(dialogFooterVisible('· esc to cancel\n❯ ')).toBe(false);
+  });
+
+  it("a question card and a Bash permission card are both recognised on the real screens", () => {
+    const tema = { question: 'Qual tema visual o site deve usar?', header: 'Tema', multi_select: false, options: [{ label: 'Escuro', description: '', recommended: false }, { label: 'Claro', description: '', recommended: false }] };
+    expect(promptVisible(choice, { kind: 'choice', payload: { questions: [tema] } })).toBe(true);
+    expect(promptVisible(permission, { kind: 'permission', payload: { tool_name: 'Bash' } })).toBe(true);
+    expect(permissionDialogVisible(permission)).toBe(true);
+  });
+
+  it('a card whose question is not the one on screen is still refused', () => {
+    const other = { question: 'Qual banco de dados usar?', header: 'Banco', multi_select: false, options: [{ label: 'Postgres', description: '', recommended: false }, { label: 'SQLite', description: '', recommended: false }] };
+    expect(promptVisible(choice, { kind: 'choice', payload: { questions: [other] } })).toBe(false);
+    expect(promptVisible(permission, { kind: 'permission', payload: { tool_name: 'Edit' } })).toBe(false);
+  });
 });

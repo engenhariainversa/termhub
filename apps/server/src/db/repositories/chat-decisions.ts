@@ -288,13 +288,16 @@ export class ChatDecisionsRepository {
    *  model or text version is not comparable. An exact scan over the user's rows, on purpose: no ANN
    *  index, so no row of this user is ever lost to an approximate index's post-filtering, and one
    *  person's decisions are few enough to scan. Only decisions that hold at `opts.place` (TER-1014): never
-   *  an expired one, never one scoped to another project or conversation — this is the precedent read. */
-  async nearest(userId: string, vector: number[], opts: { multiSelect: boolean; k: number; embedModel: string; place: DecisionPlace }): Promise<DecisionNeighbour[]> {
+   *  an expired one, never one scoped to another project or conversation — this is the precedent read.
+   *  `place.projectId` undefined reads every project instead (TER-1318: a thin project's card looking at
+   *  the person's other projects, for a suggestion only); `group` then keeps it inside the organization
+   *  group of that project (TER-1247). */
+  async nearest(userId: string, vector: number[], opts: { multiSelect: boolean; k: number; embedModel: string; place: DecisionPlace; group?: string }): Promise<DecisionNeighbour[]> {
     const v = toVector(vector);
     const rows = await this.db.$queryRaw<(RawRow & { similarity: number | string })[]>`
       SELECT ${DECISION_SELECT}, 1 - (d.embedding <=> ${v}::vector) AS similarity
       FROM "chat_decisions" d LEFT JOIN "projects" p ON p.id = d.project_id
-      WHERE d.user_id = ${userId} AND d.trust = 'person' AND d.embedding IS NOT NULL AND d.multi_select = ${opts.multiSelect} AND d.embed_model = ${opts.embedModel}${scopeFilter(opts.place)}${groupFilter(opts.place.projectId)}
+      WHERE d.user_id = ${userId} AND d.trust = 'person' AND d.embedding IS NOT NULL AND d.multi_select = ${opts.multiSelect} AND d.embed_model = ${opts.embedModel}${scopeFilter(opts.place)}${groupFilter(opts.place.projectId ?? opts.group)}
         AND ${currentSql('d')}
       ORDER BY d.embedding <=> ${v}::vector
       LIMIT ${opts.k}`;

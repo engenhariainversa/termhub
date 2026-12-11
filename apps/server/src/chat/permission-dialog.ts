@@ -9,7 +9,9 @@ import type { ChoicePayload, PermissionPayload } from './tab-question-payload.js
 
 /** How much of the pane the excerpt shown with a question reads. */
 export const SCREEN_EXCERPT_LINES = 20;
-/** The footer both Claude Code dialogs end with ("… · Esc to cancel", "Esc to cancel · Tab to amend"). */
+/** The footer both Claude Code dialogs end with ("… · Esc to cancel", "Esc to cancel · Tab to amend";
+ *  in lower case from Claude Code 2.1.346: "… · enter to select · esc to cancel", "tab to amend · … · esc
+ *  to cancel", TER-1318). Always compared ignoring case (`dialogFooterVisible`). */
 export const DIALOG_FOOTER = 'Esc to cancel';
 /** How far above the footer the question's marker may sit: the dialog block, not the scrollback. */
 export const PROMPT_MARKER_LINES = 25;
@@ -102,10 +104,11 @@ function codexPromptVisible(block: string, row: Pick<TabQuestion, 'kind' | 'payl
   return shown.includes(squashLower('would you like to')) || shown.includes(squashLower('do you want to'));
 }
 
-/** Whether the last non-blank line of a capture is a dialog's footer: the tab is showing a dialog now. */
+/** Whether the last non-blank line of a capture is a dialog's footer: the tab is showing a dialog now.
+ *  Case does not matter: Claude Code 2.1.346 writes it in lower case (TER-1318). */
 export function dialogFooterVisible(screen: string): boolean {
-  const block = lastNonBlankLines(screen, 1);
-  return block.includes(DIALOG_FOOTER);
+  const block = lastNonBlankLines(screen, 1).toLowerCase();
+  return block.includes(DIALOG_FOOTER.toLowerCase());
 }
 
 /**

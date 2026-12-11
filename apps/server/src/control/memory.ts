@@ -29,6 +29,7 @@ import type { MemoryStatus } from '../memory/status.js';
 import { recordEvent } from '../automation/events.js';
 import { answerWhy, roundScore } from '../automation/why.js';
 import { sameOrgGroup } from '../orgs/memory.js';
+import { projectHistory, THIN_PROJECT_HISTORY } from '../memory/thin-project.js';
 import type { TabQuestion } from '../db/repositories/tab-questions.js';
 
 export interface MemoryResult {
@@ -75,10 +76,7 @@ export interface MemoryResult {
   holds_here?: false;
 }
 
-/** A project with fewer of the person's own decisions and current notes than this has little history
- *  (TER-1169): its searches also read the person's other projects. Measured on 2026-11-12: a project a
- *  few weeks old had 4 to 8, the projects worked on for a month or more well over 15. */
-export const THIN_PROJECT_HISTORY = 10;
+export { THIN_PROJECT_HISTORY } from '../memory/thin-project.js';
 
 /** What a search held to `projectId` also reads from the person's other projects (TER-1169), unless they
  *  turned "Usar o que já decidi em outros projetos" off: verified lessons always; with little history
@@ -91,11 +89,7 @@ export async function otherProjectsReach(
 ): Promise<{ thin: boolean; items: NonNullable<MemoryFilter['otherProjects']> } | null> {
   try {
     if (!(await ctx.repos.users.chatCrossProjectMemory(ownerId))) return null;
-    const [decisions, notes] = await Promise.all([
-      ctx.repos.chatDecisions.countPersonForProject(ownerId, projectId),
-      ctx.repos.memoryItems.countProjectNotes(ownerId, projectId),
-    ]);
-    const thin = decisions + notes < THIN_PROJECT_HISTORY;
+    const thin = (await projectHistory(ctx.repos, ownerId, projectId)) < THIN_PROJECT_HISTORY;
     return { thin, items: { notes: thin, lessons: thin && !tab ? 'all' : 'verified' } };
   } catch {
     return null; // best effort: a failed read searches this project alone, as before TER-1169
