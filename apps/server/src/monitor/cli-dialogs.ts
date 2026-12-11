@@ -64,8 +64,9 @@ const LINES = 30;
 /** Claude Code's input box: a rule, then the prompt glyph at column 0 (`>` is the ASCII fallback). */
 const RULE = /^\s*[─━]{10,}\s*$/;
 const INPUT = /^[❯>](?: |$)/;
-/** The hint a Claude Code dialog ends with ("Enter to confirm · Esc to cancel", "Esc to close", "Esc to go back"). */
-const CLAUDE_FOOTER = /^\s*(?:Enter to \w+(?: \S+)? · )?Esc to (?:cancel|close|go back|exit|dismiss)\b/;
+/** The hint a Claude Code dialog ends with ("Enter to confirm · Esc to cancel", "Esc to close", "Esc to go back";
+ *  from 2.1.346 in lower case and after other hints: "↑/↓ to navigate · … · esc to cancel", TER-1318). */
+const CLAUDE_FOOTER = /(?:^\s*|·\s*)esc to (?:cancel|close|go back|exit|dismiss)\b/i;
 /** The hint a Codex selection screen ends with ("enter confirm · esc skip", "enter continue · esc quit"). */
 const CODEX_FOOTER = /^\s*enter (?:confirm|continue|select)\b.*·\s*esc \w+/i;
 /** A Codex numbered option with the selection mark (its daemon screen has no footer, only the options). */
@@ -73,7 +74,7 @@ const CODEX_SELECTED = /^›\s*\d\.\s/;
 /** Codex's composer: the prompt mark with the placeholder or a draft, and the footer under it. */
 const CODEX_COMPOSER = /^›\s(?!\s*\d\.\s)/;
 /** Claude Code's question dialog (AskUserQuestion) has its own card and its own answer path. */
-const QUESTION_MARKS = /^\s*(?:\d+\.\s*)?(?:Type something\.|Chat about this)\s*$/;
+const QUESTION_MARKS = /^\s*(?:❯\s*)?(?:\d+\.\s*)?(?:Type something(?: else)?\.?|Chat about this)\s*$/;
 
 /** Whether the rows show Claude Code's input box (a rule, then the prompt glyph). */
 function claudeInputBox(lines: string[]): boolean {

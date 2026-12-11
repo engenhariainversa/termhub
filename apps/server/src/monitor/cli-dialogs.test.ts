@@ -46,3 +46,16 @@ describe('cliDialogOf — a modal dialog holds the CLI’s input (TER-1166)', ()
     expect(cliDialogOf('user@host:~/project$ ls\nREADME.md  src\nuser@host:~/project$ ')).toBeNull();
   });
 });
+
+describe('cliDialogOf on Claude Code 2.1.346, whose footers are lower case (TER-1318)', () => {
+  const tq = (name: string) => readFileSync(new URL(`../chat/fixtures/tab-questions/${name}.txt`, import.meta.url), 'utf8');
+
+  it('a question or a permission dialog has its own card: not a modal dialog', () => {
+    expect(cliDialogOf(tq('screen-choice-multi-2.1.346'))).toBeNull();
+    expect(cliDialogOf(tq('screen-permission-2.1.346'))).toBeNull();
+  });
+
+  it('any other dialog ending on a lower-case hint still counts', () => {
+    expect(cliDialogOf(`  Hooks\n  ❯ 1. PreToolUse\n    2. PostToolUse\n  ↑/↓ to navigate · enter to select · esc to close`)).toEqual({ cli: 'claude', id: 'claude_unknown', title: null });
+  });
+});

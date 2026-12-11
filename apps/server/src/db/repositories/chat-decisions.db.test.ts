@@ -137,6 +137,37 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('ChatDecisionsRepository (
     expect(ids).not.toContain(otherUserRow!.id);
   });
 
+  it("nearest with no project but a group reads the person's other projects of that organization group only (TER-1318)", async () => {
+    const orgId = newId();
+    const personal = newId();
+    const inOrg = newId();
+    await db.organization.create({ data: { id: orgId, name: 'org' } });
+    const key = (id: string) => `D${id.slice(-5).toUpperCase().replace(/[^A-Z0-9]/g, 'X')}`;
+    await db.project.create({ data: { id: personal, key: key(personal), name: 'pessoal', ownerId: userId } });
+    await db.project.create({ data: { id: inOrg, key: key(inOrg), name: 'da org', ownerId: userId, organizationId: orgId } });
+    try {
+      const [mine] = await repo.insertMany([newDecision({ project_id: personal, conversation_id: null, tab_question_id: newId(), header: 'Merge', question: 'Pode mesclar?' })]);
+      const [org] = await repo.insertMany([newDecision({ project_id: inOrg, conversation_id: null, tab_question_id: newId(), header: 'Merge', question: 'Pode mesclar?' })]);
+      const [chatOnly] = await repo.insertMany([newDecision({ project_id: personal, conversation_id: conversationId, tab_question_id: newId(), header: 'Merge', question: 'Pode mesclar?' })]);
+      await db.$executeRaw`UPDATE "chat_decisions" SET "scope" = 'conversation' WHERE "id" = ${chatOnly!.id}`;
+      for (const d of [mine, org, chatOnly]) await repo.setEmbedding(d!.id, vec(13), 'm#q1');
+      // held to their own projects (a card's answer is account-wide by default: it would hold everywhere)
+      await db.$executeRaw`UPDATE "chat_decisions" SET "scope" = 'project' WHERE "id" IN (${mine!.id}, ${org!.id})`;
+
+      // a card of `projectId` (personal, no organization): the person's other personal projects, never the org's
+      const ids = (await repo.nearest(userId, vec(13), { multiSelect: false, k: 50, embedModel: 'm#q1', place: { conversationId: newId() }, group: projectId })).map((n) => n.id);
+      expect(ids).toContain(mine!.id);
+      expect(ids).not.toContain(org!.id);
+      expect(ids).not.toContain(chatOnly!.id); // scoped to another conversation
+      // the precedent read of the card's own project does not see another project's own decision
+      const own = (await repo.nearest(userId, vec(13), { multiSelect: false, k: 50, embedModel: 'm#q1', place: { projectId, conversationId } })).map((n) => n.id);
+      expect(own).not.toContain(mine!.id);
+    } finally {
+      await db.project.deleteMany({ where: { id: { in: [personal, inOrg] } } });
+      await db.organization.deleteMany({ where: { id: orgId } });
+    }
+  });
+
   it('listToEmbed also returns rows embedded under another text version, null embeddings first', async () => {
     const [stale] = await repo.insertMany([newDecision({ tab_question_id: newId(), header: 'Velha', question: 'Embedding antigo?' })]);
     await repo.setEmbedding(stale!.id, vec(3), 'm'); // previous release: untagged

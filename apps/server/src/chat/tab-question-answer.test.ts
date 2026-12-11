@@ -248,6 +248,43 @@ describe('answerTabQuestion', () => {
     await answerTabQuestion(ctx, 'q1', { answers: [{ selected: [0] }] }, { log: log(), sleep: noSleep, embedder: null });
     expect(sendKey).toHaveBeenCalledWith(expect.anything(), { tab_id: 't1', key: '1' });
   });
+  // TER-1318: Claude Code 2.1.346 writes its dialog footers in lower case ("… · esc to cancel"); the
+  // check read "Esc to cancel" only, so every card was taken for stale and its answer dropped.
+  const rebrand = [
+    { question: 'Qual tema visual o site deve usar?', header: 'Tema', multi_select: false, options: ['Escuro', 'Claro'].map((label) => ({ label, description: '', recommended: false })) },
+    ...['® ou ™', 'Copy no CMS', 'Mascote'].map((header) => ({ question: `${header}?`, header, multi_select: false, options: ['Sim', 'Não'].map((label) => ({ label, description: '', recommended: false })) })),
+  ];
+  it('the answer reaches a Claude Code 2.1.346 question dialog, whose footer is lower case (TER-1318)', async () => {
+    const { ctx, tabQuestions, chatDecisions } = ctxFor(row({ payload: { questions: rebrand } }));
+    readScreen.mockResolvedValue({ tab_id: 't1', lines: 60, text: fx('screen-choice-multi-2.1.346.txt'), styled: false });
+    await answerTabQuestion(ctx, 'q1', { answers: [{ selected: [0] }, { selected: [0] }, { selected: [0] }, { selected: [1] }] }, { log: log(), sleep: noSleep, ...noEmbed });
+    expect(tabQuestions.closeOne).not.toHaveBeenCalled();
+    expect(steps()).toEqual(['key:1', 'key:1', 'key:1', 'key:2', 'key:1']);
+    expect(chatDecisions.insertMany).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ header: 'Tema', trust: 'person' })]));
+  });
+  it('the answer reaches a Claude Code 2.1.346 permission dialog, whose footer is lower case (TER-1318)', async () => {
+    const { ctx } = ctxFor(permission());
+    readScreen.mockResolvedValue({ tab_id: 't1', lines: 60, text: fx('screen-permission-2.1.346.txt'), styled: false });
+    await answerTabQuestion(ctx, 'q2', { allow: true }, { log: log(), sleep: noSleep, ...noEmbed });
+    expect(steps()).toEqual(['key:1']);
+  });
+  it('a click on a card the tab moved past still remembers what the person chose (TER-1318)', async () => {
+    const { ctx, tabQuestions, chatDecisions } = ctxFor(row());
+    readScreen.mockResolvedValue({ tab_id: 't1', lines: 60, text: '$ ls\nREADME.md\n', styled: false });
+    await rejects(answerTabQuestion(ctx, 'q1', { answers: [{ selected: [1] }, { selected: [0, 2] }] }, { log: log(), sleep: noSleep, ...noEmbed }), 409, 'TAB_PROMPT_CHANGED');
+    expect(tabQuestions.claim).not.toHaveBeenCalled();
+    expect(sendKey).not.toHaveBeenCalled();
+    expect(chatDecisions.insertMany).toHaveBeenCalledWith([
+      expect.objectContaining({ user_id: 'u1', tab_question_id: 'q1', question_index: 0, header: 'Color', answer: expect.objectContaining({ labels: ['Green'] }), trust: 'person' }),
+      expect.objectContaining({ question_index: 1, header: 'Fruits', answer: expect.objectContaining({ labels: ['Apple', 'Mango'] }), trust: 'person' }),
+    ]);
+  });
+  it('a permission card the tab moved past records no decision (TER-1318)', async () => {
+    const { ctx, chatDecisions } = ctxFor(permission());
+    readScreen.mockResolvedValue({ tab_id: 't1', lines: 60, text: '$ ls\n', styled: false });
+    await rejects(answerTabQuestion(ctx, 'q2', { allow: true }, { log: log(), sleep: noSleep, ...noEmbed }), 409, 'TAB_PROMPT_CHANGED');
+    expect(chatDecisions.insertMany).not.toHaveBeenCalled();
+  });
   it('409 TAB_PROMPT_CHANGED when the question is not on the live screen — before any claim, and the card closes', async () => {
     const { ctx, tabQuestions } = ctxFor(row());
     readScreen.mockResolvedValue({ tab_id: 't1', lines: 60, text: '$ ls\nREADME.md\n', styled: false });

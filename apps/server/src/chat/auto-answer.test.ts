@@ -198,6 +198,12 @@ describe('maybeScheduleRepeat', () => {
     }
   });
 
+  it("never repeats from another project's decision, even a near-identical one: a new project's card only pre-selects it (TER-1318)", async () => {
+    const { repos, setAutoAnswer } = reposFor(true, [decision({ id: 'd1', scope: 'project', project_id: 'p-other' })]);
+    expect(await maybeScheduleRepeat(repos, row({ suggestion: { items: [item({ similarity: 0.99 })] } }), now)).toBeNull();
+    expect(setAutoAnswer).not.toHaveBeenCalled();
+  });
+
   it('a suggested decision the countdown made (trust derived) is no precedent: null (TER-1006)', async () => {
     const { repos, setAutoAnswer } = reposFor(true, [decision({ id: 'd1', trust: 'derived' })]);
     expect(await maybeScheduleRepeat(repos, row({ suggestion: { items: [item()] } }), now)).toBeNull();
