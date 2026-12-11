@@ -593,6 +593,12 @@ export type OrganizationMember = Prisma.OrganizationMemberModel
  */
 export type SupportTicket = Prisma.SupportTicketModel
 /**
+ * Model SupportApprovalPush
+ * TER-1306: a push to one of an organization's admins or approvers that a ticket awaits approval. Queued when the
+ * ticket enters "Aguardando aprovação", sent by the person's notification rules (level, quiet hours, hourly cap).
+ */
+export type SupportApprovalPush = Prisma.SupportApprovalPushModel
+/**
  * Model SupportAttachment
  * TER-1248: a file uploaded to a support portal. The bytes live at <CHAT_FILES_DIR>/.support/<organization_id>/<id>.
  * Unbound (`ticket_id` null) until the ticket is sent; an unbound row older than 24 h is swept with its file.

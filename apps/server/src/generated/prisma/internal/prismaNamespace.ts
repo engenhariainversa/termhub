@@ -485,6 +485,7 @@ export const ModelName = {
   Organization: 'Organization',
   OrganizationMember: 'OrganizationMember',
   SupportTicket: 'SupportTicket',
+  SupportApprovalPush: 'SupportApprovalPush',
   SupportAttachment: 'SupportAttachment'
 } as const
 
@@ -501,7 +502,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "role" | "permission" | "session" | "loginCode" | "accountDeletionLink" | "loginAttempt" | "machine" | "project" | "projectMachine" | "projectRepository" | "projectRepositoryCheckout" | "tab" | "tabEvent" | "tabLastAnswer" | "machineHook" | "ticket" | "taskColumn" | "task" | "taskPullRequest" | "automationEvent" | "tabGcArchive" | "automationRun" | "automationRunRepo" | "tabUsage" | "tabUsageDay" | "aiMemoryPage" | "aiAccountExhaustion" | "note" | "integration" | "whatsappSettings" | "projectSetup" | "aiAccount" | "waitlistEntry" | "contactRequest" | "upload" | "apiToken" | "apiTokenEvent" | "apiRun" | "apiRunEvent" | "chatConversation" | "chatMessage" | "chatAttachment" | "chatAction" | "chatSubagent" | "chatLiveRun" | "chatGrant" | "chatProjectGrant" | "chatStandingGrant" | "chatFileGrant" | "chatDefaultRestriction" | "chatOpenQuota" | "chatBlock" | "chatCommandRule" | "chatWatch" | "chatWatchFire" | "conciergeNotice" | "tabLimitNotice" | "tabQuestion" | "chatAutoSample" | "chatFocus" | "chatDecision" | "memoryItem" | "memoryWriteQueue" | "memoryRule" | "instanceSecret" | "projectGroup" | "projectGroupItem" | "deviceRequest" | "device" | "deviceToken" | "deviceChallenge" | "accessLog" | "deviceEvent" | "pushTicket" | "userNotification" | "automationSummary" | "projectHealthAlert" | "legalDocumentVersion" | "legalAcceptance" | "dataExport" | "viewAsAudit" | "securityEvent" | "featureFlag" | "featureFlagOverride" | "organization" | "organizationMember" | "supportTicket" | "supportAttachment"
+    modelProps: "user" | "role" | "permission" | "session" | "loginCode" | "accountDeletionLink" | "loginAttempt" | "machine" | "project" | "projectMachine" | "projectRepository" | "projectRepositoryCheckout" | "tab" | "tabEvent" | "tabLastAnswer" | "machineHook" | "ticket" | "taskColumn" | "task" | "taskPullRequest" | "automationEvent" | "tabGcArchive" | "automationRun" | "automationRunRepo" | "tabUsage" | "tabUsageDay" | "aiMemoryPage" | "aiAccountExhaustion" | "note" | "integration" | "whatsappSettings" | "projectSetup" | "aiAccount" | "waitlistEntry" | "contactRequest" | "upload" | "apiToken" | "apiTokenEvent" | "apiRun" | "apiRunEvent" | "chatConversation" | "chatMessage" | "chatAttachment" | "chatAction" | "chatSubagent" | "chatLiveRun" | "chatGrant" | "chatProjectGrant" | "chatStandingGrant" | "chatFileGrant" | "chatDefaultRestriction" | "chatOpenQuota" | "chatBlock" | "chatCommandRule" | "chatWatch" | "chatWatchFire" | "conciergeNotice" | "tabLimitNotice" | "tabQuestion" | "chatAutoSample" | "chatFocus" | "chatDecision" | "memoryItem" | "memoryWriteQueue" | "memoryRule" | "instanceSecret" | "projectGroup" | "projectGroupItem" | "deviceRequest" | "device" | "deviceToken" | "deviceChallenge" | "accessLog" | "deviceEvent" | "pushTicket" | "userNotification" | "automationSummary" | "projectHealthAlert" | "legalDocumentVersion" | "legalAcceptance" | "dataExport" | "viewAsAudit" | "securityEvent" | "featureFlag" | "featureFlagOverride" | "organization" | "organizationMember" | "supportTicket" | "supportApprovalPush" | "supportAttachment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -7017,6 +7018,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SupportApprovalPush: {
+      payload: Prisma.$SupportApprovalPushPayload<ExtArgs>
+      fields: Prisma.SupportApprovalPushFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SupportApprovalPushFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportApprovalPushPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SupportApprovalPushFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportApprovalPushPayload>
+        }
+        findFirst: {
+          args: Prisma.SupportApprovalPushFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportApprovalPushPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SupportApprovalPushFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportApprovalPushPayload>
+        }
+        findMany: {
+          args: Prisma.SupportApprovalPushFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportApprovalPushPayload>[]
+        }
+        create: {
+          args: Prisma.SupportApprovalPushCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportApprovalPushPayload>
+        }
+        createMany: {
+          args: Prisma.SupportApprovalPushCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SupportApprovalPushCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportApprovalPushPayload>[]
+        }
+        delete: {
+          args: Prisma.SupportApprovalPushDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportApprovalPushPayload>
+        }
+        update: {
+          args: Prisma.SupportApprovalPushUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportApprovalPushPayload>
+        }
+        deleteMany: {
+          args: Prisma.SupportApprovalPushDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SupportApprovalPushUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SupportApprovalPushUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportApprovalPushPayload>[]
+        }
+        upsert: {
+          args: Prisma.SupportApprovalPushUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupportApprovalPushPayload>
+        }
+        aggregate: {
+          args: Prisma.SupportApprovalPushAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSupportApprovalPush>
+        }
+        groupBy: {
+          args: Prisma.SupportApprovalPushGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SupportApprovalPushGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SupportApprovalPushCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SupportApprovalPushCountAggregateOutputType> | number
+        }
+      }
+    }
     SupportAttachment: {
       payload: Prisma.$SupportAttachmentPayload<ExtArgs>
       fields: Prisma.SupportAttachmentFieldRefs
@@ -8619,11 +8694,25 @@ export const SupportTicketScalarFieldEnum = {
   decidedBy: 'decidedBy',
   decidedAt: 'decidedAt',
   refusalReason: 'refusalReason',
+  approvalNotifiedAt: 'approvalNotifiedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type SupportTicketScalarFieldEnum = (typeof SupportTicketScalarFieldEnum)[keyof typeof SupportTicketScalarFieldEnum]
+
+
+export const SupportApprovalPushScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  userId: 'userId',
+  status: 'status',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  sentAt: 'sentAt'
+} as const
+
+export type SupportApprovalPushScalarFieldEnum = (typeof SupportApprovalPushScalarFieldEnum)[keyof typeof SupportApprovalPushScalarFieldEnum]
 
 
 export const SupportAttachmentScalarFieldEnum = {
@@ -9193,6 +9282,7 @@ export type GlobalOmitConfig = {
   organization?: Prisma.OrganizationOmit
   organizationMember?: Prisma.OrganizationMemberOmit
   supportTicket?: Prisma.SupportTicketOmit
+  supportApprovalPush?: Prisma.SupportApprovalPushOmit
   supportAttachment?: Prisma.SupportAttachmentOmit
 }
 

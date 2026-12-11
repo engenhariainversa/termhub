@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { AppState, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { useOrganizations } from '@/features/feature-flags/viewmodel/useFeatureFlagsStore';
@@ -40,7 +40,7 @@ function FilterRow({ label, all, options, value, onChange }: { label: string; al
   );
 }
 
-function TicketCard({ ticket, store, onRefuse }: { ticket: TSupportDashboardTicket; store: SupportDashboardStore; onRefuse(): void }) {
+function TicketCard({ ticket, store, onRefuse, focused = false }: { ticket: TSupportDashboardTicket; store: SupportDashboardStore; onRefuse(): void; focused?: boolean }) {
   const { t } = useTranslation();
   const busy = store((s) => s.busyId === ticket.id);
   const [why, setWhy] = useState(false);
@@ -48,7 +48,7 @@ function TicketCard({ ticket, store, onRefuse }: { ticket: TSupportDashboardTick
   const meta = [ticket.card_ref, ticket.project?.name, formatDateTime(ticket.created_at)].filter(Boolean).join(' · ');
   const pull = ticket.pull;
   return (
-    <View testID={`dashboard-ticket-${ticket.id}`} className="gap-2 border-b border-app-border py-3">
+    <View testID={`dashboard-ticket-${ticket.id}`} className={focused ? 'gap-2 rounded-xl border border-app-accent px-3 py-3' : 'gap-2 border-b border-app-border py-3'}>
       <View className="flex-row flex-wrap items-center gap-2">
         {ticket.severity ? <Tag label={t(SEVERITY_LABEL[ticket.severity])} tone={SEVERITY_TONE[ticket.severity]} /> : <Tag label={t('Sem triagem')} tone="muted" />}
         <StatusBadge status={ticket.status} />
@@ -132,7 +132,8 @@ function RefuseSheet({ ticket, store, onClose }: { ticket: TSupportDashboardTick
   );
 }
 
-function OrgDashboard({ org }: { org: TMeOrganization }) {
+/** `focusId`: the ticket a tapped push named (TER-1306), shown first and outlined. */
+function OrgDashboard({ org, focusId }: { org: TMeOrganization; focusId?: string }) {
   const { t } = useTranslation();
   const store = useMemo(() => createSupportDashboardStore({ api, session: () => useSessionStore.getState(), orgId: org.id }), [org.id]);
   const s = store();
@@ -157,7 +158,9 @@ function OrgDashboard({ org }: { org: TMeOrganization }) {
   }, [store]);
 
   const all = s.tickets.phase === 'ok' ? s.tickets.data : [];
-  const shown = visibleTickets(all, s.filters);
+  const visible = visibleTickets(all, s.filters);
+  const focused = focusId ? visible.find((x) => x.id === focusId) : undefined;
+  const shown = focused ? [focused, ...visible.filter((x) => x !== focused)] : visible;
   return (
     <>
       <ScrollView
@@ -187,7 +190,7 @@ function OrgDashboard({ org }: { org: TMeOrganization }) {
         {s.tickets.phase === 'ok' && all.length === 0 ? <AppText variant="muted">{t('Nenhum chamado aberto nesta organização ainda.')}</AppText> : null}
         {s.tickets.phase === 'ok' && all.length > 0 && shown.length === 0 ? <AppText variant="muted">{t('Nenhum chamado com esses filtros.')}</AppText> : null}
         {shown.map((ticket) => (
-          <TicketCard key={ticket.id} ticket={ticket} store={store} onRefuse={() => setRefusing(ticket)} />
+          <TicketCard key={ticket.id} ticket={ticket} store={store} focused={ticket === focused} onRefuse={() => setRefusing(ticket)} />
         ))}
       </ScrollView>
       <RefuseSheet ticket={refusing} store={store} onClose={() => setRefusing(null)} />
@@ -199,17 +202,23 @@ function OrgDashboard({ org }: { org: TMeOrganization }) {
  * The approvers' dashboard in the app (TER-1294, web TER-1250): every ticket of an organization where the person is
  * admin or approver, with severity, the triage's justification (folded), project, status, PR with CI and who opened
  * it; approve (with the PIN: it merges the PR within the project's autonomy level) or refuse with a reason. A
- * portal-only approver gets it as a tab (`standalone` false); anyone else opens it from Ajustes.
+ * portal-only approver gets it as a tab (`standalone` false); anyone else opens it from Ajustes. A tapped "chamado
+ * aguardando aprovação" push (TER-1306) opens it standalone with `?org=` (the organization to show) and `?ticket=`
+ * (shown first, outlined).
  */
 export function SupportDashboardScreen({ standalone = false }: { standalone?: boolean }) {
   const { t } = useTranslation();
   const router = useRouter();
   const orgs = useOrganizations().filter(mayApprove);
   const [lastId, setLastId] = useState<string | null>(() => mmkv.getString(LAST_ORG_KEY) ?? null);
-  const current = pickOrg(orgs, lastId);
+  const params = useLocalSearchParams<{ org?: string; ticket?: string }>();
+  const pushedOrg = typeof params.org === 'string' && orgs.some((o) => o.id === params.org) ? params.org : null;
+  const current = pickOrg(orgs, pushedOrg ?? lastId);
   const choose = (id: string) => {
     mmkv.set(LAST_ORG_KEY, id);
     setLastId(id);
+    // picking another organization leaves the one a push opened
+    if (params.org || params.ticket) router.setParams({ org: undefined, ticket: undefined });
   };
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)'));
 
@@ -233,7 +242,7 @@ export function SupportDashboardScreen({ standalone = false }: { standalone?: bo
         ) : null}
       </View>
       {current ? (
-        <OrgDashboard key={current.id} org={current} />
+        <OrgDashboard key={current.id} org={current} focusId={typeof params.ticket === 'string' && current.id === pushedOrg ? params.ticket : undefined} />
       ) : (
         <AppText variant="muted" className="px-4 pt-6">
           {t('Você não aprova chamados em nenhuma organização.')}

@@ -150,3 +150,18 @@ export function conciergeNoticeText(ctx: PushContext, level: 'needs_you' | 'done
   const title = level === 'needs_you' ? needsYou(locale, ctx) : ctx.projectName ? t(locale, '{{project}}: novidade do concierge', { project: ctx.projectName }) : t(locale, 'Novidade do concierge');
   return { title, body: count > 1 ? t(locale, '{{headline}} (+{{count}} avisos)', { headline, count: count - 1 }) : headline };
 }
+
+/**
+ * TER-1306: support tickets of an organization entered "Aguardando aprovação". One ticket names it (its title, cut
+ * short); several are counted. The organization's name tells which dashboard the tap opens.
+ */
+export function supportApprovalText(orgName: string, titles: string[], locale: Locale = DEFAULT_LOCALE): PushText {
+  if (titles.length === 1) {
+    const title = titles[0]!.length > 100 ? `${titles[0]!.slice(0, 99)}…` : titles[0]!;
+    return { title: t(locale, 'Chamado aguardando aprovação'), body: t(locale, '{{org}}: {{title}}', { org: orgName, title }) };
+  }
+  return {
+    title: t(locale, '{{count}} chamados aguardando aprovação', { count: titles.length }),
+    body: t(locale, '{{org}}: toque para abrir o painel de chamados', { org: orgName }),
+  };
+}

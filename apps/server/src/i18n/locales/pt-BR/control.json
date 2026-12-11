@@ -10,5 +10,7 @@
   "Login do {{provider}} expira em {{count}} dias_one": "Login do {{provider}} expira em {{count}} dia",
   "Login do {{provider}} expira em {{count}} dias_other": "Login do {{provider}} expira em {{count}} dias",
   "{{headline}} (+{{count}} avisos)_one": "{{headline}} (+{{count}} aviso)",
-  "{{headline}} (+{{count}} avisos)_other": "{{headline}} (+{{count}} avisos)"
+  "{{headline}} (+{{count}} avisos)_other": "{{headline}} (+{{count}} avisos)",
+  "{{count}} chamados aguardando aprovação_one": "{{count}} chamado aguardando aprovação",
+  "{{count}} chamados aguardando aprovação_other": "{{count}} chamados aguardando aprovação"
 }

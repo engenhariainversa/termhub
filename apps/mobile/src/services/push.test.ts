@@ -103,6 +103,14 @@ it('pushRoute: an expired AI login opens its "Refazer login" modal (TER-1047)', 
   expect(pushRoute({ kind: 'reply', account_id: 'a1', conversation_id: 'c1' })).toBe('/chat/c1');
 });
 
+it('pushRoute: a ticket awaiting approval opens the dashboard of its organization on that ticket (TER-1306)', () => {
+  expect(pushRoute({ kind: 'support_approval', organization_id: 'o 1', ticket_id: 't1', notification_id: 'n1' })).toBe('/support-dashboard?org=o%201&ticket=t1');
+  expect(pushRoute({ kind: 'support_approval', organization_id: 'o1' })).toBe('/support-dashboard?org=o1');
+  expect(pushRoute({ kind: 'support_approval' })).toBeNull();
+  // Only that kind: an `organization_id` elsewhere routes as before.
+  expect(pushRoute({ kind: 'reply', organization_id: 'o1', conversation_id: 'c1' })).toBe('/chat/c1');
+});
+
 describe('icon badge and notification center (TER-923)', () => {
   const presented = (identifier: string, data: unknown) => ({ request: { identifier, content: { data } } });
 

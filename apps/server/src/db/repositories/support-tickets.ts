@@ -1,4 +1,6 @@
 import type { PrismaClient } from '../prisma.js';
+import type { Prisma } from '../../generated/prisma/client.js';
+import { newId } from '../../lib/ids.js';
 import type { TaskStatus } from './types.js';
 import { LocalizedText } from '../../i18n/index.js';
 import { readSupportRules, type Severity, type SupportRules, type TriageAction } from '../../support/rules.js';
@@ -470,4 +472,109 @@ export class SupportTicketsRepository {
     const t = await this.db.supportTicket.findUnique({ where: { taskId } });
     return t ? mapTicket(t) : null;
   }
+
+  // ---------- approvers' push (TER-1306) ----------
+
+  /**
+   * Tickets that entered "Aguardando aprovação" (held at the PR, no decision, the card has an open PR of its own)
+   * and were never pushed: each is claimed once (`approval_notified_at`), so both colours never queue it twice.
+   * Returns the ones this call claimed.
+   */
+  async claimAwaitingApproval(at: Date = new Date(), limit = 50): Promise<SupportTicketRow[]> {
+    const rows = await this.db.supportTicket.findMany({
+      where: { ...AWAITING_APPROVAL, approvalNotifiedAt: null },
+      orderBy: { createdAt: 'asc' },
+      take: limit,
+    });
+    const won: SupportTicketRow[] = [];
+    for (const row of rows) {
+      const r = await this.db.supportTicket.updateMany({ where: { id: row.id, approvalNotifiedAt: null }, data: { approvalNotifiedAt: at } });
+      if (r.count > 0) won.push(mapTicket(row));
+    }
+    return won;
+  }
+
+  /** Of these tickets, the ones still awaiting approval (no decision yet, card and open PR still there). */
+  async stillAwaitingApproval(ids: string[]): Promise<Set<string>> {
+    if (ids.length === 0) return new Set();
+    const rows = await this.db.supportTicket.findMany({ where: { id: { in: ids }, ...AWAITING_APPROVAL }, select: { id: true } });
+    return new Set(rows.map((r) => r.id));
+  }
+
+  /** Queues one push per recipient (a recipient already queued for the ticket is skipped). */
+  async queueApprovalPushes(ticketId: string, userIds: string[]): Promise<number> {
+    if (userIds.length === 0) return 0;
+    const r = await this.db.supportApprovalPush.createMany({ data: userIds.map((userId) => ({ id: newId(), ticketId, userId })), skipDuplicates: true });
+    return r.count;
+  }
+
+  /** The queued pushes, oldest first, with what the push shows of their ticket and organization. */
+  async pendingApprovalPushes(limit = 500): Promise<ApprovalPushRow[]> {
+    const rows = await this.db.supportApprovalPush.findMany({
+      where: { status: 'pending' },
+      orderBy: { createdAt: 'asc' },
+      take: limit,
+      include: { ticket: { select: { organizationId: true, title: true, organization: { select: { name: true } } } } },
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      ticket_id: r.ticketId,
+      user_id: r.userId,
+      organization_id: r.ticket.organizationId,
+      organization_name: r.ticket.organization.name,
+      title: r.ticket.title,
+      created_at: r.createdAt.toISOString(),
+    }));
+  }
+
+  /** Marks these pushes sent; returns the ids this call won (another colour may have sent some first). */
+  async claimApprovalPushesSent(ids: string[], at: Date = new Date()): Promise<string[]> {
+    const won: string[] = [];
+    for (const id of ids) {
+      const r = await this.db.supportApprovalPush.updateMany({ where: { id, status: 'pending' }, data: { status: 'sent', sentAt: at, reason: null } });
+      if (r.count > 0) won.push(id);
+    }
+    return won;
+  }
+
+  async dropApprovalPushes(ids: string[], reason: string): Promise<void> {
+    if (ids.length === 0) return;
+    await this.db.supportApprovalPush.updateMany({ where: { id: { in: ids }, status: 'pending' }, data: { status: 'dropped', reason } });
+  }
+
+  /** Notes what held these pushes last (quiet hours, the hourly cap). */
+  async noteApprovalPushesHeld(ids: string[], reason: string): Promise<void> {
+    if (ids.length === 0) return;
+    await this.db.supportApprovalPush.updateMany({ where: { id: { in: ids }, status: 'pending' }, data: { reason } });
+  }
+
+  /** When this person's approval pushes of the last stretch were sent (the hourly cap). */
+  async approvalPushesSentSince(userId: string, since: Date): Promise<Date[]> {
+    const rows = await this.db.supportApprovalPush.findMany({ where: { userId, status: 'sent', sentAt: { gte: since } }, select: { sentAt: true } });
+    return rows.flatMap((r) => (r.sentAt ? [r.sentAt] : []));
+  }
+
+  /** Sent and dropped rows older than `before` are deleted, and pending ones too (stale by then). */
+  async purgeApprovalPushes(before: Date): Promise<void> {
+    await this.db.supportApprovalPush.deleteMany({ where: { createdAt: { lt: before } } });
+  }
+}
+
+/** TER-1306: what `ticketStatus` reads as `awaiting_approval`, as a query. */
+const AWAITING_APPROVAL = {
+  triageAction: 'pr',
+  decision: null,
+  projectId: { not: null },
+  task: { status: { not: 'done' as const }, pullRequests: { some: { state: 'open', mentionOnly: false } } },
+} satisfies Prisma.SupportTicketWhereInput;
+
+/** TER-1306: one queued push to an approver, with what it shows. */
+export interface ApprovalPushRow {
+  id: string;
+  ticket_id: string;
+  user_id: string;
+  organization_id: string;
+  organization_name: string;
+  title: string;
+  created_at: string;
 }

@@ -9,7 +9,7 @@ import type { AiProvider, User } from '../db/repositories/types.js';
 import type { PushTestKind, PushTestResponse } from '@termhub/mobile-api';
 import { HttpError } from '../lib/errors.js';
 import { monitorBus, type TabStateChange } from '../monitor/bus.js';
-import { aiLoginExpiringText, aiLoginRequiredText,automationEscalationText, automationReleaseText, conciergeNoticeText, confirmationText, deviceRequestText, replyText, tabAuthRequiredText, tabFinishedText, tabTrustPromptText, tabQuestionText, type PushContext, type PushText } from './push-text.js';
+import { aiLoginExpiringText, aiLoginRequiredText,automationEscalationText, automationReleaseText, conciergeNoticeText, confirmationText, deviceRequestText, replyText, supportApprovalText, tabAuthRequiredText, tabFinishedText, tabTrustPromptText, tabQuestionText, type PushContext, type PushText } from './push-text.js';
 import { automationBus, type PublishedAutomationEvent } from '../automation/events.js';
 import { escalationEventText } from '../automation/escalation-text.js';
 import { heldQuestion } from '../automation/question-hold.js';
@@ -18,6 +18,7 @@ import type { MobileSocketRegistry } from './revocation.js';
 import { localeOf, t, tk, type Locale } from '../i18n/index.js';
 import { isWokenAnswer } from '../chat/woken-answers.js';
 import type { OutgoingNotice } from '../chat/notices/dispatcher.js';
+import type { ApprovalPush } from '../support/approval-push.js';
 
 export interface PushMessage {
   to: string;
@@ -357,6 +358,28 @@ export class MobilePushService {
       data,
       await this.offline(n.userId),
       `concierge:${n.conversationId}`,
+    );
+  }
+
+  /**
+   * TER-1306: support tickets entered "Aguardando aprovação" and this person approves them in their organization
+   * (`support/approval-push.ts` already applied their rules). Goes to every device, live or not: the chat socket
+   * says nothing about the tickets dashboard. The tap opens the dashboard on the newest ticket's organization, with
+   * that ticket on top (`data.organization_id`, `data.ticket_id`). History kind `confirmation` (it needs the person),
+   * which every app version parses; one per organization in the notification center (`collapseId`).
+   */
+  async supportApproval(p: ApprovalPush): Promise<void> {
+    const lead = p.tickets[p.tickets.length - 1]!;
+    const same = p.tickets.filter((x) => x.organization_id === lead.organization_id);
+    const titles = p.tickets.length === 1 ? [lead.title] : p.tickets.map((x) => x.title);
+    const orgName = same.length === p.tickets.length ? lead.organization_name : p.tickets.map((x) => x.organization_name).filter((n, i, all) => all.indexOf(n) === i).join(', ');
+    await this.deliver(
+      p.userId,
+      'confirmation',
+      (locale) => supportApprovalText(orgName, titles, locale),
+      { kind: 'support_approval', organization_id: lead.organization_id, ticket_id: lead.ticket_id, count: p.tickets.length },
+      await this.deps.repos.devices.listActiveWithPush(p.userId),
+      `support:${lead.organization_id}`,
     );
   }
 
