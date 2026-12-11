@@ -14,9 +14,13 @@ const base = {
   locale: 'pt',
 };
 
-function buildApp(opts: { to?: string[]; send?: (mail: Mail) => Promise<void>; owner?: { email: string; locale: string | null } | null } = {}) {
+function buildApp(opts: { to?: string[]; send?: (mail: Mail) => Promise<void>; owner?: { email: string; locale: string | null } | null; roleId?: string | null } = {}) {
   const app = Fastify();
   applyErrorHandler(app);
+  // the signed-in user, as the auth hook would set it; role ids are distinct per case (permissions caches by role)
+  app.addHook('onRequest', async (request) => {
+    (request as unknown as { user: unknown }).user = opts.roleId ? { id: 'u1', role_id: opts.roleId } : null;
+  });
   const created: unknown[] = [];
   const notified: string[] = [];
   const sent: Mail[] = [];
@@ -29,8 +33,12 @@ function buildApp(opts: { to?: string[]; send?: (mail: Mail) => Promise<void>; o
       markNotified: vi.fn(async (id: string) => {
         notified.push(id);
       }),
-      list: async () => [],
-      delete: async () => true,
+      list: async () => [{ id: 'c1', name: 'Ana Lima' }],
+      delete: vi.fn(async (id: string) => id === 'c1'),
+    },
+    roles: {
+      findById: async (id: string) => ({ id, is_admin: id.startsWith('admin') }),
+      permissionsOf: async () => [{ resource: 'waitlist', action: 'read' }, { resource: 'waitlist', action: 'delete' }],
     },
     users: { findFirstOwner: async () => (opts.owner === undefined ? { email: 'dono@exemplo.com', locale: 'en' } : opts.owner) },
   } as unknown as Repositories;
@@ -105,5 +113,30 @@ describe('POST /api/contact', () => {
     for (let i = 0; i < 5; i++) expect((await app.inject({ method: 'POST', url: '/api/contact', payload: base })).statusCode).toBe(201);
     const res = await app.inject({ method: 'POST', url: '/api/contact', payload: base });
     expect(res.statusCode).toBe(429);
+  });
+});
+
+describe('GET and DELETE /api/contact (admins only)', () => {
+  it('lists the requests to an instance admin', async () => {
+    const { app } = buildApp({ roleId: 'admin-list' });
+    const res = await app.inject({ method: 'GET', url: '/api/contact' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ requests: [{ id: 'c1', name: 'Ana Lima' }] });
+  });
+
+  it('refuses a role granted waitlist but not admin, and anyone signed out', async () => {
+    const member = buildApp({ roleId: 'member-waitlist' });
+    expect((await member.app.inject({ method: 'GET', url: '/api/contact' })).statusCode).toBe(403);
+    const del = await member.app.inject({ method: 'DELETE', url: '/api/contact/c1' });
+    expect(del.statusCode).toBe(403);
+    expect(member.repos.contactRequests.delete).not.toHaveBeenCalled();
+    const anon = buildApp({ roleId: null });
+    expect((await anon.app.inject({ method: 'GET', url: '/api/contact' })).statusCode).toBe(403);
+  });
+
+  it('deletes one request for an admin and answers 404 for an unknown id', async () => {
+    const { app } = buildApp({ roleId: 'admin-delete' });
+    expect((await app.inject({ method: 'DELETE', url: '/api/contact/c1' })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'DELETE', url: '/api/contact/zz' })).statusCode).toBe(404);
   });
 });

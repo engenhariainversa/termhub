@@ -37,7 +37,7 @@ export function SettingsSidebar({ onBack, onCollapse }: { onBack: () => void; on
         )}
       </div>
       <nav aria-label={t('Seções de Configurações')} className="min-h-0 flex-1 overflow-y-auto px-2 py-1">
-        {settingsGroups(can, user?.features).map((g) => (
+        {settingsGroups(can, user?.features, !!user?.role_info?.is_admin).map((g) => (
           <div key={g.id} role="group" aria-labelledby={`settings-group-${g.id}`} className="mb-2">
             <p id={`settings-group-${g.id}`} className={GROUP_LABEL}>
               {t(g.label)}

@@ -2288,6 +2288,21 @@ export interface ProjectChatStatus {
 }
 
 /** Cloud waitlist sign-up (GET /waitlist) */
+/** A message from the contact form of the landing's /enterprise page (TER-1268). */
+export interface ContactRequest {
+  id: string;
+  name: string;
+  email: string;
+  company: string;
+  team_size: string;
+  message: string;
+  locale: string;
+  source: string;
+  /** when the notice e-mail went out; null = it was not sent */
+  notified_at: string | null;
+  created_at: string;
+}
+
 export interface WaitlistEntry {
   id: string;
   first_name: string;

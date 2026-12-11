@@ -88,7 +88,7 @@ function SettingsRail({ onBack }: { onBack: () => void }) {
         <ArrowLeft size={18} aria-hidden="true" />
       </button>
       <nav aria-label={t('Seções de Configurações')} className="mt-1 flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto border-t border-line py-2">
-        {visibleSettingsSections(can, user?.features).map((s) => {
+        {visibleSettingsSections(can, user?.features, !!user?.role_info?.is_admin).map((s) => {
           const Icon = SETTINGS_ICONS[s.key];
           return (
             <NavLink key={s.key} to={`/settings/${s.key}`} aria-label={t(s.label)} title={t(s.label)} className={({ isActive }) => `${SQUARE} ${isActive ? 'bg-bg-4 text-fg' : IDLE}`}>

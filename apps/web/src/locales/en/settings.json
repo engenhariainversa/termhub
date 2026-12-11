@@ -718,5 +718,18 @@
   "Tirou um membro de uma organização": "Removed a member from an organization",
   "Colocou um projeto numa organização": "Put a project in an organization",
   "Tirou um projeto de uma organização": "Took a project out of an organization",
-  "Organizações": "Organizations"
+  "Organizações": "Organizations",
+  "Contatos de empresas": "Business contacts",
+  "Erro ao carregar os contatos": "Could not load the contacts",
+  "{{n}} mensagem(ns) pelo formulário de termhub.dev/enterprise": "{{n}} message(s) from the termhub.dev/enterprise form",
+  "Nenhuma mensagem ainda. O formulário fica em termhub.dev/enterprise.": "No messages yet. The form is at termhub.dev/enterprise.",
+  "Empresa": "Company",
+  "Tamanho do time": "Team size",
+  "Mensagem": "Message",
+  "e-mail não enviado": "e-mail not sent",
+  "Apagar": "Delete",
+  "Apagar mensagem de {{email}}": "Delete message from {{email}}",
+  "Apagar contato": "Delete contact",
+  "Apagar a mensagem de <0>{{email}}</0>? Não dá para desfazer.": "Delete the message from <0>{{email}}</0>? This cannot be undone.",
+  "Erro ao apagar": "Could not delete"
 }

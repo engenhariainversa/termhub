@@ -1,10 +1,11 @@
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { Repositories } from '../db/repositories/index.js';
 import { maskEmail, type Mailer } from '../email/mailer.js';
 import { contactRequestMail } from '../email/templates.js';
 import { localeOf } from '../i18n/index.js';
-import { HttpError, notFound } from '../lib/errors.js';
+import { forbidden, HttpError, notFound } from '../lib/errors.js';
+import { isAdmin } from '../auth/permissions.js';
 import { SlidingWindow } from '../mobile/rate-limit.js';
 
 /**
@@ -12,8 +13,9 @@ import { SlidingWindow } from '../mobile/rate-limit.js';
  * through the proxy (nginx forwards termhub.dev/api/contact to the app, with its own per-IP budget),
  * like the waitlist. The message is stored first, then e-mailed to CONTACT_EMAIL_TO (or the
  * instance's first admin), with the sender as Reply-To; a failed e-mail never loses the message.
- * GET/DELETE list and remove the stored messages, guarded by the "waitlist" resource (the
- * landing's leads; admins and roles granted it).
+ * GET/DELETE list and remove the stored messages (Configurações → Contatos de empresas). They sit under
+ * the "waitlist" guard, but only instance admins pass: a role granted waitlist:read still gets 403,
+ * since these are sales leads with free-text messages, not sign-ups.
  */
 
 export const TEAM_SIZES = ['1-10', '11-50', '51-200', '201-1000', '1000+'] as const;
@@ -79,9 +81,13 @@ export async function contactRoutes(app: FastifyInstance, repos: Repositories, d
     return reply.code(201).send({ ok: true });
   });
 
-  app.get('/', async () => ({ requests: await repos.contactRequests.list() }));
+  const adminOnly = async (request: FastifyRequest) => {
+    if (!(await isAdmin(repos, request.user))) throw forbidden();
+  };
 
-  app.delete('/:id', async (request) => {
+  app.get('/', { preHandler: adminOnly }, async () => ({ requests: await repos.contactRequests.list() }));
+
+  app.delete('/:id', { preHandler: adminOnly }, async (request) => {
     const { id } = idParam.parse(request.params);
     if (!(await repos.contactRequests.delete(id))) throw notFound('Pedido não encontrado');
     return { ok: true };
