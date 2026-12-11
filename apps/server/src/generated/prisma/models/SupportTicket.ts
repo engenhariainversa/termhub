@@ -42,6 +42,7 @@ export type SupportTicketMinAggregateOutputType = {
   decidedBy: string | null
   decidedAt: Date | null
   refusalReason: string | null
+  approvalNotifiedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -63,6 +64,7 @@ export type SupportTicketMaxAggregateOutputType = {
   decidedBy: string | null
   decidedAt: Date | null
   refusalReason: string | null
+  approvalNotifiedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -84,6 +86,7 @@ export type SupportTicketCountAggregateOutputType = {
   decidedBy: number
   decidedAt: number
   refusalReason: number
+  approvalNotifiedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -107,6 +110,7 @@ export type SupportTicketMinAggregateInputType = {
   decidedBy?: true
   decidedAt?: true
   refusalReason?: true
+  approvalNotifiedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -128,6 +132,7 @@ export type SupportTicketMaxAggregateInputType = {
   decidedBy?: true
   decidedAt?: true
   refusalReason?: true
+  approvalNotifiedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -149,6 +154,7 @@ export type SupportTicketCountAggregateInputType = {
   decidedBy?: true
   decidedAt?: true
   refusalReason?: true
+  approvalNotifiedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -243,6 +249,7 @@ export type SupportTicketGroupByOutputType = {
   decidedBy: string | null
   decidedAt: Date | null
   refusalReason: string | null
+  approvalNotifiedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: SupportTicketCountAggregateOutputType | null
@@ -285,6 +292,7 @@ export type SupportTicketWhereInput = {
   decidedBy?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
   decidedAt?: Prisma.DateTimeNullableFilter<"SupportTicket"> | Date | string | null
   refusalReason?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  approvalNotifiedAt?: Prisma.DateTimeNullableFilter<"SupportTicket"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -293,6 +301,7 @@ export type SupportTicketWhereInput = {
   creator?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   decider?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   attachments?: Prisma.SupportAttachmentListRelationFilter
+  approvalPushes?: Prisma.SupportApprovalPushListRelationFilter
 }
 
 export type SupportTicketOrderByWithRelationInput = {
@@ -312,6 +321,7 @@ export type SupportTicketOrderByWithRelationInput = {
   decidedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   decidedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   refusalReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvalNotifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -320,6 +330,7 @@ export type SupportTicketOrderByWithRelationInput = {
   creator?: Prisma.UserOrderByWithRelationInput
   decider?: Prisma.UserOrderByWithRelationInput
   attachments?: Prisma.SupportAttachmentOrderByRelationAggregateInput
+  approvalPushes?: Prisma.SupportApprovalPushOrderByRelationAggregateInput
 }
 
 export type SupportTicketWhereUniqueInput = Prisma.AtLeast<{
@@ -342,6 +353,7 @@ export type SupportTicketWhereUniqueInput = Prisma.AtLeast<{
   decidedBy?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
   decidedAt?: Prisma.DateTimeNullableFilter<"SupportTicket"> | Date | string | null
   refusalReason?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  approvalNotifiedAt?: Prisma.DateTimeNullableFilter<"SupportTicket"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -350,6 +362,7 @@ export type SupportTicketWhereUniqueInput = Prisma.AtLeast<{
   creator?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   decider?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   attachments?: Prisma.SupportAttachmentListRelationFilter
+  approvalPushes?: Prisma.SupportApprovalPushListRelationFilter
 }, "id" | "taskId">
 
 export type SupportTicketOrderByWithAggregationInput = {
@@ -369,6 +382,7 @@ export type SupportTicketOrderByWithAggregationInput = {
   decidedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   decidedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   refusalReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvalNotifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.SupportTicketCountOrderByAggregateInput
@@ -396,6 +410,7 @@ export type SupportTicketScalarWhereWithAggregatesInput = {
   decidedBy?: Prisma.StringNullableWithAggregatesFilter<"SupportTicket"> | string | null
   decidedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SupportTicket"> | Date | string | null
   refusalReason?: Prisma.StringNullableWithAggregatesFilter<"SupportTicket"> | string | null
+  approvalNotifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SupportTicket"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SupportTicket"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"SupportTicket"> | Date | string
 }
@@ -412,6 +427,7 @@ export type SupportTicketCreateInput = {
   decision?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSupportTicketsInput
@@ -420,6 +436,7 @@ export type SupportTicketCreateInput = {
   creator?: Prisma.UserCreateNestedOneWithoutSupportTicketsInput
   decider?: Prisma.UserCreateNestedOneWithoutSupportTicketDecisionsInput
   attachments?: Prisma.SupportAttachmentCreateNestedManyWithoutTicketInput
+  approvalPushes?: Prisma.SupportApprovalPushCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketUncheckedCreateInput = {
@@ -439,9 +456,11 @@ export type SupportTicketUncheckedCreateInput = {
   decidedBy?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutTicketInput
+  approvalPushes?: Prisma.SupportApprovalPushUncheckedCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketUpdateInput = {
@@ -456,6 +475,7 @@ export type SupportTicketUpdateInput = {
   decision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSupportTicketsNestedInput
@@ -464,6 +484,7 @@ export type SupportTicketUpdateInput = {
   creator?: Prisma.UserUpdateOneWithoutSupportTicketsNestedInput
   decider?: Prisma.UserUpdateOneWithoutSupportTicketDecisionsNestedInput
   attachments?: Prisma.SupportAttachmentUpdateManyWithoutTicketNestedInput
+  approvalPushes?: Prisma.SupportApprovalPushUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketUncheckedUpdateInput = {
@@ -483,9 +504,11 @@ export type SupportTicketUncheckedUpdateInput = {
   decidedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutTicketNestedInput
+  approvalPushes?: Prisma.SupportApprovalPushUncheckedUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketCreateManyInput = {
@@ -505,6 +528,7 @@ export type SupportTicketCreateManyInput = {
   decidedBy?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -521,6 +545,7 @@ export type SupportTicketUpdateManyMutationInput = {
   decision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -542,6 +567,7 @@ export type SupportTicketUncheckedUpdateManyInput = {
   decidedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -578,6 +604,7 @@ export type SupportTicketCountOrderByAggregateInput = {
   decidedBy?: Prisma.SortOrder
   decidedAt?: Prisma.SortOrder
   refusalReason?: Prisma.SortOrder
+  approvalNotifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -599,6 +626,7 @@ export type SupportTicketMaxOrderByAggregateInput = {
   decidedBy?: Prisma.SortOrder
   decidedAt?: Prisma.SortOrder
   refusalReason?: Prisma.SortOrder
+  approvalNotifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -620,8 +648,14 @@ export type SupportTicketMinOrderByAggregateInput = {
   decidedBy?: Prisma.SortOrder
   decidedAt?: Prisma.SortOrder
   refusalReason?: Prisma.SortOrder
+  approvalNotifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type SupportTicketScalarRelationFilter = {
+  is?: Prisma.SupportTicketWhereInput
+  isNot?: Prisma.SupportTicketWhereInput
 }
 
 export type SupportTicketCreateNestedManyWithoutCreatorInput = {
@@ -824,6 +858,20 @@ export type SupportTicketUncheckedUpdateManyWithoutOrganizationNestedInput = {
   deleteMany?: Prisma.SupportTicketScalarWhereInput | Prisma.SupportTicketScalarWhereInput[]
 }
 
+export type SupportTicketCreateNestedOneWithoutApprovalPushesInput = {
+  create?: Prisma.XOR<Prisma.SupportTicketCreateWithoutApprovalPushesInput, Prisma.SupportTicketUncheckedCreateWithoutApprovalPushesInput>
+  connectOrCreate?: Prisma.SupportTicketCreateOrConnectWithoutApprovalPushesInput
+  connect?: Prisma.SupportTicketWhereUniqueInput
+}
+
+export type SupportTicketUpdateOneRequiredWithoutApprovalPushesNestedInput = {
+  create?: Prisma.XOR<Prisma.SupportTicketCreateWithoutApprovalPushesInput, Prisma.SupportTicketUncheckedCreateWithoutApprovalPushesInput>
+  connectOrCreate?: Prisma.SupportTicketCreateOrConnectWithoutApprovalPushesInput
+  upsert?: Prisma.SupportTicketUpsertWithoutApprovalPushesInput
+  connect?: Prisma.SupportTicketWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SupportTicketUpdateToOneWithWhereWithoutApprovalPushesInput, Prisma.SupportTicketUpdateWithoutApprovalPushesInput>, Prisma.SupportTicketUncheckedUpdateWithoutApprovalPushesInput>
+}
+
 export type SupportTicketCreateNestedOneWithoutAttachmentsInput = {
   create?: Prisma.XOR<Prisma.SupportTicketCreateWithoutAttachmentsInput, Prisma.SupportTicketUncheckedCreateWithoutAttachmentsInput>
   connectOrCreate?: Prisma.SupportTicketCreateOrConnectWithoutAttachmentsInput
@@ -852,6 +900,7 @@ export type SupportTicketCreateWithoutCreatorInput = {
   decision?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSupportTicketsInput
@@ -859,6 +908,7 @@ export type SupportTicketCreateWithoutCreatorInput = {
   task?: Prisma.TaskCreateNestedOneWithoutSupportTicketInput
   decider?: Prisma.UserCreateNestedOneWithoutSupportTicketDecisionsInput
   attachments?: Prisma.SupportAttachmentCreateNestedManyWithoutTicketInput
+  approvalPushes?: Prisma.SupportApprovalPushCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketUncheckedCreateWithoutCreatorInput = {
@@ -877,9 +927,11 @@ export type SupportTicketUncheckedCreateWithoutCreatorInput = {
   decidedBy?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutTicketInput
+  approvalPushes?: Prisma.SupportApprovalPushUncheckedCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketCreateOrConnectWithoutCreatorInput = {
@@ -904,6 +956,7 @@ export type SupportTicketCreateWithoutDeciderInput = {
   decision?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSupportTicketsInput
@@ -911,6 +964,7 @@ export type SupportTicketCreateWithoutDeciderInput = {
   task?: Prisma.TaskCreateNestedOneWithoutSupportTicketInput
   creator?: Prisma.UserCreateNestedOneWithoutSupportTicketsInput
   attachments?: Prisma.SupportAttachmentCreateNestedManyWithoutTicketInput
+  approvalPushes?: Prisma.SupportApprovalPushCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketUncheckedCreateWithoutDeciderInput = {
@@ -929,9 +983,11 @@ export type SupportTicketUncheckedCreateWithoutDeciderInput = {
   decision?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutTicketInput
+  approvalPushes?: Prisma.SupportApprovalPushUncheckedCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketCreateOrConnectWithoutDeciderInput = {
@@ -980,6 +1036,7 @@ export type SupportTicketScalarWhereInput = {
   decidedBy?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
   decidedAt?: Prisma.DateTimeNullableFilter<"SupportTicket"> | Date | string | null
   refusalReason?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  approvalNotifiedAt?: Prisma.DateTimeNullableFilter<"SupportTicket"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
 }
@@ -1012,6 +1069,7 @@ export type SupportTicketCreateWithoutProjectInput = {
   decision?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSupportTicketsInput
@@ -1019,6 +1077,7 @@ export type SupportTicketCreateWithoutProjectInput = {
   creator?: Prisma.UserCreateNestedOneWithoutSupportTicketsInput
   decider?: Prisma.UserCreateNestedOneWithoutSupportTicketDecisionsInput
   attachments?: Prisma.SupportAttachmentCreateNestedManyWithoutTicketInput
+  approvalPushes?: Prisma.SupportApprovalPushCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketUncheckedCreateWithoutProjectInput = {
@@ -1037,9 +1096,11 @@ export type SupportTicketUncheckedCreateWithoutProjectInput = {
   decidedBy?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutTicketInput
+  approvalPushes?: Prisma.SupportApprovalPushUncheckedCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketCreateOrConnectWithoutProjectInput = {
@@ -1080,6 +1141,7 @@ export type SupportTicketCreateWithoutTaskInput = {
   decision?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSupportTicketsInput
@@ -1087,6 +1149,7 @@ export type SupportTicketCreateWithoutTaskInput = {
   creator?: Prisma.UserCreateNestedOneWithoutSupportTicketsInput
   decider?: Prisma.UserCreateNestedOneWithoutSupportTicketDecisionsInput
   attachments?: Prisma.SupportAttachmentCreateNestedManyWithoutTicketInput
+  approvalPushes?: Prisma.SupportApprovalPushCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketUncheckedCreateWithoutTaskInput = {
@@ -1105,9 +1168,11 @@ export type SupportTicketUncheckedCreateWithoutTaskInput = {
   decidedBy?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutTicketInput
+  approvalPushes?: Prisma.SupportApprovalPushUncheckedCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketCreateOrConnectWithoutTaskInput = {
@@ -1138,6 +1203,7 @@ export type SupportTicketUpdateWithoutTaskInput = {
   decision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSupportTicketsNestedInput
@@ -1145,6 +1211,7 @@ export type SupportTicketUpdateWithoutTaskInput = {
   creator?: Prisma.UserUpdateOneWithoutSupportTicketsNestedInput
   decider?: Prisma.UserUpdateOneWithoutSupportTicketDecisionsNestedInput
   attachments?: Prisma.SupportAttachmentUpdateManyWithoutTicketNestedInput
+  approvalPushes?: Prisma.SupportApprovalPushUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketUncheckedUpdateWithoutTaskInput = {
@@ -1163,9 +1230,11 @@ export type SupportTicketUncheckedUpdateWithoutTaskInput = {
   decidedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutTicketNestedInput
+  approvalPushes?: Prisma.SupportApprovalPushUncheckedUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketCreateWithoutOrganizationInput = {
@@ -1180,6 +1249,7 @@ export type SupportTicketCreateWithoutOrganizationInput = {
   decision?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   project?: Prisma.ProjectCreateNestedOneWithoutSupportTicketsInput
@@ -1187,6 +1257,7 @@ export type SupportTicketCreateWithoutOrganizationInput = {
   creator?: Prisma.UserCreateNestedOneWithoutSupportTicketsInput
   decider?: Prisma.UserCreateNestedOneWithoutSupportTicketDecisionsInput
   attachments?: Prisma.SupportAttachmentCreateNestedManyWithoutTicketInput
+  approvalPushes?: Prisma.SupportApprovalPushCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketUncheckedCreateWithoutOrganizationInput = {
@@ -1205,9 +1276,11 @@ export type SupportTicketUncheckedCreateWithoutOrganizationInput = {
   decidedBy?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutTicketInput
+  approvalPushes?: Prisma.SupportApprovalPushUncheckedCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketCreateOrConnectWithoutOrganizationInput = {
@@ -1236,6 +1309,114 @@ export type SupportTicketUpdateManyWithWhereWithoutOrganizationInput = {
   data: Prisma.XOR<Prisma.SupportTicketUpdateManyMutationInput, Prisma.SupportTicketUncheckedUpdateManyWithoutOrganizationInput>
 }
 
+export type SupportTicketCreateWithoutApprovalPushesInput = {
+  id: string
+  title: string
+  description: string
+  severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
+  decision?: string | null
+  decidedAt?: Date | string | null
+  refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutSupportTicketsInput
+  project?: Prisma.ProjectCreateNestedOneWithoutSupportTicketsInput
+  task?: Prisma.TaskCreateNestedOneWithoutSupportTicketInput
+  creator?: Prisma.UserCreateNestedOneWithoutSupportTicketsInput
+  decider?: Prisma.UserCreateNestedOneWithoutSupportTicketDecisionsInput
+  attachments?: Prisma.SupportAttachmentCreateNestedManyWithoutTicketInput
+}
+
+export type SupportTicketUncheckedCreateWithoutApprovalPushesInput = {
+  id: string
+  organizationId: string
+  projectId?: string | null
+  taskId?: string | null
+  createdBy?: string | null
+  title: string
+  description: string
+  severity?: string | null
+  severityReason?: string | null
+  triageSource?: string | null
+  triageAction?: string | null
+  triagedAt?: Date | string | null
+  decision?: string | null
+  decidedBy?: string | null
+  decidedAt?: Date | string | null
+  refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  attachments?: Prisma.SupportAttachmentUncheckedCreateNestedManyWithoutTicketInput
+}
+
+export type SupportTicketCreateOrConnectWithoutApprovalPushesInput = {
+  where: Prisma.SupportTicketWhereUniqueInput
+  create: Prisma.XOR<Prisma.SupportTicketCreateWithoutApprovalPushesInput, Prisma.SupportTicketUncheckedCreateWithoutApprovalPushesInput>
+}
+
+export type SupportTicketUpsertWithoutApprovalPushesInput = {
+  update: Prisma.XOR<Prisma.SupportTicketUpdateWithoutApprovalPushesInput, Prisma.SupportTicketUncheckedUpdateWithoutApprovalPushesInput>
+  create: Prisma.XOR<Prisma.SupportTicketCreateWithoutApprovalPushesInput, Prisma.SupportTicketUncheckedCreateWithoutApprovalPushesInput>
+  where?: Prisma.SupportTicketWhereInput
+}
+
+export type SupportTicketUpdateToOneWithWhereWithoutApprovalPushesInput = {
+  where?: Prisma.SupportTicketWhereInput
+  data: Prisma.XOR<Prisma.SupportTicketUpdateWithoutApprovalPushesInput, Prisma.SupportTicketUncheckedUpdateWithoutApprovalPushesInput>
+}
+
+export type SupportTicketUpdateWithoutApprovalPushesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutSupportTicketsNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutSupportTicketsNestedInput
+  task?: Prisma.TaskUpdateOneWithoutSupportTicketNestedInput
+  creator?: Prisma.UserUpdateOneWithoutSupportTicketsNestedInput
+  decider?: Prisma.UserUpdateOneWithoutSupportTicketDecisionsNestedInput
+  attachments?: Prisma.SupportAttachmentUpdateManyWithoutTicketNestedInput
+}
+
+export type SupportTicketUncheckedUpdateWithoutApprovalPushesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  severity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  severityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triageAction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  triagedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutTicketNestedInput
+}
+
 export type SupportTicketCreateWithoutAttachmentsInput = {
   id: string
   title: string
@@ -1248,6 +1429,7 @@ export type SupportTicketCreateWithoutAttachmentsInput = {
   decision?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSupportTicketsInput
@@ -1255,6 +1437,7 @@ export type SupportTicketCreateWithoutAttachmentsInput = {
   task?: Prisma.TaskCreateNestedOneWithoutSupportTicketInput
   creator?: Prisma.UserCreateNestedOneWithoutSupportTicketsInput
   decider?: Prisma.UserCreateNestedOneWithoutSupportTicketDecisionsInput
+  approvalPushes?: Prisma.SupportApprovalPushCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketUncheckedCreateWithoutAttachmentsInput = {
@@ -1274,8 +1457,10 @@ export type SupportTicketUncheckedCreateWithoutAttachmentsInput = {
   decidedBy?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  approvalPushes?: Prisma.SupportApprovalPushUncheckedCreateNestedManyWithoutTicketInput
 }
 
 export type SupportTicketCreateOrConnectWithoutAttachmentsInput = {
@@ -1306,6 +1491,7 @@ export type SupportTicketUpdateWithoutAttachmentsInput = {
   decision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSupportTicketsNestedInput
@@ -1313,6 +1499,7 @@ export type SupportTicketUpdateWithoutAttachmentsInput = {
   task?: Prisma.TaskUpdateOneWithoutSupportTicketNestedInput
   creator?: Prisma.UserUpdateOneWithoutSupportTicketsNestedInput
   decider?: Prisma.UserUpdateOneWithoutSupportTicketDecisionsNestedInput
+  approvalPushes?: Prisma.SupportApprovalPushUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketUncheckedUpdateWithoutAttachmentsInput = {
@@ -1332,8 +1519,10 @@ export type SupportTicketUncheckedUpdateWithoutAttachmentsInput = {
   decidedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  approvalPushes?: Prisma.SupportApprovalPushUncheckedUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketCreateManyCreatorInput = {
@@ -1352,6 +1541,7 @@ export type SupportTicketCreateManyCreatorInput = {
   decidedBy?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1372,6 +1562,7 @@ export type SupportTicketCreateManyDeciderInput = {
   decision?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1388,6 +1579,7 @@ export type SupportTicketUpdateWithoutCreatorInput = {
   decision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSupportTicketsNestedInput
@@ -1395,6 +1587,7 @@ export type SupportTicketUpdateWithoutCreatorInput = {
   task?: Prisma.TaskUpdateOneWithoutSupportTicketNestedInput
   decider?: Prisma.UserUpdateOneWithoutSupportTicketDecisionsNestedInput
   attachments?: Prisma.SupportAttachmentUpdateManyWithoutTicketNestedInput
+  approvalPushes?: Prisma.SupportApprovalPushUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketUncheckedUpdateWithoutCreatorInput = {
@@ -1413,9 +1606,11 @@ export type SupportTicketUncheckedUpdateWithoutCreatorInput = {
   decidedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutTicketNestedInput
+  approvalPushes?: Prisma.SupportApprovalPushUncheckedUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketUncheckedUpdateManyWithoutCreatorInput = {
@@ -1434,6 +1629,7 @@ export type SupportTicketUncheckedUpdateManyWithoutCreatorInput = {
   decidedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1450,6 +1646,7 @@ export type SupportTicketUpdateWithoutDeciderInput = {
   decision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSupportTicketsNestedInput
@@ -1457,6 +1654,7 @@ export type SupportTicketUpdateWithoutDeciderInput = {
   task?: Prisma.TaskUpdateOneWithoutSupportTicketNestedInput
   creator?: Prisma.UserUpdateOneWithoutSupportTicketsNestedInput
   attachments?: Prisma.SupportAttachmentUpdateManyWithoutTicketNestedInput
+  approvalPushes?: Prisma.SupportApprovalPushUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketUncheckedUpdateWithoutDeciderInput = {
@@ -1475,9 +1673,11 @@ export type SupportTicketUncheckedUpdateWithoutDeciderInput = {
   decision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutTicketNestedInput
+  approvalPushes?: Prisma.SupportApprovalPushUncheckedUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketUncheckedUpdateManyWithoutDeciderInput = {
@@ -1496,6 +1696,7 @@ export type SupportTicketUncheckedUpdateManyWithoutDeciderInput = {
   decision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1516,6 +1717,7 @@ export type SupportTicketCreateManyProjectInput = {
   decidedBy?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1532,6 +1734,7 @@ export type SupportTicketUpdateWithoutProjectInput = {
   decision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSupportTicketsNestedInput
@@ -1539,6 +1742,7 @@ export type SupportTicketUpdateWithoutProjectInput = {
   creator?: Prisma.UserUpdateOneWithoutSupportTicketsNestedInput
   decider?: Prisma.UserUpdateOneWithoutSupportTicketDecisionsNestedInput
   attachments?: Prisma.SupportAttachmentUpdateManyWithoutTicketNestedInput
+  approvalPushes?: Prisma.SupportApprovalPushUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketUncheckedUpdateWithoutProjectInput = {
@@ -1557,9 +1761,11 @@ export type SupportTicketUncheckedUpdateWithoutProjectInput = {
   decidedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutTicketNestedInput
+  approvalPushes?: Prisma.SupportApprovalPushUncheckedUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketUncheckedUpdateManyWithoutProjectInput = {
@@ -1578,6 +1784,7 @@ export type SupportTicketUncheckedUpdateManyWithoutProjectInput = {
   decidedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1598,6 +1805,7 @@ export type SupportTicketCreateManyOrganizationInput = {
   decidedBy?: string | null
   decidedAt?: Date | string | null
   refusalReason?: string | null
+  approvalNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1614,6 +1822,7 @@ export type SupportTicketUpdateWithoutOrganizationInput = {
   decision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneWithoutSupportTicketsNestedInput
@@ -1621,6 +1830,7 @@ export type SupportTicketUpdateWithoutOrganizationInput = {
   creator?: Prisma.UserUpdateOneWithoutSupportTicketsNestedInput
   decider?: Prisma.UserUpdateOneWithoutSupportTicketDecisionsNestedInput
   attachments?: Prisma.SupportAttachmentUpdateManyWithoutTicketNestedInput
+  approvalPushes?: Prisma.SupportApprovalPushUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketUncheckedUpdateWithoutOrganizationInput = {
@@ -1639,9 +1849,11 @@ export type SupportTicketUncheckedUpdateWithoutOrganizationInput = {
   decidedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.SupportAttachmentUncheckedUpdateManyWithoutTicketNestedInput
+  approvalPushes?: Prisma.SupportApprovalPushUncheckedUpdateManyWithoutTicketNestedInput
 }
 
 export type SupportTicketUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1660,6 +1872,7 @@ export type SupportTicketUncheckedUpdateManyWithoutOrganizationInput = {
   decidedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refusalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1671,10 +1884,12 @@ export type SupportTicketUncheckedUpdateManyWithoutOrganizationInput = {
 
 export type SupportTicketCountOutputType = {
   attachments: number
+  approvalPushes: number
 }
 
 export type SupportTicketCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   attachments?: boolean | SupportTicketCountOutputTypeCountAttachmentsArgs
+  approvalPushes?: boolean | SupportTicketCountOutputTypeCountApprovalPushesArgs
 }
 
 /**
@@ -1692,6 +1907,13 @@ export type SupportTicketCountOutputTypeDefaultArgs<ExtArgs extends runtime.Type
  */
 export type SupportTicketCountOutputTypeCountAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.SupportAttachmentWhereInput
+}
+
+/**
+ * SupportTicketCountOutputType without action
+ */
+export type SupportTicketCountOutputTypeCountApprovalPushesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportApprovalPushWhereInput
 }
 
 
@@ -1712,6 +1934,7 @@ export type SupportTicketSelect<ExtArgs extends runtime.Types.Extensions.Interna
   decidedBy?: boolean
   decidedAt?: boolean
   refusalReason?: boolean
+  approvalNotifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1720,6 +1943,7 @@ export type SupportTicketSelect<ExtArgs extends runtime.Types.Extensions.Interna
   creator?: boolean | Prisma.SupportTicket$creatorArgs<ExtArgs>
   decider?: boolean | Prisma.SupportTicket$deciderArgs<ExtArgs>
   attachments?: boolean | Prisma.SupportTicket$attachmentsArgs<ExtArgs>
+  approvalPushes?: boolean | Prisma.SupportTicket$approvalPushesArgs<ExtArgs>
   _count?: boolean | Prisma.SupportTicketCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["supportTicket"]>
 
@@ -1740,6 +1964,7 @@ export type SupportTicketSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   decidedBy?: boolean
   decidedAt?: boolean
   refusalReason?: boolean
+  approvalNotifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1766,6 +1991,7 @@ export type SupportTicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   decidedBy?: boolean
   decidedAt?: boolean
   refusalReason?: boolean
+  approvalNotifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1792,11 +2018,12 @@ export type SupportTicketSelectScalar = {
   decidedBy?: boolean
   decidedAt?: boolean
   refusalReason?: boolean
+  approvalNotifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SupportTicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "projectId" | "taskId" | "createdBy" | "title" | "description" | "severity" | "severityReason" | "triageSource" | "triageAction" | "triagedAt" | "decision" | "decidedBy" | "decidedAt" | "refusalReason" | "createdAt" | "updatedAt", ExtArgs["result"]["supportTicket"]>
+export type SupportTicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "projectId" | "taskId" | "createdBy" | "title" | "description" | "severity" | "severityReason" | "triageSource" | "triageAction" | "triagedAt" | "decision" | "decidedBy" | "decidedAt" | "refusalReason" | "approvalNotifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["supportTicket"]>
 export type SupportTicketInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   project?: boolean | Prisma.SupportTicket$projectArgs<ExtArgs>
@@ -1804,6 +2031,7 @@ export type SupportTicketInclude<ExtArgs extends runtime.Types.Extensions.Intern
   creator?: boolean | Prisma.SupportTicket$creatorArgs<ExtArgs>
   decider?: boolean | Prisma.SupportTicket$deciderArgs<ExtArgs>
   attachments?: boolean | Prisma.SupportTicket$attachmentsArgs<ExtArgs>
+  approvalPushes?: boolean | Prisma.SupportTicket$approvalPushesArgs<ExtArgs>
   _count?: boolean | Prisma.SupportTicketCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SupportTicketIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1830,6 +2058,7 @@ export type $SupportTicketPayload<ExtArgs extends runtime.Types.Extensions.Inter
     creator: Prisma.$UserPayload<ExtArgs> | null
     decider: Prisma.$UserPayload<ExtArgs> | null
     attachments: Prisma.$SupportAttachmentPayload<ExtArgs>[]
+    approvalPushes: Prisma.$SupportApprovalPushPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1878,6 +2107,10 @@ export type $SupportTicketPayload<ExtArgs extends runtime.Types.Extensions.Inter
      * TER-1250: why it was refused, written by the approver; the portal shows it to the person who opened the ticket.
      */
     refusalReason: string | null
+    /**
+     * TER-1306: when the ticket was first seen awaiting approval and its approvers' pushes were queued (once per ticket).
+     */
+    approvalNotifiedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["supportTicket"]>
@@ -2280,6 +2513,7 @@ export interface Prisma__SupportTicketClient<T, Null = never, ExtArgs extends ru
   creator<T extends Prisma.SupportTicket$creatorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportTicket$creatorArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   decider<T extends Prisma.SupportTicket$deciderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportTicket$deciderArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   attachments<T extends Prisma.SupportTicket$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportTicket$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  approvalPushes<T extends Prisma.SupportTicket$approvalPushesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupportTicket$approvalPushesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportApprovalPushPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2325,6 +2559,7 @@ export interface SupportTicketFieldRefs {
   readonly decidedBy: Prisma.FieldRef<"SupportTicket", 'String'>
   readonly decidedAt: Prisma.FieldRef<"SupportTicket", 'DateTime'>
   readonly refusalReason: Prisma.FieldRef<"SupportTicket", 'String'>
+  readonly approvalNotifiedAt: Prisma.FieldRef<"SupportTicket", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"SupportTicket", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"SupportTicket", 'DateTime'>
 }
@@ -2825,6 +3060,30 @@ export type SupportTicket$attachmentsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.SupportAttachmentScalarFieldEnum | Prisma.SupportAttachmentScalarFieldEnum[]
+}
+
+/**
+ * SupportTicket.approvalPushes
+ */
+export type SupportTicket$approvalPushesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportApprovalPush
+   */
+  select?: Prisma.SupportApprovalPushSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportApprovalPush
+   */
+  omit?: Prisma.SupportApprovalPushOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportApprovalPushInclude<ExtArgs> | null
+  where?: Prisma.SupportApprovalPushWhereInput
+  orderBy?: Prisma.SupportApprovalPushOrderByWithRelationInput | Prisma.SupportApprovalPushOrderByWithRelationInput[]
+  cursor?: Prisma.SupportApprovalPushWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportApprovalPushScalarFieldEnum | Prisma.SupportApprovalPushScalarFieldEnum[]
 }
 
 /**

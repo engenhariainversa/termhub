@@ -109,6 +109,10 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('AccountDeletionRepository
     orgIds.push(orgId);
     await db.organization.create({ data: { id: orgId, name: `${label} org`, createdBy: userId } });
     await db.organizationMember.create({ data: { organizationId: orgId, userId, role: 'admin', invitedBy: userId } });
+    // A push queued to an approver (TER-1306): cascades with the user; the organization's ticket stays.
+    const supportTicketId = newId();
+    await db.supportTicket.create({ data: { id: supportTicketId, organizationId: orgId, title: 't', description: 'd' } });
+    await db.supportApprovalPush.create({ data: { id: newId(), ticketId: supportTicketId, userId } });
     const deviceId = newId();
     await db.device.create({
       data: { id: deviceId, userId, name: 'iPhone', platform: 'ios', model: '15', osVersion: '18', appVersion: '1', publicKey: '{}', keyThumbprint: `t-${deviceId}`, pinSecretEnc: 'e' },

@@ -57,5 +57,10 @@
   "{{project}}: novidade do concierge": "{{project}}: novedad del concierge",
   "Novidade do concierge": "Novedad del concierge",
   "{{headline}} (+{{count}} avisos)_one": "{{headline}} (+{{count}} aviso)",
-  "{{headline}} (+{{count}} avisos)_other": "{{headline}} (+{{count}} avisos)"
+  "{{headline}} (+{{count}} avisos)_other": "{{headline}} (+{{count}} avisos)",
+  "Chamado aguardando aprovação": "Ticket pendiente de aprobación",
+  "{{org}}: {{title}}": "{{org}}: {{title}}",
+  "{{count}} chamados aguardando aprovação_one": "{{count}} ticket pendiente de aprobación",
+  "{{count}} chamados aguardando aprovação_other": "{{count}} tickets pendientes de aprobación",
+  "{{org}}: toque para abrir o painel de chamados": "{{org}}: toca para abrir el panel de tickets"
 }

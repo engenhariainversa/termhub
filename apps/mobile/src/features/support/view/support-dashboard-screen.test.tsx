@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true }) }));
+let mockParams: Record<string, string> = {};
+const mockSetParams = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true, setParams: mockSetParams }), useLocalSearchParams: () => mockParams }));
 const mockApi = { supportDashboard: jest.fn(), approveSupportTicket: jest.fn(), refuseSupportTicket: jest.fn() };
 jest.mock('@/services/api', () => ({
   get api() {
@@ -41,6 +43,7 @@ const ticket = (over: Record<string, unknown> = {}) => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockParams = {};
   mockOrgs = [
     { id: 'o1', name: 'Acme', role: 'approver' },
     { id: 'o2', name: 'Beta', role: 'collaborator' },
@@ -86,6 +89,33 @@ describe('SupportDashboardScreen (TER-1294)', () => {
     expect(mockApi.refuseSupportTicket).toHaveBeenCalledWith({ accessToken: 't' }, 'o1', 't1', 'Duplicado');
     expect(mockRequestPinProof).not.toHaveBeenCalled();
     expect(await screen.findByText('Recusado por Ana: Duplicado')).toBeTruthy();
+  });
+
+  it('opens on the organization and ticket a push named, that ticket first and outlined (TER-1306)', async () => {
+    mockOrgs = [
+      { id: 'o1', name: 'Acme', role: 'approver' },
+      { id: 'o3', name: 'Gama', role: 'admin' },
+    ];
+    mockParams = { org: 'o3', ticket: 't9' };
+    mockApi.supportDashboard.mockResolvedValue([ticket(), ticket({ id: 't9', title: 'Pagamento falha', status: 'in_progress' })]);
+    await render(<SupportDashboardScreen standalone />);
+    await screen.findByText('Pagamento falha');
+    expect(mockApi.supportDashboard).toHaveBeenCalledWith({ accessToken: 't' }, 'o3');
+    const cards = screen.getAllByTestId(/^dashboard-ticket-/);
+    expect(cards[0]!.props.testID).toBe('dashboard-ticket-t9');
+    expect(cards[0]!.props.className).toContain('border-app-accent');
+    // picking another organization leaves the pushed one
+    await fireEvent.press(screen.getByRole('radio', { name: 'Acme' }));
+    expect(mockSetParams).toHaveBeenCalledWith({ org: undefined, ticket: undefined });
+  });
+
+  it('ignores a pushed organization the person does not approve in', async () => {
+    mockParams = { org: 'o2', ticket: 't1' };
+    mockApi.supportDashboard.mockResolvedValue([ticket()]);
+    await render(<SupportDashboardScreen standalone />);
+    await screen.findByText('Login quebrado');
+    expect(mockApi.supportDashboard).toHaveBeenCalledWith({ accessToken: 't' }, 'o1');
+    expect(screen.getByTestId('dashboard-ticket-t1').props.className).not.toContain('border-app-accent');
   });
 
   it('says so when the person approves in no organization', async () => {

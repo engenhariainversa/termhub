@@ -54,6 +54,24 @@ ticket's text may steer it, so it is for approvers and the board only. The porta
 and nothing else of the triage. No push or e-mail to the collaborator in this card: they follow the status in the
 portal.
 
+## Push to approvers (TER-1306)
+
+When a ticket enters "Aguardando aprovação" (the status above: `pr`, no decision, the card not done and with an open
+PR of its own), the organization's admins and approvers with a paired phone get a push (decision 2026-12-11:
+collaborators do not). The status is derived, so `support/approval-push.ts` sweeps every minute for tickets that
+entered it and claims each once (`support_tickets.approval_notified_at`, written by an `updateMany` on null; the
+migration fills it for the tickets already held when it ships, so nobody gets a burst of old ones). Each recipient
+gets a row in `support_approval_pushes`, which leaves by the person's notification rules, the concierge's
+(`chat/notices/rules.ts`, level `needs_you`): dropped when that level is off, held through quiet hours and past six
+pushes an hour, then sent grouped ("N chamados aguardando aprovação"). A row whose ticket was decided meanwhile, or
+whose recipient no longer approves in the organization or has `organizations` off, is dropped. Both colours sweep;
+the claims pick one, and a draining colour sends nothing.
+
+The push is a `confirmation` row of the person's notifications, `data: { kind: 'support_approval',
+organization_id, ticket_id, count }`, one per organization in the notification center. The tap (and the row in
+Notificações) opens `/support-dashboard?org=…&ticket=…`: that organization, with the ticket first and outlined. An
+older app opens without routing.
+
 ## Server (`/api/support`, behind `requireFeature('organizations')`)
 
 | Route | What |
@@ -75,7 +93,7 @@ the automatic run the same way for every CLI.
 
 ## Impact on other users
 
-None while `organizations` is off (the default): no route answers and `/support` redirects home. With it on, only
+None while `organizations` is off (the default): no push is sent (checked per recipient), no route answers and `/support` redirects home. With it on, only
 admins and approvers of an organization see the dashboard, and only tickets of their organization. Projects and
 cards that did not come from a ticket are untouched; a ticket's PR is merged only after an approval and then within
 the project's own autonomy level, never above it.

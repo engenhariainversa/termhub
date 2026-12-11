@@ -139,6 +139,7 @@ export const ModelName = {
   Organization: 'Organization',
   OrganizationMember: 'OrganizationMember',
   SupportTicket: 'SupportTicket',
+  SupportApprovalPush: 'SupportApprovalPush',
   SupportAttachment: 'SupportAttachment'
 } as const
 
@@ -1647,11 +1648,25 @@ export const SupportTicketScalarFieldEnum = {
   decidedBy: 'decidedBy',
   decidedAt: 'decidedAt',
   refusalReason: 'refusalReason',
+  approvalNotifiedAt: 'approvalNotifiedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type SupportTicketScalarFieldEnum = (typeof SupportTicketScalarFieldEnum)[keyof typeof SupportTicketScalarFieldEnum]
+
+
+export const SupportApprovalPushScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  userId: 'userId',
+  status: 'status',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  sentAt: 'sentAt'
+} as const
+
+export type SupportApprovalPushScalarFieldEnum = (typeof SupportApprovalPushScalarFieldEnum)[keyof typeof SupportApprovalPushScalarFieldEnum]
 
 
 export const SupportAttachmentScalarFieldEnum = {

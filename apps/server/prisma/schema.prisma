@@ -141,6 +141,7 @@ model User {
   /// TER-1248: support tickets this person opened, and files they uploaded to a portal.
   supportTickets          SupportTicket[]          @relation("SupportTicketCreator")
   supportTicketDecisions  SupportTicket[]          @relation("SupportTicketDecider")
+  supportApprovalPushes   SupportApprovalPush[]
   supportAttachments      SupportAttachment[]
   dataExports             DataExport[]
   legalAcceptances        LegalAcceptance[]
@@ -2539,14 +2540,38 @@ model SupportTicket {
   decidedAt      DateTime?           @map("decided_at")
   /// TER-1250: why it was refused, written by the approver; the portal shows it to the person who opened the ticket.
   refusalReason  String?             @map("refusal_reason")
+  /// TER-1306: when the ticket was first seen awaiting approval and its approvers' pushes were queued (once per ticket).
+  approvalNotifiedAt DateTime?       @map("approval_notified_at")
   createdAt      DateTime            @default(now()) @map("created_at")
   updatedAt      DateTime            @default(now()) @updatedAt @map("updated_at")
   attachments    SupportAttachment[]
+  approvalPushes SupportApprovalPush[]
 
   @@index([organizationId, createdBy, createdAt])
   @@index([projectId])
   @@index([triagedAt, createdAt])
   @@map("support_tickets")
+}
+
+/// TER-1306: a push to one of an organization's admins or approvers that a ticket awaits approval. Queued when the
+/// ticket enters "Aguardando aprovação", sent by the person's notification rules (level, quiet hours, hourly cap).
+model SupportApprovalPush {
+  id        String        @id
+  ticketId  String        @map("ticket_id")
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  userId    String        @map("user_id")
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// pending | sent | dropped
+  status    String        @default("pending")
+  /// why it was dropped (level_off, decided, not_approver) or what held it last (quiet, capped)
+  reason    String?
+  createdAt DateTime      @default(now()) @map("created_at")
+  sentAt    DateTime?     @map("sent_at")
+
+  @@unique([ticketId, userId])
+  @@index([status, userId])
+  @@index([userId, sentAt])
+  @@map("support_approval_pushes")
 }
 
 /// TER-1248: a file uploaded to a support portal. The bytes live at <CHAT_FILES_DIR>/.support/<organization_id>/<id>.

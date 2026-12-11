@@ -69,6 +69,7 @@ import { startWatchEngine } from './chat/watches/engine.js';
 import { startTrustWake } from './chat/trust-wake.js';
 import { startHealthWatcher } from './health/watcher.js';
 import { startNoticeDispatcher } from './chat/notices/dispatcher.js';
+import { startApprovalPushes } from './support/approval-push.js';
 import { whatsappNotice } from './whatsapp/service.js';
 import { whatsappRoutes } from './routes/whatsapp.js';
 import { monitorBus } from './monitor/bus.js';
@@ -610,6 +611,9 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
         if (e.type === 'run_finished') listener(e.user_id, e.conversation_id, e.message_id);
       }),
   });
+  // TER-1306: a support ticket that enters "Aguardando aprovação" pushes its organization's admins and approvers, by
+  // their notification rules; both colours sweep, the claims pick one, and a draining colour sends none.
+  const stopApprovalPushes = mobile ? startApprovalPushes({ repos, log: fastify.log, active: () => !lifecycle.draining, send: (p) => mobile.push.supportApproval(p) }) : () => {};
   // TER-1121: the project health watcher notices stalled work (a green PR left unmerged, a red base, a stuck tab…)
   // and tells the person (a needs_you notice) and the project's chat once per episode; the claims pick one colour.
   const stopHealth = startHealthWatcher({ repos, chat, log: fastify.log, active: () => !lifecycle.draining });
@@ -655,6 +659,7 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
     stopTrustWake();
     stopHealth();
     notices.stop();
+    stopApprovalPushes();
     stopCiSync();
     stopSummaries();
     stopAiLoginChecks();

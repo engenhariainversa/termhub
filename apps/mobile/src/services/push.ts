@@ -79,11 +79,24 @@ export const pushTabId = (data: unknown): string | null => dataString(data, 'tab
 /** The AI account an "o login expirou" push names (`data.kind: 'ai_login'`, TER-1047), or `null`. */
 export const pushAiLoginAccountId = (data: unknown): string | null => (dataString(data, 'kind') === 'ai_login' ? dataString(data, 'account_id') : null);
 
-/** Where a tapped push goes: an expired AI login's "Refazer login" modal, else the tab it names (its
- * session screen), else its conversation — at the message it names, if any — else nowhere (the app just opens). */
+/** The tickets dashboard a "chamado aguardando aprovação" push opens (`data.kind: 'support_approval'`, TER-1306):
+ * its organization, with the ticket it names on top; `null` for any other push. */
+export function pushSupportRoute(data: unknown): string | null {
+  if (dataString(data, 'kind') !== 'support_approval') return null;
+  const org = dataString(data, 'organization_id');
+  if (!org) return null;
+  const ticket = dataString(data, 'ticket_id');
+  return `/support-dashboard?org=${encodeURIComponent(org)}${ticket ? `&ticket=${encodeURIComponent(ticket)}` : ''}`;
+}
+
+/** Where a tapped push goes: an expired AI login's "Refazer login" modal, else a ticket awaiting approval's
+ * dashboard, else the tab it names (its session screen), else its conversation — at the message it names, if any —
+ * else nowhere (the app just opens). */
 export function pushRoute(data: unknown): string | null {
   const accountId = pushAiLoginAccountId(data);
   if (accountId) return `/ai-login/${encodeURIComponent(accountId)}`;
+  const support = pushSupportRoute(data);
+  if (support) return support;
   const tabId = pushTabId(data);
   if (tabId) return `/session/${tabId}`;
   const conversationId = pushConversationId(data);

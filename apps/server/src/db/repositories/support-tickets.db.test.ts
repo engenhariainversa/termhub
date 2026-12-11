@@ -125,4 +125,39 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('SupportTicketsRepository 
     expect(await repo.dashboardTicket(orgA, t.id)).toMatchObject({ status: 'refused', decision: 'refused', refusal_reason: 'não é bug' });
     expect((await repo.listForCreator(orgA, bia)).find((x) => x.id === t.id)).toMatchObject({ status: 'refused', refusal_reason: 'não é bug' });
   });
+
+  it('TER-1306: claims a ticket that entered awaiting approval once, queues one push per approver, drops and sends once', async () => {
+    const cardId = await card(ids.pA);
+    const t = await repo.createTicket({ id: newId(), organization_id: orgA, project_id: ids.pA, task_id: cardId, created_by: bia, title: 'push me', description: 'd', attachment_ids: [] });
+    await repo.setTriage(t.id, { severity: 'critical', reason: 'r', source: 'ai', action: 'pr' });
+    // held, but no PR yet: not awaiting approval
+    expect((await repo.claimAwaitingApproval(new Date(), 500)).map((x) => x.id)).not.toContain(t.id);
+    // a PR that only cites the card does not count
+    await db.taskPullRequest.create({ data: { id: newId(), projectId: ids.pA, taskId: cardId, repo: 'acme/app', number: 70, url: 'u', title: 'cites', headRef: 'x', headSha: 'y', state: 'open', mentionOnly: true } });
+    expect((await repo.claimAwaitingApproval(new Date(), 500)).map((x) => x.id)).not.toContain(t.id);
+    await db.taskPullRequest.create({ data: { id: newId(), projectId: ids.pA, taskId: cardId, repo: 'acme/app', number: 71, url: 'u', title: 'fix', headRef: 'f', headSha: 'z', state: 'open' } });
+    expect((await repo.claimAwaitingApproval(new Date(), 500)).map((x) => x.id)).toContain(t.id);
+    expect((await repo.claimAwaitingApproval(new Date(), 500)).map((x) => x.id)).not.toContain(t.id);
+    expect(await repo.stillAwaitingApproval([t.id])).toEqual(new Set([t.id]));
+
+    expect(await repo.queueApprovalPushes(t.id, [owner, bia])).toBe(2);
+    expect(await repo.queueApprovalPushes(t.id, [owner])).toBe(0);
+    const pending = (await repo.pendingApprovalPushes(5000)).filter((r) => r.ticket_id === t.id);
+    expect(pending.map((r) => r.user_id).sort()).toEqual([owner, bia].sort());
+    expect(pending[0]).toMatchObject({ organization_id: orgA, organization_name: 'A', title: 'push me' });
+    const mine = pending.find((r) => r.user_id === owner)!;
+    const hers = pending.find((r) => r.user_id === bia)!;
+
+    await repo.noteApprovalPushesHeld([mine.id], 'quiet');
+    const at = new Date();
+    expect(await repo.claimApprovalPushesSent([mine.id], at)).toEqual([mine.id]);
+    expect(await repo.claimApprovalPushesSent([mine.id], at)).toEqual([]);
+    expect((await repo.approvalPushesSentSince(owner, new Date(at.getTime() - 1000))).length).toBeGreaterThanOrEqual(1);
+    await repo.dropApprovalPushes([hers.id], 'decided');
+    expect((await repo.pendingApprovalPushes(5000)).filter((r) => r.ticket_id === t.id)).toEqual([]);
+
+    // a decision takes it out of awaiting approval
+    await repo.approve(orgA, t.id, owner);
+    expect(await repo.stillAwaitingApproval([t.id])).toEqual(new Set());
+  });
 });
