@@ -179,7 +179,7 @@ export interface OrgInviteResent {
 }
 
 /** Feature flags the server knows (apps/server/src/features/flags.ts, docs/feature-flags.md). */
-export type FeatureFlagKey = 'subscriptions' | 'chat_open_permissions' | 'tab_gc' | 'tab_gc_live' | 'sequential_epics' | 'runs_api' | 'whatsapp' | 'worktree_gc' | 'worktree_gc_live' | 'organizations';
+export type FeatureFlagKey = 'subscriptions' | 'chat_open_permissions' | 'tab_gc' | 'tab_gc_live' | 'sequential_epics' | 'runs_api' | 'whatsapp' | 'worktree_gc' | 'worktree_gc_live' | 'organizations' | 'pipeline_monitor';
 
 /** One person's own value for a flag (Configurações → Recursos em teste). */
 export interface FeatureFlagOverride {
@@ -2723,3 +2723,93 @@ export interface WhatsAppSettingsInput {
 
 /** "Testar conexão" and "Enviar mensagem de teste". */
 export type WhatsAppProbe = { ok: true; state?: string } | { ok: false; code: string; reason?: string };
+
+/* ── Pipeline tab (TER-1344, flag `pipeline_monitor`) ───────────────────────────────────────── */
+
+export type PipelineState = 'queued' | 'running' | 'success' | 'failure' | 'cancelled' | 'skipped' | 'neutral';
+export type PipelineRunKind = 'ci' | 'deploy' | 'release';
+export type PipelineRepoError = 'no_access' | 'auth' | 'not_found' | 'rate_limited' | 'http' | 'forbidden' | 'not_mergeable';
+
+export interface PipelineRun {
+  id: number;
+  name: string;
+  path: string;
+  run_number: number;
+  attempt: number;
+  event: string;
+  kind: PipelineRunKind;
+  /** pr: a run of the PR's head; main: a run of its merge commit on the base branch */
+  phase: 'pr' | 'main';
+  state: PipelineState;
+  head_sha: string;
+  head_branch: string | null;
+  created_at: string;
+  started_at: string | null;
+  duration_ms: number | null;
+  url: string;
+}
+
+export interface PipelinePr {
+  number: number;
+  title: string;
+  url: string;
+  author: string | null;
+  state: 'open' | 'closed' | 'merged';
+  draft: boolean;
+  head_ref: string;
+  head_sha: string;
+  base_ref: string;
+  merge_commit_sha: string | null;
+  merged_at: string | null;
+  updated_at: string;
+  refs: string[];
+  state_ci: PipelineState | null;
+  running: boolean;
+  runs: PipelineRun[];
+}
+
+export interface PipelineRepoInfo {
+  repo: string;
+  error: PipelineRepoError | null;
+  reset_at: string | null;
+}
+
+export interface PipelineListResponse {
+  repos: PipelineRepoInfo[];
+  repo: string | null;
+  prs: PipelinePr[];
+  others: PipelineRun[];
+  fetched_at: string | null;
+  rate_limit_remaining: number | null;
+}
+
+export interface PipelineStep {
+  number: number;
+  name: string;
+  state: PipelineState;
+  duration_ms: number | null;
+}
+
+export interface PipelineJob {
+  id: number;
+  name: string;
+  state: PipelineState;
+  started_at: string | null;
+  duration_ms: number | null;
+  runner_name: string | null;
+  url: string | null;
+  steps: PipelineStep[];
+}
+
+export interface PipelineDetailRun extends PipelineRun {
+  jobs: PipelineJob[];
+  jobs_error: PipelineRepoError | null;
+}
+
+export interface PipelineDetailResponse {
+  repo: string;
+  pr: PipelinePr;
+  runs: PipelineDetailRun[];
+  fetched_at: string;
+  rate_limit_remaining: number | null;
+}

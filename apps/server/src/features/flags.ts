@@ -92,6 +92,13 @@ export const FEATURE_FLAGS = {
     description: tk('Mostra Configurações → Organizações: criar uma organização, convidar membros (colaboradores só dos domínios dela) com papéis de admin, aprovador e colaborador, colocar projetos nela e deixar contas de IA e integrações exclusivas dos projetos dela. Desligado, as rotas não existem e nada muda.'),
     card: 'TER-1247',
   },
+  /** TER-1344: the project's Pipeline tab (PRs with CI/CD and each pipeline's workflows, jobs and steps). */
+  pipeline_monitor: {
+    default: false,
+    title: tk('Pipeline do projeto'),
+    description: tk('Mostra a aba Pipeline nos projetos com repositório GitHub: os PRs com CI/CD rodando e os recentes, e o detalhe de cada pipeline (workflows, jobs e passos, com status e duração). Lê o GitHub com o token da integração do projeto só enquanto a aba está aberta. Desligado, a aba e as rotas não existem.'),
+    card: 'TER-1344',
+  },
 } as const satisfies Record<string, FlagDefinition>;
 
 export type FeatureFlag = keyof typeof FEATURE_FLAGS;
@@ -147,6 +154,10 @@ export const FEATURE_FLAG_COPY: Record<FeatureFlag, { label: string; description
   organizations: {
     label: 'Organizações',
     description: 'Configurações → Organizações: criar uma organização, convidar membros (colaboradores só dos domínios dela) com papéis de admin, aprovador e colaborador, colocar projetos nela e deixar contas de IA e integrações exclusivas dos projetos dela.',
+  },
+  pipeline_monitor: {
+    label: 'Pipeline do projeto',
+    description: 'A aba Pipeline nos projetos com repositório GitHub: os PRs com CI/CD rodando e os recentes, e o detalhe de cada pipeline (workflows, jobs e passos, com status e duração).',
   },
 };
 
