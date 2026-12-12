@@ -27,6 +27,23 @@ describe('classifyWorktree (TER-1230)', () => {
   });
 });
 
+describe('classifyWorktree: a card in an "aguardando" column (TER-1333)', () => {
+  const waiting = { ...safe, card: { status: 'doing', waiting: true } };
+  it('collects it once its PR is merged or closed, like a card in done', () => {
+    expect(classifyWorktree(waiting)).toEqual({ action: 'collect' });
+    expect(classifyWorktree({ ...waiting, prs: [{ state: 'closed' }] })).toEqual({ action: 'collect' });
+  });
+
+  it('keeps it with the PR still open, with no PR, and with every safety rule of a done card', () => {
+    expect(classifyWorktree({ ...waiting, prs: [{ state: 'open' }] })).toEqual({ action: 'keep', reason: 'pr_open' });
+    expect(classifyWorktree({ ...waiting, prs: [] })).toEqual({ action: 'keep', reason: 'no_pr' });
+    expect(classifyWorktree({ ...waiting, dirty: true })).toEqual({ action: 'keep', reason: 'dirty' });
+    expect(classifyWorktree({ ...waiting, unpushed: 1 })).toEqual({ action: 'keep', reason: 'unpushed' });
+    expect(classifyWorktree({ ...waiting, tabOpen: true })).toEqual({ action: 'keep', reason: 'tab_open' });
+    expect(classifyWorktree({ ...waiting, card: { status: 'doing', waiting: false } })).toEqual({ action: 'keep', reason: 'card_not_done' });
+  });
+});
+
 describe('cardOfWorktree', () => {
   const idByRef = new Map([['TER-12', 'c12'], ['TER-1014', 'c1014'], ['TER-1', 'c1']]);
   const ctx = { key: 'TER', runs: [{ task_id: 'run-card', worktree_path: '/w/p/TER-99' }, { task_id: null, worktree_path: '/w/p/x' }], idByRef };

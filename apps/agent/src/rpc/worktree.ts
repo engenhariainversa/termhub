@@ -267,14 +267,44 @@ export async function remove(params: RpcParams<'git.worktree.remove'>, home = os
     if (params.remove_empty_parent) await removeEmptyParent(params.root, target, home);
     return { removed: false, dirty: false };
   }
-  if (!(await findWorktree(repoDir, target, d.step('git worktree list', QUICK_STEP_MS)))) throw new RpcFailure('invalid', 'not a worktree of this repository', params.path);
+  const entry = await findWorktree(repoDir, target, d.step('git worktree list', QUICK_STEP_MS));
+  if (!entry) throw new RpcFailure('invalid', 'not a worktree of this repository', params.path);
   const status = await gitOk('git status', ['-C', target, 'status', '--porcelain'], d.step('git status', QUICK_STEP_MS));
   if (status !== '') return { removed: false, dirty: true };
   // TER-1230: the collector's removal re-checks, right before it, that nothing of HEAD lives only here
   if (params.require_pushed && (await unpushedOf(target, d.step('git rev-list', QUICK_STEP_MS))) !== 0) return { removed: false, dirty: false, unpushed: true };
   await gitOk('git worktree remove', ['-C', repoDir, 'worktree', 'remove', target], d.step('git worktree remove', REMOVE_BUDGET_MS));
   if (params.remove_empty_parent) await removeEmptyParent(params.root, target, home);
-  return { removed: true, dirty: false };
+  if (!params.delete_branch) return { removed: true, dirty: false };
+  return { removed: true, dirty: false, branch: entry.branch, branch_deleted: entry.branch ? await deleteSafeBranch(repoDir, entry.branch, d) : false };
+}
+
+/**
+ * TER-1333: deletes a local branch whose worktree the collector just removed, only when no worktree (the main
+ * checkout included) has it checked out and every commit of it is on a remote-tracking ref, so nothing that
+ * lives only here is lost. `git branch -d` first; it also refuses a branch that is not merged into the checkout's
+ * HEAD or its upstream, which a squash-merged branch never is, so then the ref is deleted with `update-ref`
+ * bound to the very commit just checked (a commit made in between makes it fail). Never `-D`. Best effort:
+ * any doubt keeps the branch.
+ */
+async function deleteSafeBranch(repoDir: string, branch: string, d: Deadline): Promise<boolean> {
+  if (!GIT_BRANCH_RE.test(branch)) return false;
+  try {
+    const ref = `refs/heads/${branch}`;
+    const sha = await commitOf(repoDir, ref, d.step('git rev-parse', QUICK_STEP_MS));
+    if (sha === null) return false;
+    if ((await listWorktrees(repoDir, d.step('git worktree list', QUICK_STEP_MS))).some((w) => w.branch === branch)) return false;
+    const count = await git(['-C', repoDir, 'rev-list', '--count', sha, '--not', '--remotes'], d.step('git rev-list', QUICK_STEP_MS));
+    if (count.code !== 0 || count.stdout.trim() !== '0') return false;
+    if ((await git(['-C', repoDir, 'branch', '-d', branch], d.step('git branch -d', QUICK_STEP_MS))).code === 0) return true;
+    if ((await commitOf(repoDir, ref, d.step('git rev-parse', QUICK_STEP_MS))) !== sha) return false;
+    if ((await git(['-C', repoDir, 'update-ref', '-d', ref, sha], d.step('git update-ref', QUICK_STEP_MS))).code !== 0) return false;
+    // what `branch -d` would also have dropped: the branch's upstream settings (absent is fine)
+    await git(['-C', repoDir, 'config', '--remove-section', `branch.${branch}`], d.step('git config', QUICK_STEP_MS));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

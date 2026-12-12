@@ -493,7 +493,8 @@ export const TaskScalarFieldEnum = {
   tabId: 'tabId',
   parentId: 'parentId',
   epicId: 'epicId',
-  columnId: 'columnId'
+  columnId: 'columnId',
+  columnSince: 'columnSince'
 } as const
 
 export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
