@@ -40,15 +40,16 @@ export function PathNav({ activeChapter }: { activeChapter: ChapterId | null }) 
             aria-haspopup="true"
             aria-controls="path-menu"
             onClick={() => setOpen((v) => !v)}
-            className="hover-tint tap flex min-w-0 items-center gap-1.5 px-2 py-1 text-body-sm"
+            className="hover-tint tap flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2 py-1 text-body-sm"
           >
             <span className="text-muted">{copy.nav.path_label}:</span>
             <span className="font-medium text-white">{copy.nav.paths[current]}</span>
             <span className="text-accent">· {copy.nav.change}</span>
           </button>
           {activeChapter && (
-            <span className="ml-auto truncate text-caption text-muted">
-              {String(index + 1).padStart(2, '0')}/{String(chapters.length).padStart(2, '0')} · {copy.chapters[activeChapter].title}
+            <span className="ml-auto min-w-0 truncate text-caption text-muted">
+              {String(index + 1).padStart(2, '0')}/{String(chapters.length).padStart(2, '0')}
+              <span className="hidden sm:inline"> · {copy.chapters[activeChapter].title}</span>
             </span>
           )}
           {open && (

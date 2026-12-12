@@ -26,29 +26,29 @@ hero, comparison, FAQ and footer, and renders `<Story>`. `src/prerender.tsx` ren
 ## Tasks
 
 ### Task 1: path model
-- [ ] `src/story/path.ts`: `StoryPath`, `ChapterId`, `Agent`, `PATHS`, `parseStoryParams(search)`, `storySearch(search, patch)`.
-- [ ] `src/story/path.test.ts`: parsing, fallbacks, unknown values ignored, `lang` kept, every path lists known chapters, default ends with the teams chapter before the ending.
+- [x] `src/story/path.ts`: `StoryPath`, `ChapterId`, `Agent`, `PATHS`, `parseStoryParams(search)`, `storySearch(search, patch)`.
+- [x] `src/story/path.test.ts`: parsing, fallbacks, unknown values ignored, `lang` kept, every path lists known chapters, default ends with the teams chapter before the ending.
 
 ### Task 2: copy
-- [ ] `src/story/copy.ts`: opening, chip, rail, every chapter (kicker, title, lead, steps, tags), endings, in pt/en/es; the empresa ticket flow and organization items reuse `ENTERPRISE_COPY`.
-- [ ] Test: every chapter of every path has copy in the 3 languages with the same number of steps.
-- [ ] `i18n.ts`: hero title/lead, nav, 4 new FAQ items (pt/en/es); `index.html` FAQPage JSON-LD mirrors the pt FAQ.
+- [x] `src/story/copy.ts`: opening, chip, rail, every chapter (kicker, title, lead, steps, tags), endings, in pt/en/es; the empresa ticket flow and organization items reuse `ENTERPRISE_COPY`.
+- [x] Test: every chapter of every path has copy in the 3 languages with the same number of steps.
+- [x] `i18n.ts`: hero title/lead, nav, 4 new FAQ items (pt/en/es); `index.html` FAQPage JSON-LD mirrors the pt FAQ.
 
 ### Task 3: visuals and chapter layout
-- [ ] Export the carousel panels; `TerminalPanel` takes the chosen agent.
-- [ ] `visuals.tsx`: tree, agent states, chat, phone, board, memory, ticket flow, network; each takes `step`.
-- [ ] `Chapter.tsx`: text steps + sticky visual on desktop (active step by IntersectionObserver), visual above text on phones, `grid` variant.
+- [x] Export the carousel panels; `TerminalPanel` takes the chosen agent.
+- [x] `visuals.tsx`: tree, agent states, chat, phone, board, memory, ticket flow, network; each takes `step`.
+- [x] `Chapter.tsx`: text steps + sticky visual on desktop (active step by IntersectionObserver), visual above text on phones, `grid` variant.
 
 ### Task 4: opening, chip, rail, story
-- [ ] `Opening.tsx`, `PathNav.tsx`, `Story.tsx`; URL sync with `history.replaceState`; analytics events; anchors.
-- [ ] `App.tsx`: hero with the opening, `<Story>`, comparison on individual/default, FAQ everywhere.
-- [ ] `/enterprise` contact form preselects `?time=`.
+- [x] `Opening.tsx`, `PathNav.tsx`, `Story.tsx`; URL sync with `history.replaceState`; analytics events; anchors.
+- [x] `App.tsx`: hero with the opening, `<Story>`, comparison on individual/default, FAQ everywhere.
+- [x] `/enterprise` contact form preselects `?time=`.
 
 ### Task 5: prerender
-- [ ] `src/prerender.tsx` + `scripts/prerender.mjs`; `build` script runs them; `<noscript>` style shows `.reveal` content.
-- [ ] Test: the prerendered HTML holds every default-path chapter heading.
+- [x] `src/prerender.tsx` + `scripts/prerender.mjs`; `build` script runs them; `<noscript>` style shows `.reveal` content.
+- [x] Test: the prerendered HTML holds every default-path chapter heading.
 
 ### Task 6: verify and ship
-- [ ] Typecheck, tests and build of the three apps in `node:22`.
-- [ ] Playwright screenshots 1440 and 390, both paths, no horizontal scroll at 360; Lighthouse.
-- [ ] PR with screenshots; share them in the project chat; wait for Pedro's ok before merging.
+- [x] Typecheck, tests and build of the three apps in `node:22`.
+- [x] Playwright screenshots 1440 and 390, both paths, no horizontal scroll at 360; Lighthouse.
+- [x] PR with screenshots; share them in the project chat; wait for Pedro's ok before merging.

@@ -34,7 +34,7 @@ export function Opening() {
     `hover-tint tap rounded-full border px-3 py-1 text-body-sm transition duration-150 ${selected ? 'border-accent text-white' : 'border-border-2 text-frost hover:text-white'}`;
 
   return (
-    <div className="mt-7 rounded-card border border-border-2 bg-surface p-4 md:p-5" role="group" aria-labelledby="opening-q">
+    <div className="mt-5 rounded-card border border-border-2 bg-surface p-4 sm:mt-7 md:p-5" role="group" aria-labelledby="opening-q">
       <p id="opening-q" className="text-subheading font-medium text-white">
         {o.question}
       </p>

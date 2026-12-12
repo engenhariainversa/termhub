@@ -50,7 +50,7 @@ function StepItem({ step, index, active, onPick, itemRef }: { step: ChapterStep;
     <li ref={itemRef} data-step={index} onClick={onPick} className="cursor-default">
       <div
         ref={reveal}
-        className={`reveal rounded-card border-l-2 py-3 pl-5 pr-2 transition-colors duration-200 md:py-5 ${active ? 'border-accent' : 'border-border-2'}`}
+        className={`reveal border-l-2 py-3 pl-5 pr-2 transition-colors duration-200 md:py-5 ${active ? 'border-accent' : 'border-border-2'}`}
       >
         <h3 className={`flex flex-wrap items-center gap-2 text-body ${active ? 'text-white' : 'text-frost'}`}>
           {step.title}
@@ -96,7 +96,7 @@ export function Chapter({ id, number, steps: stepsOverride, variant = 'story', a
                 <ChapterVisual id={id} step={active} agent={agent ?? 'claude'} />
               </div>
             </div>
-            <ol className="space-y-2 md:order-1 md:space-y-6 md:py-[12vh]">
+            <ol className="space-y-2 md:order-1 md:space-y-6 md:py-[8vh]">
               {steps.map((s, i) => (
                 <StepItem
                   key={s.title}

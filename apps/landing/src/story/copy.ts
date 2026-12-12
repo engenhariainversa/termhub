@@ -116,7 +116,7 @@ const pt = {
       early: true,
     },
     'fim-individual': {
-      title: 'Comece hoje',
+      title: 'Pronto para começar?',
       lead: 'Entre no beta gratuito do termhub Cloud ou rode na sua rede. É open source (MIT).',
       steps: [],
     },
@@ -320,7 +320,7 @@ const en: StoryCopy = {
       early: true,
     },
     'fim-individual': {
-      title: 'Start today',
+      title: 'Ready to start?',
       lead: 'Join the free termhub Cloud beta or run it on your network. It is open source (MIT).',
       steps: [],
     },
@@ -522,7 +522,7 @@ const es: StoryCopy = {
       early: true,
     },
     'fim-individual': {
-      title: 'Empieza hoy',
+      title: '¿Listo para empezar?',
       lead: 'Entra en la beta gratuita de termhub Cloud o córrelo en tu red. Es open source (MIT).',
       steps: [],
     },

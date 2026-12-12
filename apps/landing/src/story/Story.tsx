@@ -173,8 +173,7 @@ export function Story() {
   return (
     <div id="historia" className="scroll-mt-14">
       <PathNav activeChapter={active} />
-      {chapters.map(render)}
-      {current !== 'empresa' && <Compare />}
+      {chapters.map((id, i) => (id === 'comece' ? [render(id, i), <Compare key="comparar" />] : render(id, i)))}
       <Faq />
     </div>
   );

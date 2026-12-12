@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLang } from './i18n';
 import type { Agent } from './story/path';
-import { prefersReducedMotion, useReveal } from './useReveal';
+import { useReveal } from './useReveal';
 
 const AUTO_MS = 5000;
 
@@ -173,13 +173,15 @@ export function HeroCarousel({ agent = 'claude' }: { agent?: Agent }) {
   const [documentHidden, setDocumentHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
   // bumped on every tab pick, so clicking the tab that is already active restarts the countdown
   const [restarts, setRestarts] = useState(0);
-  const [reduced, setReduced] = useState(prefersReducedMotion);
+  // read after mount: the first render must match the prerendered HTML (src/prerender.tsx)
+  const [reduced, setReduced] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const frameRef = useReveal<HTMLDivElement>();
 
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (!mq) return;
+    setReduced(mq.matches);
     const onChange = () => setReduced(mq.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);

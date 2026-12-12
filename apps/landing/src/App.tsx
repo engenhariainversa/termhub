@@ -14,16 +14,17 @@ function Hero() {
   const { t } = useLang();
   const { agent } = useStory();
   return (
-    <section className="mx-auto grid max-w-page items-center gap-10 px-4 pb-16 pt-12 md:grid-cols-2 md:px-6 md:pt-16">
+    <section className="mx-auto grid max-w-page items-center gap-10 px-4 pb-16 pt-8 md:grid-cols-2 md:px-6 md:pt-16">
       <div>
-        <p className="mb-4 inline-flex items-center gap-2 rounded-field border border-border-2 bg-canvas px-3 py-1 text-caption text-frost">
+        <p className="mb-3 inline-flex items-center gap-2 rounded-field border border-border-2 bg-canvas px-3 py-1 text-caption text-frost">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" /> {t.hero.badge}
         </p>
-        <h1 className="text-heading-lg [text-wrap:balance] md:text-[44px] lg:text-[48px]">
+        {/* smaller on phones, so the opening question shows on the first screen */}
+        <h1 className="text-[32px] leading-[1.1] [text-wrap:balance] sm:text-heading-lg md:text-[44px] lg:text-[48px]">
           {t.hero.title_a}
           <span className="text-accent">{t.hero.title_b}</span>.
         </h1>
-        <p className="mt-5 max-w-xl text-subheading text-frost">{t.hero.lead}</p>
+        <p className="mt-4 max-w-xl text-body text-frost sm:mt-5 sm:text-subheading">{t.hero.lead}</p>
         <Opening />
         <p className="mt-4 text-caption text-muted">
           <a href={REPO_URL} className="hover-tint tap px-1 py-0.5 hover:text-frost" onClick={trackCta('github', 'hero')}>
