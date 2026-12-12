@@ -184,8 +184,7 @@ items.
   the active step. Lighthouse on the PR (mobile and desktop).
 - **Visual identity.** Same tokens, fonts, cards, buttons and dark canvas; nothing new in `tailwind.config.js`
   beyond what the rail needs.
-- **/enterprise.** Stays as it is, plus: the contact form preselects `?time=` and gets an `id="contato"`
-  anchor if it lacks one.
+- **/enterprise.** Stays as it is, plus: the contact form (already at `#contato`) preselects `?time=`.
 
 ## Testing
 
