@@ -3,7 +3,7 @@ symptom: "Landing prerendered into index.html, yet Lighthouse mobile LCP got wor
 tags: [landing, prerender, react, lighthouse, performance]
 evidence: fixed
 card: TER-1334
-pr: TER-1334 PR
+pr: https://github.com/engenhariainversa/termhub/pull/656
 agent: claude
 date: 2026-12-12
 ---
