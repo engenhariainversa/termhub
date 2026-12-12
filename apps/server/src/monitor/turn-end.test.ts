@@ -193,6 +193,23 @@ describe('classifyTurnEnd — a turn that ends with a report is finished, not wa
     expect(classifyTurnEnd('voce decide qual entra primeiro.')).toBe('waiting_input');
     expect(classifyTurnEnd('nao consegui conectar no banco.')).toBe('waiting_input');
   });
+
+  // TER-1332: real reports that sat as "esperando você" for weeks
+  it.each([
+    ['a bug it fixed, told in the past', 'Dois bloqueios corrigidos no caminho:\n- Um ORG_MEMBER não conseguia aprovar o próprio celular. Uma migration nova resolve.'],
+    ['someone else failing', 'O primeiro deploy não conseguiu terminar por causa da carga; rodei de novo e passou.'],
+    ['a feature that blocks something', '**Rede bloqueada no Codex:** nesse modo, comandos que precisam de rede falham e o erro volta para o modelo.'],
+  ])('%s is a report → finished', (_, text) => {
+    expect(classifyTurnEnd(text)).toBe('finished');
+  });
+
+  it.each([
+    ['its own blocker', 'Não consegui rodar a suíte: o Docker não está de pé.'],
+    ['a blocker someone holds', 'O merge está bloqueado pela proteção da branch.'],
+    ['a blocker in the plural', 'Os PRs ficaram bloqueados pelo CI vermelho da main.'],
+  ])('%s still waits (TER-1046)', (_, text) => {
+    expect(classifyTurnEnd(text)).toBe('waiting_input');
+  });
 });
 
 describe('classifyBackgroundTurnEnd (TER-1053)', () => {

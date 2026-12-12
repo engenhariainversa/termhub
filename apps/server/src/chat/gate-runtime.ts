@@ -48,8 +48,9 @@ export interface GatedCall {
    * any) is making this call, through `subagentOrigins`. */
   tool_use_id?: string;
   /** The tool call itself, already scope-checked and argument-validated by the caller. `approval` is
-   *  passed only when it runs a card the person clicked, never under a grant (TER-851). */
-  run(approval?: { actionId: string; approvedAt: Date }): Promise<unknown>;
+   *  passed only when it runs a card the person clicked, never under a grant (TER-851); `granted` only when
+   *  the gate let it through on a grant, a default or the open model (TER-1335). */
+  run(approval?: { actionId: string; approvedAt: Date }, granted?: { actionId: string; grantId: string }): Promise<unknown>;
   /** TER-1231: the agent tab whose token made the call (`applyTabGate`): its card is born injected, since the
    *  concierge never made the call, and the server runs it on approval (`runApprovedTabCard`). */
   fromTab?: { id: string; project_id: string };
@@ -376,7 +377,10 @@ async function execute(ctx: ControlContext, call: GatedCall, row: ChatAction): P
     // approving this text: only a clicked card (`grant_id` null) makes what is typed theirs (TER-851).
     const decidedAt = row.decided_at ? new Date(row.decided_at) : null;
     const approval = row.grant_id === null && decidedAt && Number.isFinite(decidedAt.getTime()) ? { actionId: row.id, approvedAt: decidedAt } : undefined;
-    const value = await call.run(approval);
+    // The gate's own "yes" goes along too, so a tool that refuses the concierge's token without a card knows
+    // the gate decided (TER-1335: the open model ran update_machine_agent and the tool refused it, no card).
+    const granted = row.grant_id !== null ? { actionId: row.id, grantId: row.grant_id } : undefined;
+    const value = await call.run(approval, granted);
     await ctx.repos.chatActions.markExecuted(row.id, true, null, Date.now() - started);
     await scrubSecretArgs(ctx.repos, [row]);
     publishStatus(ctx, row, 'executed', null);

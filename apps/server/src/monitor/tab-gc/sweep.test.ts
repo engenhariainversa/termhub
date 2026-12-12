@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Repositories } from '../../db/repositories/index.js';
 import type { GcTab } from '../../db/repositories/tab-gc.js';
@@ -55,6 +56,9 @@ interface Opts {
   room?: RoomReading | null;
   machineTabs?: number;
   warn?: boolean;
+  openQuestion?: boolean;
+  screen?: string;
+  answer?: string;
 }
 
 function setup(tabs: GcTab[], o: Opts = {}) {
@@ -71,18 +75,19 @@ function setup(tabs: GcTab[], o: Opts = {}) {
   const repos = {
     tabGc,
     tabs: {
-      readLastAnswer: vi.fn(async () => ({ text: 'Pronto: PR aberto.', at: at(30 * HOUR), tool: 'claude', stale: false })),
+      readLastAnswer: vi.fn(async () => ({ text: o.answer ?? 'Pronto: PR aberto.', at: at(30 * HOUR), tool: 'claude', stale: false })),
       listEvents: vi.fn(async () => [{ meta: { event: 'Stop' } }]),
     },
     machines: { findById: vi.fn(async () => ({ id: 'm1', name: 'hulk', owner_id: 'u1', type: 'agent', ...o.machine }) as Machine) },
     projectSetup: { get: vi.fn(async () => ({ data: { tab_gc: o.projectLevel } })) },
     automationRuns: { activeByTab: vi.fn(async () => (o.activeRun ? { id: 'r1' } : null)) },
     users: { findById: vi.fn(async () => ({ id: 'u1' })) },
+    tabQuestions: { hasOpenQuestion: vi.fn(async () => o.openQuestion ?? false) },
   } as unknown as Repositories;
   const closeTab = vi.fn(async () => {});
   const deps = {
     foreground: vi.fn(async () => 'busy' as const),
-    capture: vi.fn(async () => PROMPT),
+    capture: vi.fn(async () => o.screen ?? PROMPT),
     isOnline: () => o.online ?? true,
     probe: vi.fn(async () => ({ reachable: o.reachable ?? true, sessions: new Set(o.sessions ?? tabs.map((t) => t.tmux_session)) })),
     room: () => o.room ?? null,
@@ -300,5 +305,46 @@ describe('runTabGc (TER-1171): pressure', () => {
   it("follows the machine's TER-1138 hours as its X", async () => {
     const { repos, deps } = setup([gcTab({ state_at: at(7 * HOUR), last_event_at: at(7 * HOUR) })], { idleHours: 6 });
     expect((await runTabGc(repos, log() as never, { mode: 'live', now: NOW }, deps)).items[0]).toMatchObject({ step: 'warn', reason: 'idle' });
+  });
+});
+
+describe('runTabGc (TER-1332): the collector closes on a loaded jarvis', () => {
+  const suggestion = readFileSync(new URL('../fixtures/claude-screens/idle-suggestion-2.1.346.txt', import.meta.url), 'utf8');
+
+  it('a finished Claude tab with a suggested next prompt (❯ and a no-break space) is quiet: warned, not not_quiet', async () => {
+    const { repos, deps } = setup([gcTab({ state_at: at(60 * HOUR), last_event_at: at(60 * HOUR) })], { screen: suggestion });
+    const r = await runTabGc(repos, log() as never, { mode: 'live', now: NOW }, deps);
+    expect(r.items[0]).toMatchObject({ step: 'warn', reason: 'idle', rest_hours: 60 });
+  });
+
+  it('…and closed once the grace period is over', async () => {
+    const tab = gcTab({ state_at: at(60 * HOUR), last_event_at: at(60 * HOUR), gc_warned_at: at(40 * MIN), gc_warned_state_at: at(60 * HOUR) });
+    const { repos, deps, closeTab } = setup([tab], { screen: suggestion });
+    const r = await runTabGc(repos, log() as never, { mode: 'live', now: NOW }, deps);
+    expect(r.items[0]).toMatchObject({ step: 'collect', reason: 'idle' });
+    expect(closeTab).toHaveBeenCalledTimes(1);
+  });
+
+  it('a waiting_input that ended with a report days ago and has no card open: warned as stale_wait', async () => {
+    // a report the turn-end reader still takes for a question: the stale rule does not read it again
+    const { repos, deps } = setup([gcTab({ state: 'waiting_input', state_at: at(10 * 24 * HOUR), last_event_at: at(10 * 24 * HOUR) })], {
+      screen: suggestion,
+      answer: 'Feito. Se quiser, me diga e eu ajusto o texto?',
+    });
+    const r = await runTabGc(repos, log() as never, { mode: 'live', now: NOW }, deps);
+    expect(r.items[0]).toMatchObject({ step: 'warn', reason: 'stale_wait', rest_hours: 240 });
+    expect(payloadOf()).toMatchObject({ reason: 'stale_wait' });
+  });
+
+  it('an open question card keeps it as needs_you, however long', async () => {
+    const { repos, deps } = setup([gcTab({ state: 'waiting_input', state_at: at(10 * 24 * HOUR), last_event_at: at(10 * 24 * HOUR) })], { openQuestion: true, screen: suggestion });
+    const r = await runTabGc(repos, log() as never, { mode: 'live', now: NOW }, deps);
+    expect(r.items[0]).toMatchObject({ step: 'keep', reason: 'needs_you' });
+  });
+
+  it('a stale wait still needs the agent at its prompt: a build left in front keeps it', async () => {
+    const { repos, deps } = setup([gcTab({ state: 'waiting_input', state_at: at(10 * 24 * HOUR), last_event_at: at(10 * 24 * HOUR) })], { screen: 'npm run dev\n> vite\n  ready in 300 ms' });
+    const r = await runTabGc(repos, log() as never, { mode: 'live', now: NOW }, deps);
+    expect(r.items[0]).toMatchObject({ step: 'keep', reason: 'not_quiet' });
   });
 });

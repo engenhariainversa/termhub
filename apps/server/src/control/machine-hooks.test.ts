@@ -42,7 +42,7 @@ const machines: Machine[] = [
 let hooks: Map<string, string>;
 let upserts: { machine: string; hash: string }[];
 
-function ctxFor(opts: { gated?: boolean; approved?: boolean } = {}): ControlContext {
+function ctxFor(opts: { gated?: boolean; approved?: boolean; granted?: boolean } = {}): ControlContext {
   const repos = {
     machines: { findById: vi.fn(async (id: string) => machines.find((m) => m.id === id)) },
     aiAccounts: { list: vi.fn(async () => [{ machine_id: 'm1', provider: 'claude', config_dir: '~/.claude_work' }]) },
@@ -63,6 +63,7 @@ function ctxFor(opts: { gated?: boolean; approved?: boolean } = {}): ControlCont
     can: async () => true,
     ...(opts.gated ? { token: { id: 't', scopes: ['read', 'terminals'], gated: true } } : {}),
     ...(opts.approved ? { approval: { actionId: 'a1', approvedAt: new Date() } } : {}),
+    ...(opts.granted ? { granted: { actionId: 'a2', grantId: 'open:u1:machines' } } : {}),
   };
 }
 
@@ -149,6 +150,17 @@ describe('install_machine_hooks', () => {
     expect(err.code).toBe('CONFIRMATION_REQUIRED');
     expect(rpc).not.toHaveBeenCalled();
     expect(upserts).toEqual([]);
+  });
+
+  it('installs when the gate let it through on the open model (TER-1335)', async () => {
+    online.set('m1', '0.21.0');
+    rpc.mockImplementation(async (method: string) => {
+      if (method === 'hooks.install') return { home: '/Users/p', claude: 'installed', codex: 'skipped', cursor: 'skipped', claude_dirs: ['~/.claude_work'] };
+      return status({ claude: upserts.length ? 'current' : 'missing' });
+    });
+    await installMachineHooks(ctxFor({ gated: true, granted: true }), { machine_id: 'm1' });
+    expect(rpc).toHaveBeenCalledWith('hooks.install', expect.anything());
+    expect(upserts).toHaveLength(1);
   });
 
   it('installs through the agent once approved, records a fresh token hash, and answers what changed', async () => {

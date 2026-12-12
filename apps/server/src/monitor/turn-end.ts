@@ -42,7 +42,9 @@ const ASKS = new RegExp(
     'voce precisa', 'me (?:diga|diz|avise|fala|confirme|responda)\\b', 'confirme\\b', 'aprove\\b', 'autorize\\b',
     'aguardo (?:sua|seu|o seu|a sua|confirmacao|aprovacao|resposta|retorno|decisao)\\b', 'no aguardo',
     // blockers the agent could not get past
-    'nao consegui', 'nao foi possivel', '(?:estou|fiquei|sigo|continuo) (?:bloquead|impedid|travad)', 'bloquead[oa] (?:por|pel|em|no|na)\\b',
+    // "nao consegui" whole (not "conseguia", "conseguiu": a report telling what was broken, TER-1332); "bloqueado
+    // por/pelo X" names who blocks, while "bloqueada no Codex" describes a feature (TER-1332)
+    'nao consegui\\b', 'nao foi possivel', '(?:estou|fiquei|sigo|continuo) (?:bloquead|impedid|travad)', 'bloquead[oa]s? (?:por|pel)',
     // English
     'let me know', 'should i\\b', 'shall i\\b', 'do you want', 'would you like', 'want me to', 'your call',
     'up to you', 'you decide', 'need you\\b', 'needs your', 'need your', 'waiting (?:for|on) you',

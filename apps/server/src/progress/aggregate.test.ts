@@ -219,6 +219,17 @@ describe('automatic tabs and the feed', () => {
     expect(line('worktree_gc_kept', { reason: 'unpushed' })).toBe('Worktree TER-12 mantida em jarvis: tem commits que não estão no remoto');
   });
 
+  it('TER-1333: a live removal says whether the local branch went, and a card back in progress is told where to recreate it', () => {
+    const line = (kind: 'worktree_collected' | 'worktree_gc_reopened', p: Record<string, string | number | boolean | null>, locale: 'pt-BR' | 'en' = 'pt-BR') =>
+      feedOf([row('1', kind, { path: '/home/u/.termhub/worktrees/p1/TER-12', machine: 'jarvis', branch: 'TER-12-x', ...p })], locale)[0].reason_text;
+    expect(line('worktree_collected', { mode: 'live', size_kb: 1536, branch_deleted: true })).toBe('Worktree TER-12 removida em jarvis: liberou 1,5 MB. Branch local TER-12-x apagado');
+    expect(line('worktree_collected', { mode: 'live', size_kb: 1536, branch_deleted: true }, 'en')).toBe('Worktree TER-12 removed on jarvis: freed 1.5 MB. Local branch TER-12-x deleted');
+    expect(line('worktree_collected', { mode: 'live', size_kb: 1536, branch_deleted: false })).toContain('Branch local TER-12-x mantido');
+    expect(line('worktree_collected', { mode: 'live', size_kb: 1536, branch_deleted: null })).toBe('Worktree TER-12 removida em jarvis: liberou 1,5 MB');
+    expect(line('worktree_gc_reopened', {})).toContain('recrie a partir do branch TER-12-x');
+    expect(line('worktree_gc_reopened', {}, 'en')).not.toContain('recrie');
+  });
+
   it('writes the escalation reason in the reader language, with a fallback for an unknown one', () => {
     const [pt, en, unknown] = [feedOf([row('1', 'escalated', { reason: 'trust_prompt' })], 'pt-BR')[0], feedOf([row('1', 'escalated', { reason: 'trust_prompt' })], 'en')[0], feedOf([row('1', 'escalated', { reason: 'novo' })], 'pt-BR')[0]];
     expect(pt.reason_text).toContain('confiança');

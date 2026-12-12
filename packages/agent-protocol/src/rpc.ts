@@ -379,10 +379,28 @@ export const RPC = {
    * `remove_empty_parent` (since agent 0.39.0, multi-repo Task 12): a workspace run's worktree sits at
    * `<root>/<project>/<ref>/<key>`; once it is gone (or was already), the folder holding it is removed too when
    * it is empty and strictly under `root` (`rmdir`, never recursive). An older agent drops the field.
+   * `delete_branch` (since agent 0.42.0, capability `worktree_gc_branch`, TER-1333): after a removal, the
+   * worktree's local branch is deleted too, only when no worktree has it checked out and every commit of it is on
+   * a remote-tracking ref (`git branch -d`; when git refuses only because the branch is not merged into the
+   * checkout's HEAD — a squash merge — the ref is deleted at the very commit just checked). `branch_deleted`
+   * answers whether it went; `branch` names it (null: detached).
    */
   'git.worktree.remove': def(
-    z.object({ repo_dir: machinePath, root: machinePath, path: machinePath, remove_empty_parent: z.boolean().optional(), require_pushed: z.boolean().optional() }),
-    z.object({ removed: z.boolean(), dirty: z.boolean(), unpushed: z.boolean().optional() }),
+    z.object({
+      repo_dir: machinePath,
+      root: machinePath,
+      path: machinePath,
+      remove_empty_parent: z.boolean().optional(),
+      require_pushed: z.boolean().optional(),
+      delete_branch: z.boolean().optional(),
+    }),
+    z.object({
+      removed: z.boolean(),
+      dirty: z.boolean(),
+      unpushed: z.boolean().optional(),
+      branch: z.string().max(255).nullable().optional(),
+      branch_deleted: z.boolean().optional(),
+    }),
     30_000,
   ),
   /**

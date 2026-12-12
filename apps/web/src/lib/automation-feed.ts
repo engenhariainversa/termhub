@@ -84,6 +84,8 @@ export function feedLine(e: AutomationFeedEvent): string | null {
     // TER-1230: the worktree collector's removal, test line or why it kept a done card's worktree (the server's line)
     case 'worktree_collected':
     case 'worktree_gc_kept':
+    // TER-1333: a card back in progress whose worktree the collector removed
+    case 'worktree_gc_reopened':
       return e.reason_text;
     case 'release_ok':
       return e.version ? t('Publicado {{package}} {{version}}', { package: package_, version: e.version }) : t('Publicado {{package}}', { package: package_ });

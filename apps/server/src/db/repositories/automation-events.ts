@@ -80,9 +80,14 @@ export type AutomationEventKind =
   // TER-1230: the finished-worktree collector removed a card's worktree, or would have in its test mode ({ path,
   // machine_id, machine, branch, size_kb, reason: null, trigger: card_done | daily | manual, mode: dry | live }),
   // or kept the worktree of a card in done ({ ...the same, reason: pr_open | no_pr | tab_open | dirty | unpushed |
-  // unknown | locked })
+  // unknown | locked }). TER-1333: a live removal also says whether the local branch went ({ branch_deleted: true |
+  // false | null — null: an agent older than 0.42.0, the branch stays }), and a card in an "aguardando" column with its
+  // PR merged or closed counts as finished like one in done
   | 'worktree_collected'
-  | 'worktree_gc_kept';
+  | 'worktree_gc_kept'
+  // TER-1333: a card back in progress whose worktree the collector removed ({ collected_id, path, machine_id,
+  // machine, branch, branch_deleted }), once per removal
+  | 'worktree_gc_reopened';
 
 /** Flat on purpose: ids, URLs, counts and reasons — never terminal content, transcripts or prompts. */
 export type AutomationEventPayload = Record<string, string | number | boolean | null>;

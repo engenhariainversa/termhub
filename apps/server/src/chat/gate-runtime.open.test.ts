@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ControlContext } from '../control/context.js';
+import { gateAllowed, type ControlContext } from '../control/context.js';
 import { readScreen } from '../control/screen.js';
 import type { ChatAction, InsertApprovedInput, InsertPendingInput } from '../db/repositories/chat-actions.js';
 import type { ChatBlock } from '../db/repositories/chat-blocks.js';
@@ -132,6 +132,27 @@ describe('open permissions (TER-1164): the chat acts without a card unless the c
     ['resume_automation', { project_id: 'p1' }, 'automation'],
   ] as const)('%s runs, audited as liberado por padrão', async (tool, args, kind) => {
     await expectRuns(tool, { ...args }, O(kind));
+  });
+
+  // TER-1335: these tools refuse the concierge's token unless the gate decided. Under the open model the gate
+  // ran them with no card and they refused anyway ("precisa da confirmação"), so no card was ever born.
+  it.each([
+    ['update_machine_agent', { machine_id: 'm1' }, 'machines'],
+    ['update_machine_agent', { all: true }, 'machines'],
+    ['install_machine_hooks', { machine_id: 'm1' }, 'machines'],
+    ['set_machine_automation', { machine_id: 'm1', accept: true }, 'automation'],
+  ] as const)('%s %j runs with the gate\'s grant, which the tool\'s own guard accepts (TER-1335)', async (tool, args, kind) => {
+    run.mockImplementationOnce((async (approval?: ControlContext['approval'], granted?: ControlContext['granted']) => {
+      if (!gateAllowed({ token: ctx.token, approval, granted })) throw new Error('CONFIRMATION_REQUIRED');
+      return { ok: 1 };
+    }) as never);
+    await expectRuns(tool, { ...args }, O(kind));
+    expect(run).toHaveBeenCalledWith(undefined, { actionId: actions.rows.at(-1)!.id, grantId: O(kind) });
+  });
+
+  it('update_machine_agent asks on a card when the person blocked machines with "ask" (TER-1335)', async () => {
+    blocks.push(block('machines'));
+    await expectAsks('update_machine_agent', { machine_id: 'm1' });
   });
 
   it('runs in a new project with no grant of any kind', async () => {

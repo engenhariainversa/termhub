@@ -4,7 +4,7 @@ import { HttpError, localizedOf } from '../lib/errors.js';
 import { localeOf, msg, t } from '../i18n/index.js';
 import { readHooksStatus } from '../monitor/install.js';
 import { claudeAccountDirs, installMachineHooksOn } from '../monitor/machine-hooks.js';
-import { ControlError, type ControlContext } from './context.js';
+import { ControlError, gateAllowed, type ControlContext } from './context.js';
 
 /**
  * The machine screen's hooks card, for the concierge (TER-1023): `get_machine_hooks` reads what the
@@ -100,8 +100,8 @@ export async function installMachineHooks(
   input: { machine_id: string; tools?: HookTool[] },
 ): Promise<{ machine_id: string; name: string; installed_at: string; changes: HookChange[]; script: { before: string | null; after: string | null }; hooks: MachineHooksView | null }> {
   const machine = await ctx.scoped.machine(input.machine_id);
-  // The gate asks before this runs on the concierge's token; never without the person's card.
-  if (ctx.token?.gated && !ctx.approval) throw CONFIRM_REQUIRED();
+  // The gate decides before this runs on the concierge's token: the person's card, or the open model's grant (TER-1335).
+  if (!gateAllowed(ctx)) throw CONFIRM_REQUIRED();
   const locale = localeOf(ctx.scope.user.locale);
 
   // Read first: an agent too old for the status read is told to update before anything is written, and a

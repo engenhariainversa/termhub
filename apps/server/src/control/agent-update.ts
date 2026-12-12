@@ -6,7 +6,7 @@ import { agents } from '../agent/registry.js';
 import type { Machine } from '../db/repositories/types.js';
 import { localizedOf } from '../lib/errors.js';
 import { localeOf, msg, t, type Locale } from '../i18n/index.js';
-import { ControlError, type ControlContext } from './context.js';
+import { ControlError, gateAllowed, type ControlContext } from './context.js';
 
 /**
  * The concierge's `update_machine_agent` (TER-1056): the machine screen's Atualizar button for one machine
@@ -108,8 +108,8 @@ export async function updateMachineAgent(
   }
   const targets = input.machine_id ? [await ctx.scoped.machine(input.machine_id)] : (await ctx.repos.machines.list(ctx.scope.ownerId)).filter((m) => m.type === 'agent');
   if (input.machine_id && targets[0].type !== 'agent') throw new ControlError('BAD_REQUEST', msg('Só máquinas com agente são atualizadas por aqui'));
-  // The gate asks before this runs on the concierge's token; never without the person's card.
-  if (ctx.token?.gated && !ctx.approval) throw CONFIRM_REQUIRED();
+  // The gate asks before this runs on the concierge's token; never without its card or its open-model grant (TER-1335).
+  if (!gateAllowed(ctx)) throw CONFIRM_REQUIRED();
   const host = await chatHost(ctx, input.machine_id ? await ctx.repos.machines.list(ctx.scope.ownerId) : targets);
   const machines = await Promise.all(targets.map((m) => updateOne(ctx, m, host, localeOf(ctx.scope.user.locale), deps)));
   return { latest_agent_version: latestAgentRelease()?.version ?? null, min_agent_version: MIN_AGENT_VERSION, machines };

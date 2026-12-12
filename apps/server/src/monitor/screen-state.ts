@@ -33,8 +33,12 @@ const SPINNER = /^[·✢✳✶✻✽*] [^\s(][^(]{0,60}?(?:…|\.\.\.)(?: \(.*)?
 const BACKGROUND = /^[·✢✳✶✻✽*] Waiting for \d+ background [A-Za-z ]{1,40}? to finish\b/u;
 /** The rules drawn above and below the input box. */
 const RULE = /^\s*[─━]{10,}\s*$/;
-/** The input box's first row: the prompt glyph at column 0 (`>` is the ASCII fallback). */
-const INPUT = /^[❯>](?: |$)/;
+/**
+ * The input box's first row: the prompt glyph at column 0 (`>` is the ASCII fallback). Claude Code draws a
+ * no-break space after it (U+00A0), which `trimEnd` only removes from an empty prompt: a suggested next prompt
+ * or a draft keeps it (`❯\u00a0pode abrir o PR`, TER-1332).
+ */
+export const INPUT = /^[❯>](?:[ \u00a0]|$)/u;
 
 /** The first line of an answer in the transcript ("⏺", "●" on terminals without it). */
 const ANSWER = /^[⏺●] /u;

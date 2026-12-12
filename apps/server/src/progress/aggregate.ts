@@ -284,6 +284,8 @@ export const FEED_KINDS = [
   'repo_discovered', 'repo_missing',
   // TER-1230: the finished-worktree collector (the app's feed skips them until it has a line)
   'worktree_collected', 'worktree_gc_kept',
+  // TER-1333: a card back in progress whose worktree was removed (the app's feed skips it until it has a line)
+  'worktree_gc_reopened',
 ] as const satisfies readonly AutomationEvent['kind'][];
 
 /** Why a run was cancelled (`run_cancelled.reason`, follower's UNTAGGED / TAB_CLOSED), as the feed says it. */
@@ -321,6 +323,7 @@ const GC_WHY: Record<string, string> = {
   over_cap: tk('acima do limite de abas da máquina'),
   no_room: tk('máquina sem folga'),
   card_stale: tk('parada com o card em andamento'),
+  stale_wait: tk('esperando resposta sem pergunta aberta'),
 };
 
 /** TER-1171: the tab GC's lines. A dry run says nothing was closed. Names, reasons and counts only. */
@@ -357,6 +360,12 @@ export function sizeText(kb: number, locale: Locale): string {
 function worktreeGcTextOf(e: AutomationEvent, p: Record<string, unknown>, locale: Locale): string {
   const full = str(p.path) ?? '—';
   const vars = { name: full.slice(full.lastIndexOf('/') + 1) || full, machine: str(p.machine) ?? '—' };
+  const branch = str(p.branch);
+  if (e.kind === 'worktree_gc_reopened') {
+    return branch
+      ? t(locale, 'O card voltou a andar, mas a worktree {{name}} em {{machine}} foi removida pelo coletor: recrie a partir do branch {{branch}} no remoto (uma execução automática recria sozinha)', { ...vars, branch })
+      : t(locale, 'O card voltou a andar, mas a worktree {{name}} em {{machine}} foi removida pelo coletor', vars);
+  }
   if (e.kind === 'worktree_gc_kept') {
     const why = str(p.reason) && WT_KEPT_WHY[str(p.reason)!] ? t(locale, WT_KEPT_WHY[str(p.reason)!]!) : '—';
     return t(locale, 'Worktree {{name}} mantida em {{machine}}: {{why}}', { ...vars, why });
@@ -367,9 +376,14 @@ function worktreeGcTextOf(e: AutomationEvent, p: Record<string, unknown>, locale
       ? t(locale, 'Teste do coletor de worktrees, nada foi removido: a worktree {{name}} em {{machine}} seria removida', vars)
       : t(locale, 'Teste do coletor de worktrees, nada foi removido: a worktree {{name}} em {{machine}} seria removida ({{size}})', { ...vars, size: sizeText(kb, locale) });
   }
-  return kb === null
-    ? t(locale, 'Worktree {{name}} removida em {{machine}}', vars)
-    : t(locale, 'Worktree {{name}} removida em {{machine}}: liberou {{size}}', { ...vars, size: sizeText(kb, locale) });
+  const removed =
+    kb === null
+      ? t(locale, 'Worktree {{name}} removida em {{machine}}', vars)
+      : t(locale, 'Worktree {{name}} removida em {{machine}}: liberou {{size}}', { ...vars, size: sizeText(kb, locale) });
+  // TER-1333: whether the local branch went too (absent or null: an older agent, which keeps it)
+  if (p.branch_deleted === true && branch) return `${removed}. ${t(locale, 'Branch local {{branch}} apagado', { branch })}`;
+  if (p.branch_deleted === false && branch) return `${removed}. ${t(locale, 'Branch local {{branch}} mantido: tem commits que não estão no remoto ou está em uso', { branch })}`;
+  return removed;
 }
 
 /** TER-1071: discovery's lines. Names and counts only. */
@@ -392,7 +406,7 @@ function reasonTextOf(e: AutomationEvent, p: Record<string, unknown>, locale: Lo
   if (e.kind === 'tab_auto_closed') return tabClosedTextOf(p, locale);
   if (e.kind === 'tab_gc_warned' || e.kind === 'tab_gc_kept' || e.kind === 'tab_collected') return tabGcTextOf(e, p, locale);
   if (e.kind === 'repo_discovered' || e.kind === 'repo_missing') return repoTextOf(e, p, locale);
-  if (e.kind === 'worktree_collected' || e.kind === 'worktree_gc_kept') return worktreeGcTextOf(e, p, locale);
+  if (e.kind === 'worktree_collected' || e.kind === 'worktree_gc_kept' || e.kind === 'worktree_gc_reopened') return worktreeGcTextOf(e, p, locale);
   if (e.kind === 'untagged' && p.via === 'existing_work') return (locale === 'pt-BR' ? null : str(p[`message_${locale}`])) ?? str(p.message);
   // TER-1117: the dialog answered in the project's own folder, outside any run: the line names the tab
   if (e.kind === 'trust_auto_accepted' && p.folder === 'project') return t(locale, 'Aba {{tab}}: pasta do projeto confiada sozinha', { tab: str(p.tab_name) ?? '—' });

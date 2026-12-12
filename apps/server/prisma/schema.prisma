@@ -695,6 +695,9 @@ model Task {
   epicCards        Task[]            @relation("TaskEpic")
   /// Board column; null in the backlog and on subtasks.
   columnId         String?           @map("column_id")
+  /// When the card entered its current column (TER-1333); set by the tasks_track_column_since trigger, so the
+  /// worktree collector sees a card that just went to an "aguardando" column.
+  columnSince      DateTime?         @map("column_since")
   column           TaskColumn?       @relation(fields: [columnId], references: [id], onDelete: SetNull)
   pullRequests     TaskPullRequest[]
   automationEvents AutomationEvent[]

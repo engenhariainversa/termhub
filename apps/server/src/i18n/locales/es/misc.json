@@ -126,6 +126,7 @@
   "já recebeu um início nesta rodada": "ya recibió un inicio en esta ronda",
   "máquina sem folga": "máquina sin margen",
   "parada com o card em andamento": "detenida con la tarjeta en curso",
+  "esperando resposta sem pergunta aberta": "esperando respuesta sin pregunta abierta",
   "nenhuma conta escolhida em Setup → Contas de IA e modelo": "ninguna cuenta elegida en Setup → Cuentas de IA y modelo",
   "máquina {{machine}}: {{why}}": "máquina {{machine}}: {{why}}",
   "conta {{account}} ({{machine}}): {{why}}": "cuenta {{account}} ({{machine}}): {{why}}",
@@ -269,9 +270,9 @@
   "WhatsApp": "WhatsApp",
   "Mostra Configurações → WhatsApp para ligar o seu servidor Evolution API: os avisos do concierge (Precisa de você e Concluído) também chegam no seu WhatsApp, e o chat ganha as ferramentas whatsapp_status e send_whatsapp (com confirmação, salvo quando você autoriza na conversa ou liga o envio sem confirmação na tela). Desligado, a tela e as rotas não existem e nada é enviado.": "Muestra Configuración → WhatsApp para conectar tu propio servidor de Evolution API: los avisos del concierge (Te necesita y Terminado) también llegan a tu WhatsApp, y el chat recibe las herramientas whatsapp_status y send_whatsapp (con confirmación, salvo cuando lo autorizas en la conversación o activas el envío sin confirmación en la pantalla). Apagado, la pantalla y las rutas no existen y no se envía nada.",
   "Coletor de worktrees (teste)": "Recolector de worktrees (prueba)",
-  "Todo dia, e logo depois que um card vai para Feito, procura as worktrees dos cards concluídos nas pastas dos projetos e registra no card e no feed o que removeria. Não remove nada: é o modo de teste.": "Todos los días, y justo después de que una tarjeta pasa a Hecho, busca los worktrees de las tarjetas terminadas en las carpetas de los proyectos y registra en la tarjeta y en el feed lo que eliminaría. No elimina nada: es el modo de prueba.",
+  "Todo dia, e logo depois que um card vai para Feito ou para Esperando validação com o PR mesclado, procura as worktrees dos cards concluídos nas pastas dos projetos e registra no card e no feed o que removeria. Não remove nada: é o modo de teste.": "Todos los días, y justo después de que una tarjeta pasa a Hecho o a Esperando validación con el PR fusionado, busca los worktrees de las tarjetas terminadas en las carpetas de los proyectos y registra en la tarjeta y en el feed lo que eliminaría. No elimina nada: es el modo de prueba.",
   "Coletor de worktrees: remover de verdade": "Recolector de worktrees: eliminar de verdad",
-  "Com o coletor ligado, remove a worktree de um card em Feito com o PR mesclado ou fechado, sem aba aberta nela, sem mudanças não commitadas e sem commits fora do remoto. O branch fica. Sem esta, o coletor só simula.": "Con el recolector activado, elimina el worktree de una tarjeta en Hecho con el PR fusionado o cerrado, sin pestañas abiertas en él, sin cambios sin commit y sin commits fuera del remoto. La rama se mantiene. Sin esta opción, el recolector solo simula.",
+  "Com o coletor ligado, remove a worktree de um card em Feito ou em Esperando validação com o PR mesclado ou fechado, sem aba aberta nela, sem mudanças não commitadas e sem commits fora do remoto, e apaga o branch local quando todos os commits dele estão no remoto. O branch remoto fica. Sem esta, o coletor só simula.": "Con el recolector activado, elimina el worktree de una tarjeta en Hecho o en Esperando validación con el PR fusionado o cerrado, sin pestañas abiertas en él, sin cambios sin commit y sin commits fuera del remoto, y borra la rama local cuando todos sus commits están en el remoto. La rama remota se mantiene. Sin esta opción, el recolector solo simula.",
   "o PR ainda está aberto": "el PR sigue abierto",
   "o card não tem PR mesclado nem fechado": "la tarjeta no tiene un PR fusionado ni cerrado",
   "há uma aba aberta nela": "hay una pestaña abierta en él",
@@ -290,5 +291,9 @@
   "Pipeline do projeto": "Pipeline del proyecto",
   "Mostra a aba Pipeline nos projetos com repositório GitHub: os PRs com CI/CD rodando e os recentes, e o detalhe de cada pipeline (workflows, jobs e passos, com status e duração). Lê o GitHub com o token da integração do projeto só enquanto a aba está aberta. Desligado, a aba e as rotas não existem.": "Muestra la pestaña Pipeline en los proyectos con repositorio de GitHub: los PR con CI/CD en ejecución y los recientes, y el detalle de cada pipeline (workflows, jobs y pasos, con estado y duración). Lee GitHub con el token de la integración del proyecto solo mientras la pestaña está abierta. Apagado, la pestaña y las rutas no existen.",
   "Repositório não encontrado": "Repositorio no encontrado",
-  "Pull request não encontrado": "Pull request no encontrado"
+  "Pull request não encontrado": "Pull request no encontrado",
+  "O card voltou a andar, mas a worktree {{name}} em {{machine}} foi removida pelo coletor: recrie a partir do branch {{branch}} no remoto (uma execução automática recria sozinha)": "La tarjeta volvió a avanzar, pero el recolector eliminó el worktree {{name}} en {{machine}}: recréalo a partir de la rama {{branch}} en el remoto (una ejecución automática lo recrea sola)",
+  "O card voltou a andar, mas a worktree {{name}} em {{machine}} foi removida pelo coletor": "La tarjeta volvió a avanzar, pero el recolector eliminó el worktree {{name}} en {{machine}}",
+  "Branch local {{branch}} apagado": "Rama local {{branch}} eliminada",
+  "Branch local {{branch}} mantido: tem commits que não estão no remoto ou está em uso": "Rama local {{branch}} conservada: tiene commits que no están en el remoto o está en uso"
 }

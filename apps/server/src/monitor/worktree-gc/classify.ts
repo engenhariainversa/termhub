@@ -22,8 +22,8 @@ export type WtVerdict = { action: 'collect' } | { action: 'keep'; reason: WtKeep
 
 export interface WtFacts {
   locked: boolean;
-  /** the card it belongs to; null = none found */
-  card: { status: string } | null;
+  /** the card it belongs to; null = none found. `waiting`: it sits in an "aguardando" column (TER-1333) */
+  card: { status: string; waiting?: boolean } | null;
   /** the card's own PRs (not mention_only) */
   prs: ReadonlyArray<{ state: string }>;
   /** a run of the card is active, or its own cleanup is still due */
@@ -35,11 +35,19 @@ export interface WtFacts {
   unpushed: number | null;
 }
 
+/**
+ * A card whose work is over for the collector: in done, or in an "aguardando" column (Esperando validação,
+ * TER-1333). Either way the PR rule below still decides: an open PR, or none merged or closed, keeps it.
+ */
+export function cardFinished(card: { status: string; waiting?: boolean }): boolean {
+  return card.status === 'done' || card.waiting === true;
+}
+
 export function classifyWorktree(f: WtFacts): WtVerdict {
   const keep = (reason: WtKeepReason): WtVerdict => ({ action: 'keep', reason });
   if (f.locked) return keep('locked');
   if (!f.card) return keep('no_card');
-  if (f.card.status !== 'done') return keep('card_not_done');
+  if (!cardFinished(f.card)) return keep('card_not_done');
   if (f.prs.some((p) => p.state === 'open')) return keep('pr_open');
   if (!f.prs.some((p) => p.state === 'merged' || p.state === 'closed')) return keep('no_pr');
   if (f.runActive) return keep('run_active');

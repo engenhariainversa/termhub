@@ -150,3 +150,41 @@ describe('classifyTab (TER-1171): edge cases', () => {
     expect(restStart({ stateAt: null, lastEventAt: null, resetAt: null })).toBeNull();
   });
 });
+
+describe('classifyTab — a wait that went stale (TER-1332)', () => {
+  const wait = (h: number, over: Partial<GcFacts> = {}) => facts({ state: 'waiting_input', stateAt: ago(h), lastEventAt: ago(h), openQuestion: false, ...over });
+
+  it('waiting_input with no card open, past 3× X (72 h for X = 24 h): a candidate, reason stale_wait', () => {
+    expect(classifyTab(wait(72), CFG, NOW)).toMatchObject({ action: 'candidate', reason: 'stale_wait' });
+    expect(classifyTab(wait(30 * 24), CFG, NOW)).toMatchObject({ action: 'candidate', reason: 'stale_wait' });
+  });
+
+  it('before that it still needs the person', () => {
+    expect(classifyTab(wait(71), CFG, NOW)).toMatchObject({ action: 'keep', reason: 'needs_you' });
+  });
+
+  it('never under three days, even with a short X; three times a long X', () => {
+    expect(classifyTab(wait(60), { ...CFG, idle_hours: 2 }, NOW)).toMatchObject({ reason: 'needs_you' });
+    expect(classifyTab(wait(100), { ...CFG, idle_hours: 48 }, NOW)).toMatchObject({ reason: 'needs_you' });
+    expect(classifyTab(wait(144), { ...CFG, idle_hours: 48 }, NOW)).toMatchObject({ reason: 'stale_wait' });
+  });
+
+  it('an open question or permission card holds it, however long; so does a lookup not made', () => {
+    expect(classifyTab(wait(300, { openQuestion: true }), CFG, NOW)).toMatchObject({ action: 'keep', reason: 'needs_you' });
+    expect(classifyTab(wait(300, { openQuestion: undefined }), CFG, NOW)).toMatchObject({ action: 'keep', reason: 'needs_you' });
+  });
+
+  it('only waiting_input: a permission, a login or a dialog keeps waiting on the person', () => {
+    for (const state of ['waiting_permission', 'auth_required', 'trust_prompt', 'cli_dialog'] as const) {
+      expect(classifyTab(wait(300, { state }), CFG, NOW)).toMatchObject({ action: 'keep', reason: 'needs_you' });
+    }
+  });
+
+  it('a usage limit, a run, a pin and a card in doing still hold it', () => {
+    expect(classifyTab(wait(300, { rateLimited: true }), CFG, NOW)).toMatchObject({ reason: 'needs_you' });
+    expect(classifyTab(wait(300, { runActive: true }), CFG, NOW)).toMatchObject({ reason: 'run_active' });
+    expect(classifyTab(wait(300, { pinned: true }), CFG, NOW)).toMatchObject({ reason: 'pinned' });
+    expect(classifyTab(wait(300, { cardStatus: 'doing' }), CFG, NOW)).toMatchObject({ action: 'keep', reason: 'card_stale' });
+    expect(classifyTab(wait(300, { cardStatus: 'doing', cardWaiting: true }), CFG, NOW)).toMatchObject({ action: 'candidate', reason: 'stale_wait' });
+  });
+});

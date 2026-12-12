@@ -75,14 +75,14 @@ export const FEATURE_FLAGS = {
   worktree_gc: {
     default: false,
     title: tk('Coletor de worktrees (teste)'),
-    description: tk('Todo dia, e logo depois que um card vai para Feito, procura as worktrees dos cards concluídos nas pastas dos projetos e registra no card e no feed o que removeria. Não remove nada: é o modo de teste.'),
+    description: tk('Todo dia, e logo depois que um card vai para Feito ou para Esperando validação com o PR mesclado, procura as worktrees dos cards concluídos nas pastas dos projetos e registra no card e no feed o que removeria. Não remove nada: é o modo de teste.'),
     card: 'TER-1230',
   },
   /** TER-1230: with `worktree_gc` on, the collector removes the finished worktrees for real. */
   worktree_gc_live: {
     default: false,
     title: tk('Coletor de worktrees: remover de verdade'),
-    description: tk('Com o coletor ligado, remove a worktree de um card em Feito com o PR mesclado ou fechado, sem aba aberta nela, sem mudanças não commitadas e sem commits fora do remoto. O branch fica. Sem esta, o coletor só simula.'),
+    description: tk('Com o coletor ligado, remove a worktree de um card em Feito ou em Esperando validação com o PR mesclado ou fechado, sem aba aberta nela, sem mudanças não commitadas e sem commits fora do remoto, e apaga o branch local quando todos os commits dele estão no remoto. O branch remoto fica. Sem esta, o coletor só simula.'),
     card: 'TER-1230',
   },
   /** TER-1247: organizations (members by domain, roles, org projects, accounts exclusive to the org). */
@@ -145,11 +145,11 @@ export const FEATURE_FLAG_COPY: Record<FeatureFlag, { label: string; description
   },
   worktree_gc: {
     label: 'Coletor de worktrees (teste)',
-    description: 'Todo dia, e logo depois que um card vai para Feito, procura as worktrees dos cards concluídos nas pastas dos projetos e registra no card e no feed o que removeria. Não remove nada: é o modo de teste.',
+    description: 'Todo dia, e logo depois que um card vai para Feito ou para Esperando validação com o PR mesclado, procura as worktrees dos cards concluídos nas pastas dos projetos e registra no card e no feed o que removeria. Não remove nada: é o modo de teste.',
   },
   worktree_gc_live: {
     label: 'Coletor de worktrees: remover de verdade',
-    description: 'Com o coletor ligado, remove a worktree de um card em Feito com o PR mesclado ou fechado, sem aba aberta nela, sem mudanças não commitadas e sem commits fora do remoto. O branch fica. Sem esta, o coletor só simula.',
+    description: 'Com o coletor ligado, remove a worktree de um card em Feito ou em Esperando validação com o PR mesclado ou fechado, sem aba aberta nela, sem mudanças não commitadas e sem commits fora do remoto, e apaga o branch local quando todos os commits dele estão no remoto. O branch remoto fica. Sem esta, o coletor só simula.',
   },
   organizations: {
     label: 'Organizações',
