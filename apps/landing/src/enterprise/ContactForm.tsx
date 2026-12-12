@@ -23,7 +23,11 @@ export function ContactForm() {
   const [email, setEmail] = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
   const [company, setCompany] = useState('');
-  const [teamSize, setTeamSize] = useState<TeamSize | ''>('');
+  // the home page story (TER-1334) links here with the team size the reader already gave: ?time=11-50
+  const [teamSize, setTeamSize] = useState<TeamSize | ''>(() => {
+    const q = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('time');
+    return (TEAM_SIZES as readonly string[]).includes(q ?? '') ? (q as TeamSize) : '';
+  });
   const [message, setMessage] = useState('');
   const [website, setWebsite] = useState(''); // honeypot
   const [state, setState] = useState<State>({ kind: 'idle' });

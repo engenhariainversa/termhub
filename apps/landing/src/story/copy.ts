@@ -203,7 +203,7 @@ const pt = {
       watch_done: 'meu-app › tab 1 terminou: PR #42 aberto, CI verde.',
     },
     phone: { push: 'meu-app está esperando você', approve: 'Aprovar com PIN', whatsapp: 'termhub: PR #42 do meu-app pronto para revisão' },
-    board: { auto: 'automático', merged: 'mesclado', levels: ['Só PR', 'Merge com CI verde', 'Deploy'], alert: 'PR #42 verde e parado há 2 h' },
+    board: { auto: 'automático', merged: 'mesclado', levels: ['Só PR', 'Merge com CI verde', 'Deploy'], alert: 'PR #42 verde e parado há 2 h', guard_push: 'push fora da branch da execução', guard_publish: 'publicar pacotes' },
     memory: {
       search: 'buscando na memória: "gerenciador de pacotes"',
       items: [
@@ -221,6 +221,7 @@ const pt = {
       refuse: 'Recusar',
       production: 'em produção',
       dashboard: 'Chamados',
+      others: ['Login lento no app', 'Falha no pagamento'],
     },
     network: { client: 'Navegador e celular', server: 'termhub', machine: 'Máquina com o agente', out: 'saída 443', closed: 'nenhuma porta aberta' },
   },
@@ -406,7 +407,7 @@ const en: StoryCopy = {
       watch_done: 'my-app › tab 1 is done: PR #42 open, CI green.',
     },
     phone: { push: 'my-app is waiting for you', approve: 'Approve with PIN', whatsapp: 'termhub: my-app PR #42 ready for review' },
-    board: { auto: 'automatic', merged: 'merged', levels: ['PR only', 'Merge on green CI', 'Deploy'], alert: 'PR #42 green and idle for 2 h' },
+    board: { auto: 'automatic', merged: 'merged', levels: ['PR only', 'Merge on green CI', 'Deploy'], alert: 'PR #42 green and idle for 2 h', guard_push: 'push outside the run’s branch', guard_publish: 'publishing packages' },
     memory: {
       search: 'searching memory: "package manager"',
       items: [
@@ -424,6 +425,7 @@ const en: StoryCopy = {
       refuse: 'Refuse',
       production: 'in production',
       dashboard: 'Tickets',
+      others: ['Slow login in the app', 'Payment failure'],
     },
     network: { client: 'Browser and phone', server: 'termhub', machine: 'Machine with the agent', out: 'outbound 443', closed: 'no open port' },
   },
@@ -607,7 +609,7 @@ const es: StoryCopy = {
       watch_done: 'mi-app › pestaña 1 terminó: PR #42 abierto, CI verde.',
     },
     phone: { push: 'mi-app te está esperando', approve: 'Aprobar con PIN', whatsapp: 'termhub: PR #42 de mi-app listo para revisión' },
-    board: { auto: 'automático', merged: 'mergeado', levels: ['Solo PR', 'Merge con CI verde', 'Deploy'], alert: 'PR #42 verde y parado hace 2 h' },
+    board: { auto: 'automático', merged: 'mergeado', levels: ['Solo PR', 'Merge con CI verde', 'Deploy'], alert: 'PR #42 verde y parado hace 2 h', guard_push: 'push fuera de la rama de la ejecución', guard_publish: 'publicar paquetes' },
     memory: {
       search: 'buscando en la memoria: "gestor de paquetes"',
       items: [
@@ -625,6 +627,7 @@ const es: StoryCopy = {
       refuse: 'Rechazar',
       production: 'en producción',
       dashboard: 'Tickets',
+      others: ['Login lento en la app', 'Falla en el pago'],
     },
     network: { client: 'Navegador y teléfono', server: 'termhub', machine: 'Máquina con el agente', out: 'salida 443', closed: 'ningún puerto abierto' },
   },

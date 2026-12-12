@@ -120,6 +120,10 @@ h4 {
   transform: none;
 }
 
+.story-progress {
+  transition: width 0.3s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -130,6 +134,12 @@ h4 {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  /* the story's pictures switch steps without fading, and the progress bar jumps */
+  .story-visual *,
+  .story-progress {
+    transition: none !important;
   }
 
   /* the pulsing badge dots and the terminal cursor hold still too */

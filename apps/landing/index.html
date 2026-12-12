@@ -122,6 +122,38 @@
             },
             {
               "@type": "Question",
+              "name": "O que o chat faz e o que ele nunca faz sem mim?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "O chat lê o estado das suas máquinas e tabs, abre tabs, cria e move cards e acompanha agentes. Digitar num terminal, rodar um comando, aprovar uma permissão de um agente ou mandar uma mensagem para fora viram, por padrão, um card de confirmação: nada disso acontece sem o seu ok, e cada aprovação vale uma vez."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Posso deixar o agente trabalhar sozinho?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sim, no board: marque um card como automático e um agente trabalha nele numa branch própria, abre o PR, corrige o CI e mescla até o nível de autonomia que você escolheu para o projeto (só PR, merge com CI verde ou deploy). As execuções têm uma trava que impede push fora da própria branch, publicação de pacotes e leitura de credenciais. Hoje as execuções automáticas usam o Claude Code."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Tem app no celular?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tem, para iPhone, iPad e Android, em beta. Nele você conversa com o chat, responde às perguntas dos agentes, aprova ações com PIN e recebe push quando um agente espera você. O aparelho só entra depois que você o aprova na web."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "O termhub serve para a minha empresa?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Serve. Em acesso antecipado, uma organização reúne o time com papéis de admin, aprovador e colaborador, contas de IA e GitHub da empresa e um portal de suporte: cada chamado é triado pela IA e corrigido por agentes até o PR ou até a produção, com quem aprova no controle. Veja termhub.dev/enterprise."
+              }
+            },
+            {
+              "@type": "Question",
               "name": "Funciona no Windows?",
               "acceptedAnswer": {
                 "@type": "Answer",
