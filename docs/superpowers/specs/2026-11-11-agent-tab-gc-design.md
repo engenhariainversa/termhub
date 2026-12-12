@@ -46,6 +46,11 @@ Rules, first match wins:
    `waiting_permission`, `auth_required`, `trust_prompt`, `cli_dialog` → `keep` (`needs_you`); the health
    watcher's `tab_waiting` already flags them as "esperando você". (TER-1138 closed a `waiting_input` whose
    last answer was a report after 3 × X; the card now says never.)
+   **TER-1332:** a `waiting_input` with no question or permission card open (`tab_questions`, suggestions
+   aside) and rest ≥ max(3 × X, 72 h) is no longer a wait for the person: reports misread as questions held
+   tabs for weeks. It follows the idle rule with reason `stale_wait` (card in `doing` → rule 8; warned, then
+   closed, its last answer archived), and its last answer is not read again in the "quiet" check. The other
+   needs-you states and a usage limit still never go stale.
 7. Rate limited → `keep` (`rate_limited`).
 8. `finished`/`idle` with the card in `doing` → `keep` (`card_in_progress`); PR 2 raises a health line so a
    person reviews it.
@@ -57,6 +62,9 @@ Rules, first match wins:
    - Otherwise `keep` (`recent`).
 10. A `candidate` that is not "quiet" (something else runs in front, a hook says session end while the agent
     is still in front, the Claude screen is not at its prompt) → `keep` (`not_quiet`).
+    TER-1332: Claude Code draws a no-break space after `❯`; a prompt holding a suggested next prompt or a draft
+    (`❯\u00a0…`) is at its prompt too. Before the fix every finished Claude tab with a suggestion read as
+    `not_quiet`, on every machine (the machine's load plays no part in "quiet").
 
 `waiting_background` covers "finished with subagents in background": the turn ended but work still runs.
 

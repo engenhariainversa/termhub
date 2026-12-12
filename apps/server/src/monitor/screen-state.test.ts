@@ -14,6 +14,19 @@ describe('claudeScreenState — what a Claude Code tab shows (TER-615)', () => {
     expect(claudeScreenState(fixture('idle'))).toBe('prompt');
   });
 
+  it('a finished turn with a suggested next prompt: Claude Code puts a no-break space after ❯ (TER-1332)', () => {
+    const screen = readFileSync(new URL('./fixtures/claude-screens/idle-suggestion-2.1.346.txt', import.meta.url), 'utf8');
+    expect(screen).toContain('❯\u00a0pode');
+    expect(claudeScreenState(screen)).toBe('prompt');
+    expect(claudeFooterMode(screen)).toBe('auto');
+  });
+
+  it('a draft typed after ❯ and a no-break space is still the input box (TER-1332)', () => {
+    const rule = '─'.repeat(40);
+    expect(claudeScreenState(`● Feito.\n${rule}\n❯\u00a0rascunho\n${rule}\n`)).toBe('prompt');
+    expect(claudeScreenState(`● Feito.\n${rule}\n❯ rascunho\n${rule}\n`)).toBe('prompt');
+  });
+
   it('a main thread that ended its turn while a subagent runs in the background waits on it, not on the person (TER-644)', () => {
     expect(claudeScreenState(fixture('background-agent'))).toBe('background');
   });

@@ -126,6 +126,7 @@
   "já recebeu um início nesta rodada": "ya recibió un inicio en esta ronda",
   "máquina sem folga": "máquina sin margen",
   "parada com o card em andamento": "detenida con la tarjeta en curso",
+  "esperando resposta sem pergunta aberta": "esperando respuesta sin pregunta abierta",
   "nenhuma conta escolhida em Setup → Contas de IA e modelo": "ninguna cuenta elegida en Setup → Cuentas de IA y modelo",
   "máquina {{machine}}: {{why}}": "máquina {{machine}}: {{why}}",
   "conta {{account}} ({{machine}}): {{why}}": "cuenta {{account}} ({{machine}}): {{why}}",
