@@ -126,6 +126,7 @@
   "já recebeu um início nesta rodada": "already got a start in this round",
   "máquina sem folga": "machine without room",
   "parada com o card em andamento": "at rest with its card in progress",
+  "esperando resposta sem pergunta aberta": "waiting for an answer with no question open",
   "nenhuma conta escolhida em Setup → Contas de IA e modelo": "no account chosen in Setup → AI accounts and model",
   "máquina {{machine}}: {{why}}": "machine {{machine}}: {{why}}",
   "conta {{account}} ({{machine}}): {{why}}": "account {{account}} ({{machine}}): {{why}}",

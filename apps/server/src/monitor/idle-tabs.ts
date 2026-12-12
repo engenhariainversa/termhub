@@ -93,10 +93,12 @@ export async function quiet(
   deps: Pick<IdleTabsDeps, 'foreground' | 'capture'>,
   tab: Pick<Tab, 'id' | 'state' | 'state_text' | 'state_tool' | 'rate_limited_at'> & { tmux_session: string },
   machine: Machine,
+  /** TER-1332: the tab GC found a `waiting_input` that went stale (classify.ts): its last answer is not read again */
+  opts: { staleWait?: boolean } = {},
 ): Promise<boolean> {
   if (tab.rate_limited_at) return false;
   if (await repos.automationRuns.activeByTab(tab.id)) return false;
-  if (tab.state === 'waiting_input') {
+  if (tab.state === 'waiting_input' && !opts.staleWait) {
     const answer = await repos.tabs.readLastAnswer(tab.id);
     if (!answer || answer.stale || classifyTurnEnd(answer.text) !== 'finished') return false;
   }

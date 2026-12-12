@@ -230,6 +230,8 @@ async function handleTab(repos: Repositories, log: Log, deps: TabGcDeps, cache: 
     state: tab.state,
     cardStatus: tab.task?.status ?? null,
     cardWaiting: tab.task?.waiting ?? false,
+    // TER-1332: only a wait for the person can go stale, and only without a card open (one query per such tab)
+    openQuestion: tab.state === 'waiting_input' ? await repos.tabQuestions.hasOpenQuestion(tab.id) : undefined,
     stateAt: ms(tab.state_at),
     lastEventAt: ms(tab.last_event_at),
     resetAt: ms(tab.gc_reset_at),
@@ -253,7 +255,7 @@ async function handleTab(repos: Repositories, log: Log, deps: TabGcDeps, cache: 
 
   if (verdict.action === 'candidate') {
     if (await repos.automationRuns.activeByTab(tab.id)) verdict = { action: 'keep', reason: 'run_active', rest_ms: verdict.rest_ms };
-    else if (!(await quiet(repos, deps, tab, machine))) verdict = { action: 'keep', reason: 'not_quiet', rest_ms: verdict.rest_ms };
+    else if (!(await quiet(repos, deps, tab, machine, { staleWait: verdict.reason === 'stale_wait' }))) verdict = { action: 'keep', reason: 'not_quiet', rest_ms: verdict.rest_ms };
   }
   if (verdict.action === 'keep') return dropWarning(repos, log, tab, mode, item('keep', verdict.reason, verdict.rest_ms));
 

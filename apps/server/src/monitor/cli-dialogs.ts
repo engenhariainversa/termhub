@@ -1,5 +1,6 @@
 import { lastNonBlankLines, permissionDialogVisible } from '../chat/permission-dialog.js';
 import { trustDialogOf } from './trust-dialogs.js';
+import { INPUT } from './screen-state.js';
 
 /*
  * TER-1166: the modal dialogs of the agent CLIs. While one is open the CLI's input box is gone: text typed
@@ -61,9 +62,8 @@ const NAMED: readonly Named[] = [
 
 /** How many non-blank rows, from the bottom, are read: every dialog above fits in less. */
 const LINES = 30;
-/** Claude Code's input box: a rule, then the prompt glyph at column 0 (`>` is the ASCII fallback). */
+/** Claude Code's input box: a rule, then the prompt glyph at column 0 (`INPUT`, shared with screen-state.ts). */
 const RULE = /^\s*[─━]{10,}\s*$/;
-const INPUT = /^[❯>](?: |$)/;
 /** The hint a Claude Code dialog ends with ("Enter to confirm · Esc to cancel", "Esc to close", "Esc to go back";
  *  from 2.1.346 in lower case and after other hints: "↑/↓ to navigate · … · esc to cancel", TER-1318). */
 const CLAUDE_FOOTER = /(?:^\s*|·\s*)esc to (?:cancel|close|go back|exit|dismiss)\b/i;

@@ -321,6 +321,7 @@ const GC_WHY: Record<string, string> = {
   over_cap: tk('acima do limite de abas da máquina'),
   no_room: tk('máquina sem folga'),
   card_stale: tk('parada com o card em andamento'),
+  stale_wait: tk('esperando resposta sem pergunta aberta'),
 };
 
 /** TER-1171: the tab GC's lines. A dry run says nothing was closed. Names, reasons and counts only. */
