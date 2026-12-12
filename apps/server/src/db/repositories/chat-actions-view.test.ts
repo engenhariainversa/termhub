@@ -235,6 +235,11 @@ it('create_project names the project it inherits rules from, by name only when i
   expect(foreign.summary).toBe('criar o projeto "Piki" com a chave PIKI, herdando as regras do projeto "pz"');
 });
 
+it('create_project says when the person chose to start with no rules (TER-1319)', async () => {
+  const [card] = await describeActions(fakeRepos(), [action({ id: 'c1', tool: 'create_project', args: { name: 'Piki', key: 'PIKI', inherit_rules_from: null } })], OWNER);
+  expect(card.summary).toBe('criar o projeto "Piki" com a chave PIKI, sem herdar regras de outro projeto');
+});
+
 it('names link_project_machine by the folder it links, in the project and on the machine', async () => {
   const repos = fakeRepos();
   const [card] = await describeActions(

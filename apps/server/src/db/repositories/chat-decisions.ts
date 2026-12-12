@@ -390,6 +390,14 @@ export class ChatDecisionsRepository {
   }
 
   /** An automatic answer backed this decision (spec D11): counted, never recorded as a new row. */
+  /** "Vale para todos os projetos" (TER-1319): these decisions of the user now hold everywhere (scope
+   *  `user`). Only the user's own rows of trust `person`, never one scoped to a conversation. Returns how many changed. */
+  async promoteToUser(ids: string[], userId: string): Promise<number> {
+    if (ids.length === 0) return 0;
+    const { count } = await this.db.chatDecision.updateMany({ where: { id: { in: ids }, userId, trust: 'person', scope: 'project' }, data: { scope: 'user' } });
+    return count;
+  }
+
   async bumpAuto(ids: string[]): Promise<void> {
     if (ids.length === 0) return;
     await this.db.chatDecision.updateMany({ where: { id: { in: ids } }, data: { autoCount: { increment: 1 } } });

@@ -518,9 +518,7 @@
   "está presa num diálogo do CLI": "is stuck on a CLI dialog",
   "preso num diálogo": "stuck on a dialog",
   "Agente fora do ar em aba ligada a card ou acompanhada pelo chat": "Agent down in a tab linked to a card or followed by the chat",
-  "Herdar regras de (opcional)": "Inherit rules from (optional)",
   "Nenhum projeto": "No project",
-  "O projeto novo começa com uma cópia das regras vigentes desse projeto. Você pode mudar ou apagar cada uma depois, na Memória do chat.": "The new project starts with a copy of that project's current rules. You can change or delete each one later, in Chat memory.",
   "Executar em ordem": "Run in order",
   "O automático pega um card por vez, na ordem do board, e só passa ao próximo quando o anterior estiver em Feito com o PR mesclado. Um card bloqueado ou esperando você segura o épico.": "Automatic work takes one card at a time, in board order, and only moves to the next once the previous one is in Done with its PR merged. A card that is blocked or waiting on you holds the epic.",
   "Confirmação do chat sem resposta (acorda o chat uma vez para achar outro caminho ou te avisar)": "Chat confirmation left unanswered (wakes the chat once to find another way or tell you)",
@@ -547,5 +545,7 @@
   "As abas do Codex abertas pelo termhub neste projeto rodam comandos sem cards de permissão, com escrita só na pasta do projeto. Vale para as abas abertas depois de salvar.": "Codex tabs termhub opens in this project run commands without permission cards, writing only inside the project folder. Applies to tabs opened after you save.",
   "Codex sem pedir permissão": "Codex without asking for permission",
   "O Codex deste projeto passa a rodar comandos sem pedir permissão: sem cards de aprovação, com escrita só na pasta do projeto. Um comando errado roda sem ninguém conferir. Ligar?": "This project's Codex will run commands without asking for permission: no approval cards, writing only inside the project folder. A wrong command runs with nobody checking it. Turn it on?",
-  "Ligar a opção": "Turn it on"
+  "Ligar a opção": "Turn it on",
+  "Herdar regras de": "Inherit rules from",
+  "Já vem marcado o projeto que você usou por último: o novo começa com uma cópia das regras vigentes dele. Escolha «Nenhum projeto» para começar sem regras. Você pode mudar ou apagar cada uma depois, na Memória do chat.": "The project you used last comes selected: the new one starts with a copy of its current rules. Pick «No project» to start with no rules. You can change or delete each one later, in Chat memory."
 }

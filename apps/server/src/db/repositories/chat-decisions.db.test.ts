@@ -97,6 +97,22 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('ChatDecisionsRepository (
     expect(stillOne).toBe(1);
   });
 
+  it('promoteToUser (TER-1319): only the user\'s own project-scoped decisions of trust person become account-wide', async () => {
+    const [scoped, conv, derived, other] = await repo.insertMany([
+      newDecision({ tab_question_id: newId() }),
+      newDecision({ tab_question_id: newId() }),
+      newDecision({ tab_question_id: newId(), trust: 'derived' }),
+      newDecision({ tab_question_id: newId() }),
+    ]);
+    await db.chatDecision.updateMany({ where: { id: { in: [scoped!.id, derived!.id, other!.id] } }, data: { scope: 'project' } });
+    await db.chatDecision.update({ where: { id: conv!.id }, data: { scope: 'conversation' } });
+    expect(await repo.promoteToUser([other!.id], otherUserId)).toBe(0); // not theirs
+    expect(await repo.promoteToUser([scoped!.id, conv!.id, derived!.id], userId)).toBe(1);
+    const scopes = new Map((await db.chatDecision.findMany({ where: { id: { in: [scoped!.id, conv!.id, derived!.id, other!.id] } } })).map((d) => [d.id, d.scope]));
+    expect([scopes.get(scoped!.id), scopes.get(conv!.id), scopes.get(derived!.id), scopes.get(other!.id)]).toEqual(['user', 'conversation', 'project', 'project']);
+    expect(await repo.promoteToUser([], userId)).toBe(0);
+  });
+
   it('listToEmbed returns rows without an embedding; setEmbedding clears it from the list and sets embed_model', async () => {
     const before = await repo.listToEmbed(1000, '#q1');
     expect(before.map((d) => d.id)).toContain(decisionAId);

@@ -518,9 +518,7 @@
   "está presa num diálogo do CLI": "está atascada en un diálogo del CLI",
   "preso num diálogo": "atascado en un diálogo",
   "Agente fora do ar em aba ligada a card ou acompanhada pelo chat": "Agente caído en una pestaña vinculada a una tarjeta o seguida por el chat",
-  "Herdar regras de (opcional)": "Heredar reglas de (opcional)",
   "Nenhum projeto": "Ningún proyecto",
-  "O projeto novo começa com uma cópia das regras vigentes desse projeto. Você pode mudar ou apagar cada uma depois, na Memória do chat.": "El proyecto nuevo empieza con una copia de las reglas vigentes de ese proyecto. Puedes cambiar o borrar cada una después, en la Memoria del chat.",
   "Executar em ordem": "Ejecutar en orden",
   "O automático pega um card por vez, na ordem do board, e só passa ao próximo quando o anterior estiver em Feito com o PR mesclado. Um card bloqueado ou esperando você segura o épico.": "El trabajo automático toma una tarjeta a la vez, en el orden del tablero, y solo pasa a la siguiente cuando la anterior está en Hecho con su PR fusionado. Una tarjeta bloqueada o que te espera detiene la épica.",
   "Confirmação do chat sem resposta (acorda o chat uma vez para achar outro caminho ou te avisar)": "Confirmación del chat sin respuesta (despierta el chat una vez para buscar otro camino o avisarte)",
@@ -547,5 +545,7 @@
   "As abas do Codex abertas pelo termhub neste projeto rodam comandos sem cards de permissão, com escrita só na pasta do projeto. Vale para as abas abertas depois de salvar.": "Las pestañas de Codex que termhub abre en este proyecto ejecutan comandos sin tarjetas de permiso, escribiendo solo dentro de la carpeta del proyecto. Vale para las pestañas abiertas después de guardar.",
   "Codex sem pedir permissão": "Codex sin pedir permiso",
   "O Codex deste projeto passa a rodar comandos sem pedir permissão: sem cards de aprovação, com escrita só na pasta do projeto. Um comando errado roda sem ninguém conferir. Ligar?": "El Codex de este proyecto pasará a ejecutar comandos sin pedir permiso: sin tarjetas de aprobación, escribiendo solo dentro de la carpeta del proyecto. Un comando equivocado se ejecuta sin que nadie lo revise. ¿Activarlo?",
-  "Ligar a opção": "Activarla"
+  "Ligar a opção": "Activarla",
+  "Herdar regras de": "Heredar reglas de",
+  "Já vem marcado o projeto que você usou por último: o novo começa com uma cópia das regras vigentes dele. Escolha «Nenhum projeto» para começar sem regras. Você pode mudar ou apagar cada uma depois, na Memória do chat.": "Viene marcado el proyecto que usaste por última vez: el nuevo empieza con una copia de sus reglas vigentes. Elige «Ningún proyecto» para empezar sin reglas. Puedes cambiar o borrar cada una después, en la Memoria del chat."
 }

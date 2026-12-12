@@ -559,7 +559,7 @@ export class MemoryItemsRepository {
 
   /** "Anotações do concierge" (spec D12): newest first, keyset cursor over `(created_at, id)`; `q`
    *  (TER-1013's replacement picker) is a case-insensitive substring of the title or text. */
-  async listNotes(ownerId: string, opts: { q?: string; cursor?: string; limit: number }): Promise<{ items: MemoryItem[]; next_cursor: string | null }> {
+  async listNotes(ownerId: string, opts: { q?: string; cursor?: string; limit: number; scope?: 'user' }): Promise<{ items: MemoryItem[]; next_cursor: string | null }> {
     const cur = opts.cursor ? decodeCursor(opts.cursor) : null;
     const q = opts.q?.trim();
     const like = q ? `%${escapeLike(q)}%` : null;
@@ -567,6 +567,7 @@ export class MemoryItemsRepository {
       SELECT ${ITEM_COLUMNS}, p.name AS project_name
       FROM "memory_items" m LEFT JOIN "projects" p ON p.id = m.project_id
       WHERE m.owner_id = ${ownerId} AND m.kind = 'note'
+        AND (${opts.scope === undefined}::boolean OR ${SCOPE_SQL} = 'user')
         AND (${like}::text IS NULL OR m.title ILIKE ${like} ESCAPE '\\' OR m.text ILIKE ${like} ESCAPE '\\')
         AND (${cur === null}::boolean OR (m.created_at, m.id) < (${cur?.createdAt ?? new Date(0)}, ${cur?.id ?? ''}))
       ORDER BY m.created_at DESC, m.id DESC
@@ -608,6 +609,43 @@ export class MemoryItemsRepository {
       WHERE m.owner_id = ${ownerId} AND m.kind = 'note' AND m.chunk_index = 0 AND m.project_id = ${projectId}
         AND ${CURRENT_NOTE}`;
     return Number(rows[0]?.n ?? 0);
+  }
+
+  /**
+   * The owner profile (TER-1319): where one of the owner's notes holds — `user` (every project of its
+   * organization group) or `project` (only the project it was recorded in, which it must have). A
+   * `conversation` note stays one: the profile never widens a decision taken for one chat. False, nothing
+   * changed, for another owner's row, a row that is not a note, or `project` on a note without a project.
+   */
+  async setNoteScope(id: string, ownerId: string, scope: 'user' | 'project'): Promise<boolean> {
+    const count = await this.db.$executeRaw`
+      UPDATE "memory_items" m SET "scope" = ${scope}, "updated_at" = now()
+      WHERE m."id" = ${id} AND m."owner_id" = ${ownerId} AND m."kind" = 'note' AND COALESCE(m."scope", '') <> 'conversation'
+        AND (${scope} = 'user' OR m."project_id" IS NOT NULL)`;
+    return count > 0;
+  }
+
+  /**
+   * "Editar" on the Memória screen (TER-1319): the person rewrites a note's decision. The `Decisão:` line
+   * of its text is replaced (the reason and sources stay), and a changed text clears the embedding so the
+   * sweeper embeds it again, like `upsertMany`. Only the owner's own note; false otherwise.
+   */
+  async setNoteDecision(id: string, ownerId: string, decision: string): Promise<boolean> {
+    const [row] = await this.db.$queryRaw<{ title: string; text: string }[]>`
+      SELECT "title", "text" FROM "memory_items" WHERE "id" = ${id} AND "owner_id" = ${ownerId} AND "kind" = 'note'`;
+    if (!row) return false;
+    const line = `Decisão: ${decision.replace(/\s*\n\s*/g, ' ').trim()}`;
+    const lines = row.text.split('\n');
+    const at = lines.findIndex((l) => l.startsWith('Decisão: '));
+    if (at >= 0) lines[at] = line;
+    else lines.unshift(line);
+    const text = lines.join('\n');
+    if (text === row.text) return true;
+    const hash = contentHash(row.title, text);
+    await this.db.$executeRaw`
+      UPDATE "memory_items" SET "text" = ${text}, "content_hash" = ${hash}, "embedding" = NULL, "embed_model" = NULL, "updated_at" = now()
+      WHERE "id" = ${id} AND "owner_id" = ${ownerId} AND "kind" = 'note'`;
+    return true;
   }
 
   /** "Esquecer": only the owner's own note, never a card/message/action/doc chunk. */

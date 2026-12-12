@@ -17,6 +17,7 @@ import { ChatTurn } from './ChatTurn';
 import { ChatDayLine } from './ChatDayLine';
 import { dayKey, dayStarts } from '../../lib/chat-day';
 import { TabQuestionCard } from './TabQuestionCard';
+import { answerEverywhere, type CardNotice } from './answer-everywhere';
 import { TabSuggestionCard } from './TabSuggestionCard';
 import { TabLimitCard } from './TabLimitCard';
 import { ConfirmDialog } from '../Modal';
@@ -171,6 +172,7 @@ export function ChatPanel({ projectId }: { projectId: string | null }) {
   const [tabQuestions, setTabQuestions] = useState<TabQuestion[]>([]);
   const [answeringQuestionId, setAnsweringQuestionId] = useState<string | null>(null);
   const [questionErrors, setQuestionErrors] = useState<Record<string, string>>({});
+  const [questionNotices, setQuestionNotices] = useState<Record<string, CardNotice>>({});
   /** The tabs' suggestions of this conversation (spec 2026-09-25 tab suggestions §6.4), from `GET /api/chat` and their two events. */
   const [tabSuggestions, setTabSuggestions] = useState<TabSuggestion[]>([]);
   const [busySuggestionId, setBusySuggestionId] = useState<string | null>(null);
@@ -608,11 +610,21 @@ export function ChatPanel({ projectId }: { projectId: string | null }) {
   const onPingAllWatches = useCallback(() => void pingWatch('all'), [pingWatch]);
 
   /** A click on a tab question's card is the answer: no confirmation, no model turn. */
-  const answerQuestion = useCallback(async (id: string, body: TabQuestionAnswer) => {
+  const answerQuestion = useCallback(async (id: string, body: TabQuestionAnswer, everywhere = false) => {
     setAnsweringQuestionId(id);
     setQuestionErrors(({ [id]: _dropped, ...rest }) => rest);
+    setQuestionNotices(({ [id]: _dropped, ...rest }) => rest);
     try {
-      const { tab_question } = await api.answerTabQuestion(id, body);
+      let tab_question: TabQuestion;
+      if (everywhere) {
+        // TER-1319 "Vale para todos os projetos": the same answer, then the promotion (see `answerEverywhere`).
+        const done = await answerEverywhere(id, body);
+        if (done.notice) setQuestionNotices((prev) => ({ ...prev, [id]: done.notice! }));
+        if (done.error) throw done.error;
+        tab_question = done.tab_question!;
+      } else {
+        tab_question = (await api.answerTabQuestion(id, body)).tab_question;
+      }
       setTabQuestions((prev) => upsertTabQuestion(prev, tab_question));
     } catch (e) {
       const text = e instanceof ApiError && e.code === 'TAB_PROMPT_CHANGED' ? i18n.t(PROMPT_CHANGED_TEXT) : e instanceof ApiError ? e.message : i18n.t('Não foi possível responder');
@@ -621,6 +633,7 @@ export function ChatPanel({ projectId }: { projectId: string | null }) {
       setAnsweringQuestionId(null);
     }
   }, []);
+  const answerQuestionEverywhere = useCallback((id: string, body: TabQuestionAnswer) => void answerQuestion(id, body, true), [answerQuestion]);
   /** "Cancelar" on a countdown (spec 2026-09-26 concierge memory §6): nothing is sent, the proposed
    *  answer stays on the card as its own pre-selection. 409 `NOT_SCHEDULED` — the countdown already sent,
    *  or someone else cancelled it first — gets its own sentence; anything else is the server's message,
@@ -954,6 +967,8 @@ export function ChatPanel({ projectId }: { projectId: string | null }) {
       answering={answeringQuestionId === q.id}
       error={questionErrors[q.id]}
       onAnswer={answerQuestion}
+      onAnswerEverywhere={answerQuestionEverywhere}
+      notice={questionNotices[q.id]}
       loadScreen={loadTabQuestionScreen}
       onForget={forgetDecision}
       onCancelAutoAnswer={cancelAutoAnswer}

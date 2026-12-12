@@ -28,6 +28,7 @@ import {
   standingKindOf,
   type StandingGrantKind,
   tabQuestionAnswerBody,
+  noteEditBody,
   projectAiBody,
   tabLimitAnswerBody,
   tabSuggestionSendBody,
@@ -1288,6 +1289,14 @@ export function registerChatRoutes(router: MockRouter, state: MockState, opts: {
     return { status: 200, body: { tab_question: tabQuestionView(question) } };
   });
 
+  /** "Vale para todos os projetos" (TER-1319): the mock keeps no cross-project precedent, so it only
+   *  checks the card exists and promotes nothing. */
+  router.route('POST', '/api/m/v1/chat/tab-questions/:id/everywhere', (ctx) => {
+    verifyAuth(state, { headers: ctx.headers, htm: 'POST', htu: ctx.htu, now: ctx.now() });
+    if (!state.tabQuestions.some((q) => q.id === ctx.params.id)) throw new WireError(404, 'NOT_FOUND', 'Pergunta não encontrada');
+    return { status: 200, body: { promoted: 0 } };
+  });
+
   router.route('GET', '/api/m/v1/chat/tab-questions/:id/screen', (ctx) => {
     verifyAuth(state, { headers: ctx.headers, htm: 'GET', htu: ctx.htu, now: ctx.now() });
     const question = state.tabQuestions.find((q) => q.id === ctx.params.id);
@@ -1465,7 +1474,9 @@ export function registerChatRoutes(router: MockRouter, state: MockState, opts: {
 
   router.route('GET', '/api/m/v1/chat/notes', (ctx) => {
     verifyAuth(state, { headers: ctx.headers, htm: 'GET', htu: ctx.htu, now: ctx.now() });
-    const list: MockNote[] = [...state.notes].sort((a, b) => (a.created_at < b.created_at ? 1 : -1)); // newest first
+    const list: MockNote[] = [...state.notes]
+      .filter((n) => ctx.query.scope !== 'user' || n.scope === 'user') // "Perfil" (TER-1319)
+      .sort((a, b) => (a.created_at < b.created_at ? 1 : -1)); // newest first
     const cursor = ctx.query.cursor;
     const start = cursor ? Math.max(0, list.findIndex((n) => n.id === cursor) + 1) : 0;
     const notes = list.slice(start, start + NOTES_PAGE);
@@ -1481,6 +1492,21 @@ export function registerChatRoutes(router: MockRouter, state: MockState, opts: {
     const idx = state.notes.findIndex((n) => n.id === ctx.params.id);
     if (idx !== -1) state.notes.splice(idx, 1);
     return { status: 204, body: {} };
+  });
+
+  /** TER-1319 (owner profile): where the note holds and/or its decision; like the server, a note with no
+   *  project cannot go back to one (409 `NOTE_SCOPE_REFUSED`). */
+  router.route('PATCH', '/api/m/v1/chat/notes/:id', (ctx) => {
+    verifyAuth(state, { headers: ctx.headers, htm: 'PATCH', htu: ctx.htu, now: ctx.now() });
+    const body = noteEditBody.parse(ctx.body);
+    const note = state.notes.find((n) => n.id === ctx.params.id);
+    if (!note) throw new WireError(404, 'NOT_FOUND', 'Não encontrado.');
+    if (body.scope === 'project' && note.scope === 'user' && !note.project_id) {
+      throw new WireError(409, 'NOTE_SCOPE_REFUSED', 'Esta anotação não pode valer só para um projeto, ou vale só para uma conversa');
+    }
+    if (body.scope !== undefined) note.scope = body.scope;
+    if (body.decision !== undefined) note.decision = body.decision;
+    return { status: 200, body: { note } };
   });
 
   // --- "Desatualizada" / "Errada" / "Substituída por…" (TER-1013) -------------------------------

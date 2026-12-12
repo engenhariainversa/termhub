@@ -135,5 +135,6 @@
   "Role de membro de organização ausente": "The organization member role is missing",
   "Só e-mails de {{domains}} podem entrar como colaborador": "Only e-mails from {{domains}} can join as a collaborator",
   "Essa pessoa já entrou no termhub: não há convite pendente": "This person has already signed in to termhub: there is no pending invite",
-  "Confirme com o PIN para aprovar o chamado.": "Confirm with your PIN to approve the ticket."
+  "Confirme com o PIN para aprovar o chamado.": "Confirm with your PIN to approve the ticket.",
+  "Esta anotação não pode valer só para um projeto, ou vale só para uma conversa": "This note cannot hold for a single project, or it holds for one conversation only"
 }

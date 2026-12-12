@@ -42,6 +42,22 @@ export interface TabQuestionCardProps {
   /** "Dispensar" (TER-1140): takes the card out of the pending list after a light confirmation; the tab is not
    *  touched. Fire-and-forget like `onAnswer`. */
   onDismiss?: (id: string) => void;
+  /** "Vale para todos os projetos" (TER-1319): answers exactly like "Responder", then makes the other
+   *  project's precedent that pre-selected the card hold in every project. Fire-and-forget like `onAnswer`;
+   *  absent = no such button. */
+  onAnswerEverywhere?: (id: string, body: TabQuestionAnswer) => void;
+  /** How that last "Vale para todos os projetos" went: shown on the card, folded or not. */
+  notice?: { text: string; tone: 'ok' | 'danger' } | null;
+}
+
+/** The pre-selection of question `i` still says what `h` suggested: nothing toggled or typed over it. */
+function stillSuggested(h: TabQuestionSuggestionItem, selected: number[], text: string): boolean {
+  const want = (h.text ?? '').trim();
+  if (want) return text.trim() === want;
+  if (text.trim()) return false;
+  const a = [...selected].sort((x, y) => x - y);
+  const b = [...h.selected].sort((x, y) => x - y);
+  return a.length === b.length && a.every((v, k) => v === b[k]);
 }
 
 /**
@@ -76,6 +92,7 @@ export const TabQuestionCard = memo(function TabQuestionCard(props: TabQuestionC
           {compactQuestionLine(question)}
         </span>
         {question.auto_decision && <AutoDecisionBadge decision={question.auto_decision} />}
+        {props.notice && <span className={`shrink-0 ${props.notice.tone === 'ok' ? 'text-ok' : 'text-danger'}`}>{props.notice.text}</span>}
         <button type="button" className="shrink-0 underline hover:text-fg" aria-expanded={false} onClick={() => toggle(true)}>
           {t('Ver detalhes')}
         </button>
@@ -104,6 +121,7 @@ export const TabQuestionCard = memo(function TabQuestionCard(props: TabQuestionC
       {question.auto_decision && <AutoDecisionBadge decision={question.auto_decision} />}
       {question.status !== 'open' && <p className="mt-1 text-xs text-fg-dim">{statusLabel(question)}</p>}
       {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+      {props.notice && <p className={`mt-1 text-xs ${props.notice.tone === 'ok' ? 'text-ok' : 'text-danger'}`}>{props.notice.text}</p>}
     </li>
   );
 });
@@ -132,7 +150,7 @@ function DismissControl({ id, disabled, onDismiss }: { id: string; disabled: boo
   );
 }
 
-function ChoiceBody({ question, answering, onAnswer, onForget, onCancelAutoAnswer }: TabQuestionCardProps & { question: TabQuestionChoice }) {
+function ChoiceBody({ question, answering, onAnswer, onForget, onCancelAutoAnswer, onAnswerEverywhere }: TabQuestionCardProps & { question: TabQuestionChoice }) {
   const { t } = useTranslation();
   const items = question.payload.questions;
   const [current, setCurrent] = useState(0);
@@ -310,6 +328,8 @@ function ChoiceBody({ question, answering, onAnswer, onForget, onCancelAutoAnswe
     document.getElementById(tabId(next))?.focus();
   };
   const currentHint = hint.find((s) => s.question_index === current);
+  const otherProject = hint.filter((h) => h.other_project);
+  const everywhere = !!onAnswerEverywhere && otherProject.length > 0 && otherProject.every((h) => stillSuggested(h, selected[h.question_index] ?? [], texts[h.question_index] ?? ''));
   /** "Esquecer esta decisão": the pre-selection it explains is cleared regardless of whether the
    *  DELETE succeeds — the server answers 204 even for a decision already gone. */
   const forget = (h: TabQuestionSuggestionItem) => {
@@ -395,9 +415,19 @@ function ChoiceBody({ question, answering, onAnswer, onForget, onCancelAutoAnswe
           )}
         </div>
       )}
-      <button type="button" className="btn-primary mt-2" disabled={answering || !complete || suggestedUnseen} onClick={() => onAnswer(question.id, { answers })}>
-        {t('Responder')}
-      </button>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <button type="button" className="btn-primary" disabled={answering || !complete || suggestedUnseen} onClick={() => onAnswer(question.id, { answers })}>
+          {t('Responder')}
+        </button>
+        {/* TER-1319: the pre-selection came from another project (TER-1318) and the person kept it — they
+            can make it hold everywhere. Gone the moment they change any such answer. */}
+        {everywhere && (
+          <button type="button" className="btn-ghost" disabled={answering || !complete || suggestedUnseen} onClick={() => onAnswerEverywhere?.(question.id, { answers })}>
+            {t('Vale para todos os projetos')}
+          </button>
+        )}
+      </div>
+      {everywhere && <p className="mt-1 text-xs text-fg-dim">{t('Os próximos projetos usam esta resposta sem perguntar.')}</p>}
       {auto?.status === 'failed' && <p className="mt-2 text-xs text-danger">{autoAnswerFailureText(auto.error_code)}</p>}
     </>
   );

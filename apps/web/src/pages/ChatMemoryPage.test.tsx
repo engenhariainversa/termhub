@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { ChatMemoryPage } from './ChatMemoryPage';
@@ -19,6 +19,7 @@ const chatLessonsForgetMock = vi.fn();
 const setDecisionStatusMock = vi.fn();
 const setNoteStatusMock = vi.fn();
 const memoryReplacementsMock = vi.fn();
+const editChatNoteMock = vi.fn();
 
 vi.mock('../lib/api', () => {
   class ApiError extends Error {
@@ -42,6 +43,7 @@ vi.mock('../lib/api', () => {
       setDecisionStatus: (...a: unknown[]) => setDecisionStatusMock(...a),
       setNoteStatus: (...a: unknown[]) => setNoteStatusMock(...a),
       memoryReplacements: (...a: unknown[]) => memoryReplacementsMock(...a),
+      editChatNote: (...a: unknown[]) => editChatNoteMock(...a),
       chat: {
         lessons: {
           list: (...a: unknown[]) => chatLessonsListMock(...a),
@@ -102,6 +104,7 @@ beforeEach(() => {
   setDecisionStatusMock.mockReset();
   setNoteStatusMock.mockReset();
   memoryReplacementsMock.mockReset();
+  editChatNoteMock.mockReset();
   // Every test that does not care about notes/lessons gets an empty, immediately-resolved list — the
   // search and toggle tests below never mock `chatNotes`/`chatLessonsList` themselves.
   chatNotesMock.mockResolvedValue({ notes: [], next_cursor: null });
@@ -590,4 +593,82 @@ it('a refused status change shows the server\'s message', async () => {
   render(<ChatMemoryPage />, { wrapper: MemoryRouter });
   fireEvent.click(await screen.findByRole('button', { name: 'Errada' }));
   expect(await screen.findByText('O item escolhido já substitui outro; desfaça aquela substituição antes')).toBeInTheDocument();
+});
+
+it('"Perfil" lists only the notes that hold in every project (scope=user) and "Todas" goes back (TER-1319)', async () => {
+  chatMemoryMock.mockResolvedValue(MEM);
+  chatDecisionsMock.mockResolvedValue({ decisions: [], next_cursor: null });
+  chatNotesMock.mockImplementation(async (_cursor: unknown, scope?: string) =>
+    scope === 'user' ? { notes: [note({ id: 'n2', question: 'Abrir PR?', scope: 'user' })], next_cursor: null } : { notes: [note({ id: 'n1', scope: 'project' })], next_cursor: null },
+  );
+  render(<ChatMemoryPage />, { wrapper: MemoryRouter });
+  expect(await screen.findByText('Usar worktree?')).toBeInTheDocument();
+  expect(chatNotesMock).toHaveBeenLastCalledWith(null, undefined);
+  expect(screen.queryByText('Regras que valem em todos os projetos')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Perfil' }));
+  expect(await screen.findByText('Abrir PR?')).toBeInTheDocument();
+  expect(chatNotesMock).toHaveBeenLastCalledWith(null, 'user');
+  expect(screen.getByRole('button', { name: 'Perfil' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByText('Regras que valem em todos os projetos')).toBeInTheDocument();
+  expect(screen.getByText('Todos os projetos')).toBeInTheDocument();
+  expect(screen.queryByText('Usar worktree?')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Todas' }));
+  expect(await screen.findByText('Usar worktree?')).toBeInTheDocument();
+});
+
+it('"Valer para todos os projetos" PATCHes scope user and the row shows the badge; "Só neste projeto" undoes it (TER-1319)', async () => {
+  chatMemoryMock.mockResolvedValue(MEM);
+  chatDecisionsMock.mockResolvedValue({ decisions: [], next_cursor: null });
+  chatNotesMock.mockResolvedValue({ notes: [note({ id: 'n1', scope: 'project' })], next_cursor: null });
+  editChatNoteMock.mockResolvedValueOnce({ note: note({ id: 'n1', scope: 'user' }) }).mockResolvedValueOnce({ note: note({ id: 'n1', scope: 'project' }) });
+  render(<ChatMemoryPage />, { wrapper: MemoryRouter });
+  fireEvent.click(await screen.findByRole('button', { name: 'Valer para todos os projetos' }));
+  await waitFor(() => expect(editChatNoteMock).toHaveBeenCalledWith('n1', { scope: 'user' }));
+  expect(await screen.findByText('Todos os projetos')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Só neste projeto' }));
+  await waitFor(() => expect(editChatNoteMock).toHaveBeenLastCalledWith('n1', { scope: 'project' }));
+  await waitFor(() => expect(screen.queryByText('Todos os projetos')).toBeNull());
+});
+
+it('a profile note with no project offers no "Só neste projeto", and a conversation note no scope switch (TER-1319)', async () => {
+  chatMemoryMock.mockResolvedValue(MEM);
+  chatDecisionsMock.mockResolvedValue({ decisions: [], next_cursor: null });
+  chatNotesMock.mockResolvedValue({ notes: [note({ id: 'n1', scope: 'user', project_id: null, project_name: null }), note({ id: 'n2', question: 'Outra?', scope: 'conversation' })], next_cursor: null });
+  render(<ChatMemoryPage />, { wrapper: MemoryRouter });
+  expect(await screen.findByText('Outra?')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Só neste projeto' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Valer para todos os projetos' })).toBeNull();
+});
+
+it('"Editar" turns the decision into a textarea; "Salvar" PATCHes the new words and shows them (TER-1319)', async () => {
+  chatMemoryMock.mockResolvedValue(MEM);
+  chatDecisionsMock.mockResolvedValue({ decisions: [], next_cursor: null });
+  chatNotesMock.mockResolvedValue({ notes: [note({ id: 'n1', scope: 'user' })], next_cursor: null });
+  editChatNoteMock.mockResolvedValueOnce({ note: note({ id: 'n1', scope: 'user', decision: 'Sim, sempre' }) });
+  render(<ChatMemoryPage />, { wrapper: MemoryRouter });
+  fireEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+  const box = screen.getByLabelText('Decisão');
+  expect(box).toHaveValue('Sim');
+  fireEvent.change(box, { target: { value: '  Sim, sempre ' } });
+  fireEvent.click(within(screen.getByLabelText('Decisão').closest('li')!).getByRole('button', { name: 'Salvar' }));
+  await waitFor(() => expect(editChatNoteMock).toHaveBeenCalledWith('n1', { decision: 'Sim, sempre' }));
+  expect(await screen.findByText('→ Sim, sempre')).toBeInTheDocument();
+  expect(screen.queryByLabelText('Decisão')).toBeNull();
+});
+
+it('"Cancelar" leaves the decision as it was, and a refused edit shows the server\'s message (TER-1319)', async () => {
+  const { ApiError } = await import('../lib/api');
+  chatMemoryMock.mockResolvedValue(MEM);
+  chatDecisionsMock.mockResolvedValue({ decisions: [], next_cursor: null });
+  chatNotesMock.mockResolvedValue({ notes: [note({ id: 'n1', scope: 'conversation' })], next_cursor: null });
+  editChatNoteMock.mockRejectedValueOnce(new ApiError(409, 'Esta anotação não pode valer só para um projeto, ou vale só para uma conversa', 'NOTE_SCOPE_REFUSED'));
+  render(<ChatMemoryPage />, { wrapper: MemoryRouter });
+  fireEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+  fireEvent.click(within(screen.getByLabelText('Decisão').closest('li')!).getByRole('button', { name: 'Cancelar' }));
+  expect(screen.getByText('→ Sim')).toBeInTheDocument();
+  expect(editChatNoteMock).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
+  fireEvent.change(screen.getByLabelText('Decisão'), { target: { value: 'Não' } });
+  fireEvent.click(within(screen.getByLabelText('Decisão').closest('li')!).getByRole('button', { name: 'Salvar' }));
+  expect(await screen.findByText('Esta anotação não pode valer só para um projeto, ou vale só para uma conversa')).toBeInTheDocument();
 });

@@ -7,7 +7,7 @@ import { isValidProjectKey, suggestProjectKey } from '../lib/project-key.js';
 import { msg } from '../i18n/index.js';
 import { ControlError, type ControlContext } from './context.js';
 import { checkedDir, toLinkResult, type LinkResult } from './project-links.js';
-import { inheritRules } from '../memory/inherit-rules.js';
+import { defaultInheritSource, inheritRules } from '../memory/inherit-rules.js';
 
 export interface NewProject {
   name: string;
@@ -74,8 +74,9 @@ export interface CreateProjectInput {
   machine_id?: string;
   cwd?: string;
   create_dir?: boolean;
-  /** TER-1169: the id of one of the person's projects whose current rules the new one starts with. */
-  inherit_rules_from?: string;
+  /** TER-1169: the id of one of the person's projects whose current rules the new one starts with. null =
+   *  none (TER-1319: the MCP fills the default in `prepareCreateProject` when it is left out). */
+  inherit_rules_from?: string | null;
 }
 
 export interface CreateProjectResult {
@@ -85,6 +86,26 @@ export interface CreateProjectResult {
   machine: LinkResult | null;
   /** TER-1169: where the rules came from and how many, when inherit_rules_from was given. */
   inherited_rules?: { from: { id: string; name: string }; count: number };
+}
+
+/**
+ * TER-1319: `create_project` inherits rules by default. Before the gate and the confirmation card see the
+ * call, a left-out `inherit_rules_from` becomes the default source (`defaultInheritSource`: the chat's own
+ * project when it is one of the person's personal projects, else their personal project used most
+ * recently), so the card names the project it will copy from and the person can say no. `null` keeps
+ * "no rules". Best effort: a failed read leaves the call as it was (no rules), never fails it.
+ */
+export async function prepareCreateProject(ctx: ControlContext, args: Record<string, unknown>): Promise<Record<string, unknown>> {
+  if (args.inherit_rules_from !== undefined) return args;
+  try {
+    const conversationId = ctx.token?.chat_conversation_id;
+    const conversation = conversationId ? await ctx.repos.chat.findByIdForUser(conversationId, ctx.scope.user.id) : null;
+    const projects = await ctx.repos.projects.list({ owner: ctx.scope.ownerId });
+    const from = defaultInheritSource(projects, ctx.scope.createAs, conversation?.project_id ?? null);
+    return from ? { ...args, inherit_rules_from: from.id } : args;
+  } catch {
+    return args;
+  }
 }
 
 /**
@@ -102,7 +123,7 @@ export async function createProject(ctx: ControlContext, input: CreateProjectInp
   const key = input.key ?? suggestProjectKey(input.name);
   if (!isValidProjectKey(key)) throw new ControlError('KEY_INVALID', msg('Chave inválida: 2 a 10 letras maiúsculas ou dígitos, começando com letra'));
   const group = input.group !== undefined ? await resolveGroup(ctx, input.group) : null;
-  const inheritFrom = input.inherit_rules_from !== undefined ? (await ctx.scoped.project(input.inherit_rules_from)).project : undefined;
+  const inheritFrom = typeof input.inherit_rules_from === 'string' ? (await ctx.scoped.project(input.inherit_rules_from)).project : undefined;
   let link: { machine: Machine; cwd: string; created: boolean } | undefined;
   if (input.machine_id !== undefined && input.cwd !== undefined) {
     const machine = await ctx.scoped.machine(input.machine_id);

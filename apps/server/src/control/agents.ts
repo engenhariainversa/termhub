@@ -366,8 +366,16 @@ export function launchLine(
 export const LESSONS_REMINDER =
   'Antes de depurar um erro, procure em docs/lessons/ e nas lições do projeto; ao resolver um erro que não era óbvio, registre uma lição (formato em docs/lessons/README.md).';
 
+/**
+ * TER-1319: also appended to a freshly started agent's prompt, after the lessons: the owner's profile (the
+ * rules they gave for every project) is in the memory, so the agent looks before asking the basics again.
+ * Worded for every CLI: a tab without the `termhub_tab` MCP reads it as a no-op.
+ */
+export const PROFILE_REMINDER =
+  'Antes de perguntar ao dono algo que ele pode já ter decidido (stack, deploy, merge, formato de PR, idioma, tom), consulte search_memory do MCP termhub_tab, se a aba o tiver: ela traz as regras que ele deu para todos os projetos.';
+
 export function withLessonsReminder(prompt: string): string {
-  return `${prompt}\n\n${LESSONS_REMINDER}`;
+  return `${prompt}\n\n${LESSONS_REMINDER}\n${PROFILE_REMINDER}`;
 }
 
 /**

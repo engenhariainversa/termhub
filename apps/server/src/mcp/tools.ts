@@ -19,7 +19,7 @@ import { TAB_GC_LIMITS } from '../monitor/tab-gc/config.js';
 import { listWorktreeGcCandidates, runWorktreeGcNow } from '../control/worktree-gc.js';
 import { closeTab, INPUT_MAX_CHARS, openTab, runCommand, RUN_MAX_SECONDS, sendInput, sendKey } from '../control/terminals.js';
 import { linkProjectMachine, PROJECT_CWD, setProjectMachineCwd, unlinkProjectMachine } from '../control/project-links.js';
-import { createProject, type CreateProjectInput } from '../control/projects.js';
+import { createProject, prepareCreateProject, type CreateProjectInput } from '../control/projects.js';
 import { PROJECT_KEY_RE } from '../lib/project-key.js';
 import { addSubtasks, createColumn, createTask, deleteTask, listTasks, moveTask, updateColumn, TASK_DESCRIPTION_MAX, TASK_POSITION_MAX, TASK_TITLE_MAX, updateTask, type CreatableType, type WorkType } from '../control/tasks.js';
 import { getTicket, importTickets, listTickets, pushTicketStatus, syncTickets, TICKET_IMPORT_MAX, TICKET_LIST_MAX } from '../control/tickets.js';
@@ -89,6 +89,9 @@ export interface ToolDef {
   /** Refuse unknown arguments instead of stripping them — for a tool where a stray argument (a pasted
    * token, say) must never be accepted, stored on the chat action or shown on its card. */
   strict?: true;
+  /** Fills defaults the person must see on the confirmation card (TER-1319), after validation and before
+   *  the gate: what it returns is what the card shows, the audit records and the tool runs with. */
+  prepare?(ctx: ControlContext, args: Record<string, unknown>): Promise<Record<string, unknown>>;
   run(ctx: ControlContext, args: Record<string, unknown>, signal: AbortSignal): Promise<unknown>;
 }
 
@@ -487,7 +490,7 @@ export const TOOLS: ToolDef[] = [
   {
     name: 'create_project',
     description:
-      'Create a project, as the Projetos screen does (same rules: the key is unique, 2 to 10 uppercase letters or digits starting with a letter, and never changes). Use it when the person asks for a new project instead of sending them to the screen. name: the project name. key: omit to use the suggestion from the name (initials, or the first three letters); say it to the person before calling. description: optional. group: optional, the id or name of one of the person\'s own groups (list_project_groups); the project goes at its end. machine_id + cwd (both or neither): link the first machine right away, with the same checks as link_project_machine (create_dir: true creates the folder empty). inherit_rules_from: optional, the id of one of the person\'s projects (find): the new project starts with a copy of that project\'s current rules (Regras vigentes scoped to it; the account-wide ones already hold everywhere) — offer it when the new project resembles an existing one. In the chat the person confirms on a card showing name, key, group, machine/folder and the project the rules come from. Answers the project (id, key, url), the group, the machine link and inherited_rules (from, count).',
+      'Create a project, as the Projetos screen does (same rules: the key is unique, 2 to 10 uppercase letters or digits starting with a letter, and never changes). Use it when the person asks for a new project instead of sending them to the screen. name: the project name. key: omit to use the suggestion from the name (initials, or the first three letters); say it to the person before calling. description: optional. group: optional, the id or name of one of the person\'s own groups (list_project_groups); the project goes at its end. machine_id + cwd (both or neither): link the first machine right away, with the same checks as link_project_machine (create_dir: true creates the folder empty). inherit_rules_from: the id of one of the person\'s projects (find): the new project starts with a copy of that project\'s current rules (Regras vigentes scoped to it; the account-wide ones already hold everywhere). Left out, it defaults to this chat\'s project when it is one of the person\'s personal projects, else their personal project used most recently, so a new project does not ask the basics again; pass null when the person wants it to start with no rules, or another id when another project fits better. In the chat the person confirms on a card showing name, key, group, machine/folder and the project the rules come from. Answers the project (id, key, url), the group, the machine link and inherited_rules (from, count).',
     scope: 'terminals', resource: 'projects', action: 'create',
     input: {
       name: z.string().trim().min(1).max(120),
@@ -497,8 +500,9 @@ export const TOOLS: ToolDef[] = [
       machine_id: id.optional(),
       cwd: PROJECT_CWD.optional(),
       create_dir: z.boolean().optional(),
-      inherit_rules_from: id.optional(),
+      inherit_rules_from: id.nullable().optional(),
     },
+    prepare: prepareCreateProject,
     run: (ctx, a) => createProject(ctx, a as unknown as CreateProjectInput),
   },
   {
@@ -813,7 +817,7 @@ export const TOOLS: ToolDef[] = [
   {
     name: 'record_decision',
     description:
-      'Record in your memory a decision taken in this conversation (the person said it, or you decided it from a precedent): the question, the decision, the reason and, optionally, the refs from search_memory it was based on. It shows on the person\'s "Memória do chat" screen, where they can forget it. A note is never enough on its own to answer a tab automatically. said_by: "person" when the person said the decision in the chat, "assistant" (default) when you decided it alone; from an agent tab it is always the agent\'s. Each project takes 60 notes per hour from each origin (the person\'s never wait on the agents\'); over that nothing is lost: the answer has queued: true and write_at, the note is written by itself at that time, and you tell the person in one line ("anotado; grava às HH:MM"). scope says where it holds: "conversation" (only this chat conversation), "project" (only project_id, which it needs) or "user" (everywhere); left out, "project" with a project_id and "user" without. For a temporary decision set when it stops holding: expires_at (ISO 8601 with offset) or expires_at_time ("HH:MM", the next time the person\'s clock reads it, in their time zone — e.g. "durante a noite" said in the evening → "08:00"). The result gives the stored scope and expires_at: tell the person. When it looks like a note or decision already recorded for the same project (or account-wide), nothing is written: the answer has recorded: false and the conflicts — ask the person whether the new decision replaces the old one, then call again with supersedes set to that ref (the old one stops counting), or with keep_both: true when both stand.',
+      'Record in your memory a decision taken in this conversation (the person said it, or you decided it from a precedent): the question, the decision, the reason and, optionally, the refs from search_memory it was based on. It shows on the person\'s "Memória do chat" screen, where they can forget it. A note is never enough on its own to answer a tab automatically. said_by: "person" when the person said the decision in the chat, "assistant" (default) when you decided it alone; from an agent tab it is always the agent\'s. Each project takes 60 notes per hour from each origin (the person\'s never wait on the agents\'); over that nothing is lost: the answer has queued: true and write_at, the note is written by itself at that time, and you tell the person in one line ("anotado; grava às HH:MM"). scope says where it holds: "conversation" (only this chat conversation), "project" (only project_id, which it needs) or "user" (everywhere); left out, "project" with a project_id and "user" without. When the person states a rule in a project without saying where it holds, ask "só este projeto ou todos?" first: "user" is their profile, which every project\'s cards and agents read. For a temporary decision set when it stops holding: expires_at (ISO 8601 with offset) or expires_at_time ("HH:MM", the next time the person\'s clock reads it, in their time zone — e.g. "durante a noite" said in the evening → "08:00"). The result gives the stored scope and expires_at: tell the person. When it looks like a note or decision already recorded for the same project (or account-wide), nothing is written: the answer has recorded: false and the conflicts — ask the person whether the new decision replaces the old one, then call again with supersedes set to that ref (the old one stops counting), or with keep_both: true when both stand.',
     scope: 'memory',
     resource: 'chat',
     action: 'create',

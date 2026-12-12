@@ -4,6 +4,7 @@ import { api, ApiError } from './api';
 import { reconnectDelay } from './reconnect';
 import { mergeItems } from './tab-chat';
 import { PROMPT_CHANGED_TEXT, upsertTabQuestion } from '../components/chat/tab-question-text';
+import { answerEverywhere, type CardNotice } from '../components/chat/answer-everywhere';
 import { SUGGESTION_CHANGED_TEXT, upsertTabSuggestion } from '../components/chat/tab-suggestion-text';
 import type { TabChatAction, TabChatFrame, TabChatItem, TabChatPage, TabChatSummary, TabQuestion, TabQuestionAnswer, TabSuggestion } from './types';
 
@@ -105,6 +106,10 @@ export interface TabChat extends TabChatData {
   answeringQuestionId: string | null;
   questionErrors: Record<string, string>;
   answerQuestion(id: string, body: TabQuestionAnswer): void;
+  /** "Vale para todos os projetos" (TER-1319): the same answer, then the other project's precedent holds everywhere. */
+  answerQuestionEverywhere(id: string, body: TabQuestionAnswer): void;
+  /** How the last "Vale para todos os projetos" of each card went. */
+  questionNotices: Record<string, CardNotice>;
   cancelAutoAnswer(id: string): void;
   /** "Dispensar" (TER-1140): the card leaves the pending list, the tab is not touched. */
   dismissQuestion(id: string): void;
@@ -330,6 +335,24 @@ export function useTabChat(tabId: string, enabled: boolean): TabChat {
     (id: string, body: TabQuestionAnswer) => void onQuestion(id, () => api.answerTabQuestion(id, body), i18n.t('Não foi possível responder'), { code: 'TAB_PROMPT_CHANGED', text: i18n.t(PROMPT_CHANGED_TEXT) }),
     [onQuestion],
   );
+  const [questionNotices, setQuestionNotices] = useState<Record<string, CardNotice>>({});
+  const answerQuestionEverywhere = useCallback(
+    (id: string, body: TabQuestionAnswer) => {
+      setQuestionNotices(({ [id]: _dropped, ...rest }) => rest);
+      void onQuestion(
+        id,
+        async () => {
+          const done = await answerEverywhere(id, body);
+          if (done.notice) setQuestionNotices((prev) => ({ ...prev, [id]: done.notice! }));
+          if (done.error) throw done.error;
+          return { tab_question: done.tab_question! };
+        },
+        i18n.t('Não foi possível responder'),
+        { code: 'TAB_PROMPT_CHANGED', text: i18n.t(PROMPT_CHANGED_TEXT) },
+      );
+    },
+    [onQuestion],
+  );
   const cancelAutoAnswer = useCallback(
     (id: string) => void onQuestion(id, () => api.cancelAutoAnswer(id), i18n.t('Não foi possível cancelar'), { code: 'NOT_SCHEDULED', text: i18n.t('A resposta automática já foi enviada.') }),
     [onQuestion],
@@ -366,6 +389,8 @@ export function useTabChat(tabId: string, enabled: boolean): TabChat {
     answeringQuestionId,
     questionErrors,
     answerQuestion,
+    answerQuestionEverywhere,
+    questionNotices,
     cancelAutoAnswer,
     dismissQuestion,
     busySuggestionId,

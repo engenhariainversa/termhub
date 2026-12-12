@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { autoThresholdsBody, chatContextLimit } from '@termhub/mobile-api';
+import { autoThresholdsBody, chatContextLimit, noteEditBody } from '@termhub/mobile-api';
 import { CONCIERGE_MODEL_FAMILIES } from '../chat/concierge-model.js';
 import { FOCUS_BEAT_SECONDS, reportFocus } from '../chat/auto-answer.js';
 import { thresholdsFor } from '../chat/auto-thresholds.js';
@@ -25,7 +25,8 @@ import type { MemoryRule, RuleSourceRow } from '../db/repositories/memory-rules.
 import { approveRule, refreshRules, rejectRule, removeRule, statementOf, type RulesDeps } from '../memory/rules-service.js';
 
 const listQuery = z.object({ q: z.string().trim().max(200).optional(), cursor: z.string().max(500).optional() });
-const notesQuery = z.object({ cursor: z.string().max(500).optional() });
+/** `scope: 'user'` is the "Perfil" filter (TER-1319): only the notes that hold in every project. */
+const notesQuery = z.object({ cursor: z.string().max(500).optional(), scope: z.literal('user').optional() });
 const lessonsQuery = z.object({ q: z.string().trim().max(200).optional(), project_id: z.string().min(1).max(64).optional(), cursor: z.string().max(500).optional() });
 /** `GET /memory/report` (TER-1009): `threshold` defaults to the server's suggestion threshold. */
 const reportQuery = z.object({ threshold: z.coerce.number().min(0).max(1).optional(), period: z.enum(['week', 'month']).default('month') });
@@ -138,6 +139,8 @@ function toNoteView(item: MemoryItem, supersededBy: Superseder | null = null) {
     question: item.title,
     decision,
     reason,
+    // TER-1319: `user` = holds in every project (the owner profile); `project` or `conversation` otherwise.
+    scope: item.scope,
     status: item.status,
     expires_at: item.expires_at,
     superseded_by: item.status === 'superseded' ? supersededBy : null,
@@ -414,11 +417,31 @@ export async function chatMemoryRoutes(app: FastifyInstance, repos: Repositories
 
   /** "Anotações do concierge" (spec D12/§8): newest first, 50 per page, keyset `cursor` like `/decisions`. */
   app.get('/notes', async (request) => {
-    const { cursor } = notesQuery.parse(request.query);
+    const { cursor, scope } = notesQuery.parse(request.query);
     const userId = request.scope.user.id;
-    const { items, next_cursor } = await repos.memoryItems.listNotes(userId, { cursor, limit: NOTES_PAGE });
+    const { items, next_cursor } = await repos.memoryItems.listNotes(userId, { cursor, limit: NOTES_PAGE, scope });
     const by = await supersedersOf(userId, 'note', items);
     return { notes: items.map((n) => toNoteView(n, by.get(`note:${n.id}`) ?? null)), next_cursor };
+  });
+
+  /**
+   * The owner profile's edit (TER-1319): "Vale para todos os projetos" / "Só neste projeto" and the
+   * decision's own words. Only the requester's own note: anything else is a 404. A note recorded for one
+   * conversation, or one with no project asked to hold in "this project", is a 409.
+   */
+  app.patch('/notes/:id', { config: { action: 'update' } }, async (request) => {
+    const { id } = idParam.parse(request.params);
+    const body = noteEditBody.parse(request.body);
+    const ownerId = request.scope.user.id;
+    const [note] = await repos.memoryItems.findManyForOwner([id], ownerId);
+    if (!note || note.kind !== 'note') throw notFound();
+    if (body.scope !== undefined && body.scope !== note.scope && !(await repos.memoryItems.setNoteScope(id, ownerId, body.scope))) {
+      throw new HttpError(409, t(requestLocale(request), 'Esta anotação não pode valer só para um projeto, ou vale só para uma conversa'), 'NOTE_SCOPE_REFUSED');
+    }
+    if (body.decision !== undefined) await repos.memoryItems.setNoteDecision(id, ownerId, body.decision);
+    // A rule's scope or words changed (TER-1019): republish the ai-memory pages in the background.
+    nudgeAiMemoryRulesForOwner(repos, ownerId, app.log);
+    return { note: await statusView(ownerId, { kind: 'note', id }) };
   });
 
   /** "Esquecer": idempotent and silent about whether the id ever existed, was someone else's, or was

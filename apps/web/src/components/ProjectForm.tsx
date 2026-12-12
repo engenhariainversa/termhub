@@ -7,7 +7,7 @@ import { STATUS_DOT } from '../lib/machine-status';
 import { useAuth } from '../lib/auth';
 import { useData } from '../lib/data';
 import { machineLabel } from '../lib/machine-labels';
-import type { ProjectInput } from '../lib/types';
+import type { Project, ProjectInput } from '../lib/types';
 import { api, ApiError } from '../lib/api';
 import { isValidProjectKey, suggestProjectKey } from '../lib/project-key';
 import { tk, useTranslation } from '../i18n';
@@ -31,6 +31,20 @@ const keyHint: Record<KeyState['kind'], { text: string; cls: string }> = {
   invalid: { text: tk('formato inválido'), cls: 'text-danger' },
 };
 
+/**
+ * TER-1319: the project "Herdar regras de" starts on — the person's most recently used personal project
+ * (not archived, outside any organization): newest terminal first, never-used ones last by creation date.
+ */
+export function defaultInheritFrom(projects: Project[]): string | null {
+  const time = (iso: string | null | undefined) => (iso ? Date.parse(iso) || 0 : 0);
+  const personal = projects.filter((p) => p.status !== 'archived' && !p.organization_id);
+  personal.sort((a, b) => {
+    if (!!a.last_terminal_at !== !!b.last_terminal_at) return a.last_terminal_at ? -1 : 1;
+    return time(b.last_terminal_at) - time(a.last_terminal_at) || time(b.created_at) - time(a.created_at);
+  });
+  return personal[0]?.id ?? null;
+}
+
 /** New-project walkthrough: 1) project (name/key/description) 2) machine 3) directory. */
 export function ProjectForm({ open, onClose, machineId, onCreated }: Props) {
   const { t } = useTranslation();
@@ -50,9 +64,14 @@ export function ProjectForm({ open, onClose, machineId, onCreated }: Props) {
   const [keyEdited, setKeyEdited] = useState(false);
   const [keyState, setKeyState] = useState<KeyState>({ kind: 'idle' });
   const [description, setDescription] = useState('');
-  // TER-1169: start with a copy of another project's current rules
-  const [inheritFrom, setInheritFrom] = useState('');
+  // TER-1169: start with a copy of another project's current rules. TER-1319: pre-selected with the
+  // person's most recently used personal project, one click from "Nenhum projeto"; the organization
+  // onboarding (`onCreated`) starts empty — a person's own rules do not belong to the organization.
   const inheritable = projects.filter((p) => p.status !== 'archived');
+  const fallbackInherit = onCreated ? '' : (defaultInheritFrom(projects) ?? '');
+  const [inheritPicked, setInheritPicked] = useState<string | null>(null);
+  const inheritFrom = inheritPicked ?? fallbackInherit;
+  const setInheritFrom = (id: string) => setInheritPicked(id);
 
   // step 2
   const [machine, setMachine] = useState<string>(machineId ?? '');
@@ -168,7 +187,7 @@ export function ProjectForm({ open, onClose, machineId, onCreated }: Props) {
           </div>
           {inheritable.length > 0 && (
             <div>
-              <label className="label" htmlFor="project-inherit">{t('Herdar regras de (opcional)')}</label>
+              <label className="label" htmlFor="project-inherit">{t('Herdar regras de')}</label>
               <select id="project-inherit" className="input" value={inheritFrom} onChange={(e) => setInheritFrom(e.target.value)}>
                 <option value="">{t('Nenhum projeto')}</option>
                 {inheritable.map((p) => (
@@ -177,7 +196,7 @@ export function ProjectForm({ open, onClose, machineId, onCreated }: Props) {
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-xs text-fg-dim">{t('O projeto novo começa com uma cópia das regras vigentes desse projeto. Você pode mudar ou apagar cada uma depois, na Memória do chat.')}</p>
+              <p className="mt-1 text-xs text-fg-dim">{t('Já vem marcado o projeto que você usou por último: o novo começa com uma cópia das regras vigentes dele. Escolha «Nenhum projeto» para começar sem regras. Você pode mudar ou apagar cada uma depois, na Memória do chat.')}</p>
             </div>
           )}
           <div className="flex justify-end gap-2 pt-2">

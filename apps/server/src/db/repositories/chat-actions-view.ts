@@ -175,7 +175,8 @@ function createProjectPhrase(args: Record<string, unknown>, groupNameById: Map<s
   const dir = typeof args.cwd === 'string' ? `, ligado à pasta \`${args.cwd}\`${args.create_dir === true ? ' (criando a pasta)' : ''}` : '';
   // TER-1169: the project whose rules it starts with, by name when it is one of the person's own
   const fromRef = asString(args.inherit_rules_from);
-  const inherit = fromRef ? `, herdando as regras do projeto "${projectNameById.get(fromRef) ?? fromRef}"` : '';
+  // TER-1319: null is the person's "no rules" (left out never reaches a card: the tool fills the default)
+  const inherit = fromRef ? `, herdando as regras do projeto "${projectNameById.get(fromRef) ?? fromRef}"` : args.inherit_rules_from === null ? ', sem herdar regras de outro projeto' : '';
   return `criar o projeto "${name}" ${key}${group}${dir}${inherit}`;
 }
 

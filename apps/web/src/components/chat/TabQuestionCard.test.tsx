@@ -600,3 +600,46 @@ describe('a settled card folds into a compact line (TER-1108)', () => {
     expect(screen.getByRole('button', { name: 'Recolher' })).toBeInTheDocument();
   });
 });
+
+describe('"Vale para todos os projetos" (TER-1319)', () => {
+  const other = { ...suggestion, other_project: true, source: { ...suggestion.source, project_name: 'site' } };
+  const oneQuestion = (items: unknown[]) => choice({ payload: { questions: [colors] }, suggestion: { items } } as Partial<TabQuestion>);
+
+  it('shows next to Responder when the pre-selection came from another project, and answers with it', () => {
+    const onAnswer = vi.fn();
+    const onAnswerEverywhere = vi.fn();
+    render(<TabQuestionCard question={oneQuestion([other])} answering={false} onAnswer={onAnswer} onAnswerEverywhere={onAnswerEverywhere} />);
+    expect(screen.getByText(/Sugestão da memória/)).toBeInTheDocument();
+    expect(screen.getByText('Os próximos projetos usam esta resposta sem perguntar.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Vale para todos os projetos' }));
+    expect(onAnswerEverywhere).toHaveBeenCalledWith('q1', { answers: [{ selected: [1] }] });
+    expect(onAnswer).not.toHaveBeenCalled();
+  });
+
+  it('is not offered for a precedent of this same project, nor without the host wiring it', () => {
+    const { unmount } = render(<TabQuestionCard question={oneQuestion([suggestion])} answering={false} onAnswer={vi.fn()} onAnswerEverywhere={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Vale para todos os projetos' })).toBeNull();
+    unmount();
+    render(<TabQuestionCard question={oneQuestion([other])} answering={false} onAnswer={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Vale para todos os projetos' })).toBeNull();
+  });
+
+  it('goes away once the person picks another answer, and comes back when they return to the suggested one', () => {
+    render(<TabQuestionCard question={oneQuestion([other])} answering={false} onAnswer={vi.fn()} onAnswerEverywhere={vi.fn()} />);
+    fireEvent.click(screen.getByRole('radio', { name: /Red/ }));
+    expect(screen.queryByRole('button', { name: 'Vale para todos os projetos' })).toBeNull();
+    expect(screen.queryByText('Os próximos projetos usam esta resposta sem perguntar.')).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: /Green/ }));
+    expect(screen.getByRole('button', { name: 'Vale para todos os projetos' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Outra resposta'), { target: { value: 'Purple' } });
+    expect(screen.queryByRole('button', { name: 'Vale para todos os projetos' })).toBeNull();
+  });
+
+  it('shows how the promotion went, on the open card and on the folded one', () => {
+    const notice = { text: 'Esta resposta agora vale para todos os projetos.', tone: 'ok' as const };
+    const { rerender } = render(<TabQuestionCard question={oneQuestion([other])} answering={false} onAnswer={vi.fn()} notice={notice} />);
+    expect(screen.getByText(notice.text)).toBeInTheDocument();
+    rerender(<TabQuestionCard question={choice({ id: 'q9', status: 'answered', payload: { questions: [colors] }, answer: { answers: [{ selected: [1] }] } } as Partial<TabQuestion>)} answering={false} onAnswer={vi.fn()} notice={notice} />);
+    expect(screen.getByText(notice.text)).toBeInTheDocument();
+  });
+});

@@ -70,6 +70,7 @@ import {
   tabLimitAnswerResponse,
   tabQuestionAutoAnswerCancelResponse,
   tabQuestionDismissResponse,
+  tabQuestionEverywhereResponse,
   tabQuestionScreenResponse,
   sessionStartOptions,
   startSessionResponse,
@@ -87,6 +88,7 @@ import {
   type AccountDeletionBody,
   type TChallengeBody,
   type TChatMemoryPatchBody,
+  type TNoteEditBody,
   type TDeviceActivateBody,
   type TDeviceRequestBody,
   type TMobileBatchDecisionBody,
@@ -366,6 +368,8 @@ export function createHttpMobileApi(o: CreateHttpMobileApiOptions): MobileApi & 
       call('POST', `/api/m/v1/chat/tab-questions/${encodeURIComponent(id)}/auto-answer/cancel`, tabQuestionAutoAnswerCancelResponse, { token: a.accessToken, body: {} }),
     dismissTabQuestion: (a: Auth, id: string) =>
       call('POST', `/api/m/v1/chat/tab-questions/${encodeURIComponent(id)}/dismiss`, tabQuestionDismissResponse, { token: a.accessToken, body: {} }),
+    tabQuestionEverywhere: (a: Auth, id: string) =>
+      call('POST', `/api/m/v1/chat/tab-questions/${encodeURIComponent(id)}/everywhere`, tabQuestionEverywhereResponse, { token: a.accessToken, body: {} }),
     tabQuestionScreen: (a: Auth, id: string) =>
       call('GET', `/api/m/v1/chat/tab-questions/${encodeURIComponent(id)}/screen`, tabQuestionScreenResponse, { token: a.accessToken }),
     sendTabSuggestion: (a: Auth, id: string, body: TTabSuggestionSendBody) =>
@@ -456,13 +460,16 @@ export function createHttpMobileApi(o: CreateHttpMobileApiOptions): MobileApi & 
     setChatMemory: (a: Auth, body: boolean | TChatMemoryPatchBody) =>
       call('PATCH', '/api/m/v1/chat/memory', chatMemoryResponse, { token: a.accessToken, body: typeof body === 'boolean' ? { enabled: body } : body }),
     reportChatFocus: (a: Auth, clientId: string, focused: boolean) => empty('POST', '/api/m/v1/chat/focus', { token: a.accessToken, body: { client_id: clientId, focused } }),
-    chatNotes: (a: Auth, cursor) => {
+    chatNotes: (a: Auth, cursor, scope) => {
       const params = new URLSearchParams();
       if (cursor) params.set('cursor', cursor);
+      if (scope) params.set('scope', scope);
       const qs = params.toString();
       return call('GET', `/api/m/v1/chat/notes${qs ? `?${qs}` : ''}`, notesResponse, { token: a.accessToken });
     },
     forgetChatNote: (a: Auth, id: string) => empty('DELETE', `/api/m/v1/chat/notes/${encodeURIComponent(id)}`, { token: a.accessToken }),
+    editChatNote: (a: Auth, id: string, body: TNoteEditBody) =>
+      call('PATCH', `/api/m/v1/chat/notes/${encodeURIComponent(id)}`, noteStatusResponse, { token: a.accessToken, body }).then((r) => r.note),
     setChatDecisionStatus: (a: Auth, id, status, supersededBy) =>
       call('PUT', `/api/m/v1/chat/decisions/${encodeURIComponent(id)}/status`, decisionStatusResponse, { token: a.accessToken, body: { status, superseded_by: supersededBy } }).then((r) => r.decision),
     setChatNoteStatus: (a: Auth, id, status, supersededBy) =>

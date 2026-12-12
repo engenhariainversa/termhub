@@ -245,6 +245,8 @@ export function TabChatView({ tabId, projectId, machineId, active, onShowTermina
                       answering={chat.answeringQuestionId === q.id}
                       error={chat.questionErrors[q.id] ?? null}
                       onAnswer={chat.answerQuestion}
+                      onAnswerEverywhere={chat.answerQuestionEverywhere}
+                      notice={chat.questionNotices[q.id] ?? null}
                       loadScreen={loadQuestionScreen}
                       onCancelAutoAnswer={chat.cancelAutoAnswer}
                       onDismiss={chat.dismissQuestion}

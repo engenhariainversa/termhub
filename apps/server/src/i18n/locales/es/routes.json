@@ -135,5 +135,6 @@
   "Role de membro de organização ausente": "Falta el rol de miembro de organización",
   "Só e-mails de {{domains}} podem entrar como colaborador": "Solo correos de {{domains}} pueden entrar como colaborador",
   "Essa pessoa já entrou no termhub: não há convite pendente": "Esta persona ya entró en termhub: no hay invitación pendiente",
-  "Confirme com o PIN para aprovar o chamado.": "Confirma con tu PIN para aprobar el ticket."
+  "Confirme com o PIN para aprovar o chamado.": "Confirma con tu PIN para aprobar el ticket.",
+  "Esta anotação não pode valer só para um projeto, ou vale só para uma conversa": "Esta nota no puede valer solo para un proyecto, o vale solo para una conversación"
 }

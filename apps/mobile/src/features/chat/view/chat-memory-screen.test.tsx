@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { Alert, Linking } from 'react-native';
 
 jest.mock('@/features/session/viewmodel/useSessionStore', () => ({ useSessionStore: require('../../../../test/helpers/ui-stores').stores.store }));
@@ -10,6 +10,7 @@ jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
 
 import type { TChatDecision, TConciergeNote, TDecisionsResponse, TLessonItem } from '@/services/api/contract';
 import { setLocale } from '@/i18n';
+import { ApiError } from '@/services/api/errors';
 import { TERMHUB_URL } from '@/services/api/config';
 import { enrolStores, stores } from '../../../../test/helpers/ui-stores';
 import { useChatMemoryStore } from '../viewmodel/useChatMemoryStore';
@@ -98,6 +99,8 @@ afterEach(() => {
     loadingMoreNotes: false,
     forgettingNoteId: null,
     notesError: null,
+    notesFilter: 'all',
+    editingNoteId: null,
     statusBusyRef: null,
     lessons: null,
     lessonsCursor: null,
@@ -449,5 +452,92 @@ describe('Desatualizada / Errada / Substituída por (TER-1013)', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Usar pnpm?' }));
     await waitFor(() => expect(spy).toHaveBeenCalledWith(expect.anything(), 'n1', 'superseded', 'decision:d9'));
     expect(await screen.findByText('Substituída por «Usar pnpm?»')).toBeTruthy();
+  });
+});
+
+describe('Perfil: notes that hold in every project (TER-1319)', () => {
+  beforeEach(() => {
+    jest.spyOn(stores.api, 'chatDecisions').mockResolvedValue({ decisions: [], next_cursor: null });
+  });
+
+  it('"Perfil" re-reads the notes with scope=user and explains itself; "Todas" goes back', async () => {
+    const all = note({ id: 'n1', question: 'Usar worktree?', project_id: 'p1', project_name: 'termhub' });
+    const profile = note({ id: 'n2', question: 'Abrir PR em inglês?', scope: 'user' });
+    const spy = jest.spyOn(stores.api, 'chatNotes').mockImplementation(async (_a, _c, scope) => ({ notes: scope === 'user' ? [profile] : [all, profile], next_cursor: null }));
+    await render(<ChatMemoryScreen />);
+    await screen.findByText('Usar worktree?', undefined, LOAD);
+    expect(screen.queryByText('Regras que valem em todos os projetos')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Perfil' }));
+    await waitFor(() => expect(spy).toHaveBeenLastCalledWith(expect.anything(), null, 'user'), LOAD);
+    await waitFor(() => expect(screen.queryByText('Usar worktree?')).toBeNull(), LOAD);
+    expect(screen.getByText('Abrir PR em inglês?')).toBeTruthy();
+    expect(screen.getByText('Regras que valem em todos os projetos')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Todas' }));
+    expect(await screen.findByText('Usar worktree?', undefined, LOAD)).toBeTruthy();
+    expect(spy).toHaveBeenLastCalledWith(expect.anything(), null, undefined);
+  });
+
+  it('a note that holds everywhere shows "Todos os projetos" and "Só neste projeto"; the other one offers "Valer para todos os projetos"', async () => {
+    const local = note({ id: 'n1', question: 'Usar worktree?', project_id: 'p1', project_name: 'termhub' });
+    jest.spyOn(stores.api, 'chatNotes').mockResolvedValue({ notes: [local], next_cursor: null });
+    const spy = jest.spyOn(stores.api, 'editChatNote').mockResolvedValueOnce({ ...local, scope: 'user' }).mockResolvedValueOnce({ ...local, scope: 'project' });
+    await render(<ChatMemoryScreen />);
+    await screen.findByText('Usar worktree?', undefined, LOAD);
+    expect(screen.queryByText('Todos os projetos')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Só neste projeto' })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Valer para todos os projetos' }));
+    await waitFor(() => expect(spy).toHaveBeenCalledWith(expect.anything(), 'n1', { scope: 'user' }), LOAD);
+    expect(await screen.findByText('Todos os projetos', undefined, LOAD)).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Só neste projeto' }));
+    await waitFor(() => expect(spy).toHaveBeenLastCalledWith(expect.anything(), 'n1', { scope: 'project' }), LOAD);
+    await waitFor(() => expect(screen.queryByText('Todos os projetos')).toBeNull(), LOAD);
+    expect(screen.getByRole('button', { name: 'Valer para todos os projetos' })).toBeTruthy();
+  });
+
+  it('a profile note with no project offers no "Só neste projeto"', async () => {
+    jest.spyOn(stores.api, 'chatNotes').mockResolvedValue({ notes: [note({ id: 'n2', question: 'Abrir PR em inglês?', scope: 'user' })], next_cursor: null });
+    await render(<ChatMemoryScreen />);
+    await screen.findByText('Abrir PR em inglês?', undefined, LOAD);
+    expect(screen.getByText('Todos os projetos')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Só neste projeto' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Valer para todos os projetos' })).toBeNull();
+  });
+
+  it('"Editar" saves the new decision through PATCH and shows the answer; "Cancelar" leaves it as it was', async () => {
+    const n = note({ id: 'n1', question: 'Usar worktree?', decision: 'Sim' });
+    jest.spyOn(stores.api, 'chatNotes').mockResolvedValue({ notes: [n], next_cursor: null });
+    const spy = jest.spyOn(stores.api, 'editChatNote').mockResolvedValue({ ...n, decision: 'Sim, sempre' });
+    await render(<ChatMemoryScreen />);
+    await screen.findByText('→ Sim', undefined, LOAD);
+
+    const row = () => within(screen.getByTestId('note-n1'));
+    await fireEvent.press(row().getByRole('button', { name: 'Editar' }));
+    await fireEvent.changeText(screen.getByLabelText('Decisão'), 'Outra coisa');
+    await fireEvent.press(row().getByRole('button', { name: 'Cancelar' }));
+    expect(screen.getByText('→ Sim')).toBeTruthy();
+    expect(spy).not.toHaveBeenCalled();
+
+    await fireEvent.press(row().getByRole('button', { name: 'Editar' }));
+    expect(screen.getByLabelText('Decisão').props.value).toBe('Sim');
+    await fireEvent.changeText(screen.getByLabelText('Decisão'), '  Sim, sempre ');
+    await fireEvent.press(row().getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(spy).toHaveBeenCalledWith(expect.anything(), 'n1', { decision: 'Sim, sempre' }), LOAD);
+    expect(await screen.findByText('→ Sim, sempre', undefined, LOAD)).toBeTruthy();
+    expect(screen.queryByLabelText('Decisão')).toBeNull();
+  });
+
+  it('a refused scope (409 NOTE_SCOPE_REFUSED) shows the server\'s message and keeps the row', async () => {
+    const n = note({ id: 'n1', question: 'Usar worktree?', project_id: 'p1', scope: 'user' });
+    jest.spyOn(stores.api, 'chatNotes').mockResolvedValue({ notes: [n], next_cursor: null });
+    jest.spyOn(stores.api, 'editChatNote').mockRejectedValue(new ApiError(409, 'NOTE_SCOPE_REFUSED', 'Esta anotação não pode valer só para um projeto'));
+    await render(<ChatMemoryScreen />);
+    await screen.findByText('Usar worktree?', undefined, LOAD);
+    await fireEvent.press(screen.getByRole('button', { name: 'Só neste projeto' }));
+    expect(await screen.findByText('Esta anotação não pode valer só para um projeto', undefined, LOAD)).toBeTruthy();
+    expect(screen.getByText('Todos os projetos')).toBeTruthy();
   });
 });

@@ -27,7 +27,7 @@
 import { create } from 'zustand';
 import { sessionEnded } from '@/features/shared/signals';
 import { t } from '@/i18n';
-import type { TChatDecision, TChatMemory, TConciergeNote, TLessonItem, TMemoryReplacement, TMemoryStatus } from '@/services/api/contract';
+import type { TChatDecision, TChatMemory, TConciergeNote, TLessonItem, TMemoryReplacement, TMemoryStatus, TNoteEditBody } from '@/services/api/contract';
 import { ApiError } from '@/services/api/errors';
 import type { Auth, MobileApi } from '@/services/api/types';
 
@@ -66,6 +66,10 @@ export interface ChatMemoryState {
   /** The note whose "Esquecer" is in flight. */
   forgettingNoteId: string | null;
   notesError: string | null;
+  /** "Todas" / "Perfil" (TER-1319, the owner profile): `user` lists only the notes that hold in every project. */
+  notesFilter: 'all' | 'user';
+  /** The note whose edit ("Valer para todos os projetos", "Só neste projeto", "Editar") is in flight. */
+  editingNoteId: string | null;
 
   /** The first read: both the switch/count and the (possibly already filtered, by `q`) list, at
    * once — call once when the screen mounts. */
@@ -96,6 +100,12 @@ export interface ChatMemoryState {
   loadMoreNotes(): Promise<void>;
   /** "Esquecer" on a note: the same hard delete as a decision's, its own busy id and error line. */
   forgetNote(id: string): Promise<void>;
+  /** Switches "Todas" / "Perfil" and re-reads the first page of notes under it. */
+  setNotesFilter(filter: 'all' | 'user'): Promise<void>;
+  /** `PATCH chat/notes/:id` (TER-1319): where the note holds and/or its decision. The row is replaced by
+   *  the server's answer (and leaves "Perfil" once it no longer holds everywhere); a failure — 409
+   *  `NOTE_SCOPE_REFUSED` included — goes to `notesError`. Resolves whether it worked. */
+  editNote(id: string, body: TNoteEditBody): Promise<boolean>;
 
   /** The ref (`decision:<id>` / `note:<id>`) whose status change (TER-1013) is in flight. */
   statusBusyRef: string | null;
@@ -160,6 +170,8 @@ const initialData = (): Data => ({
   loadingMoreNotes: false,
   forgettingNoteId: null,
   notesError: null,
+  notesFilter: 'all',
+  editingNoteId: null,
   statusBusyRef: null,
   lessons: null,
   lessonsCursor: null,
@@ -191,6 +203,9 @@ export function createChatMemoryStore(deps: ChatMemoryDeps) {
    * a slow, superseded lessons search must never clobber a newer one, and neither list's search
    * should ever cancel or supersede the other's. */
   let lessonsGen = 0;
+  /** Notes' own first-page counter: switching "Todas" / "Perfil" while a page is in flight must not let the
+   *  older filter's page land over the newer one's. */
+  let notesGen = 0;
   let lessonsTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** Clears a pending debounce timer and bumps `gen`, so a first-page/"more" response already in
@@ -373,11 +388,15 @@ export function createChatMemoryStore(deps: ChatMemoryDeps) {
       },
 
       async loadNotes() {
+        const myGen = ++notesGen;
+        const scope = get().notesFilter === 'user' ? 'user' : undefined;
         set({ notesError: null });
         try {
-          const page = await api.chatNotes(session().auth());
+          const page = await api.chatNotes(session().auth(), null, scope);
+          if (notesGen !== myGen) return;
           set({ notes: page.notes, notesCursor: page.next_cursor });
         } catch (e) {
+          if (notesGen !== myGen) return;
           if (session().handleApiError(e)) return;
           set({ notesError: isApiError(e) ? e.message : t('Não foi possível carregar as anotações do concierge') });
         }
@@ -386,12 +405,15 @@ export function createChatMemoryStore(deps: ChatMemoryDeps) {
       async loadMoreNotes() {
         const cursor = get().notesCursor;
         if (!cursor || get().loadingMoreNotes) return;
+        const myGen = notesGen;
         set({ loadingMoreNotes: true, notesError: null });
         try {
-          const page = await api.chatNotes(session().auth(), cursor);
+          const page = await api.chatNotes(session().auth(), cursor, get().notesFilter === 'user' ? 'user' : undefined);
+          if (notesGen !== myGen) return set({ loadingMoreNotes: false });
           set((s) => ({ notes: [...(s.notes ?? []), ...page.notes], notesCursor: page.next_cursor, loadingMoreNotes: false }));
         } catch (e) {
           set({ loadingMoreNotes: false });
+          if (notesGen !== myGen) return;
           if (session().handleApiError(e)) return;
           set({ notesError: isApiError(e) ? e.message : t('Não foi possível carregar mais anotações') });
         }
@@ -407,6 +429,30 @@ export function createChatMemoryStore(deps: ChatMemoryDeps) {
           set({ forgettingNoteId: null });
           if (session().handleApiError(e)) return;
           set({ notesError: isApiError(e) ? e.message : t('Não foi possível esquecer a anotação') });
+        }
+      },
+
+      setNotesFilter(filter) {
+        if (get().notesFilter === filter) return Promise.resolve();
+        set({ notesFilter: filter, notes: null, notesCursor: null });
+        return get().loadNotes();
+      },
+
+      async editNote(id, body) {
+        if (get().editingNoteId !== null) return false;
+        set({ editingNoteId: id, notesError: null });
+        try {
+          const updated = await api.editChatNote(session().auth(), id, body);
+          set((s) => ({
+            notes: (s.notes ?? []).flatMap((n) => (n.id !== updated.id ? [n] : s.notesFilter === 'user' && updated.scope !== 'user' ? [] : [updated])),
+            editingNoteId: null,
+          }));
+          return true;
+        } catch (e) {
+          set({ editingNoteId: null });
+          if (session().handleApiError(e)) return false;
+          set({ notesError: isApiError(e) ? e.message : t('Não foi possível alterar a anotação') });
+          return false;
         }
       },
 
@@ -510,6 +556,7 @@ export function createChatMemoryStore(deps: ChatMemoryDeps) {
   sessionEnded.subscribe(() => {
     cancelPending();
     cancelLessonsPending();
+    notesGen++;
     store.setState(initialData());
   });
 

@@ -486,6 +486,38 @@ describe('questions and suggestions', () => {
     await chat.getState().answerTabQuestion('q1', { allow: true });
     expect(chat.getState().questionErrors.q1).toBeTruthy();
   });
+
+  it('"Vale para todos os projetos" (TER-1319): answers, then makes the precedent hold everywhere', async () => {
+    const { chat, api } = await setup();
+    await openAndConnect(chat);
+    const answer = jest.spyOn(api, 'answerTabQuestion').mockResolvedValueOnce(undefined);
+    const everywhere = jest.spyOn(api, 'tabQuestionEverywhere').mockResolvedValueOnce({ promoted: 1 });
+    await chat.getState().answerTabQuestion('q1', { answers: [{ selected: [0] }] }, { everywhere: true });
+    expect(answer).toHaveBeenCalledWith(expect.anything(), 'q1', { answers: [{ selected: [0] }] });
+    expect(everywhere).toHaveBeenCalledWith(expect.anything(), 'q1');
+    expect(chat.getState().questionErrors.q1).toBeUndefined();
+  });
+
+  it('"Vale para todos os projetos" still promotes after a 409 TAB_PROMPT_CHANGED; a plain answer never does', async () => {
+    const { chat, api } = await setup();
+    await openAndConnect(chat);
+    jest.spyOn(api, 'answerTabQuestion').mockRejectedValueOnce(new ApiError(409, 'TAB_PROMPT_CHANGED', 'x')).mockResolvedValueOnce(undefined);
+    const everywhere = jest.spyOn(api, 'tabQuestionEverywhere').mockResolvedValue({ promoted: 1 });
+    await chat.getState().answerTabQuestion('q1', { answers: [{ selected: [0] }] }, { everywhere: true });
+    expect(everywhere).toHaveBeenCalledWith(expect.anything(), 'q1');
+    expect(chat.getState().questionErrors.q1).toBe('A aba já não mostra esta pergunta: nada foi enviado.');
+    await chat.getState().answerTabQuestion('q2', { answers: [{ selected: [0] }] });
+    expect(everywhere).toHaveBeenCalledTimes(1);
+  });
+
+  it('a failed promotion after a good answer says so in the card', async () => {
+    const { chat, api } = await setup();
+    await openAndConnect(chat);
+    jest.spyOn(api, 'answerTabQuestion').mockResolvedValueOnce(undefined);
+    jest.spyOn(api, 'tabQuestionEverywhere').mockRejectedValueOnce(new ApiError(500, 'INTERNAL', 'x'));
+    await chat.getState().answerTabQuestion('q1', { answers: [{ selected: [0] }] }, { everywhere: true });
+    expect(chat.getState().questionErrors.q1).toBe('Não foi possível fazer esta resposta valer para todos os projetos.');
+  });
 });
 
 describe('files and screen', () => {

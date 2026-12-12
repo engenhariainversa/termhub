@@ -366,3 +366,10 @@ it('send_input tells the concierge to propose wording it wrote in a reply fence'
   const desc = TOOLS.find((t) => t.name === 'send_input')!.description;
   expect(desc).toMatch(/did not type.*```reply fence.*ref/);
 });
+
+it('create_project fills its default rules source before the gate and takes null for none (TER-1319)', () => {
+  const t = TOOLS.find((t) => t.name === 'create_project')!;
+  expect(t.prepare).toBeTypeOf('function');
+  expect(parseArgs(t, { name: 'Piki', inherit_rules_from: null }).ok).toBe(true);
+  expect(parseArgs(t, { name: 'Piki', inherit_rules_from: 'p1' }).ok).toBe(true);
+});

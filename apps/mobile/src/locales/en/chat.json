@@ -206,5 +206,7 @@
   "{{who}} teve a assinatura recusada; a conta \"{{to}}\" assumiu esta resposta e o chat segue nela.": "{{who}} had its subscription refused; the account \"{{to}}\" took over this answer and the chat stays on it.",
   "{{who}} não está logada; a conta \"{{to}}\" assumiu esta resposta e o chat segue nela.": "{{who}} is not signed in; the account \"{{to}}\" took over this answer and the chat stays on it.",
   "Hoje": "Today",
-  "Ontem": "Yesterday"
+  "Ontem": "Yesterday",
+  "Não foi possível fazer esta resposta valer para todos os projetos.": "Could not make this answer hold for every project.",
+  "Não foi possível alterar a anotação": "Could not change the note"
 }

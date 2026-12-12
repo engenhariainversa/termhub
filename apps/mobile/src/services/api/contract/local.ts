@@ -68,6 +68,7 @@ import {
   tabQuestionAnswerBody,
   tabQuestionAutoAnswerCancelResponse,
   tabQuestionDismissResponse,
+  tabQuestionEverywhereResponse,
   tabQuestionSchema,
   tabQuestionScreenResponse,
   tabQuestionSuggestionSchema,
@@ -310,6 +311,9 @@ export type TTabQuestionSuggestion = z.infer<typeof tabQuestionSuggestionSchema>
 export type TTabQuestionAutoAnswerCancelResponse = z.infer<typeof tabQuestionAutoAnswerCancelResponse>;
 /** `POST chat/tab-questions/:id/dismiss` (TER-1140). */
 export type TTabQuestionDismissResponse = z.infer<typeof tabQuestionDismissResponse>;
+/** `POST chat/tab-questions/:id/everywhere` (TER-1319, "Vale para todos os projetos"). The edit body of
+ *  `PATCH chat/notes/:id` is `@termhub/mobile-api`'s own `TNoteEditBody`. */
+export type TTabQuestionEverywhereResponse = z.infer<typeof tabQuestionEverywhereResponse>;
 
 // "Memória do chat" (spec 2026-09-26 §4.6/§5.2, concierge memory D8/D12): a remembered decision, its
 // page, the suggestion/autodecide switches and a concierge note's page — mirrors

@@ -24,6 +24,8 @@ export const CHAT_MSG = {
   get attachmentCameraDenied() { return t('Permissão da câmera negada'); },
   get attachmentCameraFailed() { return t('Não foi possível abrir a câmera'); },
   get forgetDecisionFailed() { return t('Não foi possível esquecer a decisão'); },
+  /** "Vale para todos os projetos" (TER-1319): the answer went (or the tab moved on), the promotion did not. */
+  get everywhereFailed() { return t('Não foi possível fazer esta resposta valer para todos os projetos.'); },
   get autoAnswerAlreadySent() { return t('A resposta automática já foi enviada.'); },
   /** A run that could not even be attempted (`run_finished` with no message id, spec 2026-09-29 §5). */
   get setupFailed() { return t('O concierge não conseguiu começar a resposta. Tente de novo.'); },

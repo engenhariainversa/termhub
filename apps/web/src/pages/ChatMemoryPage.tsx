@@ -62,6 +62,10 @@ export function ChatMemoryPage() {
   const [notesError, setNotesError] = useState<string | null>(null);
   const [loadingMoreNotes, setLoadingMoreNotes] = useState(false);
   const [forgettingNoteId, setForgettingNoteId] = useState<string | null>(null);
+  // TER-1319 "Perfil": only the notes that hold in every project (scope `user`). `notesGenRef` keeps a slow
+  // read of the other filter from landing over the one on screen.
+  const [notesFilter, setNotesFilter] = useState<'all' | 'user'>('all');
+  const notesGenRef = useRef(0);
 
   // "Lições" (spec 2026-09-27 failure lessons §6/§8): its own search box and pagination, independent of
   // the decisions one above. `lessonsGenRef` guards its search the same way `genRef` guards the
@@ -262,27 +266,36 @@ export function ChatMemoryPage() {
   };
 
   useEffect(() => {
-    api.chatNotes().then(
+    const gen = ++notesGenRef.current;
+    setNotes(null);
+    setNotesCursor(null);
+    setNotesError(null);
+    api.chatNotes(null, notesFilter === 'user' ? 'user' : undefined).then(
       (page) => {
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || gen !== notesGenRef.current) return;
         setNotes(page.notes);
         setNotesCursor(page.next_cursor);
       },
       (e) => {
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || gen !== notesGenRef.current) return;
         setNotesError(e instanceof ApiError ? e.message : i18n.t('Não foi possível carregar as anotações do concierge'));
       },
     );
-    // mountedRef alone guards this: no search or toggle ever races a note's own state.
-  }, []);
+  }, [notesFilter]);
+
+  /** A note as the server now shows it (status, scope or words changed): replaced in place — or, under
+   *  "Perfil", dropped once it no longer holds in every project. */
+  const replaceNote = (updated: ConciergeNote) =>
+    setNotes((prev) => (prev ?? []).flatMap((x) => (x.id !== updated.id ? [x] : notesFilter === 'user' && updated.scope !== 'user' ? [] : [updated])));
 
   const loadMoreNotes = async () => {
     if (!notesCursor) return;
+    const gen = notesGenRef.current;
     setLoadingMoreNotes(true);
     setNotesError(null);
     try {
-      const page = await api.chatNotes(notesCursor);
-      if (!mountedRef.current) return;
+      const page = await api.chatNotes(notesCursor, notesFilter === 'user' ? 'user' : undefined);
+      if (!mountedRef.current || gen !== notesGenRef.current) return;
       setNotes((prev) => [...(prev ?? []), ...page.notes]);
       setNotesCursor(page.next_cursor);
     } catch (e) {
@@ -565,31 +578,42 @@ export function ChatMemoryPage() {
 
       <h3 className="mt-8 text-base font-semibold text-fg">{t('Anotações do concierge')}</h3>
       <p className="mt-1 text-sm text-fg-muted">{t('Decisões que o concierge registrou por conta própria, com o motivo que deu para cada uma.')}</p>
+      <div role="group" aria-label={t('Filtrar anotações')} className="mt-3 flex flex-wrap items-center gap-2">
+        <button type="button" aria-pressed={notesFilter === 'all'} className={notesFilter === 'all' ? 'btn-primary' : 'btn-ghost'} onClick={() => setNotesFilter('all')}>
+          {t('Todas')}
+        </button>
+        <button type="button" aria-pressed={notesFilter === 'user'} className={notesFilter === 'user' ? 'btn-primary' : 'btn-ghost'} onClick={() => setNotesFilter('user')}>
+          {t('Perfil')}
+        </button>
+        {notesFilter === 'user' && <span className="text-xs text-fg-dim">{t('Regras que valem em todos os projetos')}</span>}
+      </div>
 
       {notesError && <p className="mt-3 text-sm text-danger">{notesError}</p>}
 
       {notes === null ? (
         <p className="mt-4 text-sm text-fg-dim">{t('Carregando…')}</p>
       ) : notes.length === 0 ? (
-        <p className="mt-4 text-sm text-fg-dim">{t('Nenhuma anotação ainda.')}</p>
+        <p className="mt-4 text-sm text-fg-dim">{notesFilter === 'user' ? t('Nenhuma regra vale em todos os projetos ainda.') : t('Nenhuma anotação ainda.')}</p>
       ) : (
         <ul className="mt-4 space-y-2">
           {notes.map((n) => (
             <li key={n.id} className="rounded-lg border border-line bg-bg-2 p-3 text-sm" data-status={n.status}>
               <p className={`whitespace-pre-wrap ${n.status === 'current' ? 'text-fg' : 'text-fg-muted line-through'}`}>{n.question}</p>
-              <p className="mt-1 text-fg-muted">{`→ ${n.decision}`}</p>
+              <NoteDecision note={n} onChange={replaceNote} onError={setNotesError} />
               <p className="mt-1 text-xs text-fg-dim">
                 {`${n.reason} · ${n.project_name ?? t('sem projeto')} · ${fmtDate(n.created_at)} · `}
                 <MemoryStatusBadge status={n.status} supersededBy={n.superseded_by} />
+                {n.scope === 'user' && <span className="ml-2 rounded bg-accent/20 px-1 text-fg">{t('Todos os projetos')}</span>}
               </p>
               <MemoryStatusControls
                 kind="note"
                 id={n.id}
                 status={n.status}
                 setStatus={(status, by) => api.setNoteStatus(n.id, status, by).then((r) => r.note)}
-                onChange={(updated) => setNotes((prev) => (prev ?? []).map((x) => (x.id === updated.id ? updated : x)))}
+                onChange={replaceNote}
                 onError={setNotesError}
               />
+              <NoteScopeControl note={n} onChange={replaceNote} onError={setNotesError} />
               <button type="button" className="btn-ghost mt-2 text-xs text-danger" disabled={forgettingNoteId === n.id} onClick={() => void forgetNote(n)}>
                 {t('Esquecer')}
               </button>
@@ -675,6 +699,86 @@ export function ChatMemoryPage() {
           {loadingMoreLessons ? t('Carregando…') : t('Carregar mais lições')}
         </button>
       )}
+    </div>
+  );
+}
+
+/** The note's error, worded: the server's own sentence when it gave one. */
+const noteEditError = (e: unknown) => (e instanceof ApiError ? e.message : i18n.t('Não foi possível alterar a anotação'));
+
+/**
+ * "Valer para todos os projetos" / "Só neste projeto" (TER-1319, the owner profile): where a note holds.
+ * A note recorded for one conversation is left alone, and one with no project can only hold everywhere.
+ */
+function NoteScopeControl({ note, onChange, onError }: { note: ConciergeNote; onChange: (n: ConciergeNote) => void; onError: (text: string | null) => void }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const target: 'user' | 'project' | null = note.scope === 'user' ? (note.project_id ? 'project' : null) : note.scope === 'project' ? 'user' : null;
+  if (!target) return null;
+  const run = async () => {
+    setBusy(true);
+    onError(null);
+    try {
+      onChange((await api.editChatNote(note.id, { scope: target })).note);
+    } catch (e) {
+      onError(noteEditError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <button type="button" className="btn-ghost mt-2 mr-2 text-xs" disabled={busy} onClick={() => void run()}>
+      {target === 'user' ? t('Valer para todos os projetos') : t('Só neste projeto')}
+    </button>
+  );
+}
+
+/** The note's decision, with "Editar" turning it into a textarea (TER-1319): "Salvar" sends the new words. */
+function NoteDecision({ note, onChange, onError }: { note: ConciergeNote; onChange: (n: ConciergeNote) => void; onError: (text: string | null) => void }) {
+  const { t } = useTranslation();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(note.decision);
+  const [saving, setSaving] = useState(false);
+  if (!editing) {
+    return (
+      <div className="mt-1 flex flex-wrap items-start gap-2">
+        <p className="min-w-0 flex-1 whitespace-pre-wrap text-fg-muted">{`→ ${note.decision}`}</p>
+        <button
+          type="button"
+          className="text-xs text-fg-dim underline hover:text-fg"
+          onClick={() => {
+            setDraft(note.decision);
+            setEditing(true);
+          }}
+        >
+          {t('Editar')}
+        </button>
+      </div>
+    );
+  }
+  const save = async () => {
+    setSaving(true);
+    onError(null);
+    try {
+      onChange((await api.editChatNote(note.id, { decision: draft.trim() })).note);
+      setEditing(false);
+    } catch (e) {
+      onError(noteEditError(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <div className="mt-1">
+      <textarea aria-label={t('Decisão')} className="input min-h-[4rem] w-full" maxLength={1000} value={draft} onChange={(e) => setDraft(e.target.value)} />
+      <div className="mt-1 flex gap-2">
+        <button type="button" className="btn-primary text-xs" disabled={saving || !draft.trim() || draft.trim() === note.decision} onClick={() => void save()}>
+          {t('Salvar')}
+        </button>
+        <button type="button" className="btn-ghost text-xs" disabled={saving} onClick={() => setEditing(false)}>
+          {t('Cancelar')}
+        </button>
+      </div>
     </div>
   );
 }
