@@ -43,7 +43,7 @@ const machines: Machine[] = [
 ];
 let hooksInstalled: Set<string>;
 
-function ctxFor(opts: { gated?: boolean; approved?: boolean; chatHost?: string | null } = {}): ControlContext {
+function ctxFor(opts: { gated?: boolean; approved?: boolean; granted?: boolean; chatHost?: string | null } = {}): ControlContext {
   const repos = {
     machines: {
       findById: vi.fn(async (id: string) => machines.find((m) => m.id === id)),
@@ -60,6 +60,7 @@ function ctxFor(opts: { gated?: boolean; approved?: boolean; chatHost?: string |
     can: async () => true,
     token: opts.gated ? { id: 'tok', scopes: ['terminals'], gated: true, chat_conversation_id: 'c1' } : undefined,
     approval: opts.approved ? { actionId: 'a1', approvedAt: new Date() } : undefined,
+    granted: opts.granted ? { actionId: 'a2', grantId: 'open:u1:machines' } : undefined,
     log: { info: vi.fn(), warn: vi.fn() },
   };
 }
@@ -150,6 +151,13 @@ describe('update_machine_agent', () => {
     online.set('m1', '0.19.0');
     await expect(updateMachineAgent(ctxFor({ gated: true, chatHost: null }), { machine_id: 'm1' }, reconnects)).rejects.toMatchObject({ code: 'CONFIRMATION_REQUIRED' });
     expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('runs when the gate let it through on the open model (TER-1335): the gate decided, not a card', async () => {
+    online.set('m1', '0.19.0');
+    online.set('m3', '0.20.0'); // two online: neither is taken for the chat's own machine
+    const r = await updateMachineAgent(ctxFor({ gated: true, granted: true, chatHost: null }), { machine_id: 'm1' }, reconnects);
+    expect(r.machines[0]).toMatchObject({ machine_id: 'm1', status: 'updated' });
   });
 
   it('queues the machine the chat runs on instead of cutting the conversation; the scheduler updates it once idle', async () => {

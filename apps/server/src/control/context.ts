@@ -35,9 +35,24 @@ export interface ControlContext {
   /** Set by the gate when the call runs a confirmation card the person clicked (`grant_id` null): what
    *  it types is then text they approved word for word (TER-851 `person_approved`). Never set by a grant. */
   approval?: { actionId: string; approvedAt: Date };
+  /** Set by the gate when it let the call through on its own (a grant, a default or the open model, TER-1164)
+   *  and recorded the row: the gate decided, not the person. A tool that refuses a gated token without a card
+   *  accepts this too (`gateAllowed`); it never makes typed text the person's (TER-851). */
+  granted?: { actionId: string; grantId: string };
   /** Wakes the project's chat for a block reported in a tab whose run ended (`report_card`, TER-1112); set by
    *  the MCP route. Absent, the block is still escalated to the person. */
   postRunWaker?: PostRunWaker;
+}
+
+/**
+ * Whether the chat's gate has decided this call: a token that is not the concierge's, a card the person
+ * clicked (`approval`), or a grant the gate itself applied (`granted`). Tools that must never run on the
+ * concierge's token behind the gate's back check this, never `approval` alone: under the open model
+ * (TER-1164) the gate lets their kind through with no card, and an `approval`-only check refused that with
+ * no card to approve (TER-1335).
+ */
+export function gateAllowed(ctx: Pick<ControlContext, 'token' | 'approval' | 'granted'>): boolean {
+  return !ctx.token?.gated || !!ctx.approval || !!ctx.granted;
 }
 
 /** What a control operation knows of the /mcp token it runs under. */
