@@ -198,6 +198,8 @@
       ]
     }
     </script>
+    <!-- without JavaScript the prerendered story (src/prerender.tsx) must not stay hidden behind the scroll reveal -->
+    <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
   </head>
   <body class="bg-canvas text-frost">
     <div id="root"></div>
