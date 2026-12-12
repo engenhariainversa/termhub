@@ -714,5 +714,16 @@
   "Resposta sugerida": "Respuesta sugerida",
   "Enviar como minha mensagem": "Enviar como mi mensaje",
   "favoritar projeto": "marcar proyecto como favorito",
-  "mudar grupo do projeto": "cambiar grupo del proyecto"
+  "mudar grupo do projeto": "cambiar grupo del proyecto",
+  "Vale para todos os projetos": "Vale para todos los proyectos",
+  "Os próximos projetos usam esta resposta sem perguntar.": "Los próximos proyectos usan esta respuesta sin preguntar.",
+  "Esta resposta agora vale para todos os projetos.": "Esta respuesta ahora vale para todos los proyectos.",
+  "Nenhuma regra nova para os outros projetos.": "Ninguna regla nueva para los demás proyectos.",
+  "Não foi possível fazer valer para todos os projetos.": "No se pudo hacer que valga para todos los proyectos.",
+  "Filtrar anotações": "Filtrar notas",
+  "Regras que valem em todos os projetos": "Reglas que valen en todos los proyectos",
+  "Nenhuma regra vale em todos os projetos ainda.": "Ninguna regla vale en todos los proyectos todavía.",
+  "Valer para todos os projetos": "Valer para todos los proyectos",
+  "Só neste projeto": "Solo en este proyecto",
+  "Não foi possível alterar a anotação": "No se pudo cambiar la nota"
 }

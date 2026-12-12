@@ -9,6 +9,7 @@ import { Composer } from '@/features/chat/view/composer';
 import { TabQuestionCard } from '@/features/chat/view/tab-question-card';
 import { TabSuggestionCard } from '@/features/chat/view/tab-suggestion-card';
 import type { PickedFile } from '@/features/chat/viewmodel/attachments';
+import type { TabQuestionAnswerOptions } from '@/features/chat/model/types';
 import { useTranslation } from '@/i18n';
 import { kindFromNameAndMime, TAB_MESSAGE_MAX_CHARS, type TChatAttachment, type TTabQuestion, type TTabQuestionAnswerBody, type TTabSuggestion } from '@/services/api/contract';
 import { ApiError } from '@/services/api/errors';
@@ -150,7 +151,8 @@ export function SessionView({ tabId }: { tabId: string }) {
     [rows, questions, suggestions, pendingFirst],
   );
 
-  const onAnswer = useCallback((id: string, body: TTabQuestionAnswerBody) => void answerTabQuestion(id, body), [answerTabQuestion]);
+  // `opts` only for "Vale para todos os projetos" (TER-1319): a plain answer keeps its two-argument call.
+  const onAnswer = useCallback((id: string, body: TTabQuestionAnswerBody, opts?: TabQuestionAnswerOptions) => void (opts ? answerTabQuestion(id, body, opts) : answerTabQuestion(id, body)), [answerTabQuestion]);
   const onCancelAutoAnswer = useCallback((id: string) => void cancelAutoAnswer(id), [cancelAutoAnswer]);
   const onDismissQuestion = useCallback((id: string) => void dismissTabQuestion(id), [dismissTabQuestion]);
   const onSendSuggestion = useCallback((id: string, text: string) => void sendTabSuggestion(id, text), [sendTabSuggestion]);

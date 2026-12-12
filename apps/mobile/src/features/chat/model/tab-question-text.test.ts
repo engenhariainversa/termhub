@@ -1,5 +1,5 @@
 import type { TabQuestion } from './types';
-import { answerSummary, choiceAnswerDescription, choiceTitle, compactQuestionLine, compactQuestionOutcome, compactQuestionSubject, permissionTitle, statusLabel, tabLabel } from './tab-question-text';
+import { answerSummary, offersEverywhere, choiceAnswerDescription, choiceTitle, compactQuestionLine, compactQuestionOutcome, compactQuestionSubject, permissionTitle, statusLabel, tabLabel } from './tab-question-text';
 
 const base = { id: 'q1', tab_id: 't1', tab_name: 'api', error_code: null, created_at: '', answered_at: null, closed_at: null };
 const choice = (over: Partial<TabQuestion> = {}) =>
@@ -73,5 +73,20 @@ describe('compact line of a settled card (TER-1108), the same words as the web',
   });
   it('an open card has no outcome yet', () => {
     expect(compactQuestionOutcome(permission())).toBe('');
+  });
+});
+
+describe('offersEverywhere (TER-1319)', () => {
+  const source = { question: 'Usar worktree?', project_name: 'outro', answered_at: '2026-09-20T10:00:00.000Z' };
+  const other = { question_index: 0, decision_id: 'd1', similarity: 0.9, selected: [1, 0], source, other_project: true };
+  it('holds while every other-project question keeps its pre-selection, in any order', () => {
+    expect(offersEverywhere([other], [[0, 1]], [''])).toBe(true);
+    expect(offersEverywhere([other], [[1]], [''])).toBe(false);
+    expect(offersEverywhere([other], [[0, 1]], ['texto'])).toBe(false);
+  });
+  it('a text precedent compares the text; a same-project precedent offers nothing', () => {
+    expect(offersEverywhere([{ ...other, selected: [], text: 'Os dois' }], [[]], [' Os dois '])).toBe(true);
+    expect(offersEverywhere([{ ...other, selected: [], text: 'Os dois' }], [[]], ['Outro'])).toBe(false);
+    expect(offersEverywhere([{ ...other, other_project: undefined }], [[0, 1]], [''])).toBe(false);
   });
 });

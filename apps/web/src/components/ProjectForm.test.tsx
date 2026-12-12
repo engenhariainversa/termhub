@@ -2,9 +2,17 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { createProject, keyAvailable } = vi.hoisted(() => ({ createProject: vi.fn(), keyAvailable: vi.fn() }));
+const { createProject, keyAvailable, data } = vi.hoisted(() => ({
+  createProject: vi.fn(),
+  keyAvailable: vi.fn(),
+  data: { projects: [] as Array<Record<string, unknown>> },
+}));
+const PROJECTS = [
+  { id: 'p1', name: 'Opa Pingou', status: 'active', organization_id: null, last_terminal_at: null, created_at: '2026-01-01T00:00:00Z' },
+  { id: 'p2', name: 'Velho', status: 'archived', organization_id: null, last_terminal_at: '2026-12-01T00:00:00Z', created_at: '2026-01-01T00:00:00Z' },
+];
 vi.mock('../lib/data', () => ({
   useData: () => ({
     createProject,
@@ -13,10 +21,7 @@ vi.mock('../lib/data', () => ({
       { id: 'm2', name: 'jarvis', type: 'agent', capabilities: [] },
     ],
     statuses: {},
-    projects: [
-      { id: 'p1', name: 'Opa Pingou', status: 'active' },
-      { id: 'p2', name: 'Velho', status: 'archived' },
-    ],
+    projects: data.projects,
   }),
 }));
 vi.mock('../lib/api', async (orig) => ({ ...(await orig<typeof import('../lib/api')>()), api: { projects: { keyAvailable } } }));
@@ -27,7 +32,12 @@ vi.mock('../lib/auth', () => ({
 }));
 vi.mock('./MachineForm', () => ({ MachineForm: () => null }));
 
-import { ProjectForm } from './ProjectForm';
+import { defaultInheritFrom, ProjectForm } from './ProjectForm';
+import type { Project } from '../lib/types';
+
+beforeEach(() => {
+  data.projects = PROJECTS;
+});
 
 afterEach(() => {
   cleanup();
@@ -35,10 +45,10 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-const mount = (machineId?: string) =>
+const mount = (machineId?: string, onCreated?: (p: { id: string; name: string }) => void) =>
   render(
     <MemoryRouter>
-      <ProjectForm open onClose={() => {}} machineId={machineId} />
+      <ProjectForm open onClose={() => {}} machineId={machineId} onCreated={onCreated} />
     </MemoryRouter>,
   );
 
@@ -71,6 +81,8 @@ describe('ProjectForm', () => {
     createProject.mockResolvedValue({ id: 'new' });
     mount();
     await fillStep1('Novo');
+    // "Nenhum projeto" is one click away from the pre-selected project (TER-1319).
+    fireEvent.change(screen.getByLabelText('Herdar regras de'), { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     await screen.findByText('Passo 2 de 3');
     fireEvent.click(screen.getByRole('button', { name: 'Pular por enquanto' }));
@@ -90,10 +102,12 @@ describe('ProjectForm', () => {
   it('step 1: "Herdar regras de" lists the active projects and sends the one picked (TER-1169)', async () => {
     keyAvailable.mockResolvedValue({ available: true });
     createProject.mockResolvedValue({ id: 'new' });
+    data.projects = [...PROJECTS, { id: 'p3', name: 'Outro', status: 'active', organization_id: null, last_terminal_at: '2026-12-10T00:00:00Z', created_at: '2026-01-01T00:00:00Z' }];
     mount();
     await fillStep1('Novo');
-    const select = screen.getByLabelText('Herdar regras de (opcional)') as HTMLSelectElement;
-    expect([...select.options].map((o) => o.textContent)).toEqual(['Nenhum projeto', 'Opa Pingou']);
+    const select = screen.getByLabelText('Herdar regras de') as HTMLSelectElement;
+    expect([...select.options].map((o) => o.textContent)).toEqual(['Nenhum projeto', 'Opa Pingou', 'Outro']);
+    expect(select.value).toBe('p3');
     fireEvent.change(select, { target: { value: 'p1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     await screen.findByText('Passo 2 de 3');
@@ -113,8 +127,9 @@ describe('ProjectForm', () => {
     await screen.findByText('Passo 3 de 3');
     fireEvent.change(screen.getByLabelText('Diretório (caminho absoluto na máquina)'), { target: { value: '/src/outro' } });
     fireEvent.click(screen.getByRole('button', { name: 'Criar projeto' }));
+    // The default inheritance (TER-1319) goes along without the person touching it.
     await waitFor(() =>
-      expect(createProject).toHaveBeenCalledWith({ name: 'Outro', key: 'OUT', description: null, machine_id: 'm1', cwd: '/src/outro', create_dir: true }),
+      expect(createProject).toHaveBeenCalledWith({ name: 'Outro', key: 'OUT', description: null, machine_id: 'm1', cwd: '/src/outro', create_dir: true, inherit_rules_from: 'p1' }),
     );
   });
 
@@ -125,5 +140,39 @@ describe('ProjectForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     await screen.findByText('Passo 2 de 3');
     expect(screen.getByRole('button', { name: 'Continuar' })).not.toBeDisabled();
+  });
+
+  it('"Herdar regras de" starts empty in the organization onboarding (onCreated) (TER-1319)', async () => {
+    keyAvailable.mockResolvedValue({ available: true });
+    createProject.mockResolvedValue({ id: 'new', name: 'Novo' });
+    const onCreated = vi.fn();
+    mount(undefined, onCreated);
+    await fillStep1('Novo');
+    expect((screen.getByLabelText('Herdar regras de') as HTMLSelectElement).value).toBe('');
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    await screen.findByText('Passo 2 de 3');
+    fireEvent.click(screen.getByRole('button', { name: 'Pular por enquanto' }));
+    await waitFor(() => expect(createProject).toHaveBeenCalledWith({ name: 'Novo', key: 'NOV', description: null }));
+  });
+});
+
+describe('defaultInheritFrom (TER-1319)', () => {
+  const p = (id: string, over: Partial<Project> = {}) => ({ id, name: id, status: 'active', organization_id: null, last_terminal_at: null, created_at: '2026-01-01T00:00:00Z', ...over }) as Project;
+
+  it('picks the personal project with the newest terminal, never an archived or an organization one', () => {
+    expect(
+      defaultInheritFrom([
+        p('old', { last_terminal_at: '2026-11-01T00:00:00Z' }),
+        p('new', { last_terminal_at: '2026-12-01T00:00:00Z' }),
+        p('archived', { status: 'archived', last_terminal_at: '2026-12-10T00:00:00Z' }),
+        p('org', { organization_id: 'o1', last_terminal_at: '2026-12-10T00:00:00Z' }),
+      ]),
+    ).toBe('new');
+  });
+
+  it('puts never-used projects last, newest created first among them, and is null with none', () => {
+    expect(defaultInheritFrom([p('a', { created_at: '2026-03-01T00:00:00Z' }), p('b', { created_at: '2026-05-01T00:00:00Z' })])).toBe('b');
+    expect(defaultInheritFrom([p('fresh', { created_at: '2026-12-01T00:00:00Z' }), p('used', { last_terminal_at: '2026-02-01T00:00:00Z' })])).toBe('used');
+    expect(defaultInheritFrom([p('org', { organization_id: 'o1' })])).toBeNull();
   });
 });

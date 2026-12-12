@@ -8,7 +8,8 @@ vi.mock('../terminal/machine-exec.js', () => ({ killTmuxSession: vi.fn() }));
 vi.mock('../terminal/tab-mcp.js', () => ({ removeTabMcp: vi.fn() }));
 vi.mock('../monitor/tab-events.js', () => ({ publishTabsRemoved: vi.fn() }));
 
-const { createProject, createProjectRecord } = await import('./projects.js');
+const { createProject, createProjectRecord, prepareCreateProject } = await import('./projects.js');
+const { defaultInheritSource } = await import('../memory/inherit-rules.js');
 
 const machine = { id: 'm1', name: 'homem de ferro', type: 'agent', os: 'linux', capabilities: ['tmux'], owner_id: 'u1' };
 const groups = [
@@ -101,6 +102,60 @@ describe('"Herdar regras de" (TER-1169)', () => {
     const r = await createProject(ctx, { name: 'Piki', key: 'PIKI' });
     expect(ctx.repos.memoryItems.currentNotes).not.toHaveBeenCalled();
     expect(r).not.toHaveProperty('inherited_rules');
+  });
+
+  it('inherit_rules_from null (the person said no) reads nothing (TER-1319)', async () => {
+    const ctx = ctxWith({ rules: [rule('n1')] });
+    const r = await createProject(ctx, { name: 'Piki', key: 'PIKI', inherit_rules_from: null });
+    expect(ctx.scoped.project).not.toHaveBeenCalled();
+    expect(ctx.repos.memoryItems.currentNotes).not.toHaveBeenCalled();
+    expect(r).not.toHaveProperty('inherited_rules');
+  });
+});
+
+describe('the default rules source of a new project (TER-1319)', () => {
+  const p = (id: string, over: Record<string, unknown> = {}) => ({ id, owner_id: 'u1', organization_id: null, status: 'active', last_terminal_at: null, created_at: '2026-01-01T00:00:00.000Z', ...over }) as never as Parameters<typeof defaultInheritSource>[0][number];
+
+  it('takes the personal project used most recently, never an archived, another owner\'s or an organization\'s one', () => {
+    const list = [
+      p('old', { last_terminal_at: '2026-12-01T00:00:00.000Z' }),
+      p('recent', { last_terminal_at: '2026-12-10T00:00:00.000Z' }),
+      p('archived', { status: 'archived', last_terminal_at: '2026-12-11T00:00:00.000Z' }),
+      p('org', { organization_id: 'o1', last_terminal_at: '2026-12-11T00:00:00.000Z' }),
+      p('theirs', { owner_id: 'u2', last_terminal_at: '2026-12-11T00:00:00.000Z' }),
+      p('never', { created_at: '2026-12-11T00:00:00.000Z' }),
+    ];
+    expect(defaultInheritSource(list, 'u1')?.id).toBe('recent');
+    expect(defaultInheritSource([p('a'), p('b', { created_at: '2026-02-01T00:00:00.000Z' })], 'u1')?.id).toBe('b');
+    expect(defaultInheritSource([p('org', { organization_id: 'o1' })], 'u1')).toBeNull();
+  });
+
+  it('prefers the chat\'s own project when it is one of the candidates', () => {
+    const list = [p('recent', { last_terminal_at: '2026-12-10T00:00:00.000Z' }), p('chat'), p('org', { organization_id: 'o1' })];
+    expect(defaultInheritSource(list, 'u1', 'chat')?.id).toBe('chat');
+    expect(defaultInheritSource(list, 'u1', 'org')?.id).toBe('recent');
+  });
+
+  function prepCtx(projects: unknown[], conversationProject: string | null) {
+    return {
+      repos: { projects: { list: vi.fn(async () => projects) }, chat: { findByIdForUser: vi.fn(async () => ({ id: 'c1', project_id: conversationProject })) } },
+      scope: { user: { id: 'u1' }, ownerId: 'u1', createAs: 'u1' },
+      token: { id: 't', scopes: [], chat_conversation_id: 'c1' },
+    } as never as Parameters<typeof prepareCreateProject>[0] & { repos: { projects: { list: ReturnType<typeof vi.fn> } } };
+  }
+
+  it('fills the default before the card, keeps an explicit id or null, and never fails the call', async () => {
+    const projects = [p('recent', { last_terminal_at: '2026-12-10T00:00:00.000Z' }), p('chat')];
+    expect(await prepareCreateProject(prepCtx(projects, 'chat'), { name: 'Novo' })).toEqual({ name: 'Novo', inherit_rules_from: 'chat' });
+    expect(await prepareCreateProject(prepCtx(projects, null), { name: 'Novo' })).toEqual({ name: 'Novo', inherit_rules_from: 'recent' });
+    const explicit = prepCtx(projects, 'chat');
+    expect(await prepareCreateProject(explicit, { name: 'Novo', inherit_rules_from: null })).toEqual({ name: 'Novo', inherit_rules_from: null });
+    expect(await prepareCreateProject(explicit, { name: 'Novo', inherit_rules_from: 'p7' })).toEqual({ name: 'Novo', inherit_rules_from: 'p7' });
+    expect(explicit.repos.projects.list).not.toHaveBeenCalled();
+    expect(await prepareCreateProject(prepCtx([], null), { name: 'Novo' })).toEqual({ name: 'Novo' });
+    const broken = prepCtx(projects, null);
+    broken.repos.projects.list.mockRejectedValueOnce(new Error('db down'));
+    expect(await prepareCreateProject(broken, { name: 'Novo' })).toEqual({ name: 'Novo' });
   });
 });
 

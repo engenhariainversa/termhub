@@ -422,5 +422,13 @@
   "Resposta sugerida": "Suggested reply",
   "Enviar como minha mensagem": "Send as my message",
   "favoritar projeto": "favorite project",
-  "mudar grupo do projeto": "change project group"
+  "mudar grupo do projeto": "change project group",
+  "Vale para todos os projetos": "Holds for every project",
+  "Os próximos projetos usam esta resposta sem perguntar.": "Your next projects use this answer without asking.",
+  "Só neste projeto": "Only in this project",
+  "Valer para todos os projetos": "Make it hold for every project",
+  "Editar": "Edit",
+  "Perfil": "Profile",
+  "Regras que valem em todos os projetos": "Rules that hold in every project",
+  "Nenhuma regra vale em todos os projetos ainda.": "No rule holds in every project yet."
 }

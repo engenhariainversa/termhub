@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { answerTabLimit, describeTabLimits } from '../chat/tab-limits.js';
+import { promoteCardPrecedents } from '../chat/owner-profile.js';
 import { tabLimitAnswerBody } from '@termhub/mobile-api';
 import { z } from 'zod';
 import { CHAT_MESSAGE_MAX_CHARS, chatGrantListQuery, chatGrantListResponse, chatProjectsResponse, decisionChallengesBody, decisionChallengesResponse, decisionProofMessage, deviceSelf, hostOptionsResponse, mobileBatchDecisionBody, projectFavoriteBody, mobileDecisionBody, mobileMessageBody, sendAccepted, type PinDecision } from '@termhub/mobile-api';
@@ -528,6 +529,15 @@ export async function mobileChatRoutes(app: FastifyInstance, repos: Repositories
   app.post('/tab-questions/:id/auto-answer/cancel', { config: { action: 'create' } }, async (request) => {
     const { id } = tabQuestionIdParam.parse(request.params);
     return { tab_question: await cancelAutoAnswer(controlContextFor(repos, request.scope.user), id) };
+  });
+
+  /**
+   * "Vale para todos os projetos" (TER-1319): the other project's decisions and notes that pre-selected this
+   * card now hold in every project (scope `user`). Sent with or right after "Responder"; nothing is typed.
+   */
+  app.post('/tab-questions/:id/everywhere', { config: { action: 'create' } }, async (request) => {
+    const { id } = tabQuestionIdParam.parse(request.params);
+    return promoteCardPrecedents(repos, request.scope.user.id, id, request.log);
   });
 
   /** "Dispensar" from the phone (TER-1140): the card leaves the pending list, the tab is not touched. */

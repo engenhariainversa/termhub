@@ -525,6 +525,35 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('MemoryItemsRepository (Po
     await repo.upsertMany([item({ kind: 'doc', source_id: sourceId, text: `v2 ${marker}`, source_hash: 'd'.repeat(64) })]);
     expect((await repo.textSearch({ ownerId: userId }, marker, 10)).map((r) => r.id)).toEqual([doc!.id]);
   });
+  it('the owner profile (TER-1319): setNoteScope moves a note to every project and back, setNoteDecision rewrites it, listNotes scope user lists the profile', async () => {
+    const [note, global, conv, card] = await repo.upsertMany([
+      item({ title: 'Formato do PR?', text: 'Decisão: inglês\nMotivo: padrão\nFontes: ', scope: 'project' }),
+      item({ title: 'Idioma da UI?', text: 'Decisão: pt-BR', project_id: null }),
+      item({ title: 'Só hoje?', text: 'Decisão: sim', scope: 'conversation', conversation_id: 'conv-x' }),
+      item({ kind: 'task', title: 'Card', text: 'Corpo' }),
+    ]);
+    await repo.setEmbedding(note!.id, vec(21), 'm');
+    const profile = async () => (await repo.listNotes(userId, { limit: 1000, scope: 'user' })).items.map((n) => n.id);
+    expect(await profile()).toContain(global!.id);
+    expect(await profile()).not.toContain(note!.id);
+
+    expect(await repo.setNoteScope(note!.id, otherUserId, 'user')).toBe(false); // not the owner
+    expect(await repo.setNoteScope(card!.id, userId, 'user')).toBe(false); // not a note
+    expect(await repo.setNoteScope(conv!.id, userId, 'user')).toBe(false); // a conversation's stays one
+    expect(await repo.setNoteScope(global!.id, userId, 'project')).toBe(false); // no project to hold in
+    expect(await repo.setNoteScope(note!.id, userId, 'user')).toBe(true);
+    expect(await profile()).toContain(note!.id);
+    expect((await repo.currentNotes(userId, newId(), 50)).map((n) => n.id)).toContain(note!.id);
+    expect(await repo.setNoteScope(note!.id, userId, 'project')).toBe(true);
+    expect(await profile()).not.toContain(note!.id);
+
+    expect(await repo.setNoteDecision(note!.id, otherUserId, 'português')).toBe(false);
+    expect(await repo.setNoteDecision(note!.id, userId, 'português\ncom acentos')).toBe(true);
+    const [edited] = await repo.findManyForOwner([note!.id], userId);
+    expect(edited!.text).toBe('Decisão: português com acentos\nMotivo: padrão\nFontes: ');
+    expect(edited!.embed_model).toBeNull(); // the sweeper embeds it again
+  });
+
   it('note scope and expiry (TER-1014): old notes infer their scope; search keeps only notes that hold at the place and skips expired ones', async () => {
     const userProjectId = newId();
     await db.project.create({ data: { id: userProjectId, key: `P${userProjectId.slice(-5).toUpperCase().replace(/[^A-Z0-9]/g, 'X')}`, name: 'proj4', ownerId: userId } });

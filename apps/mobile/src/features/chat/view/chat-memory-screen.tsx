@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
-import { useEffect } from 'react';
-import { Alert, FlatList, Linking, Switch, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert, FlatList, Linking, Pressable, Switch, TextInput, View } from 'react-native';
 import type { TChatDecision, TConciergeNote, TLessonItem } from '@/services/api/contract';
 import { TERMHUB_URL } from '@/services/api/config';
 import { AppText, Banner, Button, EmptyState, Field, Screen } from '@/ui';
@@ -59,19 +59,106 @@ function DecisionRow({ decision, forgetting, onForget }: { decision: TChatDecisi
 }
 
 /** "Anotações do concierge" (spec D12/§8): one `record_decision` note, as the list shows it — the
- * mobile twin of `ChatMemoryPage`'s row. */
+ * mobile twin of `ChatMemoryPage`'s row. TER-1319 (owner profile): "Todos os projetos" on a note that
+ * holds everywhere, the action that moves it between every project and its own, and "Editar" its decision. */
 function NoteRow({ note, forgetting, onForget }: { note: TConciergeNote; forgetting: boolean; onForget(): void }) {
   const { t } = useTranslation();
+  const editingNoteId = useChatMemoryStore((s) => s.editingNoteId);
+  const editNote = useChatMemoryStore((s) => s.editNote);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(note.decision);
+  const busy = editingNoteId !== null;
+  const everywhere = note.scope === 'user';
+  const save = async () => {
+    const decision = draft.trim();
+    if (!decision) return;
+    if (decision === note.decision) return setEditing(false);
+    if (await editNote(note.id, { decision })) setEditing(false);
+  };
   return (
-    <View className="gap-1 rounded-xl border border-app-border bg-app-surface2 p-4">
+    <View testID={`note-${note.id}`} className="gap-1 rounded-xl border border-app-border bg-app-surface2 p-4">
       <AppText className={`font-semibold ${note.status === 'current' ? '' : 'line-through text-app-muted'}`}>{note.question}</AppText>
-      <AppText variant="muted">{`→ ${note.decision}`}</AppText>
+      {everywhere ? (
+        <View className="self-start rounded-full border border-app-accent px-2 py-0.5">
+          <AppText className="text-xs text-app-accent">{t('Todos os projetos')}</AppText>
+        </View>
+      ) : null}
+      {editing ? (
+        <View className="gap-2">
+          <TextInput
+            accessibilityLabel={t('Decisão')}
+            value={draft}
+            onChangeText={setDraft}
+            maxLength={1000}
+            multiline
+            editable={!busy}
+            testID={`note-edit-${note.id}`}
+            className="rounded-xl border border-app-border bg-app-surface px-4 py-3 text-base text-app-text"
+          />
+          <View className="flex-row flex-wrap items-center gap-3">
+            <Button label={t('Salvar')} disabled={busy || !draft.trim()} onPress={() => void save()} />
+            <Button label={t('Cancelar')} variant="ghost" disabled={busy} onPress={() => setEditing(false)} />
+          </View>
+        </View>
+      ) : (
+        <AppText variant="muted">{`→ ${note.decision}`}</AppText>
+      )}
       <AppText variant="muted" className="text-xs">
         {`${note.reason} · ${note.project_name ?? t('sem projeto')} · ${fmtDate(note.created_at)}`}
       </AppText>
       <MemoryStatusLine status={note.status} supersededBy={note.superseded_by} />
       <MemoryStatusControls kind="note" id={note.id} status={note.status} />
-      <Button label={t('Esquecer')} variant="ghost" disabled={forgetting} onPress={onForget} />
+      <View className="flex-row flex-wrap items-center gap-3">
+        {everywhere ? (
+          // Back to its own project only: a note with none would hold nowhere.
+          note.project_id ? <Button label={t('Só neste projeto')} variant="ghost" disabled={busy} onPress={() => void editNote(note.id, { scope: 'project' })} /> : null
+        ) : (
+          <Button label={t('Valer para todos os projetos')} variant="ghost" disabled={busy} onPress={() => void editNote(note.id, { scope: 'user' })} />
+        )}
+        {editing ? null : (
+          <Button
+            label={t('Editar')}
+            variant="ghost"
+            disabled={busy}
+            onPress={() => {
+              setDraft(note.decision);
+              setEditing(true);
+            }}
+          />
+        )}
+        <Button label={t('Esquecer')} variant="ghost" disabled={forgetting} onPress={onForget} />
+      </View>
+    </View>
+  );
+}
+
+/** "Todas" / "Perfil" over the concierge notes (TER-1319): the profile is the notes that hold in every project. */
+function NotesFilter({ value, onChange }: { value: 'all' | 'user'; onChange(next: 'all' | 'user'): void }) {
+  const { t } = useTranslation();
+  const options: { key: 'all' | 'user'; label: string }[] = [
+    { key: 'all', label: t('Todas') },
+    { key: 'user', label: t('Perfil') },
+  ];
+  return (
+    <View className="gap-1">
+      <View accessibilityRole="tablist" className="flex-row gap-2">
+        {options.map((o) => {
+          const selected = o.key === value;
+          return (
+            <Pressable
+              key={o.key}
+              accessibilityRole="tab"
+              accessibilityLabel={o.label}
+              accessibilityState={{ selected }}
+              onPress={() => onChange(o.key)}
+              className={`rounded-xl px-4 py-2 ${selected ? 'bg-app-accent' : 'border border-app-border bg-app-surface2'}`}
+            >
+              <AppText className={`font-semibold ${selected ? 'text-white' : 'text-app-text'}`}>{o.label}</AppText>
+            </Pressable>
+          );
+        })}
+      </View>
+      {value === 'user' ? <AppText variant="muted" className="text-xs">{t('Regras que valem em todos os projetos')}</AppText> : null}
     </View>
   );
 }
@@ -147,6 +234,8 @@ export function ChatMemoryScreen() {
   const loadNotes = useChatMemoryStore((s) => s.loadNotes);
   const loadMoreNotes = useChatMemoryStore((s) => s.loadMoreNotes);
   const forgetNote = useChatMemoryStore((s) => s.forgetNote);
+  const notesFilter = useChatMemoryStore((s) => s.notesFilter);
+  const setNotesFilter = useChatMemoryStore((s) => s.setNotesFilter);
   // "Lições" (spec 2026-09-27 failure lessons §6/§8): its own search box and pagination,
   // independent of both lists above.
   const lessons = useChatMemoryStore((s) => s.lessons);
@@ -287,11 +376,12 @@ export function ChatMemoryScreen() {
                 {t('Anotações do concierge')}
               </AppText>
               <AppText variant="muted">{t('Decisões que o concierge registrou por conta própria, com o motivo que deu para cada uma.')}</AppText>
+              <NotesFilter value={notesFilter} onChange={(f) => void setNotesFilter(f)} />
               {notesError ? <Banner tone="danger" text={notesError} /> : null}
               {notes === null ? (
                 <AppText variant="muted">{t('Carregando…')}</AppText>
               ) : notes.length === 0 ? (
-                <AppText variant="muted">{t('Nenhuma anotação ainda.')}</AppText>
+                <AppText variant="muted">{notesFilter === 'user' ? t('Nenhuma regra vale em todos os projetos ainda.') : t('Nenhuma anotação ainda.')}</AppText>
               ) : (
                 <View className="gap-3">
                   {notes.map((n) => (

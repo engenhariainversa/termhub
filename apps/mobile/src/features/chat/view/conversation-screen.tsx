@@ -11,7 +11,7 @@ import { isReplyable, replyRefOf, replyRefOfCard, type ReplyableCard, type Reply
 import { contextMeter } from '../model/context';
 import { isActive } from '../model/subagents';
 import { chatTimeline, groupPendingActions, groupSettledActions, groupSettledQuestions, type ChatEntry } from '../model/timeline';
-import type { ChatAction, ChatMessage, ChatStandingGrant, TabQuestion } from '../model/types';
+import type { ChatAction, ChatMessage, ChatStandingGrant, TabQuestion, TabQuestionAnswerOptions } from '../model/types';
 import type { ChatDecision } from '../viewmodel/createChatStore';
 import { useChatStore } from '../viewmodel/useChatStore';
 import { ActionCard } from './action-card';
@@ -254,7 +254,8 @@ export function ConversationView({ routeId, embedded = false, jumpTo }: { routeI
   const onDecide = useCallback((actionId: string, decision: ChatDecision) => void decide(actionId, decision), [decide]);
   const onDecideMany = useCallback((d: { id: string; decision: 'approve' | 'deny' }[]) => void decideMany(d), [decideMany]);
   const onRevoke = useCallback((grantId: string) => void revokeGrant(grantId), [revokeGrant]);
-  const onAnswer = useCallback((id: string, body: TTabQuestionAnswerBody) => void answerTabQuestion(id, body), [answerTabQuestion]);
+  // `opts` only for "Vale para todos os projetos" (TER-1319): a plain answer keeps its two-argument call.
+  const onAnswer = useCallback((id: string, body: TTabQuestionAnswerBody, opts?: TabQuestionAnswerOptions) => void (opts ? answerTabQuestion(id, body, opts) : answerTabQuestion(id, body)), [answerTabQuestion]);
   const onCancelAutoAnswer = useCallback((id: string) => void cancelAutoAnswer(id), [cancelAutoAnswer]);
   const onDismissQuestion = useCallback((id: string) => void dismissTabQuestion(id), [dismissTabQuestion]);
   const onForget = useCallback((decisionId: string) => forgetDecision(decisionId), [forgetDecision]);

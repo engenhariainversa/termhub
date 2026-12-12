@@ -207,6 +207,9 @@ export const tabQuestionSuggestionSchema = z.object({
       by: z.string().optional(),
       reason: z.string().optional(),
       sources: z.array(z.string()).optional(),
+      // TER-1319: the precedent is another project's (it does not hold here): the card offers
+      // "Vale para todos os projetos". Absent from an older server.
+      other_project: z.boolean().optional(),
     }),
   ),
 });

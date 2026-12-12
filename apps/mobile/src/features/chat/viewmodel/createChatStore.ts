@@ -29,7 +29,7 @@ import { compactDoneText, compactFailedText, isCompactCommand } from '../model/c
 import { closeLive, emptyFold, pruneLive, seedLive, type LiveFold } from '../model/live';
 import type { PickedFile } from './attachments';
 import { createThrottledStorage } from './throttled-storage';
-import type { ChatAction, ChatConversation, ChatEvent, ChatGrant, ChatHostState, ChatMessage, ChatProjectGrant, ChatStandingGrant, ChatWatch, SubagentView, TabLimit, TabQuestion, TabSuggestion } from '../model/types';
+import type { ChatAction, ChatConversation, ChatEvent, ChatGrant, ChatHostState, ChatMessage, ChatProjectGrant, ChatStandingGrant, ChatWatch, SubagentView, TabLimit, TabQuestion, TabQuestionAnswerOptions, TabSuggestion } from '../model/types';
 import { replyBody, replyOnRow, replyRefOfRow, type ReplyRef } from '../model/reply';
 
 /** `approve_tab` approves the card *and* trusts its tab for send_input ("Permitir sempre nesta aba");
@@ -160,7 +160,7 @@ export interface ChatState {
    * grant already revoked elsewhere (409) is dropped quietly: it is gone either way. */
   revokeGrant(grantId: string): Promise<void>;
   /** Answers a tab's question from its card — no PIN. A question the tab moved past (409) says so in its card and re-reads. */
-  answerTabQuestion(questionId: string, body: TTabQuestionAnswerBody): Promise<void>;
+  answerTabQuestion(questionId: string, body: TTabQuestionAnswerBody, opts?: TabQuestionAnswerOptions): Promise<void>;
   /** "Cancelar" on a countdown (concierge memory spec 2026-09-26 §6): nothing is sent, the proposed
    * answer stays on the card as its own pre-selection. The returned card replaces the question in
    * the store; 409 `NOT_SCHEDULED` (the countdown already sent, or someone else cancelled it first)
@@ -944,21 +944,36 @@ export function createChatStore(deps: ChatDeps) {
             }
           },
 
-          async answerTabQuestion(questionId, body) {
+          async answerTabQuestion(questionId, body, opts) {
             const projectId = get().activeProject;
             if (projectId === undefined || get().answeringQuestionIds.includes(questionId)) return;
             const key = keyOf(projectId);
             const gen = generation;
             set((s) => ({ answeringQuestionIds: [...s.answeringQuestionIds, questionId], questionErrors: without(s.questionErrors, questionId) }));
+            // "Vale para todos os projetos" (TER-1319): the other project's precedent holds everywhere — also
+            // when the tab already moved past the question, since the person still meant that answer. Its own
+            // failure never reads as the answer's; it only shows when the card has no other error.
+            const everywhere = async () => {
+              try {
+                await api.tabQuestionEverywhere(session().auth(), questionId);
+              } catch (e) {
+                if (gen !== generation || isLocked(e) || session().handleApiError(e)) return;
+                set((s) => (s.questionErrors[questionId] ? {} : { questionErrors: { ...s.questionErrors, [questionId]: CHAT_MSG.everywhereFailed } }));
+              }
+            };
             try {
               await api.answerTabQuestion(session().auth(), questionId, body);
+              if (opts?.everywhere) await everywhere();
               // The `tab_question_answered` event brings the card; the re-read covers a socket that is down.
               if (gen === generation) void reread(key);
             } catch (e) {
               const text = cardFailure(gen, e, CHAT_MSG.tabPromptChanged);
               if (text === null) return;
               set((s) => ({ questionErrors: { ...s.questionErrors, [questionId]: text } }));
-              if (isApiError(e, 'TAB_PROMPT_CHANGED')) void reread(key); // show how it ended
+              if (isApiError(e, 'TAB_PROMPT_CHANGED')) {
+                if (opts?.everywhere) void everywhere();
+                void reread(key); // show how it ended
+              }
             } finally {
               if (gen === generation) set((s) => ({ answeringQuestionIds: s.answeringQuestionIds.filter((id) => id !== questionId) }));
             }

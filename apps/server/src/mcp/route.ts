@@ -129,6 +129,7 @@ export async function mcpRoutes(app: FastifyInstance, deps: { repos: Repositorie
             // tool see them; a refusal is a ControlError, answered below like any other tool error.
             const tab = ctx.token?.tab;
             if (tab) callArgs = pinTabArgs(tab, args, Object.keys(tool.input));
+            if (tool.prepare) callArgs = await tool.prepare(ctx, callArgs);
             // The chat's confirmation gate sits here: after the scope check and the argument
             // validation, around the one place a tool actually runs. On a gated token a write is
             // answered as pending instead of being executed — the row in chat_actions remembers it,

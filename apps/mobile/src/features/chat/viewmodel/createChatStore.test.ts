@@ -1202,6 +1202,36 @@ it('a failed answer is that card\'s error, never the banner; trying again clears
   expect(chat.getState().questionErrors).toEqual({ q2: 'Não foi possível responder na aba' });
 });
 
+it('"Vale para todos os projetos" (TER-1319): answers, then promotes; after a 409 TAB_PROMPT_CHANGED it still promotes', async () => {
+  const { chat, api } = await setup();
+  await openAndConnect(chat, 'p-termhub');
+  const answer = jest.spyOn(api, 'answerTabQuestion').mockResolvedValueOnce(undefined).mockRejectedValueOnce(new ApiError(409, 'TAB_PROMPT_CHANGED', 'x'));
+  const everywhere = jest.spyOn(api, 'tabQuestionEverywhere').mockResolvedValue({ promoted: 1 });
+  await chat.getState().answerTabQuestion('q1', { answers: [{ selected: [0] }] }, { everywhere: true });
+  expect(answer).toHaveBeenCalledWith(expect.anything(), 'q1', { answers: [{ selected: [0] }] });
+  expect(everywhere).toHaveBeenCalledWith(expect.anything(), 'q1');
+  expect(chat.getState().questionErrors.q1).toBeUndefined();
+
+  await chat.getState().answerTabQuestion('q2', { answers: [{ selected: [0] }] }, { everywhere: true });
+  await flush();
+  expect(everywhere).toHaveBeenLastCalledWith(expect.anything(), 'q2');
+  expect(chat.getState().questionErrors.q2).toBe('A aba já não mostra esta pergunta: nada foi enviado.');
+
+  // A plain "Responder" never promotes.
+  answer.mockResolvedValueOnce(undefined);
+  await chat.getState().answerTabQuestion('q3', { answers: [{ selected: [0] }] });
+  expect(everywhere).toHaveBeenCalledTimes(2);
+});
+
+it('a promotion that fails after a good answer says so in the card', async () => {
+  const { chat, api } = await setup();
+  await openAndConnect(chat, 'p-termhub');
+  jest.spyOn(api, 'answerTabQuestion').mockResolvedValueOnce(undefined);
+  jest.spyOn(api, 'tabQuestionEverywhere').mockRejectedValueOnce(new ApiError(500, 'INTERNAL', 'x'));
+  await chat.getState().answerTabQuestion('q1', { answers: [{ selected: [0] }] }, { everywhere: true });
+  expect(chat.getState().questionErrors.q1).toBe('Não foi possível fazer esta resposta valer para todos os projetos.');
+});
+
 it('two different cards can be answered at once; the same card is never sent twice', async () => {
   const { chat, api } = await setup();
   await openAndConnect(chat, 'p-termhub');

@@ -9,6 +9,7 @@ import { create } from 'zustand';
 import { CHAT_MSG } from '@/features/chat/model/messages';
 import { upsertTabQuestion } from '@/features/chat/model/events';
 import type { PickedFile } from '@/features/chat/viewmodel/attachments';
+import type { TabQuestionAnswerOptions } from '@/features/chat/model/types';
 import { sessionEnded } from '@/features/shared/signals';
 import {
   TAB_MESSAGE_MAX_CHARS,
@@ -94,7 +95,7 @@ export interface TabChatState {
   clearError(): void;
   /** A chat socket event: the card events of this tab update `questions` / `suggestions`. */
   noteQuestionEvent(e: TChatEvent): void;
-  answerTabQuestion(questionId: string, body: TTabQuestionAnswerBody): Promise<void>;
+  answerTabQuestion(questionId: string, body: TTabQuestionAnswerBody, opts?: TabQuestionAnswerOptions): Promise<void>;
   cancelAutoAnswer(questionId: string): Promise<void>;
   /** "Dispensar" (TER-1140): takes the card off the pending list; the tab is not touched. */
   dismissTabQuestion(questionId: string): Promise<void>;
@@ -480,8 +481,28 @@ export function createTabChatStore(deps: TabChatDeps) {
         }
       },
 
-      answerTabQuestion(questionId, body) {
-        return onCard('question', questionId, () => api.answerTabQuestion(session().auth(), questionId, body), 'TAB_PROMPT_CHANGED', CHAT_MSG.tabPromptChanged);
+      answerTabQuestion(questionId, body, opts) {
+        const gen = generation;
+        // "Vale para todos os projetos" (TER-1319): after the answer — or after a 409 TAB_PROMPT_CHANGED, the
+        // person still meant that answer. Its own failure only shows when the card has no other error.
+        const everywhere = async () => {
+          try {
+            await api.tabQuestionEverywhere(session().auth(), questionId);
+          } catch (e) {
+            if (handled(gen, e)) return;
+            set((s) => (s.questionErrors[questionId] ? {} : { questionErrors: { ...s.questionErrors, [questionId]: CHAT_MSG.everywhereFailed } }));
+          }
+        };
+        const call = async () => {
+          try {
+            await api.answerTabQuestion(session().auth(), questionId, body);
+          } catch (e) {
+            if (opts?.everywhere && isApiError(e, 'TAB_PROMPT_CHANGED')) void everywhere();
+            throw e;
+          }
+          if (opts?.everywhere) await everywhere();
+        };
+        return onCard('question', questionId, call, 'TAB_PROMPT_CHANGED', CHAT_MSG.tabPromptChanged);
       },
 
       async cancelAutoAnswer(questionId) {

@@ -37,6 +37,9 @@ export type TabQuestion = TTabQuestion;
  * carried on an `open` question — suggest only, never sent on its own. */
 export type TabQuestionSuggestion = TTabQuestionSuggestion;
 export type TabQuestionSuggestionItem = TabQuestionSuggestion['items'][number];
+/** How a choice card's answer goes out: `everywhere` is "Vale para todos os projetos" (TER-1319), the
+ *  answer plus `POST chat/tab-questions/:id/everywhere`. */
+export type TabQuestionAnswerOptions = { everywhere?: boolean };
 /** A countdown that sends `answer` by itself at `due_at` unless the person cancels it (concierge
  * memory spec 2026-09-26 §6). `by`/`status` are plain strings on the wire (a newer server may add a
  * value this app does not know), copied from `apps/web/src/lib/types.ts`'s `TabQuestionAutoAnswer`. */

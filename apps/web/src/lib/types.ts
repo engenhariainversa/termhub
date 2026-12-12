@@ -1982,6 +1982,9 @@ export interface TabQuestionSuggestionItem {
   reason?: string;
   /** The concierge's cited refs, `"kind:id"` each (spec 2026-09-26 concierge memory §5.4); never rendered. */
   sources?: string[];
+  /** TER-1318: the precedent is another project's — it pre-selects but does not hold on this card.
+   *  "Vale para todos os projetos" (TER-1319) promotes it to the owner profile. */
+  other_project?: boolean;
 }
 export interface TabQuestionSuggestion {
   items: TabQuestionSuggestionItem[];
@@ -2140,6 +2143,9 @@ export interface ConciergeNote {
   question: string;
   decision: string;
   reason: string;
+  /** TER-1319: `user` = holds in every project (the owner profile), else `project` or `conversation`.
+   *  A plain string so a value a newer server adds never breaks; absent from an older server. */
+  scope?: string;
   created_at: string;
   status: MemoryStatus;
   expires_at: string | null;

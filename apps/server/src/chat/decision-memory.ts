@@ -167,8 +167,9 @@ export async function recallFor(repos: Pick<Repositories, 'users' | 'chatDecisio
       if (own && own.similarity >= OBSERVE_FLOOR) observed.push({ question_index: i, ref: own.ref, similarity: own.similarity, ...own.answer });
       const c = own && own.similarity >= deps.threshold ? own : pick(elsewhere[i]!, high);
       if (!c || c.similarity < deps.threshold) continue;
-      if (c !== own) fromElsewhere += 1;
-      found.push({ question_index: i, decision_id: c.decision_id, similarity: c.similarity, ...c.answer, source: c.source, ...(c.decision_id ? {} : { sources: [c.ref] }) });
+      const elsewhereOnly = c !== own;
+      if (elsewhereOnly) fromElsewhere += 1;
+      found.push({ question_index: i, decision_id: c.decision_id, similarity: c.similarity, ...c.answer, source: c.source, ...(c.decision_id ? {} : { sources: [c.ref] }), ...(elsewhereOnly ? { other_project: true as const } : {}) });
     }
     if (abandoned) return nothing;
     const precedent = observed.length > 0 ? { items: observed } : null;

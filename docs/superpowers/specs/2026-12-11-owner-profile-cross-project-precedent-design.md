@@ -96,3 +96,46 @@ choice in that person's own memory.
 **CLIs covered:** Claude Code ✅ · Codex ✅ (its `choice` cards go through the same `recallFor`; its
 dialog footers were already compared in lower case) · Cursor ❌ (no question or permission cards: no
 approval hook, `docs/agent-cli-parity.md`) · Gemini ❌ (same).
+
+## TER-1319: the owner profile (delivered)
+
+The "Next" items above, as built:
+
+1. **"Vale para todos os projetos" on the card.** A suggestion item that came from another project carries
+   `other_project: true`. While the person's selection still matches it, the card (web and app) shows the
+   button next to "Responder": it answers, then `POST chat/tab-questions/:id/everywhere` moves the cited
+   note(s) to scope `user` (decisions too, when one was scoped `project`; card decisions already are `user`).
+   Only the precedents whose suggested answer is the one sent; never on its own, never from two projects
+   agreeing. `record_decision` and the concierge prompt now ask "só aqui ou em todos?" when the person states
+   a rule in a project without saying where it holds.
+2. **Memória › Anotações › Perfil** (web and app): `GET chat/notes?scope=user` lists the notes that hold in
+   every project; each note shows its scope and can be moved ("Valer para todos os projetos" / "Só neste
+   projeto") or have its decision rewritten (`PATCH chat/notes/:id`; the text changes, the embedding is
+   cleared and the sweeper embeds it again). The profile is the notes: card decisions are account-wide by
+   default already (TER-1014) and stay on the Decisões list.
+3. **Rules inherited by default.** The new-project form pre-selects the person's personal project used most
+   recently (`last_terminal_at`, then the newest; never archived, never an organization's), still one click
+   from "Nenhum projeto"; the organization onboarding keeps it empty. `create_project` fills the same default
+   before the gate (`ToolDef.prepare`), preferring the chat's own project, so the confirmation card names
+   the project the rules come from; `inherit_rules_from: null` means none and the card says so.
+4. **Agents look before asking.** A freshly started agent's prompt (every CLI) ends with a line pointing at
+   `search_memory` of `termhub_tab` for the owner's rules; the automatic runs' "stop and ask" line says the
+   same.
+
+**Risk.** A note scoped `user` holds in every project of its organization group: it pre-selects cards there,
+enters every project's "Regras vigentes" (prompts, wakes) and, with "Responder sozinho" on, may back a
+countdown under the person's thresholds — including in a project where the old answer is wrong. Mitigations:
+the promotion is always a click, the card cites the source project, the Perfil filter lists everything that
+holds everywhere and moves it back in one click, and the blocklist (deploys, pushes, merges, deletions) and
+the countdown's focus rule are unchanged.
+
+**Known edge.** `create_project`'s default outside a project chat is the most recently used project; if the
+person uses another project's terminal between the card and its approval, the re-issued call computes a
+different default and asks again (a second card, never a silent change).
+
+**Impact on other users.** The button, the Perfil filter and the agents' reminder are new for everyone but
+change nothing until clicked. The default inheritance is new default behavior for every new project (form and
+`create_project`), visible and one click away from off.
+
+**CLIs covered:** Claude Code ✅ · Codex ✅ (its choice cards use the same suggestion and button; the reminder
+is in its first prompt) · Cursor ❌ (no question cards and `start_agent` does not start it, `docs/agent-cli-parity.md`) · Gemini ❌ (same).
