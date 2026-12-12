@@ -4,8 +4,8 @@ import type { TTabQuestionAnswerBody, TTabQuestionScreenResponse } from '@/servi
 import { useTranslation } from '@/i18n';
 import { AppText, Button } from '@/ui';
 import { AutoDecisionBadge } from './auto-decision-badge';
-import { answerSummary, autoAnswerFailureText, autoAnswerLine, autoAnswerReason, autoAnswerSeconds, choiceAnswerDescription, choiceAnswerLabel, choiceTitle, compactQuestionLine, formatCountdown, pausedSeconds, permissionTitle, statusLabel, suggestionLine, suggestionSourceSentence } from '../model/tab-question-text';
-import type { TabQuestion, TabQuestionSuggestionItem } from '../model/types';
+import { answerSummary, autoAnswerFailureText, autoAnswerLine, autoAnswerReason, autoAnswerSeconds, choiceAnswerDescription, choiceAnswerLabel, choiceTitle, compactQuestionLine, formatCountdown, offersEverywhere, pausedSeconds, permissionTitle, statusLabel, suggestionLine, suggestionSourceSentence } from '../model/tab-question-text';
+import type { TabQuestion, TabQuestionAnswerOptions, TabQuestionSuggestionItem } from '../model/types';
 
 /** Which settled cards the person opened, by id, outside the component (TER-1108): the list recycles rows
  * and remounts a card when its row folds into an accordion, and one the person opened must not snap shut. */
@@ -25,7 +25,9 @@ type Props = {
   busy: boolean;
   /** Why this card's last answer did not go through (pt-BR). */
   error?: string | null;
-  onAnswer(questionId: string, body: TTabQuestionAnswerBody): void;
+  /** `opts.everywhere` is "Vale para todos os projetos" (TER-1319): the same answer, then the other
+   *  project's precedent holds in every project. */
+  onAnswer(questionId: string, body: TTabQuestionAnswerBody, opts?: TabQuestionAnswerOptions): void;
   /** The tab's excerpt and its dialog's options (TER-995); null when it could not be read. */
   loadScreen(questionId: string): Promise<TTabQuestionScreenResponse | null>;
   /** "Esquecer esta decisão" on a suggestion line (chat decision memory spec 2026-09-26 §5.1):
@@ -273,6 +275,9 @@ function ChoiceBody({ question, busy, onAnswer, onForget, onCancelAutoAnswer }: 
   const answers = items.map((_, i) => (texts[i]!.trim() ? { selected: [], text: texts[i]!.trim() } : { selected: [...selected[i]!].sort((a, b) => a - b) }));
   const complete = answers.every((a) => 'text' in a || a.selected.length > 0);
   const suggestedUnseen = hint.some((h) => !viewed[h.question_index]);
+  const answerDisabled = busy || !complete || suggestedUnseen;
+  // TER-1319: another project's precedent pre-selected this card and the person kept it.
+  const everywhere = offersEverywhere(hint, selected, texts);
   const show = (i: number) => {
     setCurrent(i);
     setViewed((prev) => prev.map((v, j) => v || j === i));
@@ -359,7 +364,21 @@ function ChoiceBody({ question, busy, onAnswer, onForget, onCancelAutoAnswer }: 
           ) : null}
         </View>
       ) : null}
-      <Button label={t('Responder')} onPress={() => onAnswer(question.id, { answers })} disabled={busy || !complete || suggestedUnseen} />
+      {everywhere ? (
+        <View className="gap-1">
+          <View className="flex-row gap-2">
+            <View className="flex-1">
+              <Button label={t('Responder')} onPress={() => onAnswer(question.id, { answers })} disabled={answerDisabled} />
+            </View>
+            <View className="flex-1">
+              <Button label={t('Vale para todos os projetos')} variant="secondary" onPress={() => onAnswer(question.id, { answers }, { everywhere: true })} disabled={answerDisabled} />
+            </View>
+          </View>
+          <AppText variant="muted">{t('Os próximos projetos usam esta resposta sem perguntar.')}</AppText>
+        </View>
+      ) : (
+        <Button label={t('Responder')} onPress={() => onAnswer(question.id, { answers })} disabled={answerDisabled} />
+      )}
       {auto?.status === 'failed' ? <AppText className="text-app-danger">{autoAnswerFailureText(auto.error_code)}</AppText> : null}
     </View>
   );

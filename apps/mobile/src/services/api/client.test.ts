@@ -196,6 +196,24 @@ it('legal acceptance (TER-742): GET /legal and POST /legal/accept, validated aga
   expect(JSON.parse(calls[1]!.body!)).toEqual({ version_ids: ['v1'] });
 });
 
+it('owner profile (TER-1319): everywhere, the "Perfil" notes and a note edit, validated against the contract', async () => {
+  const n = { id: 'n1', project_id: 'p1', project_name: 'termhub', question: 'Usar worktree?', decision: 'Sim', reason: 'r', scope: 'user', created_at: '2026-12-11T12:00:00.000Z', status: 'current', expires_at: null, superseded_by: null };
+  const { transport, calls } = scripted([{ status: 200, body: { promoted: 2 } }, { status: 200, body: { notes: [n], next_cursor: null } }, { status: 200, body: { notes: [], next_cursor: null } }, { status: 200, body: { note: n } }]);
+  const api = make(transport);
+  const a = { accessToken: 'tok' };
+  await expect(api.tabQuestionEverywhere(a, 'q 1')).resolves.toEqual({ promoted: 2 });
+  await expect(api.chatNotes(a, null, 'user')).resolves.toMatchObject({ notes: [{ id: 'n1', scope: 'user' }] });
+  await api.chatNotes(a, 'c2');
+  await expect(api.editChatNote(a, 'n1', { scope: 'user', decision: 'Sim' })).resolves.toMatchObject({ id: 'n1', scope: 'user' });
+  expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual([
+    'POST https://termhub.dev/api/m/v1/chat/tab-questions/q%201/everywhere',
+    'GET https://termhub.dev/api/m/v1/chat/notes?scope=user',
+    'GET https://termhub.dev/api/m/v1/chat/notes?cursor=c2',
+    'PATCH https://termhub.dev/api/m/v1/chat/notes/n1',
+  ]);
+  expect(JSON.parse(calls[3]!.body!)).toEqual({ scope: 'user', decision: 'Sim' });
+});
+
 it('refuses a body that does not match the contract', async () => {
   const { transport } = scripted([{ status: 200, body: { nope: 1 } }]);
   await expect(make(transport).chatProjects({ accessToken: 'tok' })).rejects.toMatchObject({ status: 502, code: 'BAD_RESPONSE' });

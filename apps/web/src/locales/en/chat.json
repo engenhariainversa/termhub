@@ -714,5 +714,16 @@
   "Resposta sugerida": "Suggested reply",
   "Enviar como minha mensagem": "Send as my message",
   "favoritar projeto": "favorite project",
-  "mudar grupo do projeto": "change project group"
+  "mudar grupo do projeto": "change project group",
+  "Vale para todos os projetos": "Applies to every project",
+  "Os próximos projetos usam esta resposta sem perguntar.": "Your next projects use this answer without asking.",
+  "Esta resposta agora vale para todos os projetos.": "This answer now applies to every project.",
+  "Nenhuma regra nova para os outros projetos.": "No new rule for the other projects.",
+  "Não foi possível fazer valer para todos os projetos.": "Could not make it apply to every project.",
+  "Filtrar anotações": "Filter notes",
+  "Regras que valem em todos os projetos": "Rules that apply in every project",
+  "Nenhuma regra vale em todos os projetos ainda.": "No rule applies in every project yet.",
+  "Valer para todos os projetos": "Apply to every project",
+  "Só neste projeto": "Only in this project",
+  "Não foi possível alterar a anotação": "Could not change the note"
 }

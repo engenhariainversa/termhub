@@ -422,5 +422,13 @@
   "Resposta sugerida": "Respuesta sugerida",
   "Enviar como minha mensagem": "Enviar como mi mensaje",
   "favoritar projeto": "marcar proyecto como favorito",
-  "mudar grupo do projeto": "cambiar grupo del proyecto"
+  "mudar grupo do projeto": "cambiar grupo del proyecto",
+  "Vale para todos os projetos": "Vale para todos los proyectos",
+  "Os próximos projetos usam esta resposta sem perguntar.": "Los próximos proyectos usan esta respuesta sin preguntar.",
+  "Só neste projeto": "Solo en este proyecto",
+  "Valer para todos os projetos": "Que valga para todos los proyectos",
+  "Editar": "Editar",
+  "Perfil": "Perfil",
+  "Regras que valem em todos os projetos": "Reglas que valen en todos los proyectos",
+  "Nenhuma regra vale em todos os projetos ainda.": "Todavía ninguna regla vale en todos los proyectos."
 }

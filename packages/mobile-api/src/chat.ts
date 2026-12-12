@@ -367,11 +367,23 @@ export const conciergeNoteView = z.object({
   question: z.string(),
   decision: z.string(),
   reason: z.string(),
+  /** TER-1319: `user` = holds in every project (the "Perfil" filter); a plain string so a value a newer
+   *  server adds never breaks an installed app. Absent from an older server. */
+  scope: z.string().optional(),
   created_at: z.string(),
   ...memoryStatusFields,
 });
 /** `PUT chat/notes/:id/status`: the note as the list now shows it. */
 export const noteStatusResponse = z.object({ note: conciergeNoteView });
+/** `PATCH chat/notes/:id` (TER-1319, the owner profile): where the note holds and/or its decision.
+ *  Answers `noteStatusResponse`; 409 `NOTE_SCOPE_REFUSED` for a note that cannot take that scope. */
+export const noteEditBody = z
+  .object({ scope: z.enum(['user', 'project']).optional(), decision: z.string().trim().min(1).max(1000).optional() })
+  .refine((b) => b.scope !== undefined || b.decision !== undefined, { message: 'Informe scope ou decision' });
+export type TNoteEditBody = z.infer<typeof noteEditBody>;
+/** `POST chat/tab-questions/:id/everywhere` (TER-1319, "Vale para todos os projetos", no body): how many of
+ *  the other project's decisions and notes that pre-selected the card now hold in every project. */
+export const tabQuestionEverywhereResponse = z.object({ promoted: z.number().int() });
 /** `GET chat/notes`: newest first, 50 per page, with a keyset `next_cursor` (opaque, `null` on the
  * last page) — the same pagination shape as `decisionsResponse`. */
 export const notesResponse = z.object({ notes: z.array(conciergeNoteView), next_cursor: z.string().nullable() });

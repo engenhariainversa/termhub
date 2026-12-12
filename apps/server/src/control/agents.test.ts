@@ -29,7 +29,7 @@ import { HttpError } from '../lib/errors.js';
 import { Scoped } from '../auth/scope.js';
 import { ControlError, type ControlContext } from './context.js';
 import { normalizeSetup } from '../setup/schema.js';
-import { AUTOMATION_DENIED_TOOLS, AUTOMATION_FORM_DENIED_TOOLS, AUTOMATION_READ_TOOLS, branchFetchRules, branchPushRules, checkPrompt, runBranchRules, tabIdOfError, CODEX_TAB_MCP_ENABLED, continueLine, DEFAULT_AUTOMATION_TOOLS, launchLine, withSetup, LESSONS_REMINDER, linkTabTask, PROMPT_MAX_CHARS, ORIGIN_REMINDER, RESUME_PROMPT, resumeLine, startAgent, startTabAgent, tabAgentOptions, withLessonsReminder, withOriginReminder } from './agents.js';
+import { AUTOMATION_DENIED_TOOLS, AUTOMATION_FORM_DENIED_TOOLS, AUTOMATION_READ_TOOLS, branchFetchRules, branchPushRules, checkPrompt, runBranchRules, tabIdOfError, CODEX_TAB_MCP_ENABLED, continueLine, DEFAULT_AUTOMATION_TOOLS, launchLine, withSetup, LESSONS_REMINDER, PROFILE_REMINDER, linkTabTask, PROMPT_MAX_CHARS, ORIGIN_REMINDER, RESUME_PROMPT, resumeLine, startAgent, startTabAgent, tabAgentOptions, withLessonsReminder, withOriginReminder } from './agents.js';
 import { TEXT_MAX_CHARS } from '@termhub/agent-protocol';
 import { aiMemoryRunPrepLine } from '@termhub/machine-ops';
 import { AI_MEMORY_HINT, withAiMemoryHint } from '../memory/ai-memory-runs.js';
@@ -377,7 +377,7 @@ describe('withOriginReminder (TER-851)', () => {
 
 describe('withLessonsReminder', () => {
   it('appends the reminder after a blank line', () => {
-    expect(withLessonsReminder('write a spec')).toBe(`write a spec\n\n${LESSONS_REMINDER}`);
+    expect(withLessonsReminder('write a spec')).toBe(`write a spec\n\n${LESSONS_REMINDER}\n${PROFILE_REMINDER}`);
   });
 });
 

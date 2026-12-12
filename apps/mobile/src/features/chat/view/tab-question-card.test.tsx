@@ -513,3 +513,39 @@ describe('TabQuestionCard: "Dispensar" (TER-1140)', () => {
     expect(screen.queryByRole('button', { name: 'Dispensar' })).toBeNull();
   });
 });
+
+describe('TabQuestionCard: "Vale para todos os projetos" (TER-1319)', () => {
+  const OTHER: TabQuestionSuggestion = { items: [{ ...SUGGESTION.items[0]!, other_project: true, source: { ...SUGGESTION.items[0]!.source, project_name: 'outro' } }] };
+
+  it('shows the button and its hint next to "Responder" when another project pre-selected the card', async () => {
+    const onAnswer = jest.fn();
+    await render(<TabQuestionCard question={{ ...BASE_QUESTION, suggestion: OTHER }} busy={false} onAnswer={onAnswer} loadScreen={async () => null} onForget={jest.fn()} />);
+    expect(screen.getByRole('button', { name: 'Responder' })).toBeTruthy();
+    expect(screen.getByText('Os próximos projetos usam esta resposta sem perguntar.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Vale para todos os projetos' }));
+    expect(onAnswer).toHaveBeenCalledWith('q1', { answers: [{ selected: [1] }] }, { everywhere: true });
+  });
+
+  it('"Responder" alone answers without the option', async () => {
+    const onAnswer = jest.fn();
+    await render(<TabQuestionCard question={{ ...BASE_QUESTION, suggestion: OTHER }} busy={false} onAnswer={onAnswer} loadScreen={async () => null} onForget={jest.fn()} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Responder' }));
+    expect(onAnswer).toHaveBeenCalledWith('q1', { answers: [{ selected: [1] }] });
+  });
+
+  it('is absent for a precedent from this same project', async () => {
+    await render(<TabQuestionCard question={{ ...BASE_QUESTION, suggestion: SUGGESTION }} busy={false} onAnswer={jest.fn()} loadScreen={async () => null} onForget={jest.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Vale para todos os projetos' })).toBeNull();
+    expect(screen.queryByText('Os próximos projetos usam esta resposta sem perguntar.')).toBeNull();
+  });
+
+  it('goes away once the person changes the pre-selected answer, and comes back when they restore it', async () => {
+    await render(<TabQuestionCard question={{ ...BASE_QUESTION, suggestion: OTHER }} busy={false} onAnswer={jest.fn()} loadScreen={async () => null} onForget={jest.fn()} />);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Sim' }));
+    expect(screen.queryByRole('button', { name: 'Vale para todos os projetos' })).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Não' }));
+    expect(screen.getByRole('button', { name: 'Vale para todos os projetos' })).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Outra resposta'), 'Talvez');
+    expect(screen.queryByRole('button', { name: 'Vale para todos os projetos' })).toBeNull();
+  });
+});

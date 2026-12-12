@@ -76,6 +76,8 @@ import type {
   TTabQuestionAnswerBody,
   TTabQuestionAutoAnswerCancelResponse,
   TTabQuestionDismissResponse,
+  TTabQuestionEverywhereResponse,
+  TNoteEditBody,
   TTabLimit,
   TTabQuestionScreenResponse,
   TTabSuggestionSendBody,
@@ -172,6 +174,9 @@ export interface MobileApi {
   cancelAutoAnswer(auth: Auth, questionId: string): Promise<TTabQuestionAutoAnswerCancelResponse>;
   /** "Dispensar" (TER-1140): takes the card off the pending list, the tab is not touched. No PIN. */
   dismissTabQuestion(auth: Auth, questionId: string): Promise<TTabQuestionDismissResponse>;
+  /** "Vale para todos os projetos" (TER-1319): the other project's decisions and notes that pre-selected
+   *  this card now hold in every project. No body, no PIN. */
+  tabQuestionEverywhere(auth: Auth, questionId: string): Promise<TTabQuestionEverywhereResponse>;
   /** The tab's last lines, live, for a permission card; 409 once the question is closed. */
   tabQuestionScreen(auth: Auth, questionId: string): Promise<TTabQuestionScreenResponse>;
   /** Sends a tab's suggestion, as edited — no PIN. 409 `TAB_PROMPT_CHANGED` when the tab's prompt changed, 404 unknown. */
@@ -296,8 +301,12 @@ export interface MobileApi {
   /** `POST chat/focus` (TER-642): whether termhub is in focus on this app launch (`clientId`), sent on
    *  every change and as a heartbeat — an automatic answer's countdown only runs while it is. */
   reportChatFocus(auth: Auth, clientId: string, focused: boolean): Promise<void>;
-  /** "Anotações do concierge" (spec D12/§8): newest first, 50 per page, `cursor` is `next_cursor`. */
-  chatNotes(auth: Auth, cursor?: string | null): Promise<TNotesResponse>;
+  /** "Anotações do concierge" (spec D12/§8): newest first, 50 per page, `cursor` is `next_cursor`;
+   *  `scope: 'user'` (TER-1319, "Perfil") lists only the notes that hold in every project. */
+  chatNotes(auth: Auth, cursor?: string | null, scope?: 'user'): Promise<TNotesResponse>;
+  /** TER-1319 (owner profile): where a note holds (`user` = every project) and/or its decision. Answers the
+   *  note as its list shows it; 409 `NOTE_SCOPE_REFUSED` for a note that cannot take that scope. */
+  editChatNote(auth: Auth, id: string, body: TNoteEditBody): Promise<TConciergeNote>;
   /** Idempotent and silent about whether `id` ever existed, was someone else's, or was some other
    *  memory kind — always 204. */
   forgetChatNote(auth: Auth, id: string): Promise<void>;

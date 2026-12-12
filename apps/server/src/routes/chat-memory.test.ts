@@ -19,6 +19,7 @@ function fakeRepos() {
       countForUser: vi.fn(async () => 0),
       replayDataset: vi.fn(async () => ({ decisions: [] as unknown[], older: [] as unknown[], replay: [] as unknown[], scope: [] as unknown[], unembedded: 0 })),
       findManyForUser: vi.fn(async () => [] as unknown[]),
+      promoteToUser: vi.fn(async (_ids: string[], _userId: string) => 0),
     },
     memoryStatus: {
       setStatus: vi.fn(async () => 'ok' as string),
@@ -35,6 +36,8 @@ function fakeRepos() {
       hideSource: vi.fn(async () => true),
       deleteBySource: vi.fn(async () => 0),
       findManyForOwner: vi.fn(async () => [] as unknown[]),
+      setNoteScope: vi.fn(async (_id: string, _owner: string, _scope: string) => true),
+      setNoteDecision: vi.fn(async (_id: string, _owner: string, _decision: string) => true),
     },
     notes: {
       removeBlock: vi.fn(async () => ({ id: 'n1', project_id: 'p1', content: '', updated_at: '2026-09-27T00:00:00.000Z' }) as unknown),
@@ -61,6 +64,7 @@ function fakeRepos() {
       setChatAutoThresholds: vi.fn(async () => undefined),
     },
     tabQuestions: {
+      findByIdForUser: vi.fn(async (_id: string, _userId: string) => undefined as unknown),
       cancelScheduledForUser: vi.fn(async (_userId: string) => [] as { id: string }[]),
       listFocusCountdowns: vi.fn(async (_userId?: string) => [] as { id: string }[]),
     },
@@ -527,6 +531,76 @@ describe.each(['web', 'mobile'] as const)('%s chat memory routes', (kind) => {
       expires_at: null,
       superseded_by: null,
     });
+  });
+
+  const noteRow = (over: Record<string, unknown> = {}) => ({
+    id: 'n1', owner_id: 'u1', project_id: 'p1', project_name: 'Proj', kind: 'note', source_id: 'n1', chunk_index: 0, title: 'Qual o formato do PR?',
+    text: 'Decisão: em inglês\nMotivo: padrão\nFontes: ', trust: 'person', scope: 'project', status: 'current', expires_at: null, supersedes: null,
+    created_at: '2026-12-01T00:00:00.000Z', ...over,
+  });
+
+  it('GET /notes?scope=user lists only the owner profile, each note with its scope (TER-1319)', async () => {
+    const repos = fakeRepos();
+    repos.memoryItems.listNotes.mockResolvedValueOnce({ items: [noteRow({ scope: 'user' })] as never, next_cursor: null });
+    const res = await build(kind, repos).inject({ method: 'GET', url: '/chat/notes?scope=user' });
+    expect(res.statusCode).toBe(200);
+    expect(repos.memoryItems.listNotes).toHaveBeenCalledWith('u1', { cursor: undefined, limit: 50, scope: 'user' });
+    expect(res.json().notes[0]).toMatchObject({ id: 'n1', scope: 'user', decision: 'em inglês' });
+    expect((await build(kind, repos).inject({ method: 'GET', url: '/chat/notes?scope=project' })).statusCode).toBe(400);
+  });
+
+  it('PATCH /notes/:id moves a note to every project and rewrites its decision (TER-1319)', async () => {
+    const repos = fakeRepos();
+    repos.memoryItems.findManyForOwner.mockResolvedValueOnce([noteRow()]).mockResolvedValueOnce([noteRow({ scope: 'user', text: 'Decisão: em português\nMotivo: padrão' })]);
+    const res = await build(kind, repos).inject({ method: 'PATCH', url: '/chat/notes/n1', payload: { scope: 'user', decision: 'em português' } });
+    expect(res.statusCode).toBe(200);
+    expect(repos.memoryItems.setNoteScope).toHaveBeenCalledWith('n1', 'u1', 'user');
+    expect(repos.memoryItems.setNoteDecision).toHaveBeenCalledWith('n1', 'u1', 'em português');
+    expect(noteStatusResponse.parse(res.json()).note).toMatchObject({ id: 'n1', scope: 'user', decision: 'em português' });
+  });
+
+  it("PATCH /notes/:id: another owner's note is a 404, a scope the note cannot take a 409, an empty body a 400", async () => {
+    const repos = fakeRepos();
+    expect((await build(kind, repos).inject({ method: 'PATCH', url: '/chat/notes/other', payload: { scope: 'user' } })).statusCode).toBe(404);
+    repos.memoryItems.findManyForOwner.mockResolvedValueOnce([noteRow({ project_id: null, scope: 'user' })]);
+    repos.memoryItems.setNoteScope.mockResolvedValueOnce(false);
+    const refused = await build(kind, repos).inject({ method: 'PATCH', url: '/chat/notes/n1', payload: { scope: 'project' } });
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json().code).toBe('NOTE_SCOPE_REFUSED');
+    expect((await build(kind, repos).inject({ method: 'PATCH', url: '/chat/notes/n1', payload: {} })).statusCode).toBe(400);
+    expect(repos.memoryItems.setNoteDecision).not.toHaveBeenCalled();
+  });
+
+  it('POST /tab-questions/:id/everywhere promotes the other project\'s precedents the person kept (TER-1319)', async () => {
+    const repos = fakeRepos();
+    const source = { question: 'Q', project_name: 'EI', answered_at: '2026-12-01T00:00:00.000Z' };
+    repos.tabQuestions.findByIdForUser.mockResolvedValueOnce({
+      id: 'q1', kind: 'choice', user_id: 'u1', answer: { answers: [{ selected: [1] }, { selected: [0] }, { selected: [0] }] },
+      suggestion: {
+        items: [
+          { question_index: 0, decision_id: '', similarity: 0.9, selected: [1], sources: ['note:n-ei'], source, other_project: true },
+          { question_index: 1, decision_id: 'd-ei', similarity: 0.9, selected: [1], source, other_project: true },
+          { question_index: 2, decision_id: 'd-own', similarity: 0.9, selected: [0], source },
+        ],
+      },
+    });
+    repos.chatDecisions.promoteToUser.mockResolvedValueOnce(0);
+    const res = await build(kind, repos).inject({ method: 'POST', url: '/chat/tab-questions/q1/everywhere' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ promoted: 1 });
+    expect(repos.tabQuestions.findByIdForUser).toHaveBeenCalledWith('q1', 'u1');
+    // question 1 was answered otherwise and question 2's precedent already holds here: only the note moves
+    expect(repos.chatDecisions.promoteToUser).toHaveBeenCalledWith([], 'u1');
+    expect(repos.memoryItems.setNoteScope).toHaveBeenCalledTimes(1);
+    expect(repos.memoryItems.setNoteScope).toHaveBeenCalledWith('n-ei', 'u1', 'user');
+  });
+
+  it("POST /tab-questions/:id/everywhere is a 404 for another user's card or a permission card", async () => {
+    const repos = fakeRepos();
+    expect((await build(kind, repos).inject({ method: 'POST', url: '/chat/tab-questions/q1/everywhere' })).statusCode).toBe(404);
+    repos.tabQuestions.findByIdForUser.mockResolvedValueOnce({ id: 'q1', kind: 'permission', answer: null, suggestion: null });
+    expect((await build(kind, repos).inject({ method: 'POST', url: '/chat/tab-questions/q1/everywhere' })).statusCode).toBe(404);
+    expect(repos.memoryItems.setNoteScope).not.toHaveBeenCalled();
   });
 
   const decisionRow = (over: Record<string, unknown> = {}) => ({

@@ -206,5 +206,7 @@
   "{{who}} teve a assinatura recusada; a conta \"{{to}}\" assumiu esta resposta e o chat segue nela.": "{{who}} tuvo la suscripción rechazada; la cuenta \"{{to}}\" tomó esta respuesta y el chat sigue en ella.",
   "{{who}} não está logada; a conta \"{{to}}\" assumiu esta resposta e o chat segue nela.": "{{who}} no tiene la sesión iniciada; la cuenta \"{{to}}\" tomó esta respuesta y el chat sigue en ella.",
   "Hoje": "Hoy",
-  "Ontem": "Ayer"
+  "Ontem": "Ayer",
+  "Não foi possível fazer esta resposta valer para todos os projetos.": "No se pudo hacer que esta respuesta valga para todos los proyectos.",
+  "Não foi possível alterar a anotação": "No se pudo cambiar la nota"
 }

@@ -228,3 +228,20 @@ export function suggestionLine(item: TabQuestionItem, hint: TabQuestionSuggestio
   if (hint.by === 'concierge') return t('Sugestão do concierge: «{{answer}}». Motivo: {{reason}}', { answer: suggestionValue(item, hint), reason: hint.reason ?? '' });
   return t('Sugestão da memória: {{source}}', { source: suggestionSourceSentence(item, hint) });
 }
+
+/** Whether a choice card offers "Vale para todos os projetos" (TER-1319): some pre-selected question came
+ *  from another project's precedent (`other_project`), and every such question still holds exactly what
+ *  the suggestion pre-selected — the person edited none of them. `selected`/`texts` are the card's own
+ *  state, one entry per question. */
+export function offersEverywhere(hint: TabQuestionSuggestionItem[], selected: number[][], texts: string[]): boolean {
+  const others = hint.filter((h) => h.other_project);
+  if (others.length === 0) return false;
+  return others.every((h) => {
+    const text = texts[h.question_index]?.trim() ?? '';
+    if (h.text !== undefined) return text === h.text.trim();
+    if (text !== '') return false;
+    const mine = [...(selected[h.question_index] ?? [])].sort((a, b) => a - b);
+    const theirs = [...h.selected].sort((a, b) => a - b);
+    return mine.length === theirs.length && mine.every((v, i) => v === theirs[i]);
+  });
+}

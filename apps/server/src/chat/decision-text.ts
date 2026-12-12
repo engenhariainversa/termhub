@@ -26,6 +26,9 @@ export interface SuggestionItem {
   by?: 'concierge';
   reason?: string;
   sources?: string[];
+  /** TER-1319: the precedent is another project's and does not hold on this card (TER-1318's cross-project
+   *  suggestion). The card offers "Vale para todos os projetos" for it; absent = it holds here. */
+  other_project?: true;
 }
 
 export interface TabQuestionSuggestion {

@@ -56,7 +56,7 @@ describe('recallFor in a project with little history (TER-1318)', () => {
   it('pre-selects what the person answered in another project, citing it, and keeps it out of calibration', async () => {
     const repos = thinRepos({ elsewhere: [merge()] });
     const { suggestion, precedent } = await recallFor(repos as never, row(), { embedder: embedder(), threshold: 0.85, log: log() });
-    expect(suggestion).toEqual({ items: [{ question_index: 0, decision_id: 'd-ei', similarity: 0.93, selected: [1], source: { question: 'Qual cor?', project_name: 'engenharia inversa', answered_at: '2026-09-20T00:00:00.000Z' } }] });
+    expect(suggestion).toEqual({ items: [{ question_index: 0, decision_id: 'd-ei', similarity: 0.93, selected: [1], source: { question: 'Qual cor?', project_name: 'engenharia inversa', answered_at: '2026-09-20T00:00:00.000Z' }, other_project: true }] });
     expect(precedent).toBeNull();
     // the second read: every project of the card's organization group, never another conversation's
     expect(repos.chatDecisions.nearest).toHaveBeenCalledWith('u1', [1, 0], { multiSelect: false, k: 5, embedModel: 'm#q1', place: { conversationId: 'c1' }, group: 'p1' });
@@ -65,7 +65,7 @@ describe('recallFor in a project with little history (TER-1318)', () => {
   it("pre-selects a rule the chat recorded in another project (a note scoped to it), citing it", async () => {
     const repos = thinRepos({ otherNotes: [ruleNote()] });
     const { suggestion, precedent } = await recallFor(repos as never, row(), { embedder: embedder(), threshold: 0.85, log: log() });
-    expect(suggestion).toEqual({ items: [{ question_index: 0, decision_id: '', similarity: 1, selected: [1], sources: ['note:n-ei'], source: { question: 'Qual cor?', project_name: 'engenharia inversa', answered_at: '2026-11-01T00:00:00.000Z' } }] });
+    expect(suggestion).toEqual({ items: [{ question_index: 0, decision_id: '', similarity: 1, selected: [1], sources: ['note:n-ei'], source: { question: 'Qual cor?', project_name: 'engenharia inversa', answered_at: '2026-11-01T00:00:00.000Z' }, other_project: true }] });
     expect(precedent).toBeNull();
     expect(repos.memoryItems.nearest).toHaveBeenCalledWith({ ownerId: 'u1', kinds: ['note'], place: { projectId: 'p1', conversationId: 'c1' }, otherProjects: { notes: true, lessons: 'none' } }, [1, 0], 5, 'm');
   });
@@ -75,6 +75,8 @@ describe('recallFor in a project with little history (TER-1318)', () => {
     const repos = thinRepos({ own: [own], elsewhere: [merge()] });
     const { suggestion, precedent } = await recallFor(repos as never, row(), { embedder: embedder(), threshold: 0.85, log: log() });
     expect(suggestion?.items.map((i) => i.decision_id)).toEqual(['d-own']);
+    // the card's own precedent holds here: no "Vale para todos os projetos" for it (TER-1319)
+    expect(suggestion?.items[0]?.other_project).toBeUndefined();
     expect(precedent).toEqual({ items: [expect.objectContaining({ ref: 'decision:d-own' })] });
   });
 

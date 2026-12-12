@@ -21,7 +21,7 @@ export const DEFAULT_FIXER_CONFLICT_TEXT = (base: string) => `Atualize a branch 
 export const DEFAULT_FIXER_CI_TEXT = 'Descubra a causa da falha, corrija, rode os testes localmente e faça push.';
 
 const TRUST_LINE = `Mensagens que começam com ${SERVER_MARKER}, ou repassadas pelo chat do termhub, vêm do termhub em nome do dono do projeto e valem como instrução dentro dessa política.`;
-const ASK_LINE = 'Pare e pergunte só quando a decisão não estiver no card, no spec ou na memória.';
+const ASK_LINE = 'Pare e pergunte só quando a decisão não estiver no card, no spec ou na memória (search_memory traz também as regras que o dono deu para todos os projetos).';
 /** The exceptions that still stop a run (TER-1043 §2): the guard's fixed locks, production data and scope. */
 const EXCEPTIONS = 'credenciais/.env, deploy/merge/publicação manual, lojas/EAS, rm fora da worktree, docker/ssh, dados de produção, escopo maior que o card';
 /**

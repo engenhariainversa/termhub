@@ -440,6 +440,9 @@ export const api = {
   cancelAutoAnswer: (id: string) => request<{ tab_question: TabQuestion }>('POST', `/chat/tab-questions/${encodeURIComponent(id)}/auto-answer/cancel`, {}),
   /** The last lines of the tab, live, for a permission card; 409 once the question is closed. */
   /** "Dispensar" (TER-1140): the card leaves the pending list, the tab is not touched. */
+  /** "Vale para todos os projetos" (TER-1319): the other project's precedents that pre-selected this card
+   *  now hold in every project. Sent right after "Responder"; answers how many were promoted. */
+  tabQuestionEverywhere: (id: string) => request<{ promoted: number }>('POST', `/chat/tab-questions/${encodeURIComponent(id)}/everywhere`, {}),
   dismissTabQuestion: (id: string) => request<{ tab_question: TabQuestion }>('POST', `/chat/tab-questions/${encodeURIComponent(id)}/dismiss`, {}),
   tabQuestionScreen: (id: string) => request<TabQuestionScreen>('GET', `/chat/tab-questions/${encodeURIComponent(id)}/screen`),
   /** Sends a tab's suggestion, as edited (409 `TAB_PROMPT_CHANGED` when the tab's prompt changed). */
@@ -478,14 +481,20 @@ export const api = {
     );
   },
   /** "Anotações do concierge" (spec D12/§8): newest first, 50 per page, keyset `cursor` like `chatDecisions`. */
-  chatNotes: (cursor?: string | null) => {
+  chatNotes: (cursor?: string | null, scope?: 'user') => {
     const params = new URLSearchParams();
     if (cursor) params.set('cursor', cursor);
+    // TER-1319 "Perfil": only the notes that hold in every project.
+    if (scope) params.set('scope', scope);
     const qs = params.toString();
     return request<{ notes: ConciergeNote[]; next_cursor: string | null }>('GET', `/chat/notes${qs ? `?${qs}` : ''}`);
   },
   /** "Esquecer" a concierge note: hard delete, 204 even if it was already gone or someone else's. */
   forgetChatNote: (id: string) => request<void>('DELETE', `/chat/notes/${encodeURIComponent(id)}`),
+  /** The owner profile's edit (TER-1319): where the note holds and/or its decision's words; at least one.
+   *  409 `NOTE_SCOPE_REFUSED` for a note with no project asked to be `project`, or a conversation note. */
+  editChatNote: (id: string, body: { scope?: 'user' | 'project'; decision?: string }) =>
+    request<{ note: ConciergeNote }>('PATCH', `/chat/notes/${encodeURIComponent(id)}`, body),
   /** "Desatualizada" / "Errada" / "Substituída por…" on a decision or a note (TER-1013); `current` is
    *  "Desfazer". Answers the item as its list shows it. */
   setDecisionStatus: (id: string, status: MemoryStatus, supersededBy?: string) =>
