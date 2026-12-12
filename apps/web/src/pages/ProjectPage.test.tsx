@@ -54,6 +54,7 @@ vi.mock('../components/TasksBoard', () => ({
 }));
 vi.mock('../components/BacklogView', () => ({ BacklogView: () => null }));
 vi.mock('../components/ProgressPanel', () => ({ ProgressPanel: () => <div>progress-panel</div> }));
+vi.mock('../components/PipelineView', () => ({ PipelineView: ({ projectId }: { projectId: string }) => <div>pipeline-view {projectId}</div> }));
 vi.mock('../components/PauseAutomationButton', () => ({ PauseAutomationButton: () => null }));
 vi.mock('../components/TicketsView', () => ({ TicketsView: () => null }));
 vi.mock('../components/NotesEditor', () => ({ NotesEditor: () => null }));
@@ -255,6 +256,33 @@ describe('ProjectPage progress section', () => {
     );
     expect(screen.getByText('progress-panel')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Progresso' }).getAttribute('href')).toBe('/projects/p1/progress');
+  });
+});
+
+describe('ProjectPage pipeline section (TER-1344)', () => {
+  const at = (url: string) =>
+    render(
+      <MemoryRouter initialEntries={[url]}>
+        <Routes>
+          <Route path="/projects/:id/:section" element={<ProjectPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+  it('shows the Pipeline tab right after Terminais only with the pipeline_monitor flag', () => {
+    dataState.current = { ...dataState.current, projects: [project()] };
+    authState.current = { ...authState.current, user: { ...authState.current.user!, features: { pipeline_monitor: true } } as User };
+    at('/projects/p1/pipeline');
+    expect(screen.getByText('pipeline-view p1')).toBeTruthy();
+    const tabs = screen.getAllByRole('link').map((l) => l.textContent);
+    expect(tabs.slice(tabs.indexOf('Terminais'), tabs.indexOf('Terminais') + 2)).toEqual(['Terminais', 'Pipeline']);
+  });
+
+  it('has no Pipeline tab while the flag is off, and its URL falls back to Terminais', () => {
+    dataState.current = { ...dataState.current, projects: [project()] };
+    at('/projects/p1/pipeline');
+    expect(screen.queryByText(/pipeline-view/)).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Pipeline' })).toBeNull();
   });
 });
 

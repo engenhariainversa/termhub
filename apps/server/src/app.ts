@@ -24,6 +24,7 @@ import { columnRoutes, projectColumnRoutes } from './routes/columns.js';
 import { noteRoutes } from './routes/notes.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { progressRoutes } from './routes/progress.js';
+import { pipelineRoutes } from './routes/pipeline.js';
 import { officeRoutes } from './routes/office.js';
 import { integrationRoutes } from './routes/integrations.js';
 import { setupRoutes } from './routes/setup.js';
@@ -391,6 +392,8 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<App> {
       await guarded('tasks', (a) => columnRoutes(a, repos), '/columns');
       await guarded('projects', (a) => dashboardRoutes(a, repos), '/dashboard');
       await guarded('tasks', (a) => progressRoutes(a, repos), '/progress');
+      // TER-1344: the project's Pipeline tab (flag `pipeline_monitor`)
+      await guarded('projects', (a) => pipelineRoutes(a, repos), '/projects');
       await guarded('projects', (a) => officeRoutes(a, repos, { simulators, agents }), '/office');
       await guarded('integrations', (a) => integrationRoutes(a, repos), '/integrations');
       await guarded('integrations', (a) => whatsappRoutes(a, repos), '/whatsapp');

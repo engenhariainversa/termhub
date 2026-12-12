@@ -6,6 +6,7 @@ import type { DataExportStatus, EffectiveRepo, ProjectRepoScan, ProjectReposView
 import type { ApiRun, ApiTokenEvent, ApiTokenFacets, ApiTokenFilter, ApiTokensPage, SecurityEventFilter, SecurityEventsPage } from './types';
 import type { FeatureFlagInfo, FeatureFlagKey, FeatureFlagOverride } from './types';
 import type { SupportRules } from './types';
+import type { PipelineDetailResponse, PipelineListResponse } from './types';
 import type { MemoryReplacement, MemoryRule, MemoryStatus, AiMemoryState } from './types';
 import type { LegalStatus } from './types';
 import type { WebSession } from './types';
@@ -265,6 +266,15 @@ export const api = {
   progress: (params: { project_id?: string; scope?: ProgressScope } = {}) => {
     const qs = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => !!e[1])).toString();
     return request<ProgressResponse>('GET', `/progress${qs ? `?${qs}` : ''}`);
+  },
+  /** TER-1344: the project's Pipeline tab (flag `pipeline_monitor`); `refresh` skips the server's short cache. */
+  pipeline: (projectId: string, params: { repo?: string; refresh?: boolean } = {}) => {
+    const qs = new URLSearchParams({ ...(params.repo ? { repo: params.repo } : {}), ...(params.refresh ? { refresh: '1' } : {}) }).toString();
+    return request<PipelineListResponse>('GET', `/projects/${encodeURIComponent(projectId)}/pipeline${qs ? `?${qs}` : ''}`);
+  },
+  pipelinePr: (projectId: string, repo: string, number: number, refresh = false) => {
+    const qs = new URLSearchParams({ repo, number: String(number), ...(refresh ? { refresh: '1' } : {}) }).toString();
+    return request<PipelineDetailResponse>('GET', `/projects/${encodeURIComponent(projectId)}/pipeline/pr?${qs}`);
   },
   office: (fresh = false) => request<OfficeCity>('GET', `/office${fresh ? '?fresh=1' : ''}`),
   /** The active conversation of a scope: no project = the account-wide chat (`/chat`); a project id =

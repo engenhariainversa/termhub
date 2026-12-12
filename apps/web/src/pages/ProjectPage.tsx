@@ -7,6 +7,8 @@ import { TerminalsView } from '../components/TerminalsView';
 import { TasksBoard } from '../components/TasksBoard';
 import { BacklogView } from '../components/BacklogView';
 import { ProgressPanel } from '../components/ProgressPanel';
+import { PipelineView } from '../components/PipelineView';
+import { useFeatureFlag } from '../lib/feature-flags';
 import { NotesEditor } from '../components/NotesEditor';
 import { RecentFiles } from '../components/RecentFiles';
 import { TicketsView } from '../components/TicketsView';
@@ -19,10 +21,12 @@ import { useChatScope } from '../lib/project-chat';
 import { useDocumentTitle } from '../lib/document-title';
 import { ChatToggleButton } from '../components/chat/ChatToggleButton';
 
-export type ProjectSection = 'terminals' | 'tasks' | 'backlog' | 'progress' | 'tickets' | 'notes' | 'files' | 'settings';
+export type ProjectSection = 'terminals' | 'pipeline' | 'tasks' | 'backlog' | 'progress' | 'tickets' | 'notes' | 'files' | 'settings';
 
 const SECTIONS: { key: ProjectSection; label: string; path: string }[] = [
   { key: 'terminals', label: tk('Terminais'), path: '' },
+  // TER-1344: behind the `pipeline_monitor` flag (filtered in the component)
+  { key: 'pipeline', label: tk('Pipeline'), path: 'pipeline' },
   { key: 'tasks', label: tk('Board'), path: 'tasks' },
   { key: 'backlog', label: tk('Backlog'), path: 'backlog' },
   { key: 'progress', label: tk('Progresso'), path: 'progress' },
@@ -37,7 +41,9 @@ export function ProjectPage() {
   const { id, section } = useParams<{ id: string; section?: string }>();
   const { projects, machinesOf, statuses, loading, refresh } = useData();
   const project = projects.find((p) => p.id === id);
-  const current: ProjectSection = SECTIONS.find((s) => s.path === (section ?? ''))?.key ?? 'terminals';
+  const pipeline = useFeatureFlag('pipeline_monitor');
+  const sections = pipeline ? SECTIONS : SECTIONS.filter((s) => s.key !== 'pipeline');
+  const current: ProjectSection = sections.find((s) => s.path === (section ?? ''))?.key ?? 'terminals';
 
   // Says which project's window is on screen, so the docked chat shows this project's chat (spec
   // 2026-09-26 project chat dock §4.4). Only for a project that exists: "não encontrado" has no chat.
@@ -76,7 +82,7 @@ export function ProjectPage() {
         title={project.name}
         subtitle={`${project.key} · ${projectMachines.length === 0 ? t('sem máquina') : projectMachines.map((m) => m.name).join(', ')}`}
         subtitleTitle={project.machines.map((l) => `${projectMachines.find((m) => m.id === l.machine_id)?.name ?? l.machine_id}: ${l.cwd}`).join('\n') || undefined}
-        tabs={SECTIONS.map((s) => ({
+        tabs={sections.map((s) => ({
           to: `/projects/${project.id}${s.path ? '/' + s.path : ''}`,
           label: t(s.label),
           end: true,
@@ -100,6 +106,7 @@ export function ProjectPage() {
       <div className="relative min-h-0 flex-1">
         {/* Terminais ficam montados mesmo em outras seções: trocar de aba não reconecta. */}
         <TerminalsView key={`terminals-${project.id}`} project={project} visible={current === 'terminals'} />
+        {current === 'pipeline' && <PipelineView key={`pipeline-${project.id}`} projectId={project.id} />}
         {current === 'tasks' && <TasksBoard key={`tasks-${project.id}`} projectId={project.id} />}
         {current === 'backlog' && <BacklogView key={`backlog-${project.id}`} projectId={project.id} />}
         {current === 'progress' && <ProgressPanel key={`progress-${project.id}`} projectId={project.id} />}

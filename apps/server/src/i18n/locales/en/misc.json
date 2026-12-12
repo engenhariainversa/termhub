@@ -286,5 +286,9 @@
   "Worktree {{name}} removida em {{machine}}: liberou {{size}}": "Worktree {{name}} removed on {{machine}}: freed {{size}}",
   "Organizações": "Organizations",
   "Mostra Configurações → Organizações: criar uma organização, convidar membros (colaboradores só dos domínios dela) com papéis de admin, aprovador e colaborador, colocar projetos nela e deixar contas de IA e integrações exclusivas dos projetos dela. Desligado, as rotas não existem e nada muda.": "Shows Settings → Organizations: create an organization, invite members (collaborators only from its domains) as admin, approver or collaborator, put projects in it and make AI accounts and integrations exclusive to its projects. Off, the routes do not exist and nothing changes.",
-  "Chamado de gravidade média ou crítica: o merge espera a aprovação do chamado": "Medium or critical ticket: the merge waits for the ticket's approval"
+  "Chamado de gravidade média ou crítica: o merge espera a aprovação do chamado": "Medium or critical ticket: the merge waits for the ticket's approval",
+  "Pipeline do projeto": "Project pipeline",
+  "Mostra a aba Pipeline nos projetos com repositório GitHub: os PRs com CI/CD rodando e os recentes, e o detalhe de cada pipeline (workflows, jobs e passos, com status e duração). Lê o GitHub com o token da integração do projeto só enquanto a aba está aberta. Desligado, a aba e as rotas não existem.": "Shows the Pipeline tab in projects with a GitHub repository: the PRs with CI/CD running and the recent ones, and each pipeline in detail (workflows, jobs and steps, with status and duration). Reads GitHub with the project integration's token only while the tab is open. Off, the tab and the routes do not exist.",
+  "Repositório não encontrado": "Repository not found",
+  "Pull request não encontrado": "Pull request not found"
 }
