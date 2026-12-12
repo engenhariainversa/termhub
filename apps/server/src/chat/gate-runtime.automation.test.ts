@@ -107,7 +107,7 @@ describe('set_automation_policy in the gate', () => {
     await call('set_automation_policy', { project_id: 'p1', autonomy: 'release' });
     approve(actions.rows[0]);
     expect(await call('set_automation_policy', { project_id: 'p1', autonomy: 'release' })).toEqual({ ok: true, value: { ok: 1 } });
-    expect(run).toHaveBeenCalledWith(expect.objectContaining({ actionId: 'a1' }));
+    expect(run).toHaveBeenCalledWith(expect.objectContaining({ actionId: 'a1' }), undefined);
   });
 
   it("a person's own MCP session is never asked", async () => {

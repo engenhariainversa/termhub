@@ -1,4 +1,4 @@
-import { ControlError, type ControlContext } from '../control/context.js';
+import { ControlError, gateAllowed, type ControlContext } from '../control/context.js';
 import type { Repositories } from '../db/repositories/index.js';
 import type { Task } from '../db/repositories/types.js';
 import { msg } from '../i18n/index.js';
@@ -107,13 +107,13 @@ export async function setAutomationPolicy(ctx: ControlContext, input: { project_
 
 /**
  * `set_machine_automation`: the machine's "Aceita trabalho automático". Accepting asks the person on the
- * concierge's token (an approved card), refusing never does.
+ * concierge's token (an approved card, or the open model's grant when the gate let it through), refusing never does.
  */
 export async function setMachineAutomation(ctx: ControlContext, input: { machine_id: string; accept: boolean }): Promise<{ machine_id: string; name: string; automation_allowed: boolean; changed: boolean }> {
   const machine = await ctx.scoped.machine(input.machine_id);
   const before = machine.automation_allowed !== false;
   if (before === input.accept) return { machine_id: machine.id, name: machine.name, automation_allowed: before, changed: false };
-  if (input.accept && ctx.token?.gated && !ctx.approval) throw CONFIRM_REQUIRED();
+  if (input.accept && !gateAllowed(ctx)) throw CONFIRM_REQUIRED();
   await ctx.repos.machines.setAutomationAllowed(machine.id, input.accept);
   await recordMachineSwitch(ctx.repos, machine.id, input.accept, viaOf(ctx));
   if (input.accept) dispatchTriggers.poke('machine_opt_in');

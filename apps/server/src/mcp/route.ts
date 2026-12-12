@@ -134,7 +134,7 @@ export async function mcpRoutes(app: FastifyInstance, deps: { repos: Repositorie
             // validation, around the one place a tool actually runs. On a gated token a write is
             // answered as pending instead of being executed — the row in chat_actions remembers it,
             // and this request does not wait for the user (spec §5.2). One audit row either way.
-            const call = { token, tool: tool.name, args: callArgs, tool_use_id: toolUseIdOf(extra._meta), run: (approval?: { actionId: string; approvedAt: Date }) => tool.run(approval ? { ...ctx, approval } : ctx, callArgs, extra.signal) };
+            const call = { token, tool: tool.name, args: callArgs, tool_use_id: toolUseIdOf(extra._meta), run: (approval?: { actionId: string; approvedAt: Date }, granted?: { actionId: string; grantId: string }) => tool.run({ ...ctx, ...(approval && { approval }), ...(granted && { granted }) }, callArgs, extra.signal) };
             // TER-1231: a tab's write outside termhub goes through the gate of its project's chat.
             const gated = tab && TAB_GATED_TOOLS.includes(tool.name) ? await applyTabGate(ctx, tab, call, { automatic: await tabHasActiveRun(ctx) }) : await applyGate(ctx, call);
             if (gated.ok) {

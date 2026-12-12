@@ -72,14 +72,15 @@ it('runs a clicked card with the approval, so what it types is marked as the per
   const run = vi.fn(async () => ({ ok: true }));
   const outcome = await applyGate(ctx, { token: { gated: true, chat_conversation_id: 'c1' }, tool: 'create_task', args: { project_id: 'p1', title: 't' }, run });
   expect(outcome.ok).toBe(true);
-  expect(run).toHaveBeenCalledWith({ actionId: 'act1', approvedAt: new Date(decidedAt) });
+  // no grant: the person decided, not the gate
+  expect(run).toHaveBeenCalledWith({ actionId: 'act1', approvedAt: new Date(decidedAt) }, undefined);
 });
 
-it('runs a row a grant approved without the approval', async () => {
+it('runs a row a grant approved without the approval, telling the tool the gate decided (TER-1335)', async () => {
   const { ctx } = ctxWithApprovedRow('default:board');
   const run = vi.fn(async () => ({ ok: true }));
   await applyGate(ctx, { token: { gated: true, chat_conversation_id: 'c1' }, tool: 'create_task', args: { project_id: 'p1', title: 't' }, run });
-  expect(run).toHaveBeenCalledWith(undefined);
+  expect(run).toHaveBeenCalledWith(undefined, { actionId: 'act1', grantId: 'default:board' });
 });
 
 /** TER-1092: the first support query about a user in a conversation is a card; later ones are not. */

@@ -123,6 +123,13 @@ describe('set_machine_automation', () => {
     expect(ok.repos.automationEvents.insert).toHaveBeenCalledWith(expect.objectContaining({ project_id: 'p2', kind: 'machine_opt_in', payload: { via: 'chat', machine_id: 'm1' } }));
   });
 
+  it('accepting runs when the gate let it through on the open model (TER-1335)', async () => {
+    const { c, repos } = ctx(chat);
+    const granted = { ...c, granted: { actionId: 'a2', grantId: 'open:u1:automation' } } as ControlContext;
+    expect(await setMachineAutomation(granted, { machine_id: 'm1', accept: true })).toMatchObject({ automation_allowed: true, changed: true });
+    expect(repos.machines.setAutomationAllowed).toHaveBeenCalledWith('m1', true);
+  });
+
   it('refusing is a brake: no card needed, logged as machine_opt_out', async () => {
     allowed = true;
     const { c, repos } = ctx(chat);
