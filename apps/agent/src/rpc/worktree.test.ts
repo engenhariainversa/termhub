@@ -231,6 +231,67 @@ describe('git.worktree.remove with require_pushed (TER-1230)', () => {
   });
 });
 
+describe('git.worktree.remove with delete_branch (TER-1333)', () => {
+  const branchExists = (name: string) => {
+    try {
+      git(repo, 'rev-parse', '--verify', '--quiet', `refs/heads/${name}`);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  it('deletes a pushed branch with no upstream (a squash merge: git branch -d alone refuses it) and its settings', async () => {
+    const { path: wt } = await ensure(params());
+    writeFileSync(path.join(wt, 'b.txt'), 'b\n');
+    git(wt, 'add', 'b.txt');
+    git(wt, 'commit', '-q', '-m', 'work');
+    git(wt, 'push', '-q', 'origin', 'TER-1-x');
+    git(repo, 'config', 'branch.TER-1-x.description', 'x');
+    expect(await remove({ repo_dir: repo, root, path: wt, require_pushed: true, delete_branch: true })).toEqual({ removed: true, dirty: false, branch: 'TER-1-x', branch_deleted: true });
+    expect(existsSync(wt)).toBe(false);
+    expect(branchExists('TER-1-x')).toBe(false);
+    expect(() => git(repo, 'config', '--get', 'branch.TER-1-x.description')).toThrow();
+    // the remote branch is never touched
+    expect(git(repo, 'ls-remote', '--heads', 'origin', 'TER-1-x')).toMatch(/refs\/heads\/TER-1-x$/);
+  });
+
+  it('deletes a branch that tracks its pushed remote with git branch -d', async () => {
+    const { path: wt } = await ensure(params());
+    writeFileSync(path.join(wt, 'b.txt'), 'b\n');
+    git(wt, 'add', 'b.txt');
+    git(wt, 'commit', '-q', '-m', 'work');
+    git(wt, 'push', '-q', '-u', 'origin', 'TER-1-x');
+    expect(await remove({ repo_dir: repo, root, path: wt, delete_branch: true })).toMatchObject({ removed: true, branch_deleted: true });
+    expect(branchExists('TER-1-x')).toBe(false);
+  });
+
+  it('keeps a branch with a commit on no remote, even when the worktree itself went', async () => {
+    const { path: wt } = await ensure(params());
+    writeFileSync(path.join(wt, 'b.txt'), 'b\n');
+    git(wt, 'add', 'b.txt');
+    git(wt, 'commit', '-q', '-m', 'local only');
+    expect(await remove({ repo_dir: repo, root, path: wt, delete_branch: true })).toEqual({ removed: true, dirty: false, branch: 'TER-1-x', branch_deleted: false });
+    expect(branchExists('TER-1-x')).toBe(true);
+  });
+
+  it('keeps everything for a dirty worktree, and has no branch to delete for a detached one', async () => {
+    const { path: wt } = await ensure(params());
+    writeFileSync(path.join(wt, 'dirty.txt'), 'x\n');
+    expect(await remove({ repo_dir: repo, root, path: wt, delete_branch: true })).toEqual({ removed: false, dirty: true });
+    expect(branchExists('TER-1-x')).toBe(true);
+    const detached = path.join(root, 'p1', 'detached');
+    git(repo, 'worktree', 'add', '-q', '--detach', detached, 'HEAD');
+    expect(await remove({ repo_dir: repo, root, path: detached, delete_branch: true })).toEqual({ removed: true, dirty: false, branch: null, branch_deleted: false });
+  });
+
+  it('without delete_branch keeps the branch and the old answer', async () => {
+    const { path: wt } = await ensure(params());
+    expect(await remove({ repo_dir: repo, root, path: wt })).toEqual({ removed: true, dirty: false });
+    expect(branchExists('TER-1-x')).toBe(true);
+  });
+});
+
 describe('git.worktree.inspect (TER-1230)', () => {
   it('lists the worktrees under root with branch, head, dirty, unpushed and size; never the main one nor one outside root', async () => {
     const a = await ensure(params());

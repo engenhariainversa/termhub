@@ -59,6 +59,7 @@ export type TaskMinAggregateOutputType = {
   parentId: string | null
   epicId: string | null
   columnId: string | null
+  columnSince: Date | null
 }
 
 export type TaskMaxAggregateOutputType = {
@@ -82,6 +83,7 @@ export type TaskMaxAggregateOutputType = {
   parentId: string | null
   epicId: string | null
   columnId: string | null
+  columnSince: Date | null
 }
 
 export type TaskCountAggregateOutputType = {
@@ -107,6 +109,7 @@ export type TaskCountAggregateOutputType = {
   parentId: number
   epicId: number
   columnId: number
+  columnSince: number
   _all: number
 }
 
@@ -144,6 +147,7 @@ export type TaskMinAggregateInputType = {
   parentId?: true
   epicId?: true
   columnId?: true
+  columnSince?: true
 }
 
 export type TaskMaxAggregateInputType = {
@@ -167,6 +171,7 @@ export type TaskMaxAggregateInputType = {
   parentId?: true
   epicId?: true
   columnId?: true
+  columnSince?: true
 }
 
 export type TaskCountAggregateInputType = {
@@ -192,6 +197,7 @@ export type TaskCountAggregateInputType = {
   parentId?: true
   epicId?: true
   columnId?: true
+  columnSince?: true
   _all?: true
 }
 
@@ -304,6 +310,7 @@ export type TaskGroupByOutputType = {
   parentId: string | null
   epicId: string | null
   columnId: string | null
+  columnSince: Date | null
   _count: TaskCountAggregateOutputType | null
   _avg: TaskAvgAggregateOutputType | null
   _sum: TaskSumAggregateOutputType | null
@@ -352,6 +359,7 @@ export type TaskWhereInput = {
   parentId?: Prisma.StringNullableFilter<"Task"> | string | null
   epicId?: Prisma.StringNullableFilter<"Task"> | string | null
   columnId?: Prisma.StringNullableFilter<"Task"> | string | null
+  columnSince?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   tab?: Prisma.XOR<Prisma.TabNullableScalarRelationFilter, Prisma.TabWhereInput> | null
   parent?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
@@ -390,6 +398,7 @@ export type TaskOrderByWithRelationInput = {
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   epicId?: Prisma.SortOrderInput | Prisma.SortOrder
   columnId?: Prisma.SortOrderInput | Prisma.SortOrder
+  columnSince?: Prisma.SortOrderInput | Prisma.SortOrder
   project?: Prisma.ProjectOrderByWithRelationInput
   tab?: Prisma.TabOrderByWithRelationInput
   parent?: Prisma.TaskOrderByWithRelationInput
@@ -433,6 +442,7 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   parentId?: Prisma.StringNullableFilter<"Task"> | string | null
   epicId?: Prisma.StringNullableFilter<"Task"> | string | null
   columnId?: Prisma.StringNullableFilter<"Task"> | string | null
+  columnSince?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   tab?: Prisma.XOR<Prisma.TabNullableScalarRelationFilter, Prisma.TabWhereInput> | null
   parent?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
@@ -471,6 +481,7 @@ export type TaskOrderByWithAggregationInput = {
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   epicId?: Prisma.SortOrderInput | Prisma.SortOrder
   columnId?: Prisma.SortOrderInput | Prisma.SortOrder
+  columnSince?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TaskCountOrderByAggregateInput
   _avg?: Prisma.TaskAvgOrderByAggregateInput
   _max?: Prisma.TaskMaxOrderByAggregateInput
@@ -504,6 +515,7 @@ export type TaskScalarWhereWithAggregatesInput = {
   parentId?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   epicId?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   columnId?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
+  columnSince?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
 }
 
 export type TaskCreateInput = {
@@ -524,6 +536,7 @@ export type TaskCreateInput = {
   sequential?: boolean
   repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
   externalKey?: string | null
+  columnSince?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   tab?: Prisma.TabCreateNestedOneWithoutTasksInput
   parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
@@ -562,6 +575,7 @@ export type TaskUncheckedCreateInput = {
   parentId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   epicCards?: Prisma.TaskUncheckedCreateNestedManyWithoutEpicInput
   pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -590,6 +604,7 @@ export type TaskUpdateInput = {
   sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
   repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
   externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   tab?: Prisma.TabUpdateOneWithoutTasksNestedInput
   parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
@@ -628,6 +643,7 @@ export type TaskUncheckedUpdateInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   epicCards?: Prisma.TaskUncheckedUpdateManyWithoutEpicNestedInput
   pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -661,6 +677,7 @@ export type TaskCreateManyInput = {
   parentId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
 }
 
 export type TaskUpdateManyMutationInput = {
@@ -681,6 +698,7 @@ export type TaskUpdateManyMutationInput = {
   sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
   repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
   externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type TaskUncheckedUpdateManyInput = {
@@ -706,6 +724,7 @@ export type TaskUncheckedUpdateManyInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type TaskListRelationFilter = {
@@ -756,6 +775,7 @@ export type TaskCountOrderByAggregateInput = {
   parentId?: Prisma.SortOrder
   epicId?: Prisma.SortOrder
   columnId?: Prisma.SortOrder
+  columnSince?: Prisma.SortOrder
 }
 
 export type TaskAvgOrderByAggregateInput = {
@@ -785,6 +805,7 @@ export type TaskMaxOrderByAggregateInput = {
   parentId?: Prisma.SortOrder
   epicId?: Prisma.SortOrder
   columnId?: Prisma.SortOrder
+  columnSince?: Prisma.SortOrder
 }
 
 export type TaskMinOrderByAggregateInput = {
@@ -808,6 +829,7 @@ export type TaskMinOrderByAggregateInput = {
   parentId?: Prisma.SortOrder
   epicId?: Prisma.SortOrder
   columnId?: Prisma.SortOrder
+  columnSince?: Prisma.SortOrder
 }
 
 export type TaskSumOrderByAggregateInput = {
@@ -1188,6 +1210,7 @@ export type TaskCreateWithoutProjectInput = {
   sequential?: boolean
   repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
   externalKey?: string | null
+  columnSince?: Date | string | null
   tab?: Prisma.TabCreateNestedOneWithoutTasksInput
   parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
   subtasks?: Prisma.TaskCreateNestedManyWithoutParentInput
@@ -1224,6 +1247,7 @@ export type TaskUncheckedCreateWithoutProjectInput = {
   parentId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   epicCards?: Prisma.TaskUncheckedCreateNestedManyWithoutEpicInput
   pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -1286,6 +1310,7 @@ export type TaskScalarWhereInput = {
   parentId?: Prisma.StringNullableFilter<"Task"> | string | null
   epicId?: Prisma.StringNullableFilter<"Task"> | string | null
   columnId?: Prisma.StringNullableFilter<"Task"> | string | null
+  columnSince?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
 }
 
 export type TaskCreateWithoutTabInput = {
@@ -1306,6 +1331,7 @@ export type TaskCreateWithoutTabInput = {
   sequential?: boolean
   repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
   externalKey?: string | null
+  columnSince?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
   subtasks?: Prisma.TaskCreateNestedManyWithoutParentInput
@@ -1342,6 +1368,7 @@ export type TaskUncheckedCreateWithoutTabInput = {
   parentId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   epicCards?: Prisma.TaskUncheckedCreateNestedManyWithoutEpicInput
   pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -1396,6 +1423,7 @@ export type TaskCreateWithoutColumnInput = {
   sequential?: boolean
   repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
   externalKey?: string | null
+  columnSince?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   tab?: Prisma.TabCreateNestedOneWithoutTasksInput
   parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
@@ -1432,6 +1460,7 @@ export type TaskUncheckedCreateWithoutColumnInput = {
   tabId?: string | null
   parentId?: string | null
   epicId?: string | null
+  columnSince?: Date | string | null
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   epicCards?: Prisma.TaskUncheckedCreateNestedManyWithoutEpicInput
   pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -1486,6 +1515,7 @@ export type TaskCreateWithoutSubtasksInput = {
   sequential?: boolean
   repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
   externalKey?: string | null
+  columnSince?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   tab?: Prisma.TabCreateNestedOneWithoutTasksInput
   parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
@@ -1523,6 +1553,7 @@ export type TaskUncheckedCreateWithoutSubtasksInput = {
   parentId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
   epicCards?: Prisma.TaskUncheckedCreateNestedManyWithoutEpicInput
   pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutTaskInput
   automationEvents?: Prisma.AutomationEventUncheckedCreateNestedManyWithoutTaskInput
@@ -1555,6 +1586,7 @@ export type TaskCreateWithoutParentInput = {
   sequential?: boolean
   repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
   externalKey?: string | null
+  columnSince?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   tab?: Prisma.TabCreateNestedOneWithoutTasksInput
   subtasks?: Prisma.TaskCreateNestedManyWithoutParentInput
@@ -1591,6 +1623,7 @@ export type TaskUncheckedCreateWithoutParentInput = {
   tabId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   epicCards?: Prisma.TaskUncheckedCreateNestedManyWithoutEpicInput
   pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -1629,6 +1662,7 @@ export type TaskCreateWithoutEpicCardsInput = {
   sequential?: boolean
   repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
   externalKey?: string | null
+  columnSince?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   tab?: Prisma.TabCreateNestedOneWithoutTasksInput
   parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
@@ -1666,6 +1700,7 @@ export type TaskUncheckedCreateWithoutEpicCardsInput = {
   parentId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutTaskInput
   automationEvents?: Prisma.AutomationEventUncheckedCreateNestedManyWithoutTaskInput
@@ -1698,6 +1733,7 @@ export type TaskCreateWithoutEpicInput = {
   sequential?: boolean
   repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
   externalKey?: string | null
+  columnSince?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   tab?: Prisma.TabCreateNestedOneWithoutTasksInput
   parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
@@ -1734,6 +1770,7 @@ export type TaskUncheckedCreateWithoutEpicInput = {
   tabId?: string | null
   parentId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   epicCards?: Prisma.TaskUncheckedCreateNestedManyWithoutEpicInput
   pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -1783,6 +1820,7 @@ export type TaskUpdateWithoutSubtasksInput = {
   sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
   repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
   externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   tab?: Prisma.TabUpdateOneWithoutTasksNestedInput
   parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
@@ -1820,6 +1858,7 @@ export type TaskUncheckedUpdateWithoutSubtasksInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   epicCards?: Prisma.TaskUncheckedUpdateManyWithoutEpicNestedInput
   pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutTaskNestedInput
   automationEvents?: Prisma.AutomationEventUncheckedUpdateManyWithoutTaskNestedInput
@@ -1874,6 +1913,7 @@ export type TaskUpdateWithoutEpicCardsInput = {
   sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
   repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
   externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   tab?: Prisma.TabUpdateOneWithoutTasksNestedInput
   parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
@@ -1911,6 +1951,7 @@ export type TaskUncheckedUpdateWithoutEpicCardsInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutTaskNestedInput
   automationEvents?: Prisma.AutomationEventUncheckedUpdateManyWithoutTaskNestedInput
@@ -1954,6 +1995,7 @@ export type TaskCreateWithoutPullRequestsInput = {
   sequential?: boolean
   repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
   externalKey?: string | null
+  columnSince?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   tab?: Prisma.TabCreateNestedOneWithoutTasksInput
   parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
@@ -1991,6 +2033,7 @@ export type TaskUncheckedCreateWithoutPullRequestsInput = {
   parentId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   epicCards?: Prisma.TaskUncheckedCreateNestedManyWithoutEpicInput
   automationEvents?: Prisma.AutomationEventUncheckedCreateNestedManyWithoutTaskInput
@@ -2034,6 +2077,7 @@ export type TaskUpdateWithoutPullRequestsInput = {
   sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
   repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
   externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   tab?: Prisma.TabUpdateOneWithoutTasksNestedInput
   parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
@@ -2071,6 +2115,7 @@ export type TaskUncheckedUpdateWithoutPullRequestsInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   epicCards?: Prisma.TaskUncheckedUpdateManyWithoutEpicNestedInput
   automationEvents?: Prisma.AutomationEventUncheckedUpdateManyWithoutTaskNestedInput
@@ -2098,6 +2143,7 @@ export type TaskCreateWithoutAutomationEventsInput = {
   sequential?: boolean
   repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
   externalKey?: string | null
+  columnSince?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   tab?: Prisma.TabCreateNestedOneWithoutTasksInput
   parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
@@ -2135,6 +2181,7 @@ export type TaskUncheckedCreateWithoutAutomationEventsInput = {
   parentId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   epicCards?: Prisma.TaskUncheckedCreateNestedManyWithoutEpicInput
   pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -2178,6 +2225,7 @@ export type TaskUpdateWithoutAutomationEventsInput = {
   sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
   repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
   externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   tab?: Prisma.TabUpdateOneWithoutTasksNestedInput
   parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
@@ -2215,6 +2263,7 @@ export type TaskUncheckedUpdateWithoutAutomationEventsInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   epicCards?: Prisma.TaskUncheckedUpdateManyWithoutEpicNestedInput
   pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -2242,6 +2291,7 @@ export type TaskCreateWithoutTabGcArchiveInput = {
   sequential?: boolean
   repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
   externalKey?: string | null
+  columnSince?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   tab?: Prisma.TabCreateNestedOneWithoutTasksInput
   parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
@@ -2279,6 +2329,7 @@ export type TaskUncheckedCreateWithoutTabGcArchiveInput = {
   parentId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   epicCards?: Prisma.TaskUncheckedCreateNestedManyWithoutEpicInput
   pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -2322,6 +2373,7 @@ export type TaskUpdateWithoutTabGcArchiveInput = {
   sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
   repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
   externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   tab?: Prisma.TabUpdateOneWithoutTasksNestedInput
   parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
@@ -2359,6 +2411,7 @@ export type TaskUncheckedUpdateWithoutTabGcArchiveInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   epicCards?: Prisma.TaskUncheckedUpdateManyWithoutEpicNestedInput
   pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -2386,6 +2439,7 @@ export type TaskCreateWithoutAutomationRunsInput = {
   sequential?: boolean
   repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
   externalKey?: string | null
+  columnSince?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   tab?: Prisma.TabCreateNestedOneWithoutTasksInput
   parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
@@ -2423,6 +2477,7 @@ export type TaskUncheckedCreateWithoutAutomationRunsInput = {
   parentId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   epicCards?: Prisma.TaskUncheckedCreateNestedManyWithoutEpicInput
   pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -2466,6 +2521,7 @@ export type TaskUpdateWithoutAutomationRunsInput = {
   sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
   repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
   externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   tab?: Prisma.TabUpdateOneWithoutTasksNestedInput
   parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
@@ -2503,6 +2559,7 @@ export type TaskUncheckedUpdateWithoutAutomationRunsInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   epicCards?: Prisma.TaskUncheckedUpdateManyWithoutEpicNestedInput
   pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -2530,6 +2587,7 @@ export type TaskCreateWithoutTabUsageDaysInput = {
   sequential?: boolean
   repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
   externalKey?: string | null
+  columnSince?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   tab?: Prisma.TabCreateNestedOneWithoutTasksInput
   parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
@@ -2567,6 +2625,7 @@ export type TaskUncheckedCreateWithoutTabUsageDaysInput = {
   parentId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   epicCards?: Prisma.TaskUncheckedCreateNestedManyWithoutEpicInput
   pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -2610,6 +2669,7 @@ export type TaskUpdateWithoutTabUsageDaysInput = {
   sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
   repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
   externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   tab?: Prisma.TabUpdateOneWithoutTasksNestedInput
   parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
@@ -2647,6 +2707,7 @@ export type TaskUncheckedUpdateWithoutTabUsageDaysInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   epicCards?: Prisma.TaskUncheckedUpdateManyWithoutEpicNestedInput
   pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -2674,6 +2735,7 @@ export type TaskCreateWithoutSupportTicketInput = {
   sequential?: boolean
   repoKeys?: Prisma.TaskCreaterepoKeysInput | string[]
   externalKey?: string | null
+  columnSince?: Date | string | null
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   tab?: Prisma.TabCreateNestedOneWithoutTasksInput
   parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
@@ -2711,6 +2773,7 @@ export type TaskUncheckedCreateWithoutSupportTicketInput = {
   parentId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
   subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   epicCards?: Prisma.TaskUncheckedCreateNestedManyWithoutEpicInput
   pullRequests?: Prisma.TaskPullRequestUncheckedCreateNestedManyWithoutTaskInput
@@ -2754,6 +2817,7 @@ export type TaskUpdateWithoutSupportTicketInput = {
   sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
   repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
   externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   tab?: Prisma.TabUpdateOneWithoutTasksNestedInput
   parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
@@ -2791,6 +2855,7 @@ export type TaskUncheckedUpdateWithoutSupportTicketInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   epicCards?: Prisma.TaskUncheckedUpdateManyWithoutEpicNestedInput
   pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -2822,6 +2887,7 @@ export type TaskCreateManyProjectInput = {
   parentId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
 }
 
 export type TaskUpdateWithoutProjectInput = {
@@ -2842,6 +2908,7 @@ export type TaskUpdateWithoutProjectInput = {
   sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
   repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
   externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tab?: Prisma.TabUpdateOneWithoutTasksNestedInput
   parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
   subtasks?: Prisma.TaskUpdateManyWithoutParentNestedInput
@@ -2878,6 +2945,7 @@ export type TaskUncheckedUpdateWithoutProjectInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   epicCards?: Prisma.TaskUncheckedUpdateManyWithoutEpicNestedInput
   pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -2910,6 +2978,7 @@ export type TaskUncheckedUpdateManyWithoutProjectInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type TaskCreateManyTabInput = {
@@ -2934,6 +3003,7 @@ export type TaskCreateManyTabInput = {
   parentId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
 }
 
 export type TaskUpdateWithoutTabInput = {
@@ -2954,6 +3024,7 @@ export type TaskUpdateWithoutTabInput = {
   sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
   repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
   externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
   subtasks?: Prisma.TaskUpdateManyWithoutParentNestedInput
@@ -2990,6 +3061,7 @@ export type TaskUncheckedUpdateWithoutTabInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   epicCards?: Prisma.TaskUncheckedUpdateManyWithoutEpicNestedInput
   pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -3022,6 +3094,7 @@ export type TaskUncheckedUpdateManyWithoutTabInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type TaskCreateManyColumnInput = {
@@ -3046,6 +3119,7 @@ export type TaskCreateManyColumnInput = {
   tabId?: string | null
   parentId?: string | null
   epicId?: string | null
+  columnSince?: Date | string | null
 }
 
 export type TaskUpdateWithoutColumnInput = {
@@ -3066,6 +3140,7 @@ export type TaskUpdateWithoutColumnInput = {
   sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
   repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
   externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   tab?: Prisma.TabUpdateOneWithoutTasksNestedInput
   parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
@@ -3102,6 +3177,7 @@ export type TaskUncheckedUpdateWithoutColumnInput = {
   tabId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   epicCards?: Prisma.TaskUncheckedUpdateManyWithoutEpicNestedInput
   pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -3134,6 +3210,7 @@ export type TaskUncheckedUpdateManyWithoutColumnInput = {
   tabId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type TaskCreateManyParentInput = {
@@ -3158,6 +3235,7 @@ export type TaskCreateManyParentInput = {
   tabId?: string | null
   epicId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
 }
 
 export type TaskCreateManyEpicInput = {
@@ -3182,6 +3260,7 @@ export type TaskCreateManyEpicInput = {
   tabId?: string | null
   parentId?: string | null
   columnId?: string | null
+  columnSince?: Date | string | null
 }
 
 export type TaskUpdateWithoutParentInput = {
@@ -3202,6 +3281,7 @@ export type TaskUpdateWithoutParentInput = {
   sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
   repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
   externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   tab?: Prisma.TabUpdateOneWithoutTasksNestedInput
   subtasks?: Prisma.TaskUpdateManyWithoutParentNestedInput
@@ -3238,6 +3318,7 @@ export type TaskUncheckedUpdateWithoutParentInput = {
   tabId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   epicCards?: Prisma.TaskUncheckedUpdateManyWithoutEpicNestedInput
   pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -3270,6 +3351,7 @@ export type TaskUncheckedUpdateManyWithoutParentInput = {
   tabId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   epicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type TaskUpdateWithoutEpicInput = {
@@ -3290,6 +3372,7 @@ export type TaskUpdateWithoutEpicInput = {
   sequential?: Prisma.BoolFieldUpdateOperationsInput | boolean
   repoKeys?: Prisma.TaskUpdaterepoKeysInput | string[]
   externalKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   tab?: Prisma.TabUpdateOneWithoutTasksNestedInput
   parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
@@ -3326,6 +3409,7 @@ export type TaskUncheckedUpdateWithoutEpicInput = {
   tabId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   epicCards?: Prisma.TaskUncheckedUpdateManyWithoutEpicNestedInput
   pullRequests?: Prisma.TaskPullRequestUncheckedUpdateManyWithoutTaskNestedInput
@@ -3358,6 +3442,7 @@ export type TaskUncheckedUpdateManyWithoutEpicInput = {
   tabId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   columnId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  columnSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -3468,6 +3553,7 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   parentId?: boolean
   epicId?: boolean
   columnId?: boolean
+  columnSince?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   tab?: boolean | Prisma.Task$tabArgs<ExtArgs>
   parent?: boolean | Prisma.Task$parentArgs<ExtArgs>
@@ -3507,6 +3593,7 @@ export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   parentId?: boolean
   epicId?: boolean
   columnId?: boolean
+  columnSince?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   tab?: boolean | Prisma.Task$tabArgs<ExtArgs>
   parent?: boolean | Prisma.Task$parentArgs<ExtArgs>
@@ -3537,6 +3624,7 @@ export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   parentId?: boolean
   epicId?: boolean
   columnId?: boolean
+  columnSince?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   tab?: boolean | Prisma.Task$tabArgs<ExtArgs>
   parent?: boolean | Prisma.Task$parentArgs<ExtArgs>
@@ -3567,9 +3655,10 @@ export type TaskSelectScalar = {
   parentId?: boolean
   epicId?: boolean
   columnId?: boolean
+  columnSince?: boolean
 }
 
-export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "title" | "description" | "status" | "type" | "number" | "position" | "externalRef" | "createdAt" | "updatedAt" | "startedAt" | "doneAt" | "activeSeconds" | "auto" | "sequential" | "repoKeys" | "externalKey" | "tabId" | "parentId" | "epicId" | "columnId", ExtArgs["result"]["task"]>
+export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "title" | "description" | "status" | "type" | "number" | "position" | "externalRef" | "createdAt" | "updatedAt" | "startedAt" | "doneAt" | "activeSeconds" | "auto" | "sequential" | "repoKeys" | "externalKey" | "tabId" | "parentId" | "epicId" | "columnId" | "columnSince", ExtArgs["result"]["task"]>
 export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   tab?: boolean | Prisma.Task$tabArgs<ExtArgs>
@@ -3689,6 +3778,11 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      * Board column; null in the backlog and on subtasks.
      */
     columnId: string | null
+    /**
+     * When the card entered its current column (TER-1333); set by the tasks_track_column_since trigger, so the
+     * worktree collector sees a card that just went to an "aguardando" column.
+     */
+    columnSince: Date | null
   }, ExtArgs["result"]["task"]>
   composites: {}
 }
@@ -4147,6 +4241,7 @@ export interface TaskFieldRefs {
   readonly parentId: Prisma.FieldRef<"Task", 'String'>
   readonly epicId: Prisma.FieldRef<"Task", 'String'>
   readonly columnId: Prisma.FieldRef<"Task", 'String'>
+  readonly columnSince: Prisma.FieldRef<"Task", 'DateTime'>
 }
     
 

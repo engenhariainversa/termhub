@@ -123,6 +123,13 @@ export const RUN_HEADLESS_MIN_AGENT_VERSION = '0.37.0';
 export const CAPABILITY_WORKTREE_GC = 'worktree_gc';
 export const WORKTREE_GC_MIN_AGENT_VERSION = '0.40.0';
 
+/** The agent honors `delete_branch` on `git.worktree.remove` (TER-1333): once the worktree is gone, its local
+ *  branch is deleted too when every commit of it is on a remote-tracking ref. An older agent ignores the field
+ *  (the branch stays), so the server only reads `branch_deleted` from agents that advertise this. Ships in
+ *  agent 0.42.0. */
+export const CAPABILITY_WORKTREE_GC_BRANCH = 'worktree_gc_branch';
+export const WORKTREE_GC_BRANCH_MIN_AGENT_VERSION = '0.42.0';
+
 /** The built-in Claude Code tools a run may be given: reading, editing, and the shell. Anything else
  *  (web, subagents, MCP) is never on a run's list. */
 export const RUN_CLAUDE_TOOLS = ['Read', 'Grep', 'Glob', 'Edit', 'Write', 'Bash'] as const;

@@ -124,15 +124,19 @@ opt-in "Envios do chat sem confirmação" switches, TER-1228 —; never in autom
 
 ## Finished-worktree collector (`worktree_gc`, `worktree_gc_live`, TER-1230)
 
-`worktree_gc` turns the finished-worktree collector on for a person in **test mode**: every 10 min it looks at
-the worktrees of their cards that went to done in the last 48 h, and once a day (07:00 UTC) at every worktree
-under each project's `worktrees_dir`, and records on the card and in the feed what it would remove
-(`worktree_collected`, `mode: dry`) or why a done card's worktree stays (`worktree_gc_kept`). It removes nothing.
-`worktree_gc_live` (with `worktree_gc`) makes it remove for real: only a card in done with its PR merged or
-closed, no open tab in the worktree, nothing uncommitted and no commit outside the remote (the agent checks
-again right before). Branches stay. Machines need agent 0.40.0 (capability `worktree_gc`). `list_worktree_gc_candidates`
-and `run_worktree_gc` answer `WORKTREE_GC_OFF` while `worktree_gc` is off; `run_worktree_gc` with
-`dry_run: false` answers `WORKTREE_GC_NOT_LIVE` while `worktree_gc_live` is off. Server: `monitor/worktree-gc/`.
+`worktree_gc` turns the finished-worktree collector on for a person in **test mode**: every minute it looks at
+the worktrees of their cards that just went to done or to an "aguardando" column (Esperando validação, TER-1333),
+every 10 min again at those finished in the last 48 h, and once a day (07:00 UTC) at every worktree under each
+project's `worktrees_dir`, and records on the card and in the feed what it would remove (`worktree_collected`,
+`mode: dry`) or why a finished card's worktree stays (`worktree_gc_kept`). It removes nothing.
+`worktree_gc_live` (with `worktree_gc`) makes it remove for real: only a card in done or in an "aguardando" column
+with its PR merged or closed, no open tab in the worktree, nothing uncommitted and no commit outside the remote
+(the agent checks again right before). The local branch goes too when every commit of it is on a remote-tracking
+ref (agent 0.42.0, capability `worktree_gc_branch`; older agents keep it); remote branches are never deleted. A
+card back in progress gets a `worktree_gc_reopened` line. Machines need agent 0.40.0 (capability `worktree_gc`).
+`list_worktree_gc_candidates` and `run_worktree_gc` answer `WORKTREE_GC_OFF` while `worktree_gc` is off;
+`run_worktree_gc` with `dry_run: false` answers `WORKTREE_GC_NOT_LIVE` while `worktree_gc_live` is off. Server:
+`monitor/worktree-gc/`.
 Spec: `docs/superpowers/specs/2026-12-04-worktree-gc-design.md`.
 
 ## Organizations (`organizations`, TER-1247)

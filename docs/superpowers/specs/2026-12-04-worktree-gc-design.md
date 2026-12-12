@@ -4,6 +4,12 @@ Card TER-1230, asked by Pedro in the chat on 2026-12-03: a daily pass that revie
 projects' folders and removes the ones whose work is finished, and, when a card is done, the removal of its
 worktree as a step of the card itself.
 
+**Updated by TER-1333** (asked by Pedro on 2026-12-12: "sempre que os cards forem sendo movidos para concluídos ou
+em validação, já ir removendo a feature branch pra economizar disco"): the card pass now acts within a minute or
+two of the move, a card in an "aguardando" column (Esperando validação) with its PR merged or closed counts as
+finished like one in done, and the local branch is deleted after its worktree when nothing of it lives only there.
+See "TER-1333" below; the sections in between are updated in place.
+
 **CLIs covered:** not tied to an agent CLI — the collector looks at git worktrees, cards, PRs and tabs, so
 worktrees made by Claude Code, Codex, Cursor CLI or Gemini CLI (or by hand) are treated the same. Claude Code ✅ ·
 Codex ✅ · Cursor ✅ · Gemini ✅.
@@ -38,7 +44,8 @@ A worktree is removed only when **all** of these hold, re-checked by the agent r
 
 - it is under the project's `automation.worktrees_dir` (the same path guard as `git.worktree.remove`; worktrees
   elsewhere are listed as `outside_root` and never touched) and is not locked (`git worktree lock`);
-- it belongs to a card of the project (below) and that card is in **done**;
+- it belongs to a card of the project (below) and that card is **finished**: in **done**, or in an "aguardando"
+  column (TER-1134; "Esperando validação" on termhub's board), whose category is still doing (TER-1333);
 - the card has a PR of its own (not `mention_only`), none of them open, and at least one merged or closed;
 - no automation run of the card is active, and its runs' own cleanup is not still due (that one goes first);
 - no open tab is in it: the card's linked tab, a tab of its runs, or any tab of that machine whose `cwd` is the
@@ -59,8 +66,9 @@ PR's `head_ref` is a possible follow-up.
 
 ## Passes
 
-- **Card done** (every 10 minutes): the projects with a card that went to done in the last 48 hours are scanned
-  and only those cards' worktrees are looked at. This is the "step of the card": the removal (or why it was
+- **Card finished** (every minute, TER-1333): the cards that went to done (`done_at`) or into an "aguardando"
+  column (`column_since`, below) since the last tick are looked at right away, only their worktrees; every
+  10 minutes, every card finished in the last 48 hours again. This is the "step of the card": the removal (or why it was
   kept) is an event on the card, shown in its activity and the project's feed. A worktree kept because the
   card's tab is still open is retried on the next passes until the tab goes (the tab collector, TER-1171, closes
   idle agent tabs after 24 h), within the 48 hours.
@@ -81,8 +89,9 @@ are off by default.
 
 ## Events and freed space
 
-- `worktree_collected` `{ path, machine_id, machine, branch, size_kb, trigger: daily | card_done, mode: dry | live }`:
-  removed (or, in test mode, would be removed). The line says how much space it freed.
+- `worktree_collected` `{ path, machine_id, machine, branch, size_kb, trigger: daily | card_done, mode: dry | live,
+  branch_deleted? }`: removed (or, in test mode, would be removed). The line says how much space it freed and, on a
+  live removal, whether the local branch went (`branch_deleted`: true, false, or null for an agent before 0.42.0).
 - `worktree_gc_kept` `{ path, machine_id, machine, branch, reason, trigger, mode }`: a card in done whose worktree
   stays, with why (`dirty`, `unpushed`, `tab_open`, `pr_open`, `no_pr`, `run_active`, `locked`, `unknown`).
 
@@ -106,9 +115,61 @@ line. Only metadata: paths, ids, counts and reasons.
 - `git.worktree.remove` gains `require_pushed`: with it, a worktree with commits outside the remote answers
   `{ removed: false, dirty: false, unpushed: true }`. Sent only to agents with `worktree_gc`.
 
+## TER-1333: on the move, Esperando validação, and the local branch
+
+### When a card counts as finished
+
+In done, or in a column marked "aguardando" (`task_columns.waiting`). The PR rule does not change: a PR still
+open keeps the worktree (`pr_open`), and no PR merged or closed keeps it (`no_pr`), so a card waiting for a
+lawyer or a store review with no PR is never touched. Merged or closed means the code is on the base branch or
+was given up; the commits themselves are still on the remote (the `unpushed` check). Every other rule above holds.
+
+### Acting on the move
+
+`tasks.column_since` (migration `20261212150000_task_column_since`) is when the card entered its current column,
+stamped by a trigger like `done_at` (so the previous release's writes during a blue/green switch are stamped too;
+existing rows get `updated_at`). `listFinishedSince(since)`: top-level cards in done with `done_at ≥ since`, or in
+an "aguardando" column with `column_since ≥ since`. The job ticks every minute with a watermark kept in memory
+(the first tick after a start looks 10 minutes back, the deploy gap); a card that just moved goes to the card
+pass on the next tick, so its worktree goes within a minute or two. The 10-minute retry over the 48-hour window
+and the daily pass stay as the safety net. There is no hook in the board writes: one cheap query a minute keeps
+the collector outside the board's transactions.
+
+### The local branch
+
+`git.worktree.remove` gains `delete_branch` (agent 0.42.0, capability `worktree_gc_branch`; the server sends it
+only to agents that advertise it). After the worktree is removed, the agent deletes its branch only when:
+
+- no worktree, the main checkout included, has the branch checked out;
+- `git rev-list --count <sha> --not --remotes` is 0: every commit of it is on a remote-tracking ref (the base
+  branch or its own pushed branch), so nothing lives only on this machine.
+
+Then `git branch -d`. git also refuses `-d` for a branch not merged into its upstream or the checkout's HEAD,
+which a squash-merged branch never is; only then, the ref is deleted with `git update-ref -d refs/heads/<b> <sha>`
+bound to the very commit just checked (a commit made in between makes it fail), and its `branch.<b>` settings are
+dropped as `-d` would. Never `-D`, never a branch the agent cannot verify; any failure keeps the branch and answers
+`branch_deleted: false`. A detached worktree has no branch (`branch: null`).
+
+**Remote branches are not deleted** (evaluated, as the card asked). Deleting them frees no disk on the machines,
+GitHub already offers "Automatically delete head branches" per repository (off on termhub today), and a squash
+merge followed by `git fetch --prune` would leave the local commits on no remote-tracking ref, so the `unpushed`
+check would then keep that worktree forever. Turning the GitHub setting on is the repository owner's call.
+
+### A card back in progress
+
+`listReopenedSince(since)`: cards that entered a todo or doing column that is not "aguardando". For each one whose
+last live `worktree_collected` exists, a `worktree_gc_reopened` line `{ collected_id, path, machine_id, machine,
+branch, branch_deleted }`, once per removal, says the worktree was removed and the branch to recreate it from. An
+automatic run recreates it by itself (`git.worktree.ensure` starts from `origin/<branch>` when it was pushed);
+recreating it for a manual card is left to the person or their agent, since the server does not know which
+folder they want.
+
 ## Impact on other users
 
-None by default: both flags are off, so no pass runs and nothing is recorded. With `worktree_gc` on (per
-person, Configurações → Recursos em teste), the person gets feed lines saying what would be removed; only with
-`worktree_gc_live` too are worktrees removed, and only finished ones that are clean, pushed and unused. Branches
-are never deleted. Machines need agent 0.40.0; older agents are skipped.
+None by default: both flags are off, so no pass runs and nothing is recorded (TER-1333 keeps it so: the minute
+tick, the "aguardando" rule and the branch deletion sit behind the same flags; the tick itself is one query a
+minute). With `worktree_gc` on (per person, Configurações → Recursos em teste), the person gets feed lines saying
+what would be removed; only with `worktree_gc_live` too are worktrees removed, and only finished ones that are
+clean, pushed and unused — in done, or in an "aguardando" column with their PR merged or closed. Their local
+branch goes too when every commit of it is on the remote (agent 0.42.0; older agents keep it). Remote branches are
+never deleted. Machines need agent 0.40.0; older agents are skipped.

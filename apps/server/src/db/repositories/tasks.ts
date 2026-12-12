@@ -201,9 +201,26 @@ export class TasksRepository {
     return rows.map(toTask);
   }
 
-  /** TER-1230: top-level cards that became done at `since` or later (still done), with their project. */
-  async listDoneSince(since: Date): Promise<Array<{ id: string; project_id: string }>> {
-    const rows = await this.db.task.findMany({ where: { parentId: null, status: 'done', doneAt: { gte: since } }, select: { id: true, projectId: true }, take: 500 });
+  /**
+   * TER-1230/TER-1333: top-level cards that became finished at `since` or later and still are: in done (by
+   * `done_at`), or in an "aguardando" column (by `column_since`), with their project.
+   */
+  async listFinishedSince(since: Date): Promise<Array<{ id: string; project_id: string }>> {
+    const rows = await this.db.task.findMany({
+      where: { parentId: null, OR: [{ status: 'done', doneAt: { gte: since } }, { status: { not: 'done' }, column: { waiting: true }, columnSince: { gte: since } }] },
+      select: { id: true, projectId: true },
+      take: 500,
+    });
+    return rows.map((r) => ({ id: r.id, project_id: r.projectId }));
+  }
+
+  /** TER-1333: top-level cards that entered a todo or doing column (not "aguardando") at `since` or later: work back in progress. */
+  async listReopenedSince(since: Date): Promise<Array<{ id: string; project_id: string }>> {
+    const rows = await this.db.task.findMany({
+      where: { parentId: null, status: { in: ['todo', 'doing'] }, column: { waiting: false }, columnSince: { gte: since } },
+      select: { id: true, projectId: true },
+      take: 200,
+    });
     return rows.map((r) => ({ id: r.id, project_id: r.projectId }));
   }
 

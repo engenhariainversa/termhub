@@ -6,7 +6,7 @@ const recordEvent = vi.fn(async (..._a: unknown[]) => {});
 vi.mock('../../automation/events.js', () => ({ recordEvent: (...a: unknown[]) => recordEvent(...a) }));
 vi.mock('../../chat/agent-exited.js', () => ({ AGENT_EXITED_TEXT: 'Agente encerrado sem terminar o turno' }));
 
-const { runWorktreeGc } = await import('./sweep.js');
+const { runWorktreeGc, tellReopened } = await import('./sweep.js');
 type Deps = Parameters<typeof runWorktreeGc>[3];
 
 const ROOT = '/home/u/.termhub/worktrees';
@@ -31,8 +31,9 @@ interface Opts {
   flags?: { on: boolean; live: boolean };
   online?: boolean;
   caps?: string[];
-  removeResult?: { removed: boolean; dirty: boolean; unpushed?: boolean };
+  removeResult?: { removed: boolean; dirty: boolean; unpushed?: boolean; branch?: string | null; branch_deleted?: boolean };
   told?: number;
+  columns?: Array<{ id: string; waiting: boolean }>;
 }
 
 function setup(o: Opts = {}) {
@@ -54,6 +55,7 @@ function setup(o: Opts = {}) {
     },
     tabs: { listByMachine: vi.fn(async () => o.tabs ?? []) },
     automationEvents: { countForTask: vi.fn(async () => o.told ?? 0) },
+    taskColumns: { list: vi.fn(async () => o.columns ?? [{ id: 'col-wait', waiting: true }, { id: 'col-doing', waiting: false }]) },
   } as unknown as Repositories;
   const deps: Deps = {
     isOnline: () => o.online ?? true,
@@ -151,5 +153,66 @@ describe('runWorktreeGc (TER-1230)', () => {
     const { repos, deps } = setup();
     expect((await runWorktreeGc(repos, log, { mode: 'live', trigger: 'card_done', onlyTasks: new Set() }, deps)).items).toEqual([]);
     expect(deps.inspect).not.toHaveBeenCalled();
+  });
+});
+
+describe('TER-1333: a card in "Esperando validação", and the local branch', () => {
+  const waiting = (n: number, over: Record<string, unknown> = {}) => card(n, { status: 'doing', column_id: 'col-wait', ...over });
+
+  it('collects the worktree of a card in an "aguardando" column whose PR is merged, as a step of the card', async () => {
+    const { repos, deps } = setup({ cards: [waiting(1)] });
+    const r = await runWorktreeGc(repos, log, { mode: 'live', trigger: 'card_done', onlyTasks: new Set(['c1']) }, deps);
+    expect(r).toMatchObject({ collected: 1, freed_kb: 2048 });
+    expect(recordEvent).toHaveBeenCalledWith(repos, expect.objectContaining({ task_id: 'c1', kind: 'worktree_collected', payload: expect.objectContaining({ trigger: 'card_done', mode: 'live' }) }));
+  });
+
+  it('keeps it with the PR still open, and a card in a plain doing column is not finished', async () => {
+    const open = setup({ cards: [waiting(1)], prs: [{ task_id: 'c1', state: 'open' }] });
+    const r = await runWorktreeGc(open.repos, log, { mode: 'live', trigger: 'card_done', onlyTasks: new Set(['c1']) }, open.deps);
+    expect(r.items).toEqual([expect.objectContaining({ step: 'keep', reason: 'pr_open' })]);
+    expect(open.deps.remove).not.toHaveBeenCalled();
+    expect(recordEvent).toHaveBeenCalledWith(open.repos, expect.objectContaining({ kind: 'worktree_gc_kept', payload: expect.objectContaining({ reason: 'pr_open' }) }));
+    const doing = setup({ cards: [card(1, { status: 'doing', column_id: 'col-doing' })] });
+    expect((await runWorktreeGc(doing.repos, log, { mode: 'plan', trigger: 'manual' }, doing.deps)).items).toEqual([expect.objectContaining({ step: 'keep', reason: 'card_not_done' })]);
+  });
+
+  it('refuses a dirty worktree, one with a commit not pushed and one with a tab open in it', async () => {
+    const { repos, deps } = setup({
+      cards: [waiting(1), waiting(2), waiting(3)],
+      prs: [{ task_id: 'c1', state: 'merged' }, { task_id: 'c2', state: 'merged' }, { task_id: 'c3', state: 'merged' }],
+      worktrees: [wt('TER-1', { dirty: true }), wt('TER-2', { unpushed: 1 }), wt('TER-3')],
+      tabs: [{ id: 't', cwd: `${ROOT}/p1/TER-3` }],
+    });
+    const r = await runWorktreeGc(repos, log, { mode: 'live', trigger: 'card_done', onlyTasks: new Set(['c1', 'c2', 'c3']) }, deps);
+    expect(Object.fromEntries(r.items.map((i) => [i.ref, i.reason]))).toEqual({ 'TER-1': 'dirty', 'TER-2': 'unpushed', 'TER-3': 'tab_open' });
+    expect(deps.remove).not.toHaveBeenCalled();
+  });
+
+  it('asks an agent with worktree_gc_branch to delete the local branch, and records whether it went', async () => {
+    const { repos, deps } = setup({ caps: ['worktree', 'worktree_gc', 'worktree_gc_branch'], removeResult: { removed: true, dirty: false, branch: 'TER-1-x', branch_deleted: true } });
+    const r = await runWorktreeGc(repos, log, { mode: 'live', trigger: 'card_done', onlyTasks: new Set(['c1']) }, deps);
+    expect(deps.remove).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }), { repo_dir: '/home/u/termhub', root: ROOT, path: `${ROOT}/p1/TER-1`, delete_branch: true });
+    expect(r.items[0]).toMatchObject({ step: 'collect', branch_deleted: true });
+    expect(recordEvent).toHaveBeenCalledWith(repos, expect.objectContaining({ kind: 'worktree_collected', payload: expect.objectContaining({ branch_deleted: true, branch: 'TER-1-x' }) }));
+  });
+
+  it('an older agent is never sent delete_branch, and its line says nothing of the branch', async () => {
+    const { repos, deps } = setup();
+    await runWorktreeGc(repos, log, { mode: 'live', trigger: 'card_done', onlyTasks: new Set(['c1']) }, deps);
+    expect(deps.remove).toHaveBeenCalledWith(expect.anything(), expect.not.objectContaining({ delete_branch: true }));
+    expect(recordEvent).toHaveBeenCalledWith(repos, expect.objectContaining({ payload: expect.objectContaining({ branch_deleted: null }) }));
+  });
+
+  it('tells a card back in progress, once per removal, where to recreate its worktree from', async () => {
+    recordEvent.mockClear();
+    const collected = { id: 'e1', payload: { path: `${ROOT}/p1/TER-1`, machine_id: 'm1', machine: 'jarvis', branch: 'TER-1-x', branch_deleted: true, mode: 'live' } };
+    const findOnce = vi.fn(async (id: string) => (id === 'c1' ? collected : null));
+    let told = 0;
+    const repos = { automationEvents: { findOnce, countForTask: vi.fn(async () => told) } } as unknown as Repositories;
+    expect(await tellReopened(repos, log, [{ id: 'c1', project_id: 'p1' }, { id: 'c2', project_id: 'p1' }])).toBe(1);
+    expect(findOnce).toHaveBeenCalledWith('c1', 'worktree_collected', { mode: 'live' });
+    expect(recordEvent).toHaveBeenCalledWith(repos, expect.objectContaining({ task_id: 'c1', kind: 'worktree_gc_reopened', payload: expect.objectContaining({ collected_id: 'e1', branch: 'TER-1-x' }) }));
+    told = 1;
+    expect(await tellReopened(repos, log, [{ id: 'c1', project_id: 'p1' }])).toBe(0);
   });
 });
