@@ -1,19 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLang } from './i18n';
-import { prefersReducedMotion, useReveal } from './useReveal';
+import type { Agent } from './story/path';
+import { useReveal } from './useReveal';
 
 const AUTO_MS = 5000;
 
 /** Desaturated terminal semantics: allowed inside the mocks only, never in the UI. */
-const TERM_GREEN = '#6fae7c';
-const TERM_AMBER = '#c9a86a';
+export const TERM_GREEN = '#6fae7c';
+export const TERM_AMBER = '#c9a86a';
 
-function TerminalPanel() {
+/** How each agent the reader may pick shows up in the terminal mock: the command and its banner. */
+const AGENT_CLI: Record<Agent, { cmd: string; banner: string }> = {
+  claude: { cmd: 'claude', banner: '✻ Claude Code' },
+  codex: { cmd: 'codex', banner: '>_ OpenAI Codex' },
+  cursor: { cmd: 'cursor-agent', banner: '⬢ Cursor Agent' },
+  gemini: { cmd: 'gemini', banner: '✦ Gemini CLI' },
+  outro: { cmd: 'opencode', banner: '◇ opencode' },
+};
+
+export function TerminalPanel({ agent = 'claude' }: { agent?: Agent }) {
   const { t } = useLang();
+  const cli = AGENT_CLI[agent];
   const lines: { color: string; text: string }[] = [
     { color: 'text-muted', text: '# jarvis › meu-app › tab 1' },
-    { color: 'text-accent', text: '❯ claude' },
-    { color: 'text-muted', text: '✻ Claude Code · /Users/pedro/projetos/meu-app' },
+    { color: 'text-accent', text: `❯ ${cli.cmd}` },
+    { color: 'text-muted', text: `${cli.banner} · ~/projetos/meu-app` },
     { color: 'text-muted', text: '' },
     { color: 'text-white', text: `> ${t.mock.prompt}` },
     { color: 'text-muted', text: '  ~/.cache/termhub/paste/paste-…-screenshot.png' },
@@ -28,7 +39,7 @@ function TerminalPanel() {
         <span className="h-2 w-2 rounded-full bg-muted" />
         <span className="h-2 w-2 rounded-full bg-muted" />
         <span className="ml-3 flex gap-1 text-caption">
-          <span className="rounded-tint bg-border-2 px-2 py-0.5 text-frost">claude</span>
+          <span className="rounded-tint bg-border-2 px-2 py-0.5 text-frost">{cli.cmd}</span>
           <span className="rounded-tint px-2 py-0.5 text-muted">server</span>
           <span className="rounded-tint px-2 py-0.5 text-muted">logs</span>
         </span>
@@ -57,7 +68,7 @@ function TerminalPanel() {
   );
 }
 
-function HardwarePanel() {
+export function HardwarePanel() {
   const { t } = useLang();
   const hw = t.carousel.hardware;
   return (
@@ -92,7 +103,7 @@ function HardwarePanel() {
   );
 }
 
-function SimulatorPanel() {
+export function SimulatorPanel() {
   const { t } = useLang();
   const ios = t.carousel.ios;
   return (
@@ -125,7 +136,7 @@ function SimulatorPanel() {
   );
 }
 
-function KanbanPanel() {
+export function KanbanPanel() {
   const { t } = useLang();
   return (
     <div className="grid h-full grid-cols-2 gap-1.5 p-2.5 md:grid-cols-4 md:gap-3 md:p-4">
@@ -152,7 +163,7 @@ function KanbanPanel() {
 const PANELS = [TerminalPanel, HardwarePanel, SimulatorPanel, KanbanPanel];
 
 /** Tab strip + auto-advancing stack of product mocks shown next to the hero copy. */
-export function HeroCarousel() {
+export function HeroCarousel({ agent = 'claude' }: { agent?: Agent }) {
   const { t } = useLang();
   const tabs = t.carousel.tabs;
   const [active, setActive] = useState(0);
@@ -162,13 +173,15 @@ export function HeroCarousel() {
   const [documentHidden, setDocumentHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
   // bumped on every tab pick, so clicking the tab that is already active restarts the countdown
   const [restarts, setRestarts] = useState(0);
-  const [reduced, setReduced] = useState(prefersReducedMotion);
+  // read after mount: the first render must match the prerendered HTML (src/prerender.tsx)
+  const [reduced, setReduced] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const frameRef = useReveal<HTMLDivElement>();
 
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (!mq) return;
+    setReduced(mq.matches);
     const onChange = () => setReduced(mq.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
@@ -247,7 +260,7 @@ export function HeroCarousel() {
               i === active ? 'opacity-100' : 'pointer-events-none opacity-0'
             }`}
           >
-            <Panel />
+            <Panel agent={agent} />
           </div>
         ))}
       </div>

@@ -78,7 +78,8 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-border-2">
       <div className="mx-auto flex max-w-page flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6 coarse:gap-y-6 text-caption text-muted md:px-6">
-        <span>© {new Date().getFullYear()} termhub · MIT</span>
+        {/* the prerendered page carries the build year; a page hydrated in a later year just updates it */}
+        <span suppressHydrationWarning>© {new Date().getFullYear()} termhub · MIT</span>
         <span>{LEGAL_ENTITY}</span>
         <a href={REPO_URL} className="hover-tint tap px-1.5 py-0.5 hover:text-frost">GitHub</a>
         <a href={`${REPO_URL}/blob/main/README.md`} className="hover-tint tap px-1.5 py-0.5 hover:text-frost">{t.footer.docs}</a>
@@ -109,6 +110,9 @@ export function Site({ meta, children }: { meta: (t: Dict) => { title: string; d
   const [lang, setLangState] = useState<Lang>(detectLang);
   // open until the visitor answers; the footer "Cookies" button reopens it to change the choice
   const [cookiesOpen, setCookiesOpen] = useState(() => ANALYTICS_ENABLED && readConsent() === null);
+  // the banner comes after the first render, which must match the prerendered home page (main.tsx)
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const setLang = (l: Lang) => {
     if (l !== lang) {
       setAnalyticsLang(l);
@@ -152,7 +156,7 @@ export function Site({ meta, children }: { meta: (t: Dict) => { title: string; d
     <LangContext.Provider value={{ lang, t: DICT[lang], setLang }}>
       <CookiesContext.Provider value={{ openCookies: () => setCookiesOpen(true) }}>
         {children}
-        {ANALYTICS_ENABLED && <CookieBanner open={cookiesOpen} />}
+        {ANALYTICS_ENABLED && mounted && <CookieBanner open={cookiesOpen} />}
       </CookiesContext.Provider>
     </LangContext.Provider>
   );

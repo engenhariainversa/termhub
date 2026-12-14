@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 5174",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --ssr src/prerender.tsx --outDir .ssr && node scripts/prerender.mjs",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "preview": "vite preview --port 5174"
