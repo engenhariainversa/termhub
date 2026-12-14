@@ -17,7 +17,7 @@ function legalMarkdown(): Plugin {
 }
 
 // Static marketing site served at termhub.dev (see landing/Dockerfile).
-// Multi-page: every adjacent page (/brand/, /security/, /enterprise/, /excluir-conta/, /termos/, /privacidade/) is its own
+// Multi-page: every adjacent page (/brand/, /security/, /enterprise/, /delete-account/, /terms/, /privacy/) is its own
 // `<dir>/index.html` entry, so nginx serves it as a plain directory index.
 export default defineConfig({
   plugins: [react(), legalMarkdown()],
@@ -30,9 +30,9 @@ export default defineConfig({
         brand: 'brand/index.html',
         security: 'security/index.html',
         enterprise: 'enterprise/index.html',
-        termos: 'termos/index.html',
-        privacidade: 'privacidade/index.html',
-        deleteAccount: 'excluir-conta/index.html',
+        terms: 'terms/index.html',
+        privacy: 'privacy/index.html',
+        deleteAccount: 'delete-account/index.html',
       },
     },
   },

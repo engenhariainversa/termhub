@@ -296,7 +296,7 @@ Pela LGPD (art. 18), você pode pedir:
 12.1. Há três formas de excluir a sua conta:
 - **no aplicativo móvel:** Ajustes → "Excluir minha conta";
 - **no aplicativo web:** Perfil → "Excluir minha conta";
-- **sem acesso ao app:** na página [termhub.dev/excluir-conta] ou pelo e-mail [privacidade@termhub.dev].
+- **sem acesso ao app:** na página [termhub.dev/delete-account] ou pelo e-mail [privacidade@termhub.dev].
 
 12.2. Ao excluir a conta, apagamos:
 - os seus dados de conta;
@@ -308,7 +308,7 @@ O prazo é de até [30] dias, mais [30] dias para os backups. Mantemos só o que
 
 12.3. A exclusão da conta não apaga nada nas suas máquinas, como o código, os arquivos e as transcrições locais das ferramentas de IA. Também não apaga os dados que você enviou aos fornecedores de IA e às integrações. Para remover o agente, siga [instruções de desinstalação].
 
-> Nota: a exclusão pelo próprio usuário, com janela de 30 dias, e a página `termhub.dev/excluir-conta` foram entregues no PR #285 (TER-720). Conferir os caminhos das telas e os prazos com o que foi implementado antes de publicar. A exportação dos dados (P-10) ainda não existe.
+> Nota: a exclusão pelo próprio usuário, com janela de 30 dias, e a página `termhub.dev/delete-account` foram entregues no PR #285 (TER-720). Conferir os caminhos das telas e os prazos com o que foi implementado antes de publicar. A exportação dos dados (P-10) ainda não existe.
 
 ## 13. Crianças e adolescentes
 

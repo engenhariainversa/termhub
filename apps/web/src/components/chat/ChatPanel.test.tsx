@@ -446,7 +446,7 @@ it('no link without an active grant', async () => {
   const settings = await openSettings();
   expect(settings.queryByRole('link', { name: /permiss(ão|ões) ativas?/ })).toBeNull();
   // "Memória" is always there, so the shortcuts are not simply missing.
-  expect(settings.getByRole('link', { name: 'Memória' })).toHaveAttribute('href', '/chat/memoria');
+  expect(settings.getByRole('link', { name: 'Memória' })).toHaveAttribute('href', '/chat/memory');
 });
 
 it('a message event merges by id without a refetch, and the streamed text stays until the stored one lands', async () => {

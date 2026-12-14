@@ -10,11 +10,11 @@ const terms: LegalVersion = {
   document: 'terms',
   version: '2',
   effective_at: '2026-11-10T15:00:00.000Z',
-  url: 'https://termhub.dev/termos/',
+  url: 'https://termhub.dev/terms/',
   requires_acceptance: true,
   summary: 'Novo prazo de guarda dos registros',
 };
-const privacy: LegalVersion = { ...terms, id: 'p2', document: 'privacy', url: 'https://termhub.dev/privacidade/', summary: null };
+const privacy: LegalVersion = { ...terms, id: 'p2', document: 'privacy', url: 'https://termhub.dev/privacy/', summary: null };
 
 function deps(claimed: LegalVersion[], opts: { failFor?: string; active?: boolean } = {}) {
   const sent: Mail[] = [];
@@ -75,15 +75,15 @@ describe('legalChangeNoticeMail', () => {
     expect(m.subject).toBe('Mudanças nos Termos de Uso');
     expect(m.text).toContain('Os Termos de Uso do termhub mudam em 10 de novembro de 2026.');
     expect(m.text).toContain('O que muda: Novo prazo de guarda dos registros');
-    expect(m.text).toContain('Ler a nova versão: https://termhub.dev/termos/');
-    expect(m.html).toContain('href="https://termhub.dev/termos/"');
+    expect(m.text).toContain('Ler a nova versão: https://termhub.dev/terms/');
+    expect(m.html).toContain('href="https://termhub.dev/terms/"');
   });
 
   it('both documents, in English: each link in the text', () => {
     const m = legalChangeNoticeMail('bob@x.dev', [terms, privacy], 'en');
     expect(m.text).toContain("termhub's Terms of Use change on November 10, 2026.");
     expect(m.text).toContain("termhub's Privacy Policy changes on November 10, 2026.");
-    expect(m.text).toContain('Read the new version: https://termhub.dev/privacidade/');
+    expect(m.text).toContain('Read the new version: https://termhub.dev/privacy/');
   });
 
   it('privacy only', () => {

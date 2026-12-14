@@ -181,7 +181,7 @@ it('account deletion: GET, POST and DELETE on /account/deletion, validated again
 });
 
 it('legal acceptance (TER-742): GET /legal and POST /legal/accept, validated against the contract', async () => {
-  const terms = { id: 'v1', document: 'terms', version: '2.0', effective_at: '2026-10-07T12:00:00.000Z', url: 'https://termhub.dev/termos', requires_acceptance: true, summary: null };
+  const terms = { id: 'v1', document: 'terms', version: '2.0', effective_at: '2026-10-07T12:00:00.000Z', url: 'https://termhub.dev/terms', requires_acceptance: true, summary: null };
   const { transport, calls } = scripted([{ status: 200, body: { pending: [terms], upcoming: [] } }, { status: 200, body: { pending: [], upcoming: [] } }, { status: 200, body: { pending: 'none' } }]);
   const api = make(transport);
   const a = { accessToken: 'tok' };

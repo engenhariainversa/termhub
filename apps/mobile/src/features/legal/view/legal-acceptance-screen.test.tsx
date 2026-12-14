@@ -14,11 +14,11 @@ const TERMS: TLegalVersion = {
   document: 'terms',
   version: '2.0',
   effective_at: new Date(2026, 9, 7, 12).toISOString(),
-  url: 'https://termhub.dev/termos',
+  url: 'https://termhub.dev/terms',
   requires_acceptance: true,
   summary: 'Novas regras de uso.',
 };
-const PRIVACY: TLegalVersion = { ...TERMS, id: 'v-privacy-2', document: 'privacy', url: 'https://termhub.dev/privacidade', summary: null };
+const PRIVACY: TLegalVersion = { ...TERMS, id: 'v-privacy-2', document: 'privacy', url: 'https://termhub.dev/privacy', summary: null };
 
 beforeAll(async () => {
   await enrolStores();
@@ -43,7 +43,7 @@ describe('Termos de Uso e Política de Privacidade (TER-742)', () => {
     expect(screen.getByText('Novas regras de uso.')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('link', { name: 'Ler Política de Privacidade' }));
-    expect(open).toHaveBeenCalledWith('https://termhub.dev/privacidade');
+    expect(open).toHaveBeenCalledWith('https://termhub.dev/privacy');
   });
 
   it('"Continuar" stays off until the consent is on, then accepts every pending version', async () => {

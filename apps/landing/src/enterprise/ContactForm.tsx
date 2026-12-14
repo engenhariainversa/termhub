@@ -23,9 +23,11 @@ export function ContactForm() {
   const [email, setEmail] = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
   const [company, setCompany] = useState('');
-  // the home page story (TER-1334) links here with the team size the reader already gave: ?time=11-50
+  // the home page story (TER-1334) links here with the team size the reader already gave: ?team=11-50
+  // (?time= is the Portuguese param of the first release, still read)
   const [teamSize, setTeamSize] = useState<TeamSize | ''>(() => {
-    const q = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('time');
+    const params = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search);
+    const q = params === null ? null : (params.get('team') ?? params.get('time'));
     return (TEAM_SIZES as readonly string[]).includes(q ?? '') ? (q as TeamSize) : '';
   });
   const [message, setMessage] = useState('');
@@ -152,7 +154,7 @@ export function ContactForm() {
         </button>
         <span className="text-caption text-muted">
           {f.privacy_a}
-          <a href="/privacidade/" className="underline decoration-border-2 underline-offset-2 hover:text-frost">{f.privacy_link}</a>
+          <a href="/privacy/" className="underline decoration-border-2 underline-offset-2 hover:text-frost">{f.privacy_link}</a>
           {f.privacy_b}
         </span>
       </div>

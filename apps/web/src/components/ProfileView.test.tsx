@@ -115,9 +115,9 @@ describe('ProfileView', () => {
     mount();
     expect(screen.queryByRole('link', { name: 'Termos de uso' })).toBeNull();
     cleanup();
-    authState.current = { ...authState.current, config: { terms_url: 'https://termhub.dev/termos/', privacy_url: 'https://termhub.dev/privacidade/' } };
+    authState.current = { ...authState.current, config: { terms_url: 'https://termhub.dev/terms/', privacy_url: 'https://termhub.dev/privacy/' } };
     mount();
-    expect(screen.getByRole('link', { name: 'Termos de uso' })).toHaveAttribute('href', 'https://termhub.dev/termos/');
-    expect(screen.getByRole('link', { name: 'Política de privacidade' })).toHaveAttribute('href', 'https://termhub.dev/privacidade/');
+    expect(screen.getByRole('link', { name: 'Termos de uso' })).toHaveAttribute('href', 'https://termhub.dev/terms/');
+    expect(screen.getByRole('link', { name: 'Política de privacidade' })).toHaveAttribute('href', 'https://termhub.dev/privacy/');
   });
 });

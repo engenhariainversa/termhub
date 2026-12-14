@@ -62,7 +62,7 @@ server {
         proxy_set_header X-Forwarded-Proto https;
         client_max_body_size 32k;
     }
-    # Account deletion without the app (TER-728, termhub.dev/excluir-conta): the page asks for the
+    # Account deletion without the app (TER-728, termhub.dev/delete-account): the page asks for the
     # e-mailed link and spends it here (public routes; no Access on this host)
     location ~ ^/api/account/deletion/(link|confirm)$ {
         limit_except POST { deny all; }

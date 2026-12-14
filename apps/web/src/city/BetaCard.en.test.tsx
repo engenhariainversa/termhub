@@ -13,7 +13,7 @@ beforeEach(() => {
   // the legal footer's read is answered here; fetchMock sees only the sign-up
   vi.stubGlobal('fetch', (url: string, init?: RequestInit) =>
     url === '/api/public/legal'
-      ? Promise.resolve(new Response(JSON.stringify({ terms_url: null, privacy_url: 'https://termhub.dev/privacidade/', legal_entity: '8020 Digital Ltda · CNPJ 32.285.763/0001-12' }), { status: 200 }))
+      ? Promise.resolve(new Response(JSON.stringify({ terms_url: null, privacy_url: 'https://termhub.dev/privacy/', legal_entity: '8020 Digital Ltda · CNPJ 32.285.763/0001-12' }), { status: 200 }))
       : fetchMock(url, init),
   );
 });
@@ -43,7 +43,7 @@ describe('the public city in English', () => {
   it("shows the instance's privacy policy and operator under the sign-up", async () => {
     render(<BetaCard ownerName={null} />);
     expect(await screen.findByText('8020 Digital Ltda · CNPJ 32.285.763/0001-12')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', 'https://termhub.dev/privacidade/');
+    expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', 'https://termhub.dev/privacy/');
   });
 
   it('writes the share images in English, with plurals', () => {

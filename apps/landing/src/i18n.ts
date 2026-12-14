@@ -207,7 +207,7 @@ const pt = {
   },
   lang_switch: { label: 'Idioma' },
   footer: { docs: 'Documentação', enterprise: 'Para empresas', security: 'Segurança', brand: 'Marca', terms: 'Termos', privacy: 'Privacidade', deleteAccount: 'Excluir conta', coffee: '☕ Buy me a coffee', cookies: 'Cookies', made: 'feito em Goiânia', about: 'Sobre', product: 'Produto', legal: 'Legal' },
-  // /termos/ and /privacidade/ — the documents themselves are Portuguese only (apps/landing/legal/)
+  // /terms/ and /privacy/ — the documents themselves are Portuguese only (apps/landing/legal/)
   legal: {
     back: 'Início',
     termos: {
@@ -395,7 +395,7 @@ const pt = {
       lead: 'O guia técnico traz a arquitetura, cada host e porta, o modelo de ameaça e onde cada afirmação está no código.',
     },
   },
-  // /excluir-conta/ — deleting an account without the app (Google Play requirement). What is deleted, kept
+  // /delete-account/ — deleting an account without the app (Google Play requirement). What is deleted, kept
   // and when must match apps/server/src/account/deletion.ts (30-day grace, 30-minute single-use link).
   deleteAccount: {
     meta: {

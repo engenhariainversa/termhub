@@ -146,7 +146,7 @@ describe('legal version routes (admin)', () => {
     app = undefined;
   });
 
-  const body = (over: Record<string, unknown> = {}) => ({ document: 'terms', version: '1', effective_at: fromNow(0), url: 'https://termhub.dev/termos/', ...over });
+  const body = (over: Record<string, unknown> = {}) => ({ document: 'terms', version: '1', effective_at: fromNow(0), url: 'https://termhub.dev/terms/', ...over });
 
   it('lists the versions', async () => {
     const t1 = version('t1', 'terms', -5);
@@ -194,7 +194,7 @@ describe('legal version routes (admin)', () => {
   it('validates the body', async () => {
     const t = await build([]);
     app = t.app;
-    for (const over of [{ document: 'cookies' }, { version: '' }, { version: 'x'.repeat(21) }, { effective_at: 'tomorrow' }, { url: 'http://termhub.dev/termos/' }, { url: 'nope' }, { summary: 'x'.repeat(2001) }]) {
+    for (const over of [{ document: 'cookies' }, { version: '' }, { version: 'x'.repeat(21) }, { effective_at: 'tomorrow' }, { url: 'http://termhub.dev/terms/' }, { url: 'nope' }, { summary: 'x'.repeat(2001) }]) {
       const r = await app.inject({ method: 'POST', url: '/api/legal/versions', payload: body(over) });
       expect(r.statusCode, JSON.stringify(over)).toBe(400);
     }

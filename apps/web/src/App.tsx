@@ -84,7 +84,9 @@ export function AppRoutes() {
         </Route>
         <Route element={<ChatLayout />}>
           <Route path="/chat" element={<ChatPage />} />
-          <Route path="/chat/memoria" element={<ChatMemoryPage />} />
+          <Route path="/chat/memory" element={<ChatMemoryPage />} />
+          {/* URLs are English (CLAUDE.md); the old Portuguese path keeps working */}
+          <Route path="/chat/memoria" element={<Navigate to="/chat/memory" replace />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

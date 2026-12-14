@@ -96,9 +96,9 @@ export function ChatAutoThresholds({ onError }: { onError: (message: string | nu
       </p>
       <p className="text-xs text-fg-dim">
         {memory.autodecide ? (
-          <Trans i18nKey="Só age com «Responder sozinho» ligado, em <0>Memória do chat</0>." components={[<Link key="m" to="/chat/memoria" className="underline hover:text-fg" />]} />
+          <Trans i18nKey="Só age com «Responder sozinho» ligado, em <0>Memória do chat</0>." components={[<Link key="m" to="/chat/memory" className="underline hover:text-fg" />]} />
         ) : (
-          <Trans i18nKey="«Responder sozinho» está desligado: nenhuma resposta é enviada sozinha. Ligue em <0>Memória do chat</0>." components={[<Link key="m" to="/chat/memoria" className="underline hover:text-fg" />]} />
+          <Trans i18nKey="«Responder sozinho» está desligado: nenhuma resposta é enviada sozinha. Ligue em <0>Memória do chat</0>." components={[<Link key="m" to="/chat/memory" className="underline hover:text-fg" />]} />
         )}
       </p>
       <form className="flex flex-wrap items-end gap-3" onSubmit={submit} noValidate>

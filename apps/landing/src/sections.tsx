@@ -11,7 +11,7 @@ export function Compare() {
   const { t } = useLang();
   const ref = useReveal<HTMLDivElement>();
   return (
-    <section id="comparar" className="mx-auto max-w-page px-4 py-20 md:px-6">
+    <section id="compare" className="mx-auto max-w-page px-4 py-20 md:px-6">
       <h2 className="text-heading-lg">{t.compare.title}</h2>
       <p className="mt-4 max-w-2xl text-subheading text-frost">{t.compare.lead}</p>
       {/* `relative` keeps the cells' absolutely-positioned sr-only spans inside this scroll

@@ -1,8 +1,8 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { track } from '../analytics';
 import type { TeamSize } from '../enterprise/copy';
 import { prefersReducedMotion } from '../useReveal';
-import { PATHS, parseStoryParams, storySearch, type Agent, type ChapterId, type StoryParams, type StoryPath } from './path';
+import { PATHS, chapterAnchor, parseStoryParams, storySearch, type Agent, type ChapterId, type StoryParams, type StoryPath } from './path';
 
 /**
  * The reader's answers, shared by the opening question in the hero, the path chip and the chapters.
@@ -33,7 +33,7 @@ export function useStory(): StoryState {
   return s;
 }
 
-export const chapterAnchor = (id: ChapterId) => `capitulo-${id}`;
+export { chapterAnchor };
 
 /** Focus the chapter's heading once the scroll is under way; `preventScroll` keeps the smooth scroll. */
 export function goToChapter(id: ChapterId) {
@@ -51,6 +51,14 @@ export function StoryProvider({ children }: { children: ReactNode }) {
     setParams((p) => ({ ...p, ...patch }));
     const search = storySearch(window.location.search, patch);
     window.history.replaceState(window.history.state, '', `${window.location.pathname}${search}${window.location.hash}`);
+  }, []);
+
+  // a link of the first release (`?perfil=empresa`) is rewritten to the English params in place
+  useEffect(() => {
+    const search = storySearch(window.location.search, {});
+    if (search !== window.location.search) {
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${search}${window.location.hash}`);
+    }
   }, []);
 
   const current: StoryPath = params.path ?? 'tudo';

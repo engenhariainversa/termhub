@@ -47,7 +47,7 @@ const TERMS: LegalVersion = {
   document: 'terms',
   version: '2',
   effective_at: '2026-10-01T12:00:00.000Z',
-  url: 'https://termhub.dev/termos/',
+  url: 'https://termhub.dev/terms/',
   requires_acceptance: true,
   summary: 'Novas regras de uso.',
 };
@@ -56,7 +56,7 @@ const PRIVACY: LegalVersion = {
   document: 'privacy',
   version: '1',
   effective_at: '2026-10-01T12:00:00.000Z',
-  url: 'https://termhub.dev/privacidade/',
+  url: 'https://termhub.dev/privacy/',
   requires_acceptance: true,
   summary: null,
 };

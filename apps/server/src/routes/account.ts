@@ -63,7 +63,7 @@ export interface AccountRouteDeps {
  * their own account: no role grant is needed. While a deletion is pending these are the only
  * routes the account reaches (`allowPendingDeletion`), besides /auth/me and /auth/logout.
  * The `/deletion/link` and `/deletion/confirm` routes are the public page's (TER-728,
- * termhub.dev/excluir-conta), forwarded by the landing host's proxy.
+ * termhub.dev/delete-account), forwarded by the landing host's proxy.
  */
 export async function accountRoutes(app: FastifyInstance, deps: AccountRouteDeps) {
   const pending = { allowPendingDeletion: true };

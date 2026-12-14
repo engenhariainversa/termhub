@@ -193,7 +193,7 @@ describe('"Resposta automática" (TER-642)', () => {
     expect(within(section).getByText('De 0,85 até 0,95: sugere a resposta e envia em 60 s, contando só com o termhub em foco.')).toBeInTheDocument();
     expect(within(section).getByText('Abaixo de 0,85: não sugere nada.')).toBeInTheDocument();
     expect(within(section).getByText('Limiares padrão — o ajuste automático começa com 20 respostas suas (3 até agora).')).toBeInTheDocument();
-    expect(within(section).getByRole('link', { name: 'Memória do chat' })).toHaveAttribute('href', '/chat/memoria');
+    expect(within(section).getByRole('link', { name: 'Memória do chat' })).toHaveAttribute('href', '/chat/memory');
     expect(within(section).getByText(/Só age com «Responder sozinho» ligado/)).toBeInTheDocument();
     expect(within(section).getByLabelText('Limiar de envio')).toHaveValue(0.95);
     expect(within(section).getByLabelText('Limiar de sugestão')).toHaveValue(0.85);

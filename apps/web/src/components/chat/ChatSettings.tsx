@@ -87,7 +87,7 @@ export function ChatSettingsDialog({ open, onClose, context, host, subagents, ac
             </Link>
           )}
           {/* The suggestion memory's own screen (spec 2026-09-26 §5.2): list, search, forget, switch. */}
-          <Link to="/chat/memoria" className="btn-ghost text-xs" onClick={onClose}>
+          <Link to="/chat/memory" className="btn-ghost text-xs" onClick={onClose}>
             {t('Memória')}
           </Link>
         </div>

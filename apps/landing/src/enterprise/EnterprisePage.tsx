@@ -79,10 +79,10 @@ function Page() {
         nav={
           <>
             <a href="/" className="nav-link">‹ {c.back}</a>
-            <a href="#fluxo" className="nav-link">{c.nav.flow}</a>
-            <a href="#organizacoes" className="nav-link">{c.nav.org}</a>
+            <a href="#flow" className="nav-link">{c.nav.flow}</a>
+            <a href="#organizations" className="nav-link">{c.nav.org}</a>
             <a href="#status" className="nav-link hidden lg:inline-flex">{c.nav.status}</a>
-            <a href="#contato" className="nav-link">{c.nav.contact}</a>
+            <a href="#contact" className="nav-link">{c.nav.contact}</a>
           </>
         }
       />
@@ -99,7 +99,7 @@ function Page() {
           </h1>
           <p className="mt-5 max-w-2xl text-subheading text-frost">{c.hero.lead}</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <a href="#contato" className="btn-primary" onClick={trackCta('enterprise_contact', 'enterprise_hero')}>{c.hero.cta}</a>
+            <a href="#contact" className="btn-primary" onClick={trackCta('enterprise_contact', 'enterprise_hero')}>{c.hero.cta}</a>
             <a href="/security/" className="btn-ghost" onClick={trackCta('security', 'enterprise_hero')}>{c.hero.security}</a>
             {/* TER-1269: the app's guided onboarding; signed out, the app sends the person back here after the login */}
             <a href={`${APP_URL}/organizations/start`} className="btn-ghost" onClick={trackCta('enterprise_setup', 'enterprise_hero')}>{c.hero.setup}</a>
@@ -107,7 +107,7 @@ function Page() {
           <p className="mt-3 max-w-2xl text-caption text-muted">{c.hero.hint}</p>
         </section>
 
-        <Section id="fluxo" title={c.flow.title} lead={c.flow.lead}>
+        <Section id="flow" title={c.flow.title} lead={c.flow.lead}>
           <ol className="grid gap-5 pt-3 sm:grid-cols-2 lg:grid-cols-5">
             {c.flow.steps.map((s, i) => (
               <FlowStep key={s.title} step={i + 1} title={s.title} text={s.text} status={s.status} index={i} />
@@ -115,7 +115,7 @@ function Page() {
           </ol>
         </Section>
 
-        <Section id="organizacoes" title={c.org.title} lead={c.org.lead}>
+        <Section id="organizations" title={c.org.title} lead={c.org.lead}>
           <div className="mb-6">
             <StatusTag status="early" />
           </div>
@@ -145,7 +145,7 @@ function Page() {
           <p className="mt-5 max-w-3xl text-caption text-muted">{c.status_section.note}</p>
         </Section>
 
-        <section id="contato" className="scroll-mt-20 border-t border-border-2 pb-20 pt-16">
+        <section id="contact" className="scroll-mt-20 border-t border-border-2 pb-20 pt-16">
           <div className="grid gap-10 md:grid-cols-2">
             <div>
               <h2 className="text-heading-sm md:text-heading-lg">{c.contact.title}</h2>

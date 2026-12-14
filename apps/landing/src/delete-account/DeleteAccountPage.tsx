@@ -4,7 +4,7 @@ import { Site, SiteFooter, SiteHeader } from '../Site';
 import { useReveal } from '../useReveal';
 
 /**
- * /excluir-conta/ — deleting a termhub account without the app (TER-728, a Google Play requirement).
+ * /delete-account/ — deleting a termhub account without the app (TER-728, a Google Play requirement).
  * The page asks the server to e-mail a confirmation link (POST /api/account/deletion/link) and,
  * when opened from that link (`?token=`), spends it (POST /api/account/deletion/confirm). The
  * landing host forwards both paths to the app (deploy/nginx/termhub.dev.conf.tmpl). What is
@@ -282,15 +282,15 @@ function Page() {
             <a href="/" className="nav-link">
               ‹ {d.back}
             </a>
-            <a href="#pedido" className="nav-link">{d.nav.form}</a>
-            <a href="#dados" className="nav-link">{d.nav.data}</a>
-            <a href="#prazos" className="nav-link">{d.nav.timeline}</a>
+            <a href="#request" className="nav-link">{d.nav.form}</a>
+            <a href="#data" className="nav-link">{d.nav.data}</a>
+            <a href="#deadlines" className="nav-link">{d.nav.timeline}</a>
           </>
         }
       />
 
       <main className="mx-auto max-w-page px-4 md:px-6">
-        <section id="pedido" className="scroll-mt-20 pb-16 pt-14 md:pt-20">
+        <section id="request" className="scroll-mt-20 pb-16 pt-14 md:pt-20">
           <p className="mb-4 inline-flex items-center gap-2 rounded-field border border-border-2 bg-canvas px-3 py-1 text-caption text-frost">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" /> {d.badge}
           </p>
@@ -326,7 +326,7 @@ function Page() {
           )}
         </section>
 
-        <Section id="dados" title={d.deleted.title} lead={d.deleted.lead}>
+        <Section id="data" title={d.deleted.title} lead={d.deleted.lead}>
           <Bullets items={d.deleted.items} />
         </Section>
 
@@ -334,7 +334,7 @@ function Page() {
           <Bullets items={d.kept.items} mark="○" />
         </Section>
 
-        <Section id="prazos" title={d.timeline.title}>
+        <Section id="deadlines" title={d.timeline.title}>
           <ol className="grid gap-5 md:grid-cols-3">
             {d.timeline.items.map((step, i) => (
               <li key={step.when} className="rounded-card border border-border-2 bg-surface p-5">

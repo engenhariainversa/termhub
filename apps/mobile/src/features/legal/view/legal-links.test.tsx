@@ -9,9 +9,9 @@ describe('LegalLinks', () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
     await render(<LegalLinks />);
     await fireEvent.press(screen.getByRole('link', { name: 'Termos de uso' }));
-    expect(open).toHaveBeenLastCalledWith('https://termhub.dev/termos/');
+    expect(open).toHaveBeenLastCalledWith('https://termhub.dev/terms/');
     await fireEvent.press(screen.getByRole('link', { name: 'Política de privacidade' }));
-    expect(open).toHaveBeenLastCalledWith('https://termhub.dev/privacidade/');
+    expect(open).toHaveBeenLastCalledWith('https://termhub.dev/privacy/');
   });
 
   it('names the publisher and its CNPJ under the links', async () => {

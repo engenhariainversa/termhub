@@ -24,11 +24,11 @@ const TERMS: LegalVersion = {
   document: 'terms',
   version: '3',
   effective_at: '2026-11-06T12:00:00.000Z',
-  url: 'https://termhub.dev/termos/',
+  url: 'https://termhub.dev/terms/',
   requires_acceptance: true,
   summary: null,
 };
-const PRIVACY: LegalVersion = { ...TERMS, id: 'v-privacy-2', document: 'privacy', version: '2', url: 'https://termhub.dev/privacidade/' };
+const PRIVACY: LegalVersion = { ...TERMS, id: 'v-privacy-2', document: 'privacy', version: '2', url: 'https://termhub.dev/privacy/' };
 
 afterEach(() => {
   cleanup();

@@ -49,7 +49,7 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('LegalRepository (Postgres
       document: opts.document ?? 'terms',
       version: `test-${newId()}`,
       effective_at: new Date(Date.now() + days * DAY),
-      url: 'https://termhub.dev/termos/',
+      url: 'https://termhub.dev/terms/',
       requires_acceptance: opts.requires_acceptance ?? true,
       summary: null,
     });

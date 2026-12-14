@@ -120,7 +120,7 @@ describe('AuthProvider legal status', () => {
     document: 'terms' as const,
     version: '1',
     effective_at: '2026-10-01T00:00:00.000Z',
-    url: 'https://termhub.dev/termos/',
+    url: 'https://termhub.dev/terms/',
     requires_acceptance: true,
     summary: null,
   };

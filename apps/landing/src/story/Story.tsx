@@ -55,7 +55,7 @@ export function Story() {
   }, [active, current]);
 
   const flowSteps: ChapterStep[] = ent.flow.steps.map((s) => ({ title: s.title, text: s.text, tag: ent.status[s.status] }));
-  const contactHref = `/enterprise/${team ? `?time=${encodeURIComponent(team)}` : ''}#contato`;
+  const contactHref = `/enterprise/${team ? `?team=${encodeURIComponent(team)}` : ''}#contact`;
 
   const render = (id: ChapterId, i: number) => {
     const n = i + 1;
@@ -171,7 +171,7 @@ export function Story() {
   };
 
   return (
-    <div id="historia" className="scroll-mt-14">
+    <div id="story" className="scroll-mt-14">
       <PathNav activeChapter={active} />
       {chapters.map((id, i) => (id === 'comece' ? [render(id, i), <Compare key="comparar" />] : render(id, i)))}
       <Faq />

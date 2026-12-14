@@ -19,8 +19,8 @@ export interface RenderedLegal {
 
 /** Each document's file name → its public page. */
 export const LEGAL_PAGES: Record<string, string> = {
-  'termos-de-uso.md': '/termos/',
-  'politica-de-privacidade.md': '/privacidade/',
+  'termos-de-uso.md': '/terms/',
+  'politica-de-privacidade.md': '/privacy/',
 };
 
 const REVIEW_ONLY = /^\s*(Nota:|\*\*RASCUNHO PARA REVISÃO)/;

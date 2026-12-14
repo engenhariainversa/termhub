@@ -68,7 +68,7 @@ const envSchema = z.object({
   PUBLIC_CITY_URL: z.string().url().optional(),
   /**
    * The public account-deletion page (TER-728) the confirmation e-mail links to, with `?token=…`.
-   * Default: /excluir-conta/ on the public city's origin (termhub.dev in production).
+   * Default: /delete-account/ on the public city's origin (termhub.dev in production).
    */
   ACCOUNT_DELETION_URL: z.string().url().optional(),
   /**
@@ -102,8 +102,8 @@ const envSchema = z.object({
   EXPO_PUSH_ACCESS_TOKEN: z.string().optional(),
 
   /**
-   * Public pages with this instance's terms of use and privacy policy (https://termhub.dev/termos/
-   * and /privacidade/ for the hosted service). The login screen and Configurações → Perfil link to
+   * Public pages with this instance's terms of use and privacy policy (https://termhub.dev/terms/
+   * and /privacy/ for the hosted service). The login screen and Configurações → Perfil link to
    * them. Unset = no link: a self-hosted instance is not covered by termhub.dev's documents, so it
    * shows its own or none.
    */
@@ -269,7 +269,7 @@ export const config = {
   mcpUrl: env.MCP_URL ?? null,
   publicCityUrl: resolvePublicCityUrl(env),
   legal: { termsUrl: env.TERMS_URL ?? null, privacyUrl: env.PRIVACY_URL ?? null, entity: env.LEGAL_ENTITY ?? null },
-  accountDeletionUrl: env.ACCOUNT_DELETION_URL ?? `${new URL(resolvePublicCityUrl(env)).origin}/excluir-conta/`,
+  accountDeletionUrl: env.ACCOUNT_DELETION_URL ?? `${new URL(resolvePublicCityUrl(env)).origin}/delete-account/`,
   backupRetentionDays: env.BACKUP_RETENTION_DAYS ?? null,
   alphaCommunityUrl: env.ALPHA_COMMUNITY_URL,
   typeToAccess: env.TYPETOACCESS_API_KEY ? { apiKey: env.TYPETOACCESS_API_KEY } : null,
