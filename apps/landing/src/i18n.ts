@@ -206,7 +206,7 @@ const pt = {
     decline: 'Recusar',
   },
   lang_switch: { label: 'Idioma' },
-  footer: { docs: 'Documentação', enterprise: 'Para empresas', security: 'Segurança', brand: 'Marca', terms: 'Termos', privacy: 'Privacidade', deleteAccount: 'Excluir conta', coffee: '☕ Buy me a coffee', cookies: 'Cookies', made: 'feito em Goiânia' },
+  footer: { docs: 'Documentação', enterprise: 'Para empresas', security: 'Segurança', brand: 'Marca', terms: 'Termos', privacy: 'Privacidade', deleteAccount: 'Excluir conta', coffee: '☕ Buy me a coffee', cookies: 'Cookies', made: 'feito em Goiânia', about: 'Sobre', product: 'Produto', legal: 'Legal' },
   // /termos/ and /privacidade/ — the documents themselves are Portuguese only (apps/landing/legal/)
   legal: {
     back: 'Início',
@@ -655,7 +655,7 @@ const en: typeof pt = {
     decline: 'Decline',
   },
   lang_switch: { label: 'Language' },
-  footer: { docs: 'Documentation', enterprise: 'For companies', security: 'Security', brand: 'Brand', terms: 'Terms', privacy: 'Privacy', deleteAccount: 'Delete account', coffee: '☕ Buy me a coffee', cookies: 'Cookies', made: 'made in Goiânia' },
+  footer: { docs: 'Documentation', enterprise: 'For companies', security: 'Security', brand: 'Brand', terms: 'Terms', privacy: 'Privacy', deleteAccount: 'Delete account', coffee: '☕ Buy me a coffee', cookies: 'Cookies', made: 'made in Goiânia', about: 'About', product: 'Product', legal: 'Legal' },
   legal: {
     back: 'Home',
     termos: {
@@ -1098,7 +1098,7 @@ const es: typeof pt = {
     decline: 'Rechazar',
   },
   lang_switch: { label: 'Idioma' },
-  footer: { docs: 'Documentación', enterprise: 'Para empresas', security: 'Seguridad', brand: 'Marca', terms: 'Términos', privacy: 'Privacidad', deleteAccount: 'Eliminar cuenta', coffee: '☕ Buy me a coffee', cookies: 'Cookies', made: 'hecho en Goiânia' },
+  footer: { docs: 'Documentación', enterprise: 'Para empresas', security: 'Seguridad', brand: 'Marca', terms: 'Términos', privacy: 'Privacidad', deleteAccount: 'Eliminar cuenta', coffee: '☕ Buy me a coffee', cookies: 'Cookies', made: 'hecho en Goiânia', about: 'Acerca de', product: 'Producto', legal: 'Legal' },
   legal: {
     back: 'Inicio',
     termos: {

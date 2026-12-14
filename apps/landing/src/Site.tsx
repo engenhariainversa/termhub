@@ -75,27 +75,47 @@ export function SiteHeader({ nav }: { nav?: ReactNode }) {
 export function SiteFooter() {
   const { t } = useLang();
   const { openCookies } = useContext(CookiesContext);
+  const link = 'hover-tint tap -mx-1.5 px-1.5 py-0.5 hover:text-frost';
+  const heading = 'mb-3 text-caption font-medium uppercase tracking-wide text-frost';
   return (
     <footer className="border-t border-border-2">
-      <div className="mx-auto flex max-w-page flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6 coarse:gap-y-6 text-caption text-muted md:px-6">
-        {/* the prerendered page carries the build year; a page hydrated in a later year just updates it */}
-        <span suppressHydrationWarning>© {new Date().getFullYear()} termhub · MIT</span>
-        <span>{LEGAL_ENTITY}</span>
-        <a href={REPO_URL} className="hover-tint tap px-1.5 py-0.5 hover:text-frost">GitHub</a>
-        <a href={`${REPO_URL}/blob/main/README.md`} className="hover-tint tap px-1.5 py-0.5 hover:text-frost">{t.footer.docs}</a>
-        <a href="/enterprise/" className="hover-tint tap px-1.5 py-0.5 hover:text-frost">{t.footer.enterprise}</a>
-        <a href="/security/" className="hover-tint tap px-1.5 py-0.5 hover:text-frost">{t.footer.security}</a>
-        <a href="/brand/" className="hover-tint tap px-1.5 py-0.5 hover:text-frost">{t.footer.brand}</a>
-        <a href="/termos/" className="hover-tint tap px-1.5 py-0.5 hover:text-frost">{t.footer.terms}</a>
-        <a href="/privacidade/" className="hover-tint tap px-1.5 py-0.5 hover:text-frost">{t.footer.privacy}</a>
-        <a href="/excluir-conta/" className="hover-tint tap px-1.5 py-0.5 hover:text-frost">{t.footer.deleteAccount}</a>
-        <a href={COFFEE_URL} className="hover-tint tap px-1.5 py-0.5 hover:text-frost">{t.footer.coffee}</a>
-        {ANALYTICS_ENABLED && (
-          <button type="button" onClick={openCookies} className="hover-tint tap px-1.5 py-0.5 hover:text-frost">
-            {t.footer.cookies}
-          </button>
-        )}
-        <span className="ml-auto">{t.footer.made}</span>
+      {/* three columns from sm up (about, product, legal); stacked on phones */}
+      <div className="mx-auto grid max-w-page grid-cols-1 gap-8 px-4 py-8 text-caption text-muted sm:grid-cols-3 md:px-6">
+        <div>
+          <h2 className={heading}>{t.footer.about}</h2>
+          <ul className="flex flex-col items-start gap-2 coarse:gap-4">
+            {/* the prerendered page carries the build year; a page hydrated in a later year just updates it */}
+            <li suppressHydrationWarning>© {new Date().getFullYear()} termhub · MIT</li>
+            <li>{LEGAL_ENTITY}</li>
+            <li>{t.footer.made}</li>
+            <li><a href={COFFEE_URL} className={link}>{t.footer.coffee}</a></li>
+          </ul>
+        </div>
+        <nav aria-label={t.footer.product}>
+          <h2 className={heading}>{t.footer.product}</h2>
+          <ul className="flex flex-col items-start gap-2 coarse:gap-4">
+            <li><a href={REPO_URL} className={link}>GitHub</a></li>
+            <li><a href={`${REPO_URL}/blob/main/README.md`} className={link}>{t.footer.docs}</a></li>
+            <li><a href="/enterprise/" className={link}>{t.footer.enterprise}</a></li>
+            <li><a href="/security/" className={link}>{t.footer.security}</a></li>
+          </ul>
+        </nav>
+        <nav aria-label={t.footer.legal}>
+          <h2 className={heading}>{t.footer.legal}</h2>
+          <ul className="flex flex-col items-start gap-2 coarse:gap-4">
+            <li><a href="/brand/" className={link}>{t.footer.brand}</a></li>
+            <li><a href="/termos/" className={link}>{t.footer.terms}</a></li>
+            <li><a href="/privacidade/" className={link}>{t.footer.privacy}</a></li>
+            <li><a href="/excluir-conta/" className={link}>{t.footer.deleteAccount}</a></li>
+            {ANALYTICS_ENABLED && (
+              <li>
+                <button type="button" onClick={openCookies} className={link}>
+                  {t.footer.cookies}
+                </button>
+              </li>
+            )}
+          </ul>
+        </nav>
       </div>
     </footer>
   );
