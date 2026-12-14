@@ -18,6 +18,8 @@ jobs:
           cache: npm
       - name: Testes do smoke test e do rollback automático (deploy/)
         run: bash deploy/post-deploy.test.sh
+      - name: Testes da ordem de commits do blue-green (deploy/)
+        run: bash deploy/blue-green.test.sh
       - name: Testes do backup do banco (deploy/)
         run: bash deploy/db-backup.test.sh
       - name: Testes do ensure-secrets (deploy/)
