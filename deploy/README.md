@@ -1,6 +1,8 @@
 # Deploy: smoke test and automatic rollback
 
-The deploy job in `.github/workflows/deploy.yml` runs, on jarvis:
+The deploy job in `.github/workflows/deploy.yml` runs, on jarvis, right after the checkout
+`deploy/blue-green.sh --check` (the [commit-order check](#commit-order-an-old-re-run-never-replaces-newer-code-ter-1352),
+before landing, whisper, embed or the app are rebuilt), then:
 
 0. `deploy/ensure-secrets.sh "$ENV_FILE" WHISPER_SECRET`: gives each listed shared secret a random
    value in the server's `.env` when it is missing or empty, before the services that read it are
@@ -14,6 +16,26 @@ The deploy job in `.github/workflows/deploy.yml` runs, on jarvis:
    step if that is safe. It runs only when step 1 succeeded (the switch happened).
 
 Background and reasoning: `docs/superpowers/specs/2026-10-04-automation-safety-spike.md` §4.3–4.5 (R4).
+
+## Commit order: an old re-run never replaces newer code (TER-1352)
+
+`blue-green.sh` records the commit each colour runs in `deployed-sha-<colour>` next to the state
+file (`post-deploy.sh` writes the short sha there too). Before it builds, and in the early
+`--check` step, it compares the commit being deployed with the active colour's:
+
+- a **strict ancestor** (older) of the active commit: refused, exit 1, nothing touched. This is the
+  re-run of an old job (`gh run rerun`) finishing after a newer merge is already live (TER-1308/1309);
+- the **same** commit: allowed (re-running the live deploy);
+- newer, or on a diverged history: allowed;
+- nothing to compare with (no record yet, legacy colour, a commit the checkout cannot find even after
+  fetching origin): allowed, with a log line.
+
+To put an older commit live on purpose, prefer `bash deploy/blue-green.sh --rollback` (never
+checked). Otherwise run the deploy with `ALLOW_OLDER_DEPLOY=1`. The job checks out the full history
+(`fetch-depth: 0`) so the ancestry can be decided; on a shallow checkout the script fetches it.
+
+A re-run uses the workflow and scripts of the commit it re-runs, so this protects only runs of
+commits that already contain it.
 
 ## The smoke test (`deploy/smoke.sh`)
 
@@ -82,7 +104,8 @@ gh variable delete DEPLOY_AUTO_ROLLBACK           # back on (default)
 
 `bash deploy/post-deploy.test.sh` exercises the decision and the smoke test with fake `docker`,
 `curl`, smoke and `blue-green.sh`; it touches neither Docker nor the network. The CI `check` job runs
-it, and `bash deploy/ensure-secrets.test.sh` on throwaway `.env` files.
+it, and `bash deploy/ensure-secrets.test.sh` on throwaway `.env` files. `bash deploy/blue-green.test.sh`
+covers the commit-order check with a fake `docker` and a throwaway git repository.
 
 ## Database backups
 

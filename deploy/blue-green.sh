@@ -14,6 +14,13 @@
 # Usage:
 #   bash deploy/blue-green.sh              # deploy: build + switch to the inactive color
 #   bash deploy/blue-green.sh --rollback   # switch back to the other (stopped) color
+#   bash deploy/blue-green.sh --check      # only the commit-order check below; touches nothing
+#
+# Commit order (TER-1352): each color's commit is recorded in $STATE_DIR/deployed-sha-<color>. A deploy
+# whose commit is a strict ancestor of the active color's commit is refused before anything is built
+# (a re-run of an old job would otherwise put older code over what is live). Re-deploying the same
+# commit is allowed. ALLOW_OLDER_DEPLOY=1 deploys the older commit on purpose; --rollback is never
+# checked, since going back is its job.
 #
 # Env vars (all have production defaults for jarvis; override for local runs):
 #   ENV_FILE         .env passed to docker compose (default: .env)
@@ -24,6 +31,7 @@
 #   DRAIN_DELAY      seconds to wait after the nginx switch before stopping the old color, so requests
 #                    already in flight on the old nginx workers finish (default: 3)
 #   DRY_RUN          when 1, print the command sequence instead of running it (default: 0)
+#   ALLOW_OLDER_DEPLOY  when 1, deploy even when HEAD is older than the active color's commit (default: 0)
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -35,6 +43,7 @@ STATE_FILE="${STATE_FILE:-/mnt/hd2tb/projetos/termhub/active-color}"
 PROXY_CONF="${PROXY_CONF:-/mnt/hd2tb/proxy/nginx/conf.d/termhub.dev.conf}"
 PROXY_CONTAINER="${PROXY_CONTAINER:-proxy-nginx}"
 DRY_RUN="${DRY_RUN:-0}"
+ALLOW_OLDER_DEPLOY="${ALLOW_OLDER_DEPLOY:-0}"
 VHOST_TEMPLATE="$REPO_ROOT/deploy/nginx/termhub.dev.conf.tmpl"
 STATE_DIR="$(dirname "$STATE_FILE")"
 
@@ -259,6 +268,87 @@ retire_old() {
   fi
 }
 
+# The commit a color runs, as recorded by record_sha (full sha) or by deploy/post-deploy.sh (short sha).
+sha_file() {
+  echo "$STATE_DIR/deployed-sha-$1"
+}
+
+record_sha() {
+  local target="$1" sha
+  sha="$(git rev-parse --verify -q 'HEAD^{commit}' 2>/dev/null || true)"
+  [ -n "$sha" ] || return 0
+  if [ "$DRY_RUN" = "1" ]; then
+    log "DRY_RUN: echo $sha > $(sha_file "$target")"
+  else
+    echo "$sha" > "$(sha_file "$target")" || log "could not record the commit of app-$target (ignored)"
+  fi
+}
+
+# Resolves a recorded sha (full or short) to a full commit id, fetching from origin once when this
+# checkout does not have it (or is shallow, where the ancestry walk would stop short). Prints nothing
+# when it cannot be resolved.
+resolve_commit() {
+  local sha="$1"
+  if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "true" ] || ! git rev-parse --verify -q "$sha^{commit}" >/dev/null 2>&1; then
+    if git remote get-url origin >/dev/null 2>&1; then
+      log "fetching origin to compare with the active commit ($sha)" >&2
+      if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "true" ]; then
+        git fetch --quiet --unshallow origin 2>/dev/null || true
+      else
+        git fetch --quiet origin 2>/dev/null || true
+      fi
+    fi
+  fi
+  git rev-parse --verify -q "$sha^{commit}" 2>/dev/null || true
+}
+
+# Refuses (exit 1, nothing touched) when HEAD is a strict ancestor of the commit the active color runs.
+# Anything it cannot decide (no record yet, legacy/none, a commit this checkout cannot find) is let
+# through with a log line: the check exists to stop a stale re-run, not to block every unusual deploy.
+check_commit_order() {
+  local active="$1" head recorded active_commit
+  head="$(git rev-parse --verify -q 'HEAD^{commit}' 2>/dev/null || true)"
+  if [ -z "$head" ]; then
+    log "commit order: not a git checkout; not checked"
+    return 0
+  fi
+  case "$active" in
+    blue | green) ;;
+    *)
+      log "commit order: active is '$active', no recorded commit; not checked"
+      return 0
+      ;;
+  esac
+  recorded="$(tr -d '[:space:]' < "$(sha_file "$active")" 2>/dev/null || true)"
+  if [ -z "$recorded" ]; then
+    log "commit order: no commit recorded for app-$active; not checked"
+    return 0
+  fi
+  active_commit=""
+  if [[ "$recorded" =~ ^[0-9a-f]{7,40}$ ]]; then
+    active_commit="$(resolve_commit "$recorded")"
+  fi
+  if [ -z "$active_commit" ]; then
+    log "commit order: WARNING: active commit $recorded (app-$active) is not in this checkout; not checked"
+    return 0
+  fi
+  if [ "$active_commit" = "$head" ]; then
+    log "commit order: re-deploying the active commit ${head:0:7}; ok"
+    return 0
+  fi
+  if git merge-base --is-ancestor "$head" "$active_commit" 2>/dev/null; then
+    if [ "$ALLOW_OLDER_DEPLOY" = "1" ]; then
+      log "commit order: ${head:0:7} is older than the active ${active_commit:0:7} (app-$active); deploying anyway (ALLOW_OLDER_DEPLOY=1)"
+      return 0
+    fi
+    log "REFUSED: ${head:0:7} is older than the commit app-$active runs (${active_commit:0:7})."
+    log "This looks like a re-run of an old deploy; it would put older code over what is live. Nothing was changed."
+    log "To go back on purpose, use 'bash deploy/blue-green.sh --rollback' or set ALLOW_OLDER_DEPLOY=1."
+    exit 1
+  fi
+  log "commit order: ${head:0:7} is not older than the active ${active_commit:0:7}; ok"
+}
+
 write_state() {
   local target="$1"
   if [ "$DRY_RUN" = "1" ]; then
@@ -271,6 +361,8 @@ write_state() {
 deploy() {
   local active target
   active="$(detect_active)"
+  # Before anything else (even the leftover cleanup): a refused deploy changes nothing.
+  check_commit_order "$active"
   cleanup_leftover "$active"
 
   case "$active" in
@@ -280,6 +372,7 @@ deploy() {
   log "active: $active, target: $target"
 
   run "build + start app-$target" "${COMPOSE[@]}" up -d --build --no-deps "app-$target"
+  record_sha "$target"
   wait_healthy "$target"
   switch_proxy "$target"
   write_state "$target"
@@ -330,11 +423,14 @@ case "${1:-}" in
   --rollback)
     rollback
     ;;
+  --check)
+    check_commit_order "$(detect_active)"
+    ;;
   "")
     deploy
     ;;
   *)
-    echo "Usage: $0 [--rollback]" >&2
+    echo "Usage: $0 [--rollback | --check]" >&2
     exit 1
     ;;
 esac

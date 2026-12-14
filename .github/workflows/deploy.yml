@@ -30,6 +30,13 @@ jobs:
       STATE_FILE: /mnt/hd2tb/projetos/termhub/active-color
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history: blue-green.sh compares this commit with the one live (TER-1352).
+          fetch-depth: 0
+      # A re-run of an old job must not put older code over what is live (TER-1308/1309): refuse here,
+      # before landing/whisper/embed are rebuilt. blue-green.sh checks again before building the app.
+      - name: Commit order (refuse a commit older than the live one)
+        run: bash deploy/blue-green.sh --check
       - name: Conferir .env do servidor
         run: test -f "$ENV_FILE" || { echo "faltando $ENV_FILE (copie de .env.example)"; exit 1; }
       # whisper refuses every request without a shared secret (TER-585); an .env nobody edited turned
