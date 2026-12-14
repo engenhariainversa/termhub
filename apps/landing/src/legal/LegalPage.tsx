@@ -4,7 +4,7 @@ import { LEGAL_DOCS, type LegalSlug } from './documents';
 import type { RenderedLegal } from './render';
 
 /**
- * /termos/ and /privacidade/: one legal document, rendered at build time from apps/landing/legal/
+ * /terms/ and /privacy/: one legal document, rendered at build time from apps/landing/legal/
  * (see render.ts). The text is Portuguese only; the language switch changes the page chrome and
  * says so. A draft carries a banner that it is not in force.
  */
@@ -50,7 +50,7 @@ function Page({ slug, doc }: { slug: LegalSlug; doc: RenderedLegal }) {
 
           <div className="legal-doc mt-10" lang="pt-BR" dangerouslySetInnerHTML={{ __html: doc.html }} />
 
-          <section id="historico" className="mt-16 border-t border-border-2 pt-10">
+          <section id="history" className="mt-16 border-t border-border-2 pt-10">
             <h2 className="text-heading-sm">{l.history_title}</h2>
             {meta.history.length === 0 ? (
               <p className="mt-3 text-body-sm text-frost">{l.history_empty}</p>

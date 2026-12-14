@@ -99,8 +99,8 @@ describe('account deletion e-mails (TER-720, TER-728)', () => {
   });
 
   it('the link e-mail carries the link, its lifetime and the "ignore it" line', () => {
-    const mail = deletionLinkMail('ana@gmail.com', { link: 'https://termhub.dev/excluir-conta/?token=abc&x=<y>', ttlMinutes: 30 });
-    expect(mail.text).toContain('https://termhub.dev/excluir-conta/?token=abc');
+    const mail = deletionLinkMail('ana@gmail.com', { link: 'https://termhub.dev/delete-account/?token=abc&x=<y>', ttlMinutes: 30 });
+    expect(mail.text).toContain('https://termhub.dev/delete-account/?token=abc');
     expect(mail.text).toContain('30 minutos');
     expect(mail.text).toContain('ignore este e-mail');
     expect(mail.html).not.toContain('<y>');
@@ -193,10 +193,10 @@ describe('every template in English (TER-405)', () => {
     expect(done.subject).toBe('Your termhub account was deleted');
     expect(done.text).toContain('This is the last e-mail you get from termhub.');
     expect(done.text).toContain('The database backups that still hold this data are deleted within 30 days.');
-    const link = deletionLinkMail('a@b.c', { link: 'https://termhub.dev/excluir-conta/?token=abc', ttlMinutes: 30 }, 'en');
+    const link = deletionLinkMail('a@b.c', { link: 'https://termhub.dev/delete-account/?token=abc', ttlMinutes: 30 }, 'en');
     expect(link.subject).toBe('Confirm the deletion of your termhub account');
     expect(link.text).toContain('within the next 30 minutes');
-    expect(link.text).toContain('Confirm deletion: https://termhub.dev/excluir-conta/?token=abc');
+    expect(link.text).toContain('Confirm deletion: https://termhub.dev/delete-account/?token=abc');
     for (const m of [cancelled, done, link]) expect(m.text.replace(/https:\/\/\S+/g, '')).not.toMatch(PT_WORDS);
   });
 });
@@ -236,7 +236,7 @@ describe('every template in Spanish (TER-406)', () => {
       deletionRequestedMail('a@b.c', { scheduledAt: at, appUrl }, 'es'),
       deletionCancelledMail('a@b.c', { appUrl }, 'es'),
       accountDeletedMail('a@b.c', { backupRetentionDays: 30 }, 'es'),
-      deletionLinkMail('a@b.c', { link: 'https://termhub.dev/excluir-conta/?token=abc', ttlMinutes: 30 }, 'es'),
+      deletionLinkMail('a@b.c', { link: 'https://termhub.dev/delete-account/?token=abc', ttlMinutes: 30 }, 'es'),
     ];
     for (const m of mails) {
       expect(m.html).toContain('lang="es"');

@@ -295,7 +295,7 @@ Pela LGPD (art. 18), você pode pedir:
 12.1. Há três formas de excluir a sua conta:
 - **no aplicativo móvel:** Ajustes → "Excluir minha conta";
 - **no aplicativo web:** Perfil → "Excluir minha conta";
-- **sem acesso ao app:** na página [termhub.dev/excluir-conta] ou pelo e-mail [privacidade@termhub.dev].
+- **sem acesso ao app:** na página [termhub.dev/delete-account] ou pelo e-mail [privacidade@termhub.dev].
 
 12.2. Ao excluir a conta, apagamos:
 - os seus dados de conta;

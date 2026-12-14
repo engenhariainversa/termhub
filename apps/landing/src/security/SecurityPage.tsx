@@ -105,9 +105,9 @@ function Page() {
             <a href="/" className="nav-link">
               ‹ {s.back}
             </a>
-            <a href="#destaques" className="nav-link">{s.nav.highlights}</a>
-            <a href="#arquitetura" className="nav-link">{s.nav.how}</a>
-            <a href="#dominios" className="nav-link">{s.nav.domains}</a>
+            <a href="#highlights" className="nav-link">{s.nav.highlights}</a>
+            <a href="#architecture" className="nav-link">{s.nav.how}</a>
+            <a href="#domains" className="nav-link">{s.nav.domains}</a>
             <a href="#checklist" className="nav-link hidden lg:inline-flex">{s.nav.checklist}</a>
           </>
         }
@@ -134,7 +134,7 @@ function Page() {
           </div>
         </section>
 
-        <Section id="destaques" title={s.highlights.title} lead={s.highlights.lead}>
+        <Section id="highlights" title={s.highlights.title} lead={s.highlights.lead}>
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {s.highlights.items.map((h, i) => (
               <Tile key={h.title} icon={HIGHLIGHT_ICONS[i]} title={h.title} text={h.text} index={i} />
@@ -142,7 +142,7 @@ function Page() {
           </ul>
         </Section>
 
-        <Section id="arquitetura" title={s.how.title} lead={s.how.lead}>
+        <Section id="architecture" title={s.how.title} lead={s.how.lead}>
           <ol className="grid gap-5 md:grid-cols-3">
             {s.how.nodes.map((n, i) => (
               <li key={n.name} className="relative rounded-card border border-border-2 bg-surface p-5">
@@ -163,7 +163,7 @@ function Page() {
           </div>
         </Section>
 
-        <Section id="dominios" title={s.domains.title} lead={s.domains.lead}>
+        <Section id="domains" title={s.domains.title} lead={s.domains.lead}>
           <h3 className="mb-3 text-body">{s.domains.required_label}</h3>
           <Table head={s.domains.head} rows={s.domains.required.map((d) => [d.host, d.why])} />
           <h3 className="mb-3 mt-8 text-body">{s.domains.optional_label}</h3>

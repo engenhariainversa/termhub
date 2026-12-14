@@ -435,7 +435,7 @@ export function accountDeletedMail(to: string, opts: { backupRetentionDays?: num
   ]);
 }
 
-/** The public page's confirmation link (termhub.dev/excluir-conta): single use, short-lived. */
+/** The public page's confirmation link (termhub.dev/delete-account): single use, short-lived. */
 export function deletionLinkMail(to: string, opts: { link: string; ttlMinutes: number }, locale: Locale = DEFAULT_LOCALE): Mail {
   return noticeMail(
     locale,

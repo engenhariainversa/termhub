@@ -47,7 +47,7 @@ export function Page() {
         <SiteHeader
           nav={
             <>
-              <a href="#historia" className="nav-link">{t.nav.story}</a>
+              <a href="#story" className="nav-link">{t.nav.story}</a>
               <a href="/enterprise/" className="nav-link">{t.nav.enterprise}</a>
               <a href="/security/" className="nav-link hidden lg:inline-flex">{t.nav.security}</a>
               <a href="#faq" className="nav-link hidden lg:inline-flex">{t.nav.faq}</a>

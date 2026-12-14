@@ -2,12 +2,13 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { ANALYTICS_ENABLED, disableAnalytics, initAnalytics, setLang as setAnalyticsLang, track } from './analytics';
 import { CookieBanner } from './CookieBanner';
 import { readConsent, subscribeConsent } from './consent';
+import { followLegacyUrl } from './legacy-urls';
 import { DICT, HTML_LANG, LANG_KEY, LANG_NAMES, LANGS, LangContext, OG_LOCALE, detectLang, isLang, useLang, type Dict, type Lang } from './i18n';
 
 /**
  * What every page of termhub.dev shares: the language switch, analytics and
  * the cookie banner (`Site`), plus the header and footer chrome. The home
- * page and the adjacent ones (/brand/, /security/, /enterprise/, /excluir-conta/, /termos/, /privacidade/) are separate
+ * page and the adjacent ones (/brand/, /security/, /enterprise/, /delete-account/, /terms/, /privacy/) are separate
  * Vite entries, so each mounts its own tree inside a `Site`.
  */
 
@@ -104,9 +105,9 @@ export function SiteFooter() {
           <h2 className={heading}>{t.footer.legal}</h2>
           <ul className="flex flex-col items-start gap-2 coarse:gap-4">
             <li><a href="/brand/" className={link}>{t.footer.brand}</a></li>
-            <li><a href="/termos/" className={link}>{t.footer.terms}</a></li>
-            <li><a href="/privacidade/" className={link}>{t.footer.privacy}</a></li>
-            <li><a href="/excluir-conta/" className={link}>{t.footer.deleteAccount}</a></li>
+            <li><a href="/terms/" className={link}>{t.footer.terms}</a></li>
+            <li><a href="/privacy/" className={link}>{t.footer.privacy}</a></li>
+            <li><a href="/delete-account/" className={link}>{t.footer.deleteAccount}</a></li>
             {ANALYTICS_ENABLED && (
               <li>
                 <button type="button" onClick={openCookies} className={link}>
@@ -133,6 +134,7 @@ export function Site({ meta, children }: { meta: (t: Dict) => { title: string; d
   // the banner comes after the first render, which must match the prerendered home page (main.tsx)
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  useEffect(followLegacyUrl, []);
   const setLang = (l: Lang) => {
     if (l !== lang) {
       setAnalyticsLang(l);

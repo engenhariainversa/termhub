@@ -45,7 +45,7 @@ function mountChat() {
       <Routes>
         <Route element={<ChatLayout />}>
           <Route path="/chat" element={<ChatPage />} />
-          <Route path="/chat/memoria" element={<p>tela da memória</p>} />
+          <Route path="/chat/memory" element={<p>tela da memória</p>} />
         </Route>
       </Routes>
     </MemoryRouter>,
@@ -110,7 +110,7 @@ describe('ChatLayout', () => {
     mountChat();
     const settings = await openSettings();
     const link = settings.getByRole('link', { name: 'Memória' });
-    expect(link.getAttribute('href')).toBe('/chat/memoria');
+    expect(link.getAttribute('href')).toBe('/chat/memory');
     fireEvent.click(link);
     expect(await screen.findByText('tela da memória')).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: 'Configurações da conversa' })).toBeNull();

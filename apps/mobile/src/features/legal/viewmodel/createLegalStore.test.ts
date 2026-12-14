@@ -11,11 +11,11 @@ const TERMS: TLegalVersion = {
   document: 'terms',
   version: '2.0',
   effective_at: '2026-10-07T12:00:00.000Z',
-  url: 'https://termhub.dev/termos',
+  url: 'https://termhub.dev/terms',
   requires_acceptance: true,
   summary: 'Novas regras de uso.',
 };
-const PRIVACY: TLegalVersion = { ...TERMS, id: 'v-privacy-2', document: 'privacy', url: 'https://termhub.dev/privacidade', summary: null };
+const PRIVACY: TLegalVersion = { ...TERMS, id: 'v-privacy-2', document: 'privacy', url: 'https://termhub.dev/privacy', summary: null };
 
 async function setup(refreshOnSignals = false) {
   const ctx = setupSession();

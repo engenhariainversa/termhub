@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STORY_COPY } from './story/copy';
-import { PATHS } from './story/path';
+import { PATHS, chapterAnchor } from './story/path';
 import { render } from './prerender';
 
 describe('prerender', () => {
@@ -8,10 +8,10 @@ describe('prerender', () => {
     const html = render();
     const copy = STORY_COPY.pt;
     expect(html).toContain(copy.opening.question);
-    for (const id of PATHS.tudo) expect(html, id).toContain(`id="capitulo-${id}"`);
+    for (const id of PATHS.tudo) expect(html, id).toContain(`id="${chapterAnchor(id)}"`);
     for (const id of PATHS.tudo) expect(html, id).toContain(copy.chapters[id].title.replace(/'/g, '&#x27;'));
     expect(html).toContain('id="faq"');
-    expect(html).toContain('id="comparar"');
+    expect(html).toContain('id="compare"');
     // the old anchors still land somewhere
     for (const a of ['recursos', 'agentes', 'como-funciona', 'cloud']) expect(html, a).toContain(`id="${a}"`);
   });

@@ -20,7 +20,8 @@ export interface LegalVersion {
 }
 
 export interface LegalDoc {
-  path: `/${LegalSlug}/`;
+  /** the public path, in English like every termhub URL (`LegalSlug` is the internal id) */
+  path: `/${string}/`;
   /** the HTML entry of the page, relative to apps/landing */
   entry: string;
   /** the Markdown source, relative to apps/landing */
@@ -30,6 +31,6 @@ export interface LegalDoc {
 }
 
 export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
-  termos: { path: '/termos/', entry: 'termos/index.html', source: 'legal/termos-de-uso.md', status: 'draft', history: [] },
-  privacidade: { path: '/privacidade/', entry: 'privacidade/index.html', source: 'legal/politica-de-privacidade.md', status: 'draft', history: [] },
+  termos: { path: '/terms/', entry: 'terms/index.html', source: 'legal/termos-de-uso.md', status: 'draft', history: [] },
+  privacidade: { path: '/privacy/', entry: 'privacy/index.html', source: 'legal/politica-de-privacidade.md', status: 'draft', history: [] },
 };

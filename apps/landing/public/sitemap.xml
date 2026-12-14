@@ -147,38 +147,38 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://termhub.dev/excluir-conta/</loc>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://termhub.dev/excluir-conta/?lang=pt" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://termhub.dev/excluir-conta/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://termhub.dev/excluir-conta/?lang=es" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://termhub.dev/excluir-conta/" />
+    <loc>https://termhub.dev/delete-account/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://termhub.dev/delete-account/?lang=pt" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://termhub.dev/delete-account/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://termhub.dev/delete-account/?lang=es" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://termhub.dev/delete-account/" />
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://termhub.dev/excluir-conta/?lang=pt</loc>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://termhub.dev/excluir-conta/?lang=pt" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://termhub.dev/excluir-conta/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://termhub.dev/excluir-conta/?lang=es" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://termhub.dev/excluir-conta/" />
+    <loc>https://termhub.dev/delete-account/?lang=pt</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://termhub.dev/delete-account/?lang=pt" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://termhub.dev/delete-account/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://termhub.dev/delete-account/?lang=es" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://termhub.dev/delete-account/" />
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://termhub.dev/excluir-conta/?lang=en</loc>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://termhub.dev/excluir-conta/?lang=pt" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://termhub.dev/excluir-conta/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://termhub.dev/excluir-conta/?lang=es" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://termhub.dev/excluir-conta/" />
+    <loc>https://termhub.dev/delete-account/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://termhub.dev/delete-account/?lang=pt" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://termhub.dev/delete-account/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://termhub.dev/delete-account/?lang=es" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://termhub.dev/delete-account/" />
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://termhub.dev/excluir-conta/?lang=es</loc>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://termhub.dev/excluir-conta/?lang=pt" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://termhub.dev/excluir-conta/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://termhub.dev/excluir-conta/?lang=es" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://termhub.dev/excluir-conta/" />
+    <loc>https://termhub.dev/delete-account/?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://termhub.dev/delete-account/?lang=pt" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://termhub.dev/delete-account/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://termhub.dev/delete-account/?lang=es" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://termhub.dev/delete-account/" />
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

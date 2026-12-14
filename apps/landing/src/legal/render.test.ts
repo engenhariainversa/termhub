@@ -36,8 +36,8 @@ describe('renderLegal', () => {
 
   it('points links between the documents at their pages and unlinks the review files', () => {
     const { html } = renderLegal('# T\n\nA [Política](politica-de-privacidade.md), os [Termos](termos-de-uso.md#2-aceite), o [estudo](comparativo.md) e o [site](https://termhub.dev/).\n');
-    expect(html).toContain('<a href="/privacidade/">Política</a>');
-    expect(html).toContain('<a href="/termos/">Termos</a>');
+    expect(html).toContain('<a href="/privacy/">Política</a>');
+    expect(html).toContain('<a href="/terms/">Termos</a>');
     expect(html).toContain('o estudo e');
     expect(html).toContain('<a href="https://termhub.dev/">site</a>');
     expect(html).not.toContain('.md');

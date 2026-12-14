@@ -141,7 +141,7 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('AccountDeletionRepository
     // An acceptance of the Terms (TER-742) cascades with the user; the version row is no one's and stays
     // until afterAll. It asks no acceptance: one in force would hold the dispatcher of the parallel suites.
     const legalVersion = await db.legalDocumentVersion.create({
-      data: { id: newId(), document: 'terms', version: `t-${userId}`, effectiveAt: new Date(), url: 'https://termhub.dev/termos', requiresAcceptance: false },
+      data: { id: newId(), document: 'terms', version: `t-${userId}`, effectiveAt: new Date(), url: 'https://termhub.dev/terms', requiresAcceptance: false },
     });
     legalVersionIds.push(legalVersion.id);
     await db.legalAcceptance.create({ data: { id: newId(), userId, versionId: legalVersion.id, channel: 'web' } });

@@ -148,7 +148,7 @@ h4 {
   }
 }
 
-/* /termos/ and /privacidade/: the Markdown rendered by src/legal/render.ts */
+/* /terms/ and /privacy/: the Markdown rendered by src/legal/render.ts */
 .legal-doc {
   @apply text-body text-frost;
 }

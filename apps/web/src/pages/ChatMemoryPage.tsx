@@ -35,7 +35,7 @@ function answerText(d: ChatDecision): string {
 }
 
 /**
- * "Memória do chat" (spec 2026-09-26 §5.2), at `/chat/memoria`: the switch, a search field and the
+ * "Memória do chat" (spec 2026-09-26 §5.2), at `/chat/memory`: the switch, a search field and the
  * list of remembered decisions, paginated. Forgetting here is the same hard delete as "Esquecer esta
  * decisão" on a card — a card still pointing at a row removed here simply stops offering it. Marking
  * a decision or note "Desatualizada", "Errada" or "Substituída por…" (TER-1013) keeps it listed but out

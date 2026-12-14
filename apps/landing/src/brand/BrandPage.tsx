@@ -85,7 +85,7 @@ function Page() {
           </div>
         </section>
 
-        <Section id="simbolo" title={b.mark.title} text={b.mark.text}>
+        <Section id="symbol" title={b.mark.title} text={b.mark.text}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Preview src="/favicon.svg" alt="termhub" caption={b.logo.on_dark} />
             <Preview src="/favicon.svg" alt="termhub" light caption={b.logo.on_light} />
@@ -101,7 +101,7 @@ function Page() {
           />
         </Section>
 
-        <Section id="logotipo" title={b.logo.title} text={b.logo.text}>
+        <Section id="logo" title={b.logo.title} text={b.logo.text}>
           <div className="grid gap-4">
             <Preview src="/logo.svg" alt="termhub" caption={b.logo.on_dark} />
             <Preview src={`${KIT}/termhub-logo-on-light.svg`} alt="termhub" light caption={b.logo.on_light} />
@@ -129,7 +129,7 @@ function Page() {
           </div>
         </Section>
 
-        <Section id="cores" title={b.colors.title} text={b.colors.text}>
+        <Section id="colors" title={b.colors.title} text={b.colors.text}>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {b.colors.items.map((c) => (
               <li key={c.name} className="rounded-card border border-border-2 bg-surface p-3">
@@ -142,7 +142,7 @@ function Page() {
           </ul>
         </Section>
 
-        <Section id="tipografia" title={b.type.title} text={b.type.text}>
+        <Section id="typography" title={b.type.title} text={b.type.text}>
           <ul className="grid gap-4">
             {b.type.items.map((f) => (
               <li key={f.name} className="rounded-card border border-border-2 bg-surface p-5">
@@ -155,7 +155,7 @@ function Page() {
           </ul>
         </Section>
 
-        <Section id="uso" title={b.rules.title} text="">
+        <Section id="usage" title={b.rules.title} text="">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-card border border-border-2 bg-surface p-5">
               <h3 className="text-body text-accent">{b.rules.dos_title}</h3>

@@ -210,7 +210,7 @@ A terminal tab is a real shell. Whoever can type into that tab — you in the br
 | A chat grant | the grant's "revoke" button (web or phone) | The next action asks again. |
 | A chat command rule | Permissões do chat › Comandos liberados › Revogar (web), or "Revogar" on the card that created it | The next command it covered asks again. |
 | A user | Admin › Users › remove | The account and everything it owns are deleted at once: machines (their agents are disconnected), projects, integrations, sessions, tokens, devices, conversations and attachment files. |
-| Your own account | Perfil (web) or Ajustes (app) › Excluir minha conta, or `termhub.dev/excluir-conta` | The account is deactivated at once (sessions end; API and device tokens are refused) and deleted for good after 30 days, with the same cascade as above. Signing in during the 30 days can cancel it. |
+| Your own account | Perfil (web) or Ajustes (app) › Excluir minha conta, or `termhub.dev/delete-account` | The account is deactivated at once (sessions end; API and device tokens are refused) and deleted for good after 30 days, with the same cascade as above. Signing in during the 30 days can cancel it. |
 | On the machine itself | `termhub-agent service uninstall`, `termhub-agent disconnect`, `npm rm -g @termhub/agent` | Removes the service and the local config. Remove the monitor hooks first from the machine's page in the app ("Remover" on the hooks card). |
 
 ## 6. Checklist for IT

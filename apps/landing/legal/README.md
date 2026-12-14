@@ -1,11 +1,11 @@
 # Legal documents published on termhub.dev
 
-The pages `termhub.dev/termos/` and `termhub.dev/privacidade/` are rendered at build time from the files in this folder:
+The pages `termhub.dev/terms/` and `termhub.dev/privacy/` are rendered at build time from the files in this folder:
 
 | File | Page |
 |---|---|
-| `termos-de-uso.md` | `/termos/` |
-| `politica-de-privacidade.md` | `/privacidade/` |
+| `termos-de-uso.md` | `/terms/` |
+| `politica-de-privacidade.md` | `/privacy/` |
 
 The text is written in Portuguese (pt-BR) and reviewed by a lawyer before it is published. Review-only material stays in the file and is dropped from the page by `src/legal/render.ts`: the `> **RASCUNHO PARA REVISÃO JURÍDICA…**` header and every `> Nota:` block. Links between the two documents become links between the pages; links to other review files (`comparativo.md`, `duvidas-advogado.md`) become plain text.
 
@@ -13,7 +13,7 @@ The text is written in Portuguese (pt-BR) and reviewed by a lawyer before it is 
 
 `src/legal/documents.ts` holds each document's status:
 
-- `draft`: the page shows a "Rascunho" banner saying the text is not in force, and the HTML entry (`termos/index.html`, `privacidade/index.html`) carries `noindex`.
+- `draft`: the page shows a "Rascunho" banner saying the text is not in force, and the HTML entry (`terms/index.html`, `privacy/index.html`) carries `noindex`.
 - `published`: the text was approved by the lawyer and by the maintainer.
 
 ## Publishing a version

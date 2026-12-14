@@ -9,7 +9,7 @@ const setTimeZone = vi.fn();
 const conciergePush = vi.fn();
 const setConciergePush = vi.fn();
 const findById = vi.fn();
-const LEGAL = { pending: [{ id: 'v1', document: 'terms', version: '1', effective_at: '2026-10-01T00:00:00.000Z', url: 'https://termhub.dev/termos/', requires_acceptance: true, summary: null }], upcoming: [] };
+const LEGAL = { pending: [{ id: 'v1', document: 'terms', version: '1', effective_at: '2026-10-01T00:00:00.000Z', url: 'https://termhub.dev/terms/', requires_acceptance: true, summary: null }], upcoming: [] };
 const statusFor = vi.fn(async () => LEGAL);
 
 function buildApp(user: Record<string, unknown> | null) {

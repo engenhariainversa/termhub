@@ -89,7 +89,7 @@ function setup(opts: { users?: User[]; admin?: boolean; admins?: number; linksSe
     disconnectMachine: (id) => void disconnected.push(id),
     ownerGone: (userId, machineIds) => void gone.push({ userId, machineIds }),
     appUrl: 'https://app.termhub.dev',
-    pageUrl: 'https://termhub.dev/excluir-conta/',
+    pageUrl: 'https://termhub.dev/delete-account/',
     log,
     now: () => now,
   });
@@ -223,7 +223,7 @@ describe('AccountDeletionService public page links', () => {
     const mail = t.sent[0]!;
     expect(mail.to).toBe('ana@gmail.com');
     const token = /token=([A-Za-z0-9_-]+)/.exec(mail.text)![1]!;
-    expect(mail.text).toContain('https://termhub.dev/excluir-conta/?token=');
+    expect(mail.text).toContain('https://termhub.dev/delete-account/?token=');
     expect(t.links[0]!.tokenHash).toBe(hashToken(token));
     const confirmed = await t.service.confirmLink(token);
     expect(confirmed?.deletion_scheduled_at).toBe('2026-10-31T12:00:00.000Z');

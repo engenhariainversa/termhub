@@ -4,8 +4,8 @@ import { tk } from '@/i18n';
 // privacy policy linked inside the app, and it is the publisher's policy whichever server the app
 // talks to, so these are fixed rather than read from the server.
 export const LEGAL_LINKS = [
-  { label: tk('Termos de uso'), url: 'https://termhub.dev/termos/' },
-  { label: tk('Política de privacidade'), url: 'https://termhub.dev/privacidade/' },
+  { label: tk('Termos de uso'), url: 'https://termhub.dev/terms/' },
+  { label: tk('Política de privacidade'), url: 'https://termhub.dev/privacy/' },
 ] as const;
 
 /** The publisher behind those documents, printed under the links (a name and a number: not translated). */
