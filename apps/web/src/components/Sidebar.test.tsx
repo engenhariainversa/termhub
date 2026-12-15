@@ -302,17 +302,54 @@ describe('Sidebar agent rows', () => {
     expect(within(all).getByRole('button', { name: 'Recolher agentes de alpha' })).toBeInTheDocument();
   });
 
-  it('collapsing a project collapses it in every section, and it is remembered', () => {
+  it('collapsing a project collapses only that row: the same project in another section keeps its state, and it is remembered (TER-1360)', () => {
     renderSidebar();
     fireEvent.click(within(section('Outros')).getByRole('button', { name: 'Recolher agentes de alpha' }));
     expect(agentsOf(section('Outros'), 'alpha')).toBeNull();
-    expect(agentsOf(section('Em execução'), 'alpha')).toBeNull();
+    expect(agentsOf(section('Em execução'), 'alpha')).not.toBeNull();
     expect(agentsOf(section('Em execução'), 'beta')).not.toBeNull();
 
     cleanup();
     renderSidebar();
+    expect(agentsOf(section('Outros'), 'alpha')).toBeNull();
+    expect(within(section('Outros')).getByRole('button', { name: 'Expandir agentes de alpha' })).toHaveAttribute('aria-expanded', 'false');
+    expect(agentsOf(section('Em execução'), 'alpha')).not.toBeNull();
+  });
+
+  it('a project in Favoritos and in a group expands and collapses on its own in each, across reloads (TER-1360)', () => {
+    groupsState.groups = [fav(['p1']), custom('g1', 'FAAFTECH', 1, ['p1'])];
+    renderSidebar();
+    fireEvent.click(within(section('FAAFTECH')).getByRole('button', { name: 'Recolher agentes de alpha' }));
+    expect(agentsOf(section('FAAFTECH'), 'alpha')).toBeNull();
+    expect(agentsOf(section('Favoritos'), 'alpha')).not.toBeNull();
+
+    fireEvent.click(within(section('Favoritos')).getByRole('button', { name: 'Recolher agentes de alpha' }));
+    fireEvent.click(within(section('FAAFTECH')).getByRole('button', { name: 'Expandir agentes de alpha' }));
+    expect(agentsOf(section('Favoritos'), 'alpha')).toBeNull();
+    expect(agentsOf(section('FAAFTECH'), 'alpha')).not.toBeNull();
+
+    cleanup();
+    renderSidebar();
+    expect(agentsOf(section('Favoritos'), 'alpha')).toBeNull();
+    expect(agentsOf(section('FAAFTECH'), 'alpha')).not.toBeNull();
+    expect(agentsOf(section('Em execução'), 'alpha')).not.toBeNull();
+  });
+
+  it('a project collapsed before TER-1360 stays collapsed everywhere until one of its rows is toggled', () => {
+    localStorage.setItem('termhub:sidebar:collapsed-projects', JSON.stringify(['p1']));
+    renderSidebar();
     expect(agentsOf(section('Em execução'), 'alpha')).toBeNull();
-    expect(within(section('Em execução')).getByRole('button', { name: 'Expandir agentes de alpha' })).toHaveAttribute('aria-expanded', 'false');
+    expect(agentsOf(section('Outros'), 'alpha')).toBeNull();
+
+    fireEvent.click(within(section('Outros')).getByRole('button', { name: 'Expandir agentes de alpha' }));
+    expect(agentsOf(section('Outros'), 'alpha')).not.toBeNull();
+    expect(agentsOf(section('Em execução'), 'alpha')).toBeNull();
+    expect(localStorage.getItem('termhub:sidebar:collapsed-projects')).toBeNull();
+
+    cleanup();
+    renderSidebar();
+    expect(agentsOf(section('Outros'), 'alpha')).not.toBeNull();
+    expect(agentsOf(section('Em execução'), 'alpha')).toBeNull();
   });
 
   it('still works when browser storage throws (private mode, blocked site data)', () => {

@@ -12,7 +12,17 @@ import { useProjectChat } from '../lib/project-chat';
 import { applyDrop, buildSections, type DragSource, type Section, type SectionId } from '../lib/project-groups-model';
 import { useProjectGroups } from '../lib/project-groups';
 import { decodeGroupDrag, decodeProjectDrag, encodeProjectDrag, GROUP_MIME, PROJECT_MIME, slotFor } from '../lib/sidebar-dnd';
-import { loadCollapsedGroups, loadCollapsedProjects, saveCollapsedGroups, saveCollapsedProjects } from '../lib/sidebar-prefs';
+import {
+  isRowCollapsed,
+  loadCollapsedGroups,
+  loadCollapsedRows,
+  saveCollapsedGroups,
+  saveCollapsedRows,
+  setRowsCollapsed,
+  toggleRow,
+  type CollapsedRows,
+  type RowRef,
+} from '../lib/sidebar-prefs';
 import type { Project, ProjectGroup, Tab } from '../lib/types';
 import { GroupHeader } from './GroupHeader';
 import { AiLoginWarnings } from './AiLoginWarnings';
@@ -100,7 +110,8 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
   };
   const [projectFormOpen, setProjectFormOpen] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
-  const [collapsed, setCollapsedState] = useState<Set<string>>(loadCollapsedProjects);
+  /** collapsed project rows, per section + project: the same project in two sections opens and closes on its own (TER-1360) */
+  const [collapsed, setCollapsedState] = useState<CollapsedRows>(loadCollapsedRows);
   const { groups, error: groupsError, createGroup, renameGroup, deleteGroup, reorderGroups, setMemberships, isFavorite, toggleFavorite } = useProjectGroups();
   const [collapsedGroups, setCollapsedGroupsState] = useState<Set<string>>(loadCollapsedGroups);
   /** the group "+ grupo" just created: its header opens in rename mode */
@@ -127,15 +138,9 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
   /** the group header a dragged group would land on, and on which side of it */
   const [groupDropAt, setGroupDropAt] = useState<{ id: string; below: boolean } | null>(null);
 
-  const setCollapsed = (next: Set<string>) => {
+  const setCollapsed = (next: CollapsedRows) => {
     setCollapsedState(next);
-    saveCollapsedProjects(next);
-  };
-  const toggleProject = (id: string) => {
-    const next = new Set(collapsed);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setCollapsed(next);
+    saveCollapsedRows(next);
   };
 
   const setCollapsedGroups = (next: Set<string>) => {
@@ -159,16 +164,14 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
   );
   const names = sectionNames(sections);
   const nameOf = (section: Section) => names.get(section.id) ?? section.label;
-  const anyExpanded = running.some((p) => !collapsed.has(p.id));
+  /** the sections a project shows in right now */
+  const sectionsOf = (projectId: string) => sections.filter((s) => s.projects.some((p) => p.id === projectId)).map((s) => s.id);
+  const toggleProject = (section: SectionId, project: string) => setCollapsed(toggleRow(collapsed, { section, project }, sectionsOf));
+  // "all" is every row of a project with agents, in every section it shows in
+  const runningRows: RowRef[] = sections.flatMap((s) => s.projects.filter((p) => agents.has(p.id)).map((p) => ({ section: s.id, project: p.id })));
+  const anyExpanded = runningRows.some((r) => !isRowCollapsed(collapsed, r));
 
-  const toggleAll = () => {
-    const next = new Set(collapsed);
-    for (const p of running) {
-      if (anyExpanded) next.add(p.id);
-      else next.delete(p.id);
-    }
-    setCollapsed(next);
-  };
+  const toggleAll = () => setCollapsed(setRowsCollapsed(collapsed, runningRows, anyExpanded, sectionsOf));
 
   const endDrag = () => {
     dragRef.current = null;
@@ -291,8 +294,8 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
         autoRuns={autoRuns}
         machines={machinesOf(p)}
         waiting={waiting.get(p.id) ?? 0}
-        expanded={!collapsed.has(p.id)}
-        onToggle={() => toggleProject(p.id)}
+        expanded={!isRowCollapsed(collapsed, { section: section.id, project: p.id })}
+        onToggle={() => toggleProject(section.id, p.id)}
         chat={can('chat') ? { status: projectChat.status(p.id), open: projectChat.pref(p.id).open, onToggle: () => openChat(p.id) } : null}
         favorite={isFavorite(p.id)}
         onToggleFavorite={() => void toggleFavorite(p.id)}
