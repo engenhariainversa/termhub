@@ -1,6 +1,6 @@
 import { i18n, tk, useTranslation } from '../../i18n';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AudioLines, Paperclip, Trash2 } from 'lucide-react';
+import { AudioLines, ChevronUp, Lock, Paperclip, Trash2 } from 'lucide-react';
 import { CHAT_MESSAGE_MAX_CHARS, pasteGoesAsFile, pastedTextName } from '@termhub/mobile-api/pasted-text';
 import { api, ApiError } from '../../lib/api';
 import { useChatInbox } from '../../lib/chat-inbox';
@@ -396,6 +396,27 @@ export function ChatComposer({ onSend, replyTo = null, onCancelReply, blockedRea
   }, [attachments]);
   /** Where the hold started, while the pointer is down on the microphone. */
   const held = useRef<{ x: number; y: number } | null>(null);
+  /** How far the held pointer has gone from there, kept while the microphone is still opening. */
+  const drag = useRef({ dx: 0, dy: 0 });
+  /**
+   * A hold dragged left drops the recording; dragged up, locks it (TER-1359). Only once it records:
+   * a drag made while the microphone was opening is applied the moment it does, so a quick flick up
+   * that then stays still is not lost.
+   */
+  const { phase: notePhase, cancel: cancelNote, lock: lockNote } = voiceNote;
+  const applyDrag = useCallback(() => {
+    if (!held.current || notePhase !== 'recording') return;
+    const { dx, dy } = drag.current;
+    if (dx <= -CANCEL_DRAG_PX) {
+      held.current = null;
+      cancelNote();
+    } else if (dy <= -LOCK_DRAG_PX) {
+      lockNote();
+    }
+  }, [notePhase, cancelNote, lockNote]);
+  useEffect(() => {
+    if (notePhase === 'recording') applyDrag();
+  }, [notePhase, applyDrag]);
   /** The click that ends a hold which locked the recording is not a click on "Enviar áudio". */
   const swallowClick = useRef(false);
 
@@ -715,72 +736,83 @@ export function ChatComposer({ onSend, replyTo = null, onCancelReply, blockedRea
                 captured on. The microphone records while held (pointer events, so a mouse and a finger
                 alike; `touch-none` so a phone browser does not take the drag for a scroll), and the
                 keyboard holds it with Space or Enter; Escape drops a recording. */}
-            <button
-              type="button"
-              className={`flex h-10 w-10 shrink-0 touch-none select-none items-center justify-center rounded-full text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                role === 'record' && voiceActive ? 'scale-110 bg-danger' : 'bg-accent hover:bg-accent-hover'
-              }`}
-              aria-label={t(PRIMARY_LABEL[role])}
-              title={role === 'record' ? t('Segure para gravar') : t(PRIMARY_LABEL[role])}
-              disabled={disabled}
-              onContextMenu={(e) => {
-                if (role === 'record') e.preventDefault();
-              }}
-              onPointerDown={(e) => {
-                swallowClick.current = false;
-                if (role !== 'record' || disabled || e.button !== 0) return;
-                held.current = { x: e.clientX, y: e.clientY };
-                e.currentTarget.setPointerCapture?.(e.pointerId);
-                voiceNote.press();
-              }}
-              onPointerMove={(e) => {
-                const from = held.current;
-                if (!from || voiceNote.phase !== 'recording') return;
-                if (e.clientX - from.x <= -CANCEL_DRAG_PX) {
+            {/* The hold's lock (TER-1359, the app's `HoldMic`): while the pointer holds the microphone,
+                what it slides up to. Only for a pointer: the keyboard's hold has nothing to drag. */}
+            <div className="relative shrink-0">
+              {voiceNote.phase === 'recording' && held.current && (
+                <div
+                  data-testid="voice-note-lock"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-3 flex -translate-x-1/2 flex-col items-center gap-1 rounded-full border border-line bg-bg-2 px-2 py-2 text-fg-muted shadow-lg"
+                >
+                  <Lock size={14} />
+                  <ChevronUp size={14} className="animate-bounce" />
+                </div>
+              )}
+              <button
+                type="button"
+                className={`flex h-10 w-10 shrink-0 touch-none select-none items-center justify-center rounded-full text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                  role === 'record' && voiceActive ? 'scale-110 bg-danger' : 'bg-accent hover:bg-accent-hover'
+                }`}
+                aria-label={t(PRIMARY_LABEL[role])}
+                title={role === 'record' ? t('Segure para gravar') : t(PRIMARY_LABEL[role])}
+                disabled={disabled}
+                onContextMenu={(e) => {
+                  if (role === 'record') e.preventDefault();
+                }}
+                onPointerDown={(e) => {
+                  swallowClick.current = false;
+                  if (role !== 'record' || disabled || e.button !== 0) return;
+                  held.current = { x: e.clientX, y: e.clientY };
+                  drag.current = { dx: 0, dy: 0 };
+                  e.currentTarget.setPointerCapture?.(e.pointerId);
+                  voiceNote.press();
+                }}
+                onPointerMove={(e) => {
+                  const from = held.current;
+                  if (!from) return;
+                  drag.current = { dx: e.clientX - from.x, dy: e.clientY - from.y };
+                  applyDrag();
+                }}
+                onPointerUp={() => {
+                  if (!held.current) return;
+                  held.current = null;
+                  swallowClick.current = voiceNote.phase === 'locked';
+                  voiceNote.release();
+                }}
+                onPointerCancel={() => {
+                  if (!held.current) return;
                   held.current = null;
                   voiceNote.cancel();
-                } else if (e.clientY - from.y <= -LOCK_DRAG_PX) {
-                  voiceNote.lock();
-                }
-              }}
-              onPointerUp={() => {
-                if (!held.current) return;
-                held.current = null;
-                swallowClick.current = voiceNote.phase === 'locked';
-                voiceNote.release();
-              }}
-              onPointerCancel={() => {
-                if (!held.current) return;
-                held.current = null;
-                voiceNote.cancel();
-              }}
-              onKeyDown={(e) => {
-                if (role === 'record' && (e.key === ' ' || e.key === 'Enter')) {
-                  e.preventDefault();
-                  if (!e.repeat && !disabled) voiceNote.begin();
-                } else if (e.key === 'Escape' && voiceActive) {
-                  e.preventDefault();
-                  voiceNote.cancel();
-                }
-              }}
-              onKeyUp={(e) => {
-                if (role === 'record' && (e.key === ' ' || e.key === 'Enter')) {
-                  e.preventDefault();
-                  voiceNote.release();
-                }
-              }}
-              onClick={() => {
-                if (swallowClick.current) {
-                  swallowClick.current = false;
-                  return;
-                }
-                if (role === 'stop') dictation.stop();
-                else if (role === 'send') void send();
-                else if (role === 'sendVoice') voiceNote.send();
-              }}
-            >
-              {role === 'stop' ? <StopIcon /> : role === 'send' || role === 'sendVoice' ? <ArrowUpIcon /> : <MicIcon />}
-            </button>
+                }}
+                onKeyDown={(e) => {
+                  if (role === 'record' && (e.key === ' ' || e.key === 'Enter')) {
+                    e.preventDefault();
+                    if (!e.repeat && !disabled) voiceNote.begin();
+                  } else if (e.key === 'Escape' && voiceActive) {
+                    e.preventDefault();
+                    voiceNote.cancel();
+                  }
+                }}
+                onKeyUp={(e) => {
+                  if (role === 'record' && (e.key === ' ' || e.key === 'Enter')) {
+                    e.preventDefault();
+                    voiceNote.release();
+                  }
+                }}
+                onClick={() => {
+                  if (swallowClick.current) {
+                    swallowClick.current = false;
+                    return;
+                  }
+                  if (role === 'stop') dictation.stop();
+                  else if (role === 'send') void send();
+                  else if (role === 'sendVoice') voiceNote.send();
+                }}
+              >
+                {role === 'stop' ? <StopIcon /> : role === 'send' || role === 'sendVoice' ? <ArrowUpIcon /> : <MicIcon />}
+              </button>
+            </div>
           </div>
         </div>
       </div>
