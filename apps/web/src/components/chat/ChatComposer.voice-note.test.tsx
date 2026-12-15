@@ -197,6 +197,57 @@ describe('ChatComposer voice notes', () => {
     expect(onSend).toHaveBeenCalledWith('', ['v1']);
   });
 
+  it('held: the lock it slides up to shows above the microphone, and goes once locked (TER-1359)', async () => {
+    renderComposer();
+    expect(screen.queryByTestId('voice-note-lock')).toBeNull();
+    await hold();
+    expect(screen.getByTestId('voice-note-lock')).toBeTruthy();
+
+    fireEvent.pointerMove(mic(), { clientX: 200, clientY: 100 });
+    expect(screen.queryByTestId('voice-note-lock')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Descartar áudio' })).toBeTruthy();
+  });
+
+  it('a drag up made while the microphone is still opening locks it once it records (TER-1359)', async () => {
+    let open: () => void = () => undefined;
+    mocks.start.mockReturnValue(new Promise<void>((resolve) => (open = resolve)));
+    const onSend = renderComposer();
+    fireEvent.pointerDown(mic(), { clientX: 200, clientY: 200, button: 0 });
+    await act(async () => {
+      vi.advanceTimersByTime(HOLD_MS);
+    });
+    // The finger is already up there, and stays still.
+    fireEvent.pointerMove(mic(), { clientX: 200, clientY: 100 });
+    await act(async () => open());
+    await flush();
+
+    expect(screen.getByRole('button', { name: 'Descartar áudio' })).toBeTruthy();
+    fireEvent.pointerUp(screen.getByRole('button', { name: 'Enviar áudio' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar áudio' }));
+    await flush();
+    expect(mocks.stop).not.toHaveBeenCalled();
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
+  it('a drag left made while the microphone is still opening drops it once it records', async () => {
+    let open: () => void = () => undefined;
+    mocks.start.mockReturnValue(new Promise<void>((resolve) => (open = resolve)));
+    const onSend = renderComposer();
+    fireEvent.pointerDown(mic(), { clientX: 200, clientY: 200, button: 0 });
+    await act(async () => {
+      vi.advanceTimersByTime(HOLD_MS);
+    });
+    fireEvent.pointerMove(mic(), { clientX: 50, clientY: 200 });
+    await act(async () => open());
+    await flush();
+
+    expect(mocks.cancel).toHaveBeenCalled();
+    fireEvent.pointerUp(mic());
+    await flush();
+    expect(mocks.stop).not.toHaveBeenCalled();
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
   it('locked, then discarded: nothing is sent', async () => {
     const onSend = renderComposer();
     await hold();
