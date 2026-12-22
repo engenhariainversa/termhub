@@ -154,6 +154,9 @@ export function canRetryAttachment(a: Pick<ChatAttachment, 'kind' | 'status' | '
   return a.status === 'failed' && a.error_code === 'TRANSCRIPTION_UNAVAILABLE' && (a.kind === 'audio' || a.kind === 'video');
 }
 
+/** A video the assistant published with `share_file` (TER-1362): watched in a player, never transcribed. */
+export const isSharedVideo = (a: Pick<ChatAttachment, 'kind' | 'meta'>): boolean => a.kind === 'video' && a.meta?.source === 'machine';
+
 const isDimension = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v > 0;
 
 /**

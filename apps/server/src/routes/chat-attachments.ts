@@ -5,7 +5,7 @@ import { toPublicAttachment, type AttachmentRow } from '../db/repositories/chat-
 import type { ChatService } from '../chat/service.js';
 import type { ExtractionQueue } from '../chat/attachments/queue.js';
 import type { AttachmentStore } from '../chat/attachments/store.js';
-import { UPLOAD_BODY_LIMIT, downloadHeaders, storeUpload, type UploadDeps } from '../chat/attachments/upload.js';
+import { UPLOAD_BODY_LIMIT, downloadHeaders, parseRange, storeUpload, type UploadDeps } from '../chat/attachments/upload.js';
 import { conflict, notFound } from '../lib/errors.js';
 
 export interface ChatAttachmentDeps {
@@ -55,7 +55,11 @@ export function registerAttachmentReadRoutes(app: FastifyInstance, repos: Reposi
       if ((err as NodeJS.ErrnoException).code === 'ENOENT') throw notFound('O arquivo deste anexo não está mais disponível');
       throw err;
     }
-    return reply.headers(downloadHeaders(row)).send(file);
+    reply.headers({ ...downloadHeaders(row), 'accept-ranges': 'bytes' });
+    const range = parseRange(request.headers.range, file.length);
+    if (range === 'unsatisfiable') return reply.code(416).header('content-range', `bytes */${file.length}`).send(Buffer.alloc(0));
+    if (range) return reply.code(206).header('content-range', `bytes ${range.start}-${range.end}/${file.length}`).send(file.subarray(range.start, range.end + 1));
+    return reply.send(file);
   });
 
   app.get('/:id/status', async (request) => {

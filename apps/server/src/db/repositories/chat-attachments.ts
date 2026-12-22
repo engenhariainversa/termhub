@@ -12,6 +12,12 @@ export interface AttachmentRow extends ChatAttachment {
   extracted_text: string | null;
 }
 
+/** `meta.source` of a row `share_file` created (TER-1086): counted against the daily limit, never swept as unsent. */
+export const SHARED_SOURCE = 'machine';
+
+/** A video `share_file` published is evidence to be watched (TER-1362): never transcribed, unlike one the person sent. */
+export const isSharedVideo = (row: { kind: AttachmentKind; meta?: Record<string, unknown> | null }): boolean => row.kind === 'video' && row.meta?.source === SHARED_SOURCE;
+
 export interface CreateAttachmentInput {
   id: string;
   user_id: string;
@@ -173,7 +179,7 @@ export class ChatAttachmentsRepository implements ChatAttachmentsRepo {
   }
 
   async sharedSince(userId: string, since: Date): Promise<{ files: number; bytes: number }> {
-    const r = await this.db.chatAttachment.aggregate({ where: { userId, createdAt: { gte: since }, meta: { path: ['source'], equals: 'machine' } }, _sum: { bytes: true }, _count: { _all: true } });
+    const r = await this.db.chatAttachment.aggregate({ where: { userId, createdAt: { gte: since }, meta: { path: ['source'], equals: SHARED_SOURCE } }, _sum: { bytes: true }, _count: { _all: true } });
     return { files: r._count._all, bytes: r._sum.bytes ?? 0 };
   }
 

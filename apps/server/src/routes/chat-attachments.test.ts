@@ -221,6 +221,23 @@ describe('GET /chat/attachments/:id (download) and /status', () => {
     expect(res.headers['content-type']).toBe('image/png');
   });
 
+  it('answers a byte range, which Safari needs to play a video (TER-1362)', async () => {
+    const { app } = build({ rows: [row({ id: 'v1', name: 'pr.mp4', mime: 'video/mp4', kind: 'video', bytes: 10 })], files: [['u1/v1', Buffer.from('0123456789')]] });
+    const get = (range?: string) => app.inject({ method: 'GET', url: '/chat/attachments/v1', headers: range ? { range } : {} });
+    const whole = await get();
+    expect([whole.statusCode, whole.headers['accept-ranges'], whole.body]).toEqual([200, 'bytes', '0123456789']);
+    for (const [range, body, contentRange] of [['bytes=0-1', '01', 'bytes 0-1/10'], ['bytes=7-', '789', 'bytes 7-9/10'], ['bytes=8-99', '89', 'bytes 8-9/10'], ['bytes=-3', '789', 'bytes 7-9/10']] as const) {
+      const r = await get(range);
+      expect([r.statusCode, r.body, r.headers['content-range'], r.headers['content-type']]).toEqual([206, body, contentRange, 'video/mp4']);
+    }
+    for (const range of ['bytes=10-', 'bytes=-0']) {
+      const r = await get(range);
+      expect([r.statusCode, r.headers['content-range'], r.body]).toEqual([416, 'bytes */10', '']);
+    }
+    // Several ranges, or something that is not one: the whole file, as the RFC allows.
+    for (const range of ['bytes=0-1,4-5', 'bytes=5-2', 'bytes=-', 'items=0-1']) expect((await get(range)).statusCode).toBe(200);
+  });
+
   it('another user\'s id is a 404 on download, status and delete (Review Focus 3)', async () => {
     const { app, files } = build({ rows: [row({ id: 'theirs', user_id: 'u2' })], files: [['u2/theirs', Buffer.from('x')]] });
     for (const [method, url] of [['GET', '/chat/attachments/theirs'], ['GET', '/chat/attachments/theirs/status'], ['DELETE', '/chat/attachments/theirs']] as const) {

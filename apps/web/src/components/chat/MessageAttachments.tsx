@@ -2,7 +2,7 @@ import { useTranslation } from '../../i18n';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Download, Pause, Play } from 'lucide-react';
 import { api } from '../../lib/api';
-import { attachmentStatusText, canRetryAttachment, formatBytes, thumbSize, transcriptLanguage } from '../../lib/attachments';
+import { attachmentStatusText, canRetryAttachment, formatBytes, isSharedVideo, thumbSize, transcriptLanguage } from '../../lib/attachments';
 import type { ChatAttachment } from '../../lib/types';
 import { Dot, KindIcon } from './AttachmentChip';
 import { ImageViewer } from './ImageViewer';
@@ -13,7 +13,8 @@ const THUMB_MIN = 48;
 
 /**
  * What the person sent with a message (spec §5.6), or what the assistant published from a machine
- * (TER-1086): images as thumbnails that open the viewer, with a download button, every other kind as a
+ * (TER-1086): images as thumbnails that open the viewer, with a download button, a published video as a
+ * player (TER-1362), every other kind as a
  * chip that downloads, with what the server is doing to it. Memoised like the row:
  * an `attachment_status` event replaces the message object, which is the only time this re-renders.
  */
@@ -76,6 +77,13 @@ export const MessageAttachments = memo(function MessageAttachments({ attachments
               </li>
             );
           }
+          if (isSharedVideo(a)) {
+            return (
+              <li key={a.id}>
+                <SharedVideo attachment={a} />
+              </li>
+            );
+          }
           const status = attachmentStatusText(a);
           return (
             <li key={a.id} className="flex flex-wrap items-center gap-2">
@@ -106,6 +114,34 @@ export const MessageAttachments = memo(function MessageAttachments({ attachments
     </>
   );
 });
+
+/**
+ * A video the assistant published from a machine (TER-1362): the browser's own player, with its name, size
+ * and download under it. Only the metadata is fetched before play; `#t=0.001` makes iOS Safari paint
+ * the first frame instead of a blank box. The box has a fixed height, so rows do not move on load (TER-197). A format this browser cannot decode says so and keeps the download.
+ */
+function SharedVideo({ attachment: a }: { attachment: ChatAttachment }) {
+  const { t } = useTranslation();
+  const [failed, setFailed] = useState(false);
+  const url = api.chat.attachments.url(a.id);
+  return (
+    <div className="flex w-80 max-w-full flex-col gap-1 rounded-lg border border-line bg-bg-2 p-1.5 text-xs text-fg">
+      {failed ? (
+        <span className="px-1 text-fg-dim">{t('Este navegador não consegue reproduzir o vídeo')}</span>
+      ) : (
+        <video controls playsInline preload="metadata" src={`${url}#t=0.001`} aria-label={t('Vídeo {{name}}', { name: a.name })} className="h-72 w-full rounded bg-black" onError={() => setFailed(true)} />
+      )}
+      <div className="flex items-center gap-2 px-1">
+        <span className="min-w-0 truncate">{a.name}</span>
+        <span className="shrink-0 text-fg-dim">{formatBytes(a.bytes)}</span>
+        <span className="flex-1" />
+        <a href={url} download={a.name} className="shrink-0 rounded p-1 text-fg-dim hover:bg-bg-3 hover:text-fg" aria-label={t('Baixar {{name}}', { name: a.name })} title={t('Baixar {{name}}', { name: a.name })}>
+          <Download size={14} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  );
+}
 
 /** Whole seconds as `m:ss`. */
 function clock(totalSeconds: number): string {
