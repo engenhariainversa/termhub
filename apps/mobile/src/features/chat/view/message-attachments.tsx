@@ -5,11 +5,12 @@ import type { TChatAttachment } from '@/services/api/contract';
 import { useTranslation } from '@/i18n';
 import { Icon } from '@/ui';
 import { ApiError } from '@/services/api/errors';
-import { attachmentStatusText, canRetryAttachment, formatBytes, thumbSize, transcriptLanguage } from '../viewmodel/attachments';
-import { cachedAudio } from '../viewmodel/audio-cache';
+import { attachmentStatusText, canRetryAttachment, formatBytes, isSharedVideo, thumbSize, transcriptLanguage } from '../viewmodel/attachments';
+import { cachedAudio, cachedVideo } from '../viewmodel/audio-cache';
 import { saveAttachment } from '../viewmodel/attachment-save';
 import { useChatStore } from '../viewmodel/useChatStore';
 import { ATTACHMENT_ICON, KIND_ICON } from './attachment-chip';
+import { inlineVideo } from './inline-video-loader';
 
 type Source = { uri: string; headers: Record<string, string> };
 
@@ -212,9 +213,63 @@ function AudioAttachment({ attachment, retrying, retryError, onRetry, tone, save
 }
 
 /**
+ * A video the assistant published from a machine (TER-1362): a box with a play button, which becomes the
+ * system's player in place. The file is only downloaded on that tap, into the cache (`cachedVideo`), like a
+ * voice note. One the phone cannot decode says so and keeps "Baixar".
+ */
+function SharedVideo({ attachment: a, Player, tone, saveError, onSaveError }: { attachment: TChatAttachment; Player: NonNullable<ReturnType<typeof inlineVideo>>; tone: BubbleTone; saveError: string | null; onSaveError(id: string, message: string | null): void }) {
+  const { t } = useTranslation();
+  const sign = useChatStore((s) => s.attachmentSource);
+  const [uri, setUri] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const load = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setUri(await cachedVideo(a, sign));
+    } catch {
+      setError(t('Não foi possível carregar o vídeo'));
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <View className={`w-72 max-w-full gap-1 self-start rounded-lg p-1.5 ${TONE[tone].box}`}>
+      <View className="h-56 w-full items-center justify-center overflow-hidden rounded-md bg-black">
+        {uri ? (
+          <Player
+            uri={uri}
+            label={t('Vídeo {{name}}', { name: a.name })}
+            onError={() => {
+              setUri(null);
+              setError(t('Este aparelho não consegue reproduzir o vídeo'));
+            }}
+          />
+        ) : (
+          <Pressable accessibilityRole="button" accessibilityLabel={t('Reproduzir vídeo {{name}}', { name: a.name })} onPress={() => void load()} disabled={loading} className="h-full w-full items-center justify-center">
+            <View className="h-12 w-12 items-center justify-center rounded-full bg-white">{loading ? <ActivityIndicator size="small" /> : <Icon name={PLAY_ICON} size={20} tone="accent" />}</View>
+          </Pressable>
+        )}
+      </View>
+      <View className="flex-row items-center gap-2">
+        <Text className={`shrink text-sm ${TONE[tone].text}`} numberOfLines={1}>
+          {a.name}
+        </Text>
+        <Text className={`text-xs ${TONE[tone].muted}`}>{formatBytes(a.bytes)}</Text>
+        <View className="flex-1" />
+        <SaveButton attachment={a} tone={tone} onError={onSaveError} />
+      </View>
+      {error ? <Text className="text-xs text-app-danger">{error}</Text> : null}
+      {saveError ? <Text className="text-xs text-app-danger">{saveError}</Text> : null}
+    </View>
+  );
+}
+
+/**
  * What the person sent with a message (spec 2026-09-26 §5.6), or what the assistant published from a
  * machine (TER-1086, `tone="surface"`): an image as a thumbnail that opens full screen; a sound as a
- * player with its transcription (TER-1036); every other kind as its name, size and status. Every one has
+ * player with its transcription (TER-1036); a published video as a player (TER-1362); every other kind as its name, size and status. Every one has
  * "Baixar" (`saveAttachment`): photo library or Files on iOS, a folder of the person's choice on Android.
  * The size, the `·` and the status are separate `Text`s, so each reads as exactly its own text.
  */
@@ -271,6 +326,8 @@ export const MessageAttachments = memo(function MessageAttachments({ attachments
             />
           );
         }
+        const Player = isSharedVideo(a) ? inlineVideo() : null;
+        if (Player) return <SharedVideo key={a.id} attachment={a} Player={Player} tone={tone} saveError={saveError?.id === a.id ? saveError.message : null} onSaveError={onSaveError} />;
         const status = attachmentStatusText(a);
         const line = a.status === 'failed' ? 'text-app-danger' : c.muted;
         return (

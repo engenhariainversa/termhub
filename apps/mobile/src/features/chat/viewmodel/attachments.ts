@@ -77,6 +77,9 @@ export function canRetryAttachment(a: Pick<TChatAttachment, 'kind' | 'status' | 
   return a.status === 'failed' && a.error_code === 'TRANSCRIPTION_UNAVAILABLE' && (a.kind === 'audio' || a.kind === 'video');
 }
 
+/** A video the assistant published with `share_file` (TER-1362): watched, never transcribed (the web's `isSharedVideo`). */
+export const isSharedVideo = (a: Pick<TChatAttachment, 'kind' | 'meta'>): boolean => a.kind === 'video' && a.meta?.source === 'machine';
+
 /** A file as a picker handed it over; the size is unknown for some (a fresh recording). */
 export interface PickedFile extends UploadFile {
   bytes: number | null;
