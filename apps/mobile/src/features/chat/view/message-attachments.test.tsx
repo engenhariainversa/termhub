@@ -16,7 +16,15 @@ jest.mock('../viewmodel/useChatStore', () => ({
 }));
 // The clip is downloaded into the cache on the first play; under jest that is a fixed path.
 const mockCachedAudio = jest.fn(async (_a: { id: string }, _sign: unknown) => 'file:///cache/chat-audio-au1.m4a');
-jest.mock('../viewmodel/audio-cache', () => ({ cachedAudio: (a: { id: string }, sign: unknown) => mockCachedAudio(a, sign) }));
+const mockCachedVideo = jest.fn(async (_a: { id: string }, _sign: unknown) => 'file:///cache/chat-video-v1.mp4');
+jest.mock('../viewmodel/audio-cache', () => ({
+  cachedAudio: (a: { id: string }, sign: unknown) => mockCachedAudio(a, sign),
+  cachedVideo: (a: { id: string }, sign: unknown) => mockCachedVideo(a, sign),
+}));
+// Whether this binary has the video player (TER-1362).
+let mockHasVideo = true;
+jest.mock('./inline-video-loader', () => ({ inlineVideo: () => (mockHasVideo ? jest.requireActual('./inline-video').InlineVideo : null) }));
+const videoFake = require('expo-video') as { __player: { uri?: string; play: jest.Mock }; __setStatus(s: string): void };
 // Saving a file on the phone (TER-1086): the share sheet or the folder picker, swapped here.
 const mockSaveAttachment = jest.fn(async (_a: { id: string }, _sign: unknown): Promise<boolean> => true);
 jest.mock('../viewmodel/attachment-save', () => ({ saveAttachment: (a: { id: string }, sign: unknown) => mockSaveAttachment(a, sign) }));
@@ -193,5 +201,48 @@ describe('MessageAttachments audio (TER-1036)', () => {
   it('a transcription that failed says so', async () => {
     await render(<MessageAttachments attachments={[{ ...clip, status: 'failed', error_code: 'TRANSCRIPTION_UNAVAILABLE' }]} />);
     expect(screen.getByText('falhou: transcrição indisponível')).toBeTruthy();
+  });
+});
+
+describe('MessageAttachments: a video share_file published (TER-1362)', () => {
+  const video: TChatAttachment = { ...image, id: 'v1', name: 'pr.mp4', mime: 'video/mp4', kind: 'video', bytes: 2048, meta: { source: 'machine', machine_id: 'm1' } };
+
+  beforeEach(() => {
+    mockHasVideo = true;
+    mockCachedVideo.mockClear();
+    videoFake.__player.play.mockClear();
+  });
+
+  it('downloads on the first tap and plays in place, with Baixar', async () => {
+    await render(<MessageAttachments attachments={[video]} tone="surface" />);
+    expect(mockCachedVideo).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Baixar pr.mp4' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Reproduzir vídeo pr.mp4' }));
+    expect(await screen.findByLabelText('Vídeo pr.mp4')).toBeTruthy();
+    expect(videoFake.__player.uri).toBe('file:///cache/chat-video-v1.mp4');
+    expect(videoFake.__player.play).toHaveBeenCalledTimes(1);
+  });
+
+  it('says so when the phone cannot play it, or it could not be loaded, and can be tried again', async () => {
+    mockCachedVideo.mockRejectedValueOnce(new Error('offline'));
+    await render(<MessageAttachments attachments={[video]} tone="surface" />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Reproduzir vídeo pr.mp4' }));
+    expect(await screen.findByText('Não foi possível carregar o vídeo')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Reproduzir vídeo pr.mp4' }));
+    await screen.findByLabelText('Vídeo pr.mp4');
+    await act(async () => videoFake.__setStatus('error'));
+    expect(screen.getByText('Este aparelho não consegue reproduzir o vídeo')).toBeTruthy();
+    expect(screen.queryByLabelText('Vídeo pr.mp4')).toBeNull();
+  });
+
+  it('stays a file card on a binary without the player, and for the person\'s own video', async () => {
+    const own = { ...video, id: 'v2', name: 'meu.mp4', status: 'pending' as const, meta: null };
+    await render(<MessageAttachments attachments={[own]} />);
+    expect(screen.getByText('transcrevendo…')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Reproduzir vídeo meu.mp4' })).toBeNull();
+    mockHasVideo = false;
+    await render(<MessageAttachments attachments={[video]} tone="surface" />);
+    expect(screen.getByRole('button', { name: 'Baixar pr.mp4' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Reproduzir vídeo pr.mp4' })).toBeNull();
   });
 });

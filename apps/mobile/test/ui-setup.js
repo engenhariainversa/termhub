@@ -69,5 +69,8 @@ jest.mock('expo-clipboard', () => require('./fakes/expo-clipboard'));
 // The bubble's audio player (TER-1036): no native audio under jest.
 jest.mock('expo-audio', () => require('./fakes/expo-audio'));
 
+// The bubble's video player (TER-1362): no native video under jest.
+jest.mock('expo-video', () => require('./fakes/expo-video'));
+
 // The composer's hardware Return (TER-368): its native view has no binding under jest.
 jest.mock('../modules/key-commands', () => require('./fakes/key-commands'));
