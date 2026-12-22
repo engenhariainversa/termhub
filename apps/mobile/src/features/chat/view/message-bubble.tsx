@@ -13,6 +13,7 @@ import { splitSettled } from '../model/markdown-split';
 import type { ChatMessage } from '../model/types';
 import { isWebUrl } from '../model/links';
 import { chatMarkdownIt, chatMarkdownRules } from './chat-links';
+import { fillsColumn } from '../model/answer-width';
 import { LinkedText } from './linked-text';
 import { markdownStyle } from './markdown-style';
 import { MessageAttachments } from './message-attachments';
@@ -117,7 +118,8 @@ export const MessageBubble = memo(function MessageBubble({ message, streamed, st
   return (
     // A streaming answer's proposed replies show without a button: their text may still change.
     <ReplySenderContext.Provider value={streaming ? null : (replySender ?? null)}>
-      <View className={`max-w-[92%] gap-1 self-start rounded-2xl border-2 bg-app-surface px-4 py-2.5 ${highlighted ? 'border-app-accent' : 'border-transparent'}`}>
+      {/* An answer with Markdown blocks fills the column (TER-1361, `fillsColumn`); a short one shrinks to its words. */}
+      <View testID="assistant-bubble" className={`${fillsColumn(body) ? 'w-[92%]' : 'max-w-[92%]'} gap-1 self-start rounded-2xl border-2 bg-app-surface px-4 py-2.5 ${highlighted ? 'border-app-accent' : 'border-transparent'}`}>
         {message.notice?.kind === 'account_swap' ? <AppText variant="muted">{swapSentence(message.notice)}</AppText> : null}
         {message.notice?.kind === 'account_unusable' ? <AppText variant="muted">{unusableSentence(message.notice)}</AppText> : null}
         {settled ? <SettledMarkdown text={settled} scheme={scheme} onLink={onLink} /> : null}
