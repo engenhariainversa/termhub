@@ -13,11 +13,14 @@ import { applyDrop, buildSections, type DragSource, type Section, type SectionId
 import { useProjectGroups } from '../lib/project-groups';
 import { decodeGroupDrag, decodeProjectDrag, encodeProjectDrag, GROUP_MIME, PROJECT_MIME, slotFor } from '../lib/sidebar-dnd';
 import {
+  highlightedSection,
   isRowCollapsed,
   loadCollapsedGroups,
   loadCollapsedRows,
+  loadSelectedRow,
   saveCollapsedGroups,
   saveCollapsedRows,
+  saveSelectedRow,
   setRowsCollapsed,
   toggleRow,
   type CollapsedRows,
@@ -112,6 +115,12 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
   const [showArchived, setShowArchived] = useState(false);
   /** collapsed project rows, per section + project: the same project in two sections opens and closes on its own (TER-1360) */
   const [collapsed, setCollapsedState] = useState<CollapsedRows>(loadCollapsedRows);
+  /** the row the project on screen was opened from: only that one is highlighted (TER-1363) */
+  const [selectedRow, setSelectedRow] = useState<RowRef | null>(loadSelectedRow);
+  const selectRow = (row: RowRef) => {
+    setSelectedRow(row);
+    saveSelectedRow(row);
+  };
   const { groups, error: groupsError, createGroup, renameGroup, deleteGroup, reorderGroups, setMemberships, isFavorite, toggleFavorite } = useProjectGroups();
   const [collapsedGroups, setCollapsedGroupsState] = useState<Set<string>>(loadCollapsedGroups);
   /** the group "+ grupo" just created: its header opens in rename mode */
@@ -296,6 +305,8 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
         waiting={waiting.get(p.id) ?? 0}
         expanded={!isRowCollapsed(collapsed, { section: section.id, project: p.id })}
         onToggle={() => toggleProject(section.id, p.id)}
+        highlighted={highlightedSection(selectedRow, p.id, sectionsOf(p.id), (id) => !collapsedGroups.has(id)) === section.id}
+        onSelect={() => selectRow({ section: section.id, project: p.id })}
         chat={can('chat') ? { status: projectChat.status(p.id), open: projectChat.pref(p.id).open, onToggle: () => openChat(p.id) } : null}
         favorite={isFavorite(p.id)}
         onToggleFavorite={() => void toggleFavorite(p.id)}

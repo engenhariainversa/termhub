@@ -1,4 +1,4 @@
-import { useId, type HTMLAttributes } from 'react';
+import { useId, type HTMLAttributes, type MouseEvent } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { i18n, useTranslation } from '../i18n';
 import { pinTab, previewTab, updateEditorTabs, useEditorTabs } from '../lib/editor-tabs';
@@ -19,6 +19,10 @@ interface Props {
   waiting: number;
   expanded: boolean;
   onToggle: () => void;
+  /** whether this is the row to highlight while the project is on screen: it can show in several sections (TER-1363) */
+  highlighted: boolean;
+  /** the project is being opened from this row */
+  onSelect: () => void;
   /** the project's chat: its live state and how to open it; null when the user has no chat access */
   chat: { status: { busy: boolean; pending: number }; open: boolean; onToggle: () => void } | null;
   /** in Favoritos: the pin is pressed and always shown */
@@ -44,10 +48,16 @@ function byMachine(agents: Tab[], machines: Machine[]): { id: string; name: stri
   return groups.filter((g) => g.tabs.length > 0);
 }
 
+/** A click that navigates here, as opposed to opening the link in another browser tab or window. */
+const isPlainClick = (e: MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+
 /** One project in the sidebar: its link and actions, and its running agents underneath. */
-export function ProjectRow({ project: p, section, agents, autoRuns, machines, waiting, expanded, onToggle, chat, favorite, onToggleFavorite, onOpenGroups, dragProps, onEndTerminal }: Props) {
+export function ProjectRow({ project: p, section, agents, autoRuns, machines, waiting, expanded, onToggle, highlighted, onSelect, chat, favorite, onToggleFavorite, onOpenGroups, dragProps, onEndTerminal }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const selectOnClick = (e: MouseEvent) => {
+    if (isPlainClick(e)) onSelect();
+  };
   const hasAgents = agents.length > 0;
   const editorTabs = useEditorTabs(p.id);
   const listId = useId();
@@ -75,7 +85,10 @@ export function ProjectRow({ project: p, section, agents, autoRuns, machines, wa
       className="relative rounded px-1 text-xs text-fg-dim hover:bg-bg-4 hover:text-fg"
       aria-label={t('Chat do projeto')}
       title={chat.status.pending > 0 ? t('Chat do projeto — esperando sua confirmação') : chat.status.busy ? t('Chat do projeto — respondendo') : t('Chat do projeto')}
-      onClick={chat.onToggle}
+      onClick={() => {
+        onSelect();
+        chat.onToggle();
+      }}
     >
       💬
       {chatActive && <span className={`absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full ${chat.status.pending > 0 ? 'bg-attention' : 'animate-pulse bg-accent'}`} />}
@@ -101,8 +114,10 @@ export function ProjectRow({ project: p, section, agents, autoRuns, machines, wa
         )}
         <NavLink
           to={`/projects/${p.id}`}
+          aria-current={highlighted ? 'page' : 'false'}
+          onClick={selectOnClick}
           className={({ isActive }) =>
-            `flex min-w-0 flex-1 items-center gap-2 rounded-r py-1 pr-3 text-sm ${isActive ? 'bg-accent/15 text-fg' : 'text-fg-muted group-hover/p:text-fg'}`
+            `flex min-w-0 flex-1 items-center gap-2 rounded-r py-1 pr-3 text-sm ${isActive && highlighted ? 'bg-accent/15 text-fg' : 'text-fg-muted group-hover/p:text-fg'}`
           }
           title={machines.map((m) => m.name).join(', ') || t('sem máquina vinculada')}
         >
@@ -144,7 +159,15 @@ export function ProjectRow({ project: p, section, agents, autoRuns, machines, wa
           >
             ⋯
           </button>
-          <button type="button" className="rounded px-1 text-xs text-fg-dim hover:bg-bg-4 hover:text-fg" title={t('Editar projeto')} onClick={() => navigate(`/projects/${p.id}/settings`)}>
+          <button
+            type="button"
+            className="rounded px-1 text-xs text-fg-dim hover:bg-bg-4 hover:text-fg"
+            title={t('Editar projeto')}
+            onClick={() => {
+              onSelect();
+              navigate(`/projects/${p.id}/settings`);
+            }}
+          >
             ✎
           </button>
         </span>
@@ -167,6 +190,7 @@ export function ProjectRow({ project: p, section, agents, autoRuns, machines, wa
                       <Link
                         to={`/projects/${p.id}?tab=${tab.id}`}
                         className={`flex min-w-0 flex-1 items-center gap-1.5 px-1 py-0.5 text-xs ${open ? 'text-fg' : 'text-fg-muted'} hover:text-fg`}
+                        onClick={selectOnClick}
                         onDoubleClick={(e) => {
                           e.preventDefault();
                           // what the first click did (preview, in place of the old preview), then pin: the same

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { isRowCollapsed, loadCollapsedRows, rowKey, saveCollapsedRows, setRowsCollapsed, toggleRow, type CollapsedRows } from './sidebar-prefs';
+import { highlightedSection, isRowCollapsed, loadCollapsedRows, loadSelectedRow, rowKey, saveCollapsedRows, saveSelectedRow, setRowsCollapsed, toggleRow, type CollapsedRows } from './sidebar-prefs';
 
 const empty = (): CollapsedRows => ({ rows: new Set(), legacy: new Set() });
 const sectionsOf = (project: string) => (project === 'p1' ? ['running', 'fav', 'g1'] : ['others']);
@@ -45,5 +45,28 @@ describe('sidebar collapsed rows (TER-1360)', () => {
   it('ignores garbage in storage', () => {
     localStorage.setItem('termhub:sidebar:collapsed-rows', '{not json');
     expect(loadCollapsedRows().rows.size).toBe(0);
+  });
+});
+
+describe('sidebar selected row (TER-1363)', () => {
+  beforeEach(() => sessionStorage.clear());
+
+  it('round-trips through storage and ignores garbage', () => {
+    expect(loadSelectedRow()).toBeNull();
+    saveSelectedRow({ section: 'g1', project: 'p1' });
+    expect(loadSelectedRow()).toEqual({ section: 'g1', project: 'p1' });
+    for (const bad of ['{not json', '"g1"', '{"section":"g1"}']) {
+      sessionStorage.setItem('termhub:sidebar:selected-row', bad);
+      expect(loadSelectedRow()).toBeNull();
+    }
+  });
+
+  it('picks the clicked section, else the first open one, else the first', () => {
+    const sections = ['running', 'fav', 'g1'];
+    const open = (...ids: string[]) => (id: string) => ids.includes(id);
+    expect(highlightedSection({ section: 'g1', project: 'p1' }, 'p1', sections, open('running'))).toBe('g1');
+    expect(highlightedSection({ section: 'g1', project: 'p2' }, 'p1', sections, open(...sections))).toBe('running');
+    expect(highlightedSection({ section: 'gone', project: 'p1' }, 'p1', sections, open('fav', 'g1'))).toBe('fav');
+    expect(highlightedSection(null, 'p1', sections, open())).toBe('running');
   });
 });
