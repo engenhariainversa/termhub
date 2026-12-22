@@ -1,4 +1,4 @@
-import type { AttachmentRow, ChatAttachmentsRepo } from '../../db/repositories/chat-attachments.js';
+import { isSharedVideo, type AttachmentRow, type ChatAttachmentsRepo } from '../../db/repositories/chat-attachments.js';
 import { ExtractError, type ExtractErrorCode, type extract as extractFn } from './extract.js';
 import type { AttachmentStore } from './store.js';
 import { hintsOf } from '../../lib/whisper.js';
@@ -60,6 +60,13 @@ export function createExtractionQueue(deps: QueueDeps): ExtractionQueue {
     try {
       const row = await deps.repo.findById(id);
       if (!row || row.status !== 'pending') return;
+      if (isSharedVideo(row)) {
+        // `share_file` settles these itself; one still pending was left by an older release (TER-1362).
+        const { attempts: _attempts, ...meta } = row.meta ?? {};
+        const ready = await deps.repo.setExtracted(row.id, null, meta);
+        if (ready) deps.onDone(ready);
+        return;
+      }
       const attempt = await deps.repo.markAttempt(row.id);
       if (attempt === null) return;
       const started = Date.now();

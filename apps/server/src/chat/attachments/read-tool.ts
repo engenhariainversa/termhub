@@ -1,5 +1,5 @@
 import { ControlError, type ControlContext } from '../../control/context.js';
-import type { AttachmentRow } from '../../db/repositories/chat-attachments.js';
+import { isSharedVideo, type AttachmentRow } from '../../db/repositories/chat-attachments.js';
 import { sanitisePromptText } from '../tab-question-context.js';
 import { CLOSE, OPEN, TRANSCRIPT_PENDING, defuseMarkers, describeAttachment, failureReason, isTranscribed, pageEnd } from './context.js';
 
@@ -38,6 +38,7 @@ export async function readAttachment(ctx: ControlContext, args: { id: string; of
   const name = `«${sanitisePromptText(row.name)}»`;
 
   if (row.kind === 'image') return image(ctx, row, name);
+  if (isSharedVideo(row)) return text(`${name} é um vídeo publicado com share_file para a pessoa assistir; ele não é transcrito e não tem texto para ler.`);
   // A transcript the server will deliver itself (TER-1085): the model must not ask the person for an "ok".
   if (row.status === 'pending' && isTranscribed(row)) return text(`${name} ainda está sendo transcrito: ${TRANSCRIPT_PENDING}. Pode tentar ler de novo em alguns segundos, mas não peça à pessoa para mandar outra mensagem.`);
   if (row.status === 'pending') return text(`${name} ainda está sendo processado; tente de novo em alguns segundos.`);

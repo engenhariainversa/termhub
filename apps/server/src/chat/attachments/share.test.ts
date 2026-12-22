@@ -9,6 +9,7 @@ const capable = vi.hoisted(() => ({ check: vi.fn((_m: unknown) => undefined) }))
 vi.mock('../../agent/errors.js', () => ({ agentRpc: vi.fn(), requireFileShareCapable: (m: unknown) => capable.check(m) }));
 
 const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(100, 7)]);
+const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypisom'), Buffer.alloc(100, 7)]);
 const machine = { id: 'm1', name: 'hulk', type: 'agent', owner_id: 'u1' };
 
 /** An agent that serves `files` (path → bytes) in the chunks it is asked for. */
@@ -55,6 +56,11 @@ beforeEach(() => {
         return row;
       }),
       attach: vi.fn(async () => 1),
+      setExtracted: vi.fn(async (id: string, text: string | null, meta: Record<string, unknown> | null) => {
+        const row = rows.get(id)!;
+        Object.assign(row, { status: 'ready', error_code: null, extracted_text: text, meta });
+        return row;
+      }),
       deleteUnsent: vi.fn(async () => true),
       findForUser: vi.fn(async (id: string) => rows.get(id)),
     },
@@ -120,6 +126,13 @@ describe('shareFile', () => {
       expect.objectContaining({ actor_id: 'u1', action: 'machine.file_share', target_id: 'm1', meta: expect.objectContaining({ path: '/home/u/termhub-linkedin/post-1.png', bytes: PNG.length, via: 'concierge' }) }),
     );
     expect(rpc.calls[0]).toMatchObject({ roots: [], only_roots: false });
+  });
+
+  it('a video is evidence to be watched: published ready, never queued for transcription (TER-1362)', async () => {
+    const r = await share('~/out/pr.mp4', agentServing({ '~/out/pr.mp4': MP4 }));
+    expect(r.attachment).toMatchObject({ name: 'pr.mp4', kind: 'video', mime: 'video/mp4', status: 'ready', error_code: null, meta: { source: 'machine', machine_id: 'm1' } });
+    expect(queue.enqueue).not.toHaveBeenCalled();
+    expect(chatBus.publish).toHaveBeenCalledWith(expect.objectContaining({ message: expect.objectContaining({ attachments: [r.attachment] }) }));
   });
 
   it('without a caption, the message names the machine and the file (never an empty answer)', async () => {

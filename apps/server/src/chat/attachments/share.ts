@@ -6,7 +6,7 @@ import { isSecretPath } from '@termhub/machine-ops';
 import { agentRpc, requireFileShareCapable } from '../../agent/errors.js';
 import { recordSecurityEvent } from '../../auth/audit.js';
 import { ControlError, type ControlContext, type ShareDeps } from '../../control/context.js';
-import { toPublicAttachment } from '../../db/repositories/chat-attachments.js';
+import { SHARED_SOURCE, isSharedVideo, toPublicAttachment } from '../../db/repositories/chat-attachments.js';
 import type { ChatConversation, ChatMessage } from '../../db/repositories/chat.js';
 import type { Machine } from '../../db/repositories/types.js';
 import { localeOf, msg, t, tk } from '../../i18n/index.js';
@@ -21,8 +21,6 @@ export type { ShareDeps };
 export const SHARE_DAILY_LIMIT = { files: 100, bytes: 500 * 1024 * 1024 } as const;
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const SHARE_CAPTION_MAX = 500;
-/** `meta.source` of a row `share_file` created: counted against the daily limit, never swept as unsent. */
-export const SHARED_SOURCE = 'machine';
 
 export interface ShareArgs {
   machine_id?: string;
@@ -160,11 +158,15 @@ export async function shareFile(ctx: ControlContext, deps: ShareDeps | undefined
 
   const conversation = await conversationFor(ctx);
   const id = newId();
+  const meta = { source: SHARED_SOURCE, machine_id: machine.id };
+  // A video is watched, not read: there is nothing to extract, so it is published ready (TER-1362).
+  const settled = isSharedVideo({ kind: sniffed.kind, meta });
   await ctx.attachments.write(user.id, id, body);
   let message: ChatMessage | undefined;
   try {
     const sha256 = createHash('sha256').update(body).digest('hex');
-    await ctx.repos.chatAttachments.create({ id, user_id: user.id, conversation_id: conversation.id, name, mime: sniffed.mime, kind: sniffed.kind, bytes: body.length, sha256, meta: { source: SHARED_SOURCE, machine_id: machine.id } });
+    await ctx.repos.chatAttachments.create({ id, user_id: user.id, conversation_id: conversation.id, name, mime: sniffed.mime, kind: sniffed.kind, bytes: body.length, sha256, meta });
+    if (settled) await ctx.repos.chatAttachments.setExtracted(id, null, meta);
     const caption = args.caption?.trim();
     // Never an empty answer: a screen reads an assistant row with no text as a run that failed.
     const text = caption || t(localeOf(user.locale), 'Arquivo de {{machine}}: {{name}}', { machine: machine.name, name });
@@ -177,7 +179,7 @@ export async function shareFile(ctx: ControlContext, deps: ShareDeps | undefined
     await ctx.attachments.remove(user.id, id).catch(() => undefined);
     throw err;
   }
-  deps.queue.enqueue(id);
+  if (!settled) deps.queue.enqueue(id);
 
   const row = await ctx.repos.chatAttachments.findForUser(id, user.id);
   const attachment = toPublicAttachment(row!);

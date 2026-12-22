@@ -33,6 +33,27 @@ describe('MessageAttachments', () => {
     expect(screen.getAllByRole('link', { name: 'Baixar post-1.png' })).toHaveLength(2);
   });
 
+  it('a video share_file published plays inline, with a download and no transcription (TER-1362)', () => {
+    render(<MessageAttachments attachments={[att({ id: 'v1', name: 'pr.mp4', mime: 'video/mp4', kind: 'video', meta: { source: 'machine', machine_id: 'm1' } })]} />);
+    const video = screen.getByLabelText('Vídeo pr.mp4') as HTMLVideoElement;
+    expect(video.tagName).toBe('VIDEO');
+    expect(video.controls).toBe(true);
+    expect(video.getAttribute('src')).toBe('/api/chat/attachments/v1#t=0.001');
+    const link = screen.getByRole('link', { name: 'Baixar pr.mp4' });
+    expect(link.getAttribute('href')).toBe('/api/chat/attachments/v1');
+    expect(link.getAttribute('download')).toBe('pr.mp4');
+    fireEvent.error(video);
+    expect(screen.queryByLabelText('Vídeo pr.mp4')).toBeNull();
+    expect(screen.getByText('Este navegador não consegue reproduzir o vídeo')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Baixar pr.mp4' })).toBeTruthy();
+  });
+
+  it("the person's own video stays a chip with its transcription status (TER-1362)", () => {
+    render(<MessageAttachments attachments={[att({ id: 'v2', name: 'meu.mp4', mime: 'video/mp4', kind: 'video', status: 'pending' })]} />);
+    expect(screen.queryByLabelText('Vídeo meu.mp4')).toBeNull();
+    expect(screen.getByText('transcrevendo…')).toBeTruthy();
+  });
+
   it('shows a file as a download chip with its size and status', () => {
     render(<MessageAttachments attachments={[att({ id: 'a1' }), att({ id: 'a2', name: 'clip.mp4', kind: 'video', status: 'pending' }), att({ id: 'a3', name: 'x.xlsx', kind: 'xlsx', status: 'failed', error_code: 'ATTACHMENT_INVALID' })]} />);
 

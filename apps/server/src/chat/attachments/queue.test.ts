@@ -64,6 +64,19 @@ describe('extraction queue', () => {
     expect(extractImpl).toHaveBeenCalledWith('pdf', Buffer.from('abc'), 'application/pdf', { whisperUrl: 'http://w', language: 'pt' });
   });
 
+  it('a pending video share_file published is settled without whisper and keeps its source; the person\'s own is transcribed (TER-1362)', async () => {
+    const extractImpl = vi.fn(async () => ({ text: 'fala', meta: { duration_s: 3 } })) as unknown as typeof extract;
+    const shared = { source: 'machine', machine_id: 'm1' };
+    const { queue, onDone, store } = build([row({ id: 'a', kind: 'video', meta: { ...shared } }), row({ id: 'b', kind: 'video' })], extractImpl);
+    queue.enqueue('a');
+    queue.enqueue('b');
+    await queue.idle();
+    expect(extractImpl).toHaveBeenCalledTimes(1);
+    expect(store.get('a')).toMatchObject({ status: 'ready', extracted_text: null, meta: shared });
+    expect(store.get('b')).toMatchObject({ status: 'ready', extracted_text: 'fala' });
+    expect(onDone.mock.calls.map((c) => c[0].id)).toEqual(['a', 'b']);
+  });
+
   it('an ExtractError becomes the row failure code; anything else is ATTACHMENT_INVALID and logged by name only', async () => {
     const extractImpl = vi.fn(async (kind: string) => {
       if (kind === 'audio') throw new ExtractError('TRANSCRIPTION_UNAVAILABLE');

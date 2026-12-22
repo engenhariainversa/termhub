@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaClient } from '../../generated/prisma/client.js';
@@ -160,5 +161,27 @@ describe.skipIf(process.env.TERMHUB_DB_TESTS !== '1')('ChatAttachmentsRepository
     await repo.attach([a.id], message.id, userId, conversationId);
     await chat.deleteMessage(message.id);
     expect(await repo.findById(a.id)).toBeNull();
+  });
+
+  it('the TER-1362 migration makes a published video ready and leaves the person\'s own alone', async () => {
+    const published = await chat.addMessage({ conversation_id: conversationId, role: 'assistant', text: 'evidência' });
+    const sent = await chat.addMessage({ conversation_id: conversationId, role: 'user', text: '' });
+    const video = { kind: 'video', mime: 'video/mp4' } as const;
+    const failed = await repo.create(input({ ...video, meta: { source: 'machine', machine_id: 'm1' } }));
+    const transcribed = await repo.create(input({ ...video, meta: { source: 'machine' } }));
+    const own = await repo.create(input(video));
+    await repo.attach([failed.id, transcribed.id], published.id, userId, conversationId);
+    await repo.attach([own.id], sent.id, userId, conversationId);
+    await repo.markAttempt(failed.id);
+    await repo.setFailed(failed.id, 'TRANSCRIPTION_FAILED', 'error');
+    await repo.setExtracted(transcribed.id, 'ruído', { duration_s: 4 });
+    await repo.setFailed(own.id, 'TRANSCRIPTION_FAILED');
+
+    await db.$executeRawUnsafe(readFileSync(new URL('../../../prisma/migrations/20261222120000_shared_videos_ready/migration.sql', import.meta.url), 'utf8'));
+
+    expect(await repo.findById(failed.id)).toMatchObject({ status: 'ready', error_code: null, meta: { source: 'machine', machine_id: 'm1' } });
+    expect((await repo.findById(failed.id))?.meta).not.toHaveProperty('attempts');
+    expect(await repo.findById(transcribed.id)).toMatchObject({ status: 'ready', extracted_text: null, meta: { source: 'machine', duration_s: 4 } });
+    expect(await repo.findById(own.id)).toMatchObject({ status: 'failed', error_code: 'TRANSCRIPTION_FAILED' });
   });
 });

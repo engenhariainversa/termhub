@@ -35,6 +35,11 @@ describe('readAttachment', () => {
     expect(past.text).toMatch(/caracteres 91234–91234 de 91234\. Fim do anexo\./);
   });
 
+  it('a video share_file published has no transcript to page, and says so (TER-1362)', async () => {
+    const r = await readAttachment(ctxFor([row({ name: 'pr.mp4', kind: 'video', mime: 'video/mp4', extracted_text: null, meta: { source: 'machine', machine_id: 'm1' } })]), { id: 'abc123' });
+    expect((r.content[0] as { text: string }).text).toBe('«pr.mp4» é um vídeo publicado com share_file para a pessoa assistir; ele não é transcrito e não tem texto para ler.');
+  });
+
   it('an image under the limit comes back as an image block plus its name and size', async () => {
     const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0]);
     const r = await readAttachment(ctxFor([row({ id: 'img', kind: 'image', mime: 'image/png', name: 'foto.png', bytes: 8, meta: { width: 1568, height: 1176 } })], { img: png }), { id: 'img' });
