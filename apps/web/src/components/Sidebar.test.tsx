@@ -127,6 +127,7 @@ const agentsOf = (container: HTMLElement, projectName: string) =>
 beforeEach(() => {
   seed();
   localStorage.clear();
+  sessionStorage.clear();
   resetEditorTabsCache();
   apiMock.remove.mockClear();
 });
@@ -759,5 +760,94 @@ describe('Sidebar terminal list (TER-904)', () => {
     auth.canDeleteTerminals = false;
     renderSidebar();
     expect(within(alphaList()).queryByRole('button', { name: /Encerrar terminal/ })).toBeNull();
+  });
+});
+
+describe('Sidebar selected project (TER-1363)', () => {
+  const at = (url: string) =>
+    render(
+      <MemoryRouter initialEntries={[url]}>
+        <Sidebar />
+        <Where />
+      </MemoryRouter>,
+    );
+  const projectLink = (name: string, project: RegExp) => within(section(name)).getByRole('link', { name: project });
+  /** the sections whose row of the project on screen is highlighted; the accessible state must agree with the colour */
+  const highlighted = () => {
+    const rows = screen.getAllByRole('region').flatMap((r) => within(r).queryAllByRole('link').map((link) => ({ name: r.getAttribute('aria-label'), link })));
+    const on = rows.filter(({ link }) => link.classList.contains('bg-accent/15'));
+    expect(rows.filter(({ link }) => link.getAttribute('aria-current') === 'page')).toEqual(on);
+    return on.map(({ name }) => name);
+  };
+
+  beforeEach(() => {
+    // gamma has no open terminal: it shows in Favoritos and Pessoais only; alpha shows in Em execução too
+    groupsState.groups = [fav(['p1', 'p3']), custom('g1', 'Pessoais', 1, ['p1', 'p3'])];
+  });
+
+  it('highlights only the row that was clicked, and remembers it across reloads', () => {
+    at('/');
+    expect(highlighted()).toEqual([]);
+    fireEvent.click(projectLink('Pessoais', /gamma/));
+    expect(highlighted()).toEqual(['Pessoais']);
+
+    cleanup();
+    at('/projects/p3');
+    expect(highlighted()).toEqual(['Pessoais']);
+
+    // the same project, already on screen, clicked in its other section
+    fireEvent.click(projectLink('Favoritos', /gamma/));
+    expect(highlighted()).toEqual(['Favoritos']);
+  });
+
+  it('clicking a terminal or opening the chat selects the row it is in', () => {
+    at('/');
+    fireEvent.click(within(agentsOf(section('Pessoais'), 'alpha')!).getByRole('link', { name: /Ana/ }));
+    expect(highlighted()).toEqual(['Pessoais']);
+
+    const row = projectLink('Pessoais', /gamma/).closest('li')!;
+    fireEvent.click(within(row).getByRole('button', { name: 'Chat do projeto' }));
+    expect(screen.getByTestId('where')).toHaveTextContent('/projects/p3');
+    expect(highlighted()).toEqual(['Pessoais']);
+  });
+
+  it('opened by URL, highlights the first open section showing the project', () => {
+    at('/projects/p1');
+    expect(highlighted()).toEqual(['Em execução']);
+    fireEvent.click(within(section('Em execução')).getByRole('button', { name: 'Recolher Em execução' }));
+    expect(highlighted()).toEqual(['Favoritos']);
+  });
+
+  it('falls back to the first section when the project left the one it was clicked in', () => {
+    at('/');
+    fireEvent.click(projectLink('Pessoais', /gamma/));
+    cleanup();
+    groupsState.groups = [fav(['p1', 'p3']), custom('g1', 'Pessoais', 1, ['p1']), custom('g2', 'Clientes', 2, ['p3'])];
+    at('/projects/p3');
+    expect(highlighted()).toEqual(['Favoritos']);
+  });
+
+  it('a click that opens another browser tab, or only expands the row, does not move the highlight', () => {
+    at('/projects/p1');
+    fireEvent.click(projectLink('Pessoais', /alpha/), { ctrlKey: true });
+    fireEvent.click(within(section('Pessoais')).getByRole('button', { name: 'Recolher agentes de alpha' }));
+    expect(highlighted()).toEqual(['Em execução']);
+  });
+
+  it('still highlights the clicked row when browser storage throws', () => {
+    const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    try {
+      at('/');
+      fireEvent.click(projectLink('Pessoais', /gamma/));
+      expect(highlighted()).toEqual(['Pessoais']);
+    } finally {
+      get.mockRestore();
+      set.mockRestore();
+    }
   });
 });

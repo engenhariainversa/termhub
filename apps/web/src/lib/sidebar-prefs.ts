@@ -74,6 +74,38 @@ export function toggleRow(state: CollapsedRows, target: RowRef, sectionsOf: (pro
   return setRowsCollapsed(state, [target], !isRowCollapsed(state, target), sectionsOf);
 }
 
+/**
+ * The project row last selected (TER-1363): the URL says which project is on screen, not which of its rows was
+ * clicked. In sessionStorage, so it survives a reload while each browser tab keeps its own.
+ */
+const SELECTED_KEY = 'termhub:sidebar:selected-row';
+
+export function loadSelectedRow(): RowRef | null {
+  try {
+    const row = JSON.parse(sessionStorage.getItem(SELECTED_KEY) ?? 'null') as Partial<RowRef> | null;
+    return typeof row?.section === 'string' && typeof row.project === 'string' ? { section: row.section, project: row.project } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSelectedRow({ section, project }: RowRef): void {
+  try {
+    sessionStorage.setItem(SELECTED_KEY, JSON.stringify({ section, project }));
+  } catch {
+    /* not persisted: the in-memory state still works */
+  }
+}
+
+/**
+ * The one section where `project` is highlighted while it is on screen: where it was clicked, if it still shows
+ * there; else (opened by URL, a link, the rail) the first open section showing it, or the first one if all are closed.
+ */
+export function highlightedSection(selected: RowRef | null, project: string, sections: string[], isOpen: (section: string) => boolean): string | undefined {
+  if (selected?.project === project && sections.includes(selected.section)) return selected.section;
+  return sections.find(isOpen) ?? sections[0];
+}
+
 /** Sidebar sections (group ids, and 'others' for Outros) the user collapsed. */
 const GROUPS_KEY = 'termhub:sidebar:collapsed-groups';
 
