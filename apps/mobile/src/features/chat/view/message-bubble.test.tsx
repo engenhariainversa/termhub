@@ -111,3 +111,27 @@ describe('MessageBubble time', () => {
     expect(screen.queryByTestId('message-time')).toBeNull();
   });
 });
+
+// TER-1361: a long answer of lists drew past its own bubble, over the next rows, once the thread
+// re-laid out (the "Conversa compactada" banner): the bubble shrank to its text while the list items'
+// text depended on the bubble's width. An answer with blocks takes the whole readable width now.
+describe('MessageBubble width', () => {
+  const bubble = () => screen.getByTestId('assistant-bubble');
+
+  it('gives an answer with lists the whole width of the column', async () => {
+    await render(<MessageBubble message={answer({ text: 'O pedido está feito.\n\n**Ainda falta:**\n- **Teste num aparelho:** testar num iOS e num Android.' })} streamed={undefined} started />);
+    expect(bubble().props.className).toContain('w-[92%]');
+    expect(bubble().props.className).not.toContain('max-w-[92%]');
+  });
+
+  it('keeps a short answer as wide as its text', async () => {
+    await render(<MessageBubble message={answer({ text: 'Ok, feito.' })} streamed={undefined} started />);
+    expect(bubble().props.className).toContain('max-w-[92%]');
+  });
+
+  it('widens a streaming answer as soon as it has a second line', async () => {
+    await render(<MessageBubble message={answer({ text: '' })} streamed={'Vou ver.\n\n- um'} started />);
+    expect(bubble().props.className).toContain('w-[92%]');
+    expect(bubble().props.className).not.toContain('max-w-[92%]');
+  });
+});
