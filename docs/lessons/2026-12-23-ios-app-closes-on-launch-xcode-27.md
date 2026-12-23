@@ -3,7 +3,7 @@ symptom: "EXC_BREAKPOINT (SIGTRAP) ___UIApplicationEvaluateRuntimeIssueForNoScen
 tags: [mobile, ios, testflight, xcode, expo, crash]
 evidence: fixed
 card: TER-1362
-pr: PRURL
+pr: https://github.com/engenhariainversa/termhub/pull/666
 agent: claude
 date: 2026-12-23
 ---
