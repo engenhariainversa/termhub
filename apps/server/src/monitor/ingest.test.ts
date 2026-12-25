@@ -361,6 +361,26 @@ describe('ingestHookEvent — claude session and rate limit (spec 2026-09-26 acc
     expect(limited.setAgentFields).toHaveBeenCalledWith('t1', { rate_limited_at: null });
   });
 
+  // TER-1366: `claude mcp list` run by the tab's agent sends a SessionEnd of its own session, with no SessionStart
+  it('ignores the SessionEnd of a session that is not the tab\'s: its agent is still there', async () => {
+    const OTHER = '0e9c1d2a-0000-4000-8000-000000000000';
+    const { r, setAgentFields, recordEvent } = repos(tab({ state: 'working', state_tool: 'claude', agent_session_id: SID, agent_transcript_path: TRANSCRIPT, rate_limited_at: '2026-01-01T00:00:00.000Z' }));
+    const res = await ingestHookEvent(r, log, { machineId: 'm1', tool: 'claude', session: 'th-t1', event: { hook_event_name: 'SessionEnd', session_id: OTHER, transcript_path: `/h/.claude/projects/-p/${OTHER}.jsonl`, reason: 'other' } });
+    expect(res).toEqual({ ok: false, reason: 'ignored' });
+    expect(recordEvent).not.toHaveBeenCalled();
+    expect(setAgentFields).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['its own session', SID, SID],
+    ['a session when the tab knows none', null, SID],
+    ['a payload with no session id (an old Claude Code)', SID, undefined],
+  ])('records the SessionEnd of %s', async (_label, known, session_id) => {
+    const { r, recordEvent } = repos(tab({ state: 'working', state_tool: 'claude', agent_session_id: known, agent_transcript_path: known ? TRANSCRIPT : null }));
+    await ingestHookEvent(r, log, { machineId: 'm1', tool: 'claude', session: 'th-t1', event: { hook_event_name: 'SessionEnd', session_id, transcript_path: TRANSCRIPT, reason: 'other' } });
+    expect(recordEvent).toHaveBeenCalledWith('t1', expect.objectContaining({ kind: 'idle' }));
+  });
+
   it('a SessionStart of another session clears rate_limited_at; the same session (a resume) does not', async () => {
     const OTHER = '0e9c1d2a-0000-4000-8000-000000000000';
     const fresh = repos(tab({ rate_limited_at: '2026-01-01T00:00:00.000Z', agent_session_id: SID, agent_transcript_path: TRANSCRIPT }));
