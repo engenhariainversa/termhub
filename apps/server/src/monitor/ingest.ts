@@ -90,6 +90,10 @@ async function ingestForTab(
     await noteHookEvent(repos, log, tab, interpreted, waker);
     return { ok: true, tab };
   }
+  if (input.tool === 'claude' && endsOtherSession(tab, input.event)) {
+    log.info({ tabId: tab.id, machineId: input.machineId }, "monitor: end of a session that is not the tab's ignored");
+    return { ok: false, reason: 'ignored' };
+  }
   let current = tab;
   if (input.tool === 'claude') {
     current = await noteClaudeSession(repos, current, input.event, interpreted);
@@ -231,6 +235,19 @@ function endsLimit(i: Interpreted | null, newSession: boolean): boolean {
     default:
       return false;
   }
+}
+
+/**
+ * A Claude `SessionEnd` of a session other than the one the tab runs (TER-1366): a `claude mcp list` the tab's
+ * agent ran in a tool call sends one, with no `SessionStart` before it, and it read as that agent leaving. The
+ * hook script drops the events of a CLI run by another one; this covers the machines whose script is older. A
+ * tab with no known session, or a payload with no id, is taken as it comes; an end wrongly ignored here is
+ * found by the sweep that sees the pane back at its shell (stale-working.ts).
+ */
+function endsOtherSession(tab: Tab, event: unknown): boolean {
+  if (!event || typeof event !== 'object' || (event as Record<string, unknown>).hook_event_name !== 'SessionEnd') return false;
+  const session = claudeSessionOf(event);
+  return session !== null && tab.agent_session_id !== null && session.session_id !== tab.agent_session_id;
 }
 
 /** The Codex session the tab runs (TER-1095), which its conversation reads. One write, only when it changed. */

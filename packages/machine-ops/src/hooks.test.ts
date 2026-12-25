@@ -173,7 +173,7 @@ describe('cursor hooks.json', () => {
 describe('hook script', () => {
   it('is POSIX sh, exits quietly without tmux/env, posts in the background and never echoes the token', () => {
     expect(HOOK_SCRIPT.startsWith('#!/bin/sh')).toBe(true);
-    expect(HOOK_SCRIPT).toContain('[ -n "$TMUX_PANE" ] || exit 0');
+    expect(HOOK_SCRIPT).toContain('[ -n "$SESSION" ] || exit 0');
     expect(HOOK_SCRIPT).toContain('--data-binary @- >/dev/null 2>&1 &');
     expect(HOOK_SCRIPT).not.toContain('__TERMHUB_EOF__');
     expect(HOOK_SCRIPT).not.toMatch(/echo .*TOKEN/);

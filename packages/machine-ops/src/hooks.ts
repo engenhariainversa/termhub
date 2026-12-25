@@ -107,6 +107,41 @@ PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 # Codex's notify passes the payload as an argument; its hooks (like Claude's and Cursor's) send it on stdin.
 if [ "$TOOL" = codex ] && [ -n "$2" ]; then EVENT="$2"; else EVENT=$(cat 2>/dev/null); fi
 [ -n "$EVENT" ] || EVENT='{}'
+# The pane this script runs in: the pid of its first process, and its tmux session.
+PANE_PID=
+SESSION=
+if [ -n "$TMUX_PANE" ]; then
+  PANE=$(tmux display-message -p -t "$TMUX_PANE" '#{pane_pid} #{session_name}' 2>/dev/null) || PANE=
+  case "$PANE" in *' '*) PANE_PID=\${PANE%% *}; SESSION=\${PANE#* } ;; esac
+fi
+# A CLI that the tab's agent runs itself ("claude mcp list", "claude -p", "codex exec" in a tool call)
+# inherits $TMUX_PANE and fires the same hooks: its SessionEnd read as the tab's agent leaving while that
+# agent was still working (TER-1366). So the script's ancestors are walked up to the pane's first process:
+# the first agent CLI met is the one that fired, and another one above it, in another process group, is the
+# tab's own agent. The same group is one CLI started by its launcher (npm's node wrapper). When ps cannot
+# answer, or the walk never reaches the pane, nothing is dropped.
+nested() {
+  [ -n "$PANE_PID" ] || return 1
+  ps -A -o pid= -o ppid= -o pgid= -o command= 2>/dev/null | awk -v me="$$" -v pane="$PANE_PID" '
+    {
+      pp[$1] = $2; pg[$1] = $3
+      i = 4; c = $4; sub(/.*\\//, "", c)
+      if (c == "node" || c == "bun") {
+        for (i = 5; i < NF && $i ~ /^-/; i++);
+        c = $i; sub(/.*\\//, "", c)
+      }
+      if (c == "claude" || c == "gemini" || c == "cursor-agent" || (c == "agent" && $0 ~ /cursor/) || (c == "codex" && $(i + 1) != "app-server")) cli[$1] = 1
+    }
+    END {
+      p = me; own = ""; found = 0
+      for (n = 0; n < 64 && p > 1 && (p in pp); n++) {
+        if (p in cli) { if (own == "") own = p; else if (pg[p] != pg[own]) found = 1 }
+        if (p == pane) exit (!found)
+        p = pp[p]
+      }
+      exit 1
+    }'
+}
 if [ "$TOOL" = codex ]; then
   # Codex 0.16x (TER-1118): a \`codex\` typed in a shell attaches to Codex's shared app-server daemon, and the
   # daemon, not the tab's own process, runs the hooks and notify, with the environment of the pane it was
@@ -116,12 +151,6 @@ if [ "$TOOL" = codex ]; then
   # event's folder that no other live Codex session holds; anything else is dropped, since an event posted
   # under the wrong tab is worse than none. Each pane's binding is "<codex session> <codex pid> <tmux
   # session>" in a file under TMPDIR, written by its own events too. One ps answers every process question.
-  PANE_PID=
-  SESSION=
-  if [ -n "$TMUX_PANE" ]; then
-    PANE=$(tmux display-message -p -t "$TMUX_PANE" '#{pane_pid} #{session_name}' 2>/dev/null) || PANE=
-    case "$PANE" in *' '*) PANE_PID=\${PANE%% *}; SESSION=\${PANE#* } ;; esac
-  fi
   PROCS=$(ps -A -o pid= -o ppid= -o tty= -o command= 2>/dev/null)
   # "pane" (the pane's shell is an ancestor), "daemon" (Codex's app-server is, or no ancestor has a
   # terminal) or "foreign" (a terminal outside any termhub pane runs this Codex).
@@ -152,6 +181,7 @@ if [ "$TOOL" = codex ]; then
   case "$SID" in *[!A-Za-z0-9-]*) SID= ;; esac
   case "$WHERE" in
     pane)
+      nested && exit 0
       if [ -n "$SID" ]; then
         CPID=$(codex_of "$PANE_PID")
         F=$(bind_file "$SESSION")
@@ -197,8 +227,8 @@ EOF
     *) exit 0 ;;
   esac
 else
-  [ -n "$TMUX_PANE" ] || exit 0
-  SESSION=$(tmux display-message -p -t "$TMUX_PANE" '#{session_name}' 2>/dev/null) || exit 0
+  [ -n "$SESSION" ] || exit 0
+  nested && exit 0
 fi
 [ -n "$SESSION" ] || exit 0
 # Tool calls (Claude's PreToolUse, Codex's PreToolUse and PostToolUse): only the tool's name travels (never its input), with the spinner's verb when one is on

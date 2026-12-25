@@ -205,6 +205,11 @@ describe('termhub-hook script', () => {
     await onlySentinelPosted();
   });
 
+  it('posts nothing outside tmux', async () => {
+    runWithStderr({ hook_event_name: 'Stop', last_assistant_message: 'x' }, { TMUX_PANE: '' });
+    await onlySentinelPosted();
+  });
+
   it('still posts the other events whole', async () => {
     run({ hook_event_name: 'Stop', last_assistant_message: 'Pronto?' });
     const sent = await bodies(1);
@@ -212,7 +217,7 @@ describe('termhub-hook script', () => {
   });
 
   it('keeps the marker inside TMPDIR whatever the session name contains', async () => {
-    writeFileSync(join(bin, 'tmux'), "#!/bin/sh\necho '../evil name'\n");
+    writeFileSync(join(bin, 'tmux'), "#!/bin/sh\necho '4242 ../evil name'\n");
     chmodSync(join(bin, 'tmux'), 0o755);
     run({ hook_event_name: 'PreToolUse', tool_name: 'Edit' });
     await bodies(1);
@@ -1009,5 +1014,61 @@ describe('hook script — Codex under the shared app-server daemon', () => {
     const [first] = await bodies(1);
     expect(sessionOf(first)).toBe('th-abc');
     expect(readFileSync(join(tmp, 'termhub-codex-th-abc'), 'utf8')).toBe(`${OTHER} 3002 th-abc\n`);
+  });
+});
+
+/**
+ * TER-1366: an agent CLI run by another one (`claude mcp list`, `claude -p`, `codex exec` in a Bash tool call)
+ * inherits the tab's $TMUX_PANE and fires the same hooks. Its `SessionEnd` read as "the tab's agent left" while
+ * that agent was still working. A fake `ps` answers the process table: pid, parent, process group, command.
+ */
+describe('hook script — a CLI run by the agent of the tab (TER-1366)', () => {
+  const PANE = 2001;
+  const end = { hook_event_name: 'SessionEnd', session_id: 's2', reason: 'other' };
+
+  function runIn(procs: string[], tool: string, event: unknown): void {
+    writeFileSync(join(home, 'ps.txt'), `${procs.join('\n')}\n`);
+    writeFileSync(join(bin, 'ps'), `#!/bin/sh\nsed "s/^ME /$PPID /" "${join(home, 'ps.txt')}"\n`);
+    chmodSync(join(bin, 'ps'), 0o755);
+    const r = spawnSync('sh', [join(bin, 'termhub-hook'), tool], {
+      input: JSON.stringify(event),
+      env: { HOME: home, PATH: `${bin}:/usr/bin:/bin`, TMUX_PANE: '%1', TH_PANE_PID: String(PANE), TMPDIR: tmp, TH_SEQ: nextSeq() },
+      timeout: 5000,
+    });
+    if (r.error && (r.error as NodeJS.ErrnoException).code !== 'EPIPE') throw r.error;
+    expect(r.status).toBe(0);
+    expect(r.stdout.toString()).toBe('');
+  }
+  const SHELL = `${PANE} 1 ${PANE} -bash`;
+  const top = (command: string) => [SHELL, `2002 ${PANE} 2002 ${command}`];
+  const hookOf = (parent: number) => `ME ${parent} ${parent} /bin/sh /h/.termhub/bin/termhub-hook`;
+  /** `command` run by a Bash tool call of the agent 2002: a process group of its own. */
+  const nested = (command: string) => ['3000 2002 3000 /bin/bash -c eval', `3001 3000 3000 ${command}`, hookOf(3001)];
+
+  it.each([
+    ['claude mcp list in Claude Code', 'claude --resume x', 'claude mcp list', 'claude', end],
+    ['claude -p in Claude Code', 'claude', '/h/.local/bin/claude -p hi', 'claude', { hook_event_name: 'Stop', last_assistant_message: 'ok' }],
+    ['claude -p in Codex installed by npm', 'node /h/v22/bin/codex', 'claude -p hi', 'claude', end],
+    ['claude -p in Gemini', 'node --no-warnings /h/v22/bin/gemini', 'claude -p hi', 'claude', end],
+    ['codex exec in Claude Code', 'claude', '/opt/homebrew/bin/codex exec hi', 'codex', { hook_event_name: 'UserPromptSubmit', session_id: 's2', cwd: '/w' }],
+    ['cursor-agent -p in Claude Code', 'claude', '/h/.local/bin/cursor-agent --use-system-ca /h/index.js -p hi', 'cursor', { hook_event_name: 'sessionEnd' }],
+  ])('drops the event of %s', async (_label, outer, inner, tool, event) => {
+    runIn([...top(outer), ...nested(inner)], tool, event);
+    await sleep(300);
+    expect(logged()).toEqual([]);
+    // and it leaves no trace a later event of the tab's own agent would trip on
+    expect(readdirSync(tmp)).toEqual([]);
+  });
+
+  it.each([
+    ['the agent of the tab', [...top('claude --resume x'), hookOf(2002)]],
+    ['a CLI that is the pane itself', [`${PANE} 1 ${PANE} claude`, hookOf(PANE)]],
+    ['a CLI started by its own launcher (same process group)', [...top('node /h/bin/claude'), '2003 2002 2002 /h/lib/claude', hookOf(2003)]],
+    ['a CLI under a script of the person', [SHELL, `2002 ${PANE} 2002 /bin/bash ./run-claude.sh`, '2003 2002 2002 claude', hookOf(2003)]],
+    ['a process table that does not reach the pane', ['ME 1 3000 /bin/sh /h/.termhub/bin/termhub-hook']],
+    ['no process table at all', []],
+  ])('still posts for %s', async (_label, procs) => {
+    runIn(procs, 'claude', end);
+    expect((await bodies(1)).map(eventOf)).toEqual([end]);
   });
 });
